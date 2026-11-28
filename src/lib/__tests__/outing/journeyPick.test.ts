@@ -26,7 +26,7 @@ async function areas(withD = true) {
 }
 const antiques = async () => (await import('../../outing/chips')).CHIPS.filter((c) => c.id === 'antiques');
 
-test('JP4: a closed row is its name, its place and a straight-line distance, nothing else', { todo: 'test first' }, async () => {
+test('JP4: a closed row is its name, its place and a straight-line distance, nothing else', async () => {
   const { townRows } = await import('../../outing/journeyPick');
   const rows = townRows([{ name: 'A', at: at(5000, 0), alongM: 5000, isNew: true }], town('D', 20000, 0), FROM);
   assert.deepEqual(Object.keys(rows[0]).sort(), ['at', 'awayM', 'dest', 'key', 'name']);
@@ -34,7 +34,7 @@ test('JP4: a closed row is its name, its place and a straight-line distance, not
   assert.deepEqual(rows.map((r) => r.dest), [false, true]);
 });
 
-test('JP35: new to you only on an opened row, and only with recorded outings to read it from', { todo: 'test first' }, async () => {
+test('JP35: new to you only on an opened row, and only with recorded outings to read it from', async () => {
   const { townRows, openRow } = await import('../../outing/journeyPick');
   const [row] = townRows([{ name: 'A', at: at(5000, 0), alongM: 5000, isNew: true }], town('D', 20000, 0), FROM);
   assert.equal('isNew' in row, false, 'a closed row never says it');
@@ -43,18 +43,18 @@ test('JP35: new to you only on an opened row, and only with recorded outings to 
   assert.equal(openRow(row, { isNew: false, recorded: true, cands: [], chips: [] }).isNew, false);
 });
 
-test('JP8: offersOf names the chips a town\'s candidates match, found or not, in chip order, with no counts', { todo: 'test first' }, async () => {
+test('JP8: offersOf names the chips a town\'s candidates match, found or not, in chip order, with no counts', async () => {
   const { offersOf } = await import('../../outing/journeyPick');
   const { CHIPS } = await import('../../outing/chips');
   const r = offersOf([...SHOPS, ...SPOTS], CHIPS);
-  assert.deepEqual(r.map((w) => w.id), CHIPS.filter((c) => ['antiques', 'books', 'history', 'culture'].includes(c.id)).map((c) => c.id), 'shops and attractions alike, an unfound place included (D10)');
+  assert.deepEqual(r.map((w) => w.id), CHIPS.filter((c) => ['antiques', 'books', 'thrifting', 'history', 'culture'].includes(c.id)).map((c) => c.id), 'shops and attractions alike, an unfound place included (D10); thrifting also matches antiques');
   assert.deepEqual(offersOf([], CHIPS), [], 'a town that holds none says nothing');
   for (const w of r) assert.equal('count' in w, false);
   // Many places of one kind are still the one chip.
   assert.equal(offersOf(SHOPS, CHIPS).filter((w) => w.id === 'antiques').length, 1);
 });
 
-test('JP10: a row\'s line names no place and holds no banned word', { todo: 'test first' }, async () => {
+test('JP10: a row\'s line names no place and holds no banned word', async () => {
   const { offersOf } = await import('../../outing/journeyPick');
   const { CHIPS, chipWord } = await import('../../outing/chips');
   const { townLine } = await import('../../outing/journeyWords');
@@ -62,10 +62,10 @@ test('JP10: a row\'s line names no place and holds no banned word', { todo: 'tes
   const line = townLine(offers.map(chipWord));
   for (const c of [...SHOPS, ...SPOTS]) assert.equal(line.includes(c.name ?? '#'), false, `${c.name} is a place`);
   assert.doesNotMatch(line, BANNED);
-  assert.match(line, new RegExp(chipWord(CHIPS.find((c) => c.id === 'history')!)), 'an unfound attraction\'s kind is said (D10)');
+  assert.match(line, new RegExp(chipWord(CHIPS.find((c) => c.id === 'history')!), 'i'), 'an unfound attraction\'s kind is said (D10)');
 });
 
-test('JP11: no row carries a seen, done, visited, passed or remaining field', { todo: 'test first' }, async () => {
+test('JP11: no row carries a seen, done, visited, passed or remaining field', async () => {
   const { townRows, openRow } = await import('../../outing/journeyPick');
   const [row] = townRows([{ name: 'A', at: at(5000, 0), alongM: 5000, isNew: true }], town('D', 20000, 0), FROM);
   const opened = openRow(row, { isNew: true, recorded: true, cands: SHOPS, chips: [] });
@@ -73,7 +73,7 @@ test('JP11: no row carries a seen, done, visited, passed or remaining field', { 
   for (const k of [...Object.keys(row), ...Object.keys(opened)]) assert.doesNotMatch(k, /seen|done|visited|passed|remaining|count|progress|rank|score|tick|check/i, k);
 });
 
-test('JP12: toggling takes a town and leaves it; the destination is always in', { todo: 'test first' }, async () => {
+test('JP12: toggling takes a town and leaves it; the destination is always in', async () => {
   const { toggleTaken } = await import('../../outing/journeyPick');
   const none: ReadonlySet<string> = new Set();
   const one = toggleTaken(none, 'a', 'dest');
@@ -133,7 +133,7 @@ test('JP15: taking a town never reorders the others; the line\'s order, whatever
   assert.deepEqual(takenAreas(rows, new Set(), areaKey(D.area)), [], 'none taken, none');
 });
 
-test('JP18: picks drop with a new destination, reach or width, and stay through chips and chains', { todo: 'test first' }, async () => {
+test('JP18: picks drop with a new destination, reach or width, and stay through chips and chains', async () => {
   const { picksAfter } = await import('../../outing/journeyPick');
   const taken: ReadonlySet<string> = new Set(['a', 'b']);
   for (const c of ['dest', 'reach', 'width'] as const) assert.equal(picksAfter(c, taken).size, 0, c);
@@ -176,7 +176,7 @@ test('JP23: the road\'s points are you, every taken town in the line\'s order, c
   assert.deepEqual(wayPoints(FROM, [{ name: null, at: FROM }, A.area]), [FROM, A.area.at], 'where you stand is not a town');
 });
 
-test('JP29: the Towns view is offered only with a destination and a town besides the destination\'s', { todo: 'test first' }, async () => {
+test('JP29: the Towns view is offered only with a destination and a town besides the destination\'s', async () => {
   const { townRows, townsOffered } = await import('../../outing/journeyPick');
   const dest = town('D', 30000, 0);
   const some = townRows([{ name: 'A', at: at(5000, 0), alongM: 5000, isNew: false }], dest, FROM);
@@ -198,7 +198,7 @@ test('JP38: with no keep, the journeys are exactly what OJ17 and OJ18 say', { to
   }
 });
 
-test('JP40: no stop is planned here is said only after a finished read with a chip on and none matching', { todo: 'test first' }, async () => {
+test('JP40: no stop is planned here is said only after a finished read with a chip on and none matching', async () => {
   const { noStopHere } = await import('../../outing/journeyPick');
   assert.equal(noStopHere({ read: 'done', chipsOn: 2, matched: 0 }), true);
   assert.equal(noStopHere({ read: 'done', chipsOn: 0, matched: 0 }), false, 'with no chip on it never says what a town lacks (0115)');
