@@ -2,7 +2,7 @@
 import { distanceM } from '../geo';
 import type { LngLat } from '../types';
 import type { Leg } from '../walkPlanner/planner';
-import type { Area } from './areas';
+import { areaKey, type Area } from './areas';
 import { matches, type Candidate, type Want } from './candidates';
 import { planStops, type LegCache, type Outing, type OutingReason } from './plan';
 
@@ -34,6 +34,11 @@ export interface Journey {
   wants: Want[];
   chapters: Chapter[];
   footM: number;
+  /**
+   * JP14: with a keep, the kept areas that hold nothing of the chips: no chapter (OJ44), so not in the plan, but still a place the line
+   * and the road pass through, in the order of the areas given. Absent without a keep.
+   */
+  through?: Area[];
 }
 
 export interface JourneysInput {
@@ -47,6 +52,8 @@ export interface JourneysInput {
   toward: boolean;
   /** OJ45: per leaning, how many times "Another like this" was asked. */
   salts?: Readonly<Record<string, number>>;
+  /** JP14: the keys (`areaKey`) of areas a person chose: one that holds nothing of the chips is returned as `through`, never as a chapter. */
+  keep?: ReadonlySet<string>;
 }
 
 /** How many places a chapter is fitted from, and so how far each "Another like this" moves on. */
@@ -171,7 +178,9 @@ export function planJourneys(input: JourneysInput): { journeys: Journey[]; reaso
     if (seen.has(key)) continue;
     seen.add(key);
     const ordered = inOrder(chapters, input.origin, input.toward);
-    journeys.push({ leaning: r.id, name: r.name, wants: r.wants, chapters: ordered, footM: ordered.reduce((m, c) => m + c.outing.lengthM, 0) });
+    const keep = input.keep;
+    const through = keep?.size ? input.areas.filter((a) => keep.has(areaKey(a.area)) && !chapters.some((c) => areaKey(c.area) === areaKey(a.area))).map((a) => a.area) : null;
+    journeys.push({ leaning: r.id, name: r.name, wants: r.wants, chapters: ordered, footM: ordered.reduce((m, c) => m + c.outing.lengthM, 0), ...(through ? { through } : {}) });
   }
   return { journeys, reasons: journeys.length ? [] : ['few'] };
 }

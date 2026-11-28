@@ -84,7 +84,7 @@ test('JP12: toggling takes a town and leaves it; the destination is always in', 
   assert.deepEqual([...toggleTaken(none, 'dest', 'dest')], []);
 });
 
-test('JP13: Your way is the taken towns and the destination\'s in line order, by planJourneys; with none taken there is none', { todo: 'test first' }, async () => {
+test('JP13: Your way is the taken towns and the destination\'s in line order, by planJourneys; with none taken there is none', async () => {
   const { planYours, takenAreas } = await import('../../outing/journeyPick');
   const { planJourneys } = await import('../../outing/journeys');
   const { areaKey } = await import('../../outing/areas');
@@ -112,7 +112,7 @@ test('JP13: Your way is the taken towns and the destination\'s in line order, by
   assert.deepEqual(none.reasons, ['few']);
 });
 
-test('JP14: a taken town with nothing of the chips is not a chapter; it is through, in order', { todo: 'test first' }, async () => {
+test('JP14: a taken town with nothing of the chips is not a chapter; it is through, in order', async () => {
   const { planYours } = await import('../../outing/journeyPick');
   const { areaKey } = await import('../../outing/areas');
   const { A, B, C, D, all } = await areas(false);
@@ -121,7 +121,7 @@ test('JP14: a taken town with nothing of the chips is not a chapter; it is throu
   assert.deepEqual(r.journey?.through?.map((a) => a.name), ['B'], 'B stays as a place the line passes; D is the destination, not kept');
 });
 
-test('JP15: taking a town never reorders the others; the line\'s order, whatever the order taken', { todo: 'test first' }, async () => {
+test('JP15: taking a town never reorders the others; the line\'s order, whatever the order taken', async () => {
   const { takenAreas } = await import('../../outing/journeyPick');
   const { areaKey } = await import('../../outing/areas');
   const { A, C, D, all } = await areas();
@@ -140,7 +140,7 @@ test('JP18: picks drop with a new destination, reach or width, and stay through 
   for (const c of ['chips', 'chains'] as const) assert.deepEqual([...picksAfter(c, taken)], ['a', 'b'], c);
 });
 
-test('JP22: Your way\'s plan holds its chapters in order with their points and stops, nothing of which were taken', { todo: 'test first' }, async () => {
+test('JP22: Your way\'s plan holds its chapters in order with their points and stops, nothing of which were taken', async () => {
   const { planYours } = await import('../../outing/journeyPick');
   const { journeyPlan, isJourneyPlan } = await import('../../outing/journeyPlan');
   const { areaKey } = await import('../../outing/areas');
@@ -156,7 +156,7 @@ test('JP22: Your way\'s plan holds its chapters in order with their points and s
   assert.doesNotMatch(JSON.stringify(plan), /taken|through|yours/i);
 });
 
-test('JP39: the plan carries the chapters alone, never a town gone through', { todo: 'test first' }, async () => {
+test('JP39: the plan carries the chapters alone, never a town gone through', async () => {
   const { planYours } = await import('../../outing/journeyPick');
   const { journeyPlan } = await import('../../outing/journeyPlan');
   const { areaKey } = await import('../../outing/areas');
@@ -167,7 +167,7 @@ test('JP39: the plan carries the chapters alone, never a town gone through', { t
   assert.equal(plan.chapters.some((c) => c.town === 'B' || distanceM(c.at, B.area.at) < 1 || c.stops.some((s) => distanceM(s, B.area.at) < 1)), false, 'B is not in the plan; the bar never leads to it');
 });
 
-test('JP23: the road\'s points are you, every taken town in the line\'s order, chapter or not, then the destination', { todo: 'test first' }, async () => {
+test('JP23: the road\'s points are you, every taken town in the line\'s order, chapter or not, then the destination', async () => {
   const { takenAreas, wayPoints } = await import('../../outing/journeyPick');
   const { areaKey } = await import('../../outing/areas');
   const { A, B, D, all } = await areas();
@@ -185,7 +185,7 @@ test('JP29: the Towns view is offered only with a destination and a town besides
   assert.equal(townsOffered(townRows([], dest, FROM), true), false, 'a dead one-row view is not offered');
 });
 
-test('JP38: with no keep, the journeys are exactly what OJ17 and OJ18 say', { todo: 'test first' }, async () => {
+test('JP38: with no keep, the journeys are exactly what OJ17 and OJ18 say', async () => {
   const { planJourneys } = await import('../../outing/journeys');
   const { CHIPS } = await import('../../outing/chips');
   const { LEANINGS, MIXED } = await import('../../outing/leanings');
@@ -206,7 +206,7 @@ test('JP40: no stop is planned here is said only after a finished read with a ch
   for (const read of ['none', 'reading', 'failed'] as const) assert.equal(noStopHere({ read, chipsOn: 2, matched: 0 }), false, read);
 });
 
-test('JP30: without a keep, planJourneys gives what it gave; an empty keep changes nothing', { todo: 'test first' }, async () => {
+test('JP30: without a keep, planJourneys gives what it gave; an empty keep changes nothing', async () => {
   const { planJourneys } = await import('../../outing/journeys');
   const { CHIPS } = await import('../../outing/chips');
   const { LEANINGS, MIXED } = await import('../../outing/leanings');
