@@ -409,7 +409,17 @@ const FEATURES = [
     rule: 'notifications',
     source: ['src/lib/notify/**', 'src/components/pwa*.ts', 'src/components/NotificationSettings.tsx', 'src/lib/openers.ts'],
     journeys: ['notifications'],
-    specs: ['v1-discovery', 'reminders-anywhere'],
+    specs: ['v1-discovery'],
+  },
+  {
+    name: 'reminders',
+    verbs: ['Return'],
+    about: 'the reminders list in Memories\' contents: the moments flagged Remind me here, read when shown, reached through When I get there (decision 0032 pulled)',
+    rule: 'reminders',
+    // Until the code lands (tests first): the bell's reader of reminders, so the row matches a source file.
+    source: ['src/lib/useReminded.ts'],
+    journeys: ['reminders'],
+    specs: ['reminders-anywhere'],
   },
   {
     name: 'deletion',

@@ -1,0 +1,290 @@
+// Reminders from anywhere (specs/reminders-anywhere, RA1-RA27): Memories' contents has a Reminders row; it opens one
+// list of the moments whose reminder is live, oldest first, each as its ordinary card; the viewer changes or stops a
+// reminder and offers When I get there; the list is read when it is shown and never under the walker. Its own browser.
+// E2E_ONLY=reminders runs it alone.
+
+const DAY = 86400000;
+
+// Counts every location read (RA13), and can break the reminders' read (RA10).
+const INIT = () => {
+  const g = navigator.geolocation;
+  window.__geo = { reads: 0, watching: 0 };
+  const get = g.getCurrentPosition.bind(g);
+  const watch = g.watchPosition.bind(g);
+  const clear = g.clearWatch.bind(g);
+  g.getCurrentPosition = (...a) => { window.__geo.reads += 1; return get(...a); };
+  g.watchPosition = (...a) => { window.__geo.reads += 1; window.__geo.watching += 1; return watch(...a); };
+  g.clearWatch = (id) => { window.__geo.watching = Math.max(0, window.__geo.watching - 1); return clear(id); };
+  const getAll = IDBObjectStore.prototype.getAll;
+  IDBObjectStore.prototype.getAll = function (...a) {
+    if (window.__breakRecalls && this.name === 'recall') throw new DOMException('broken for the test', 'UnknownError');
+    return getAll.apply(this, a);
+  };
+};
+
+// Three moments with a live reminder (a note kept 40 days ago, a stack of two notes kept 10 days ago, a note kept 3 days
+// ago), one whose reminder ended yesterday, and one with none. Placed near the harness's start.
+const SEED = ({ now, at, day }) => new Promise((resolve, reject) => {
+  const note = (id, t, p, body, more = []) => ({
+    id, walk_id: null, t, lat: p[1], lon: p[0], segment_id: null, piece_ids: [id, ...more.map((m) => m.id)],
+    pieces: [{ id, moment_id: id, t, kind: 'text', file_path: null, body }, ...more.map((m) => ({ id: m.id, moment_id: id, t: t + 1000, kind: 'text', file_path: null, body: m.body }))],
+  });
+  const rows = [
+    note('ra-old', now - 40 * day, at[0], 'Old note about the river path.'),
+    note('ra-stack', now - 10 * day, at[1], 'Stack first piece, the market.', [{ id: 'ra-stack-2', body: 'Stack second piece, the stairs.' }]),
+    note('ra-new', now - 3 * day, at[2], 'New note about the bench by the fountain.'),
+    note('ra-ended', now - 20 * day, at[3], 'Ended note about the bakery.'),
+    note('ra-plain', now - 15 * day, at[4], 'Plain note with no reminder.'),
+  ];
+  const recalls = [
+    { capture_id: 'ra-old', frequency: 'visit', until: null, last_fired_at: now - 2 * day, fired_count: 4, last_walk_id: 'w-x' },
+    { capture_id: 'ra-stack', frequency: 'weekly', until: now + 90 * day, last_fired_at: null, fired_count: 0, last_walk_id: null },
+    { capture_id: 'ra-new', frequency: 'once', until: null, last_fired_at: null, fired_count: 0, last_walk_id: null },
+    { capture_id: 'ra-ended', frequency: 'visit', until: now - day, last_fired_at: null, fired_count: 0, last_walk_id: null },
+  ];
+  const req = indexedDB.open('chronicles');
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+    const tx = req.result.transaction(['moment', 'recall'], 'readwrite');
+    for (const r of rows) tx.objectStore('moment').put(r);
+    for (const r of recalls) tx.objectStore('recall').put(r);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  };
+});
+
+const setRecalls = (pg, ids) => pg.evaluate((keep) => new Promise((resolve) => {
+  const req = indexedDB.open('chronicles');
+  req.onsuccess = () => {
+    const tx = req.result.transaction('recall', 'readwrite');
+    const st = tx.objectStore('recall');
+    const all = st.getAll();
+    all.onsuccess = () => { for (const r of all.result) if (!keep.includes(r.capture_id)) st.delete(r.capture_id); };
+    tx.oncomplete = () => resolve(true);
+  };
+}), ids);
+
+const walksIn = (pg) => pg.evaluate(() => new Promise((resolve) => {
+  const req = indexedDB.open('chronicles');
+  req.onsuccess = () => { const g = req.result.transaction('walk', 'readonly').objectStore('walk').count(); g.onsuccess = () => resolve(g.result); };
+  req.onerror = () => resolve(-1);
+}));
+
+async function run(h) {
+  const { url, check, freshPage, shot, start } = h;
+  const { c, pg } = await freshPage('reminders', { permissions: ['geolocation'] });
+  await c.addInitScript(INIT);
+  const there = (sel, timeout = 8000) => pg.waitForSelector(sel, { timeout }).then(() => true, () => false);
+  const entries = '[data-testid=journal-page] [data-testid=moment-card]';
+  const at = [1, 2, 3, 4, 5].map((k) => [start[0] + k * 0.004, start[1] + k * 0.002]);
+  const rowsOf = () => pg.locator('[data-testid=reminders-screen] [data-testid=moment-card]');
+  const rowWords = () => rowsOf().evaluateAll((es) => es.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+  const openList = async () => {
+    await pg.click('[data-testid=memories-menu]');
+    await pg.click('[data-testid=menu-reminders]', { timeout: 4000 });
+    return there('[data-testid=reminders-screen]');
+  };
+  const backToJournal = () => pg.click('[data-testid=reminders-back]').catch(() => {});
+  const visible = (sel) => pg.locator(sel).filter({ visible: true });
+
+  await pg.goto(url);
+  await pg.waitForSelector('[data-testid=tab-chronicle]', { timeout: 30000 });
+  await there('[data-testid=open-line]', 20000);
+  const seeded = await pg.evaluate(SEED, { now: Date.now(), at, day: DAY }).catch((e) => String(e).slice(0, 300));
+  await pg.reload();
+  await there(entries, 20000);
+  await pg.waitForTimeout(1500);
+  check.todo(seeded === true, `RA: the profile is seeded (${seeded})`);
+
+  // RA1: the contents row sits between Reactions and Hidden, and carries only its word and its hint.
+  const reads0 = await pg.evaluate(() => window.__geo.reads);
+  await pg.click('[data-testid=memories-menu]');
+  await there('[data-testid=memories-menu-sheet]');
+  const order = await pg.locator('[data-testid=memories-menu-sheet] [data-testid^=menu-]').evaluateAll((es) => es.map((e) => e.getAttribute('data-testid')));
+  const row = (await pg.locator('[data-testid=menu-reminders]').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  await shot(pg, 'reminders-00-contents');
+  check.todo(order.indexOf('menu-reminders') === order.indexOf('menu-reactions') + 1 && order.indexOf('menu-hidden') === order.indexOf('menu-reminders') + 1 && row === 'Reminders Moments you asked to be reminded of',
+    `RA1: the contents has Reminders between Reactions and Hidden, with its hint and nothing else (${JSON.stringify({ order, row })})`);
+  await pg.click('[data-testid=menu-reminders]', { timeout: 4000 }).catch(() => {});
+
+  // RA2, RA3, RA4, RA9: one list, titled, with Back; the three live reminders, oldest first; the ended one and the plain one absent.
+  const open2 = await there('[data-testid=reminders-screen]');
+  await pg.waitForTimeout(1500);
+  await shot(pg, 'reminders-01-list');
+  const title = (await pg.locator('[data-testid=reminders-title]').innerText().catch(() => '')).trim();
+  const canvas = await pg.locator('[data-testid=reminders-screen] canvas').count();
+  const headings = await pg.locator('[data-testid=reminders-screen] [data-testid=day-edge]').count();
+  const words = await rowWords();
+  const wantOrder = ['river path', 'market', 'bench by the fountain'];
+  check.todo(open2 && title === 'Reminders' && canvas === 0 && headings === 0, `RA2: one titled list, with no map and no headings (${JSON.stringify({ open2, title, canvas, headings })})`);
+  check.todo(words.length === 3 && wantOrder.every((w, i) => words[i]?.includes(w)) && !words.some((w) => /bakery|no reminder/.test(w)),
+    `RA3, RA4, RA9: the live reminders, oldest first, and no ended or plain moment (${JSON.stringify(words)})`);
+  const placeClaims = words.filter((w) => /\bnear\b|\bin [A-Z]/.test(w)).length;
+  check.todo(words.length === 3 && placeClaims === 0, `RA5, RA14: each row is a moment's card, and an unread place makes no claim (${placeClaims})`);
+
+  // RA6, RA7, RA21, RA23: the screen's own words hold no digit, count, history, remainder or to-do word.
+  const own = await pg.evaluate(() => {
+    const root = document.querySelector('[data-testid=reminders-screen]');
+    if (!root) return null;
+    const clone = root.cloneNode(true);
+    clone.querySelectorAll('[data-testid=moment-card]').forEach((n) => n.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  });
+  check.todo(own != null && !/\d/.test(own) && !/\b(overdue|due|fired|waiting|left|remain|still|yet|next|first|pending|outstanding|unread|all|several)\b/i.test(own),
+    `RA6, RA7, RA21, RA23: the screen's own words say nothing of history, count or remainder ("${own}")`);
+
+  // RA20, RA18: no list role, no label with an item count, 44 px targets at 390 and 320, and no triage control.
+  const a11y = await pg.evaluate(() => {
+    const root = document.querySelector('[data-testid=reminders-screen]');
+    if (!root) return null;
+    const labels = [root, ...root.querySelectorAll('*')].map((e) => e.getAttribute('aria-label') || '').filter(Boolean);
+    const small = [...root.querySelectorAll('[data-testid=reminders-back], [data-testid=moment-open], [data-testid=moment-more]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map((e) => e.getAttribute('data-testid'));
+    const buttons = [...root.querySelectorAll('[role=button]')].map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim());
+    return { lists: root.querySelectorAll('[role=list], [role=listitem], ul, ol').length, itemsWord: labels.some((l) => /\bitems?\b|\bof \d+\b/i.test(l)), small, triage: buttons.some((b) => /\b(done|snooze|clear|filter|sort|mark)\b/i.test(b)) };
+  });
+  check.todo(!!a11y && a11y.lists === 0 && !a11y.itemsWord && a11y.small.length === 0 && !a11y.triage, `RA18, RA20: no list role, no count in a label, 44 px targets, no triage control (${JSON.stringify(a11y)})`);
+  const vp = pg.viewportSize();
+  await pg.setViewportSize({ width: 320, height: vp.height });
+  await pg.waitForTimeout(500);
+  const narrow = await pg.evaluate(() => {
+    const root = document.querySelector('[data-testid=reminders-screen]');
+    if (!root) return null;
+    const bad = [...root.querySelectorAll('[data-testid=reminders-back], [data-testid=moment-open], [data-testid=moment-more]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44 || r.right > window.innerWidth + 1; }).length;
+    return { bad, over: root.scrollWidth > window.innerWidth + 1 };
+  });
+  await shot(pg, 'reminders-02-list-320');
+  await pg.setViewportSize(vp);
+  await pg.waitForTimeout(300);
+  check.todo(!!narrow && narrow.bad === 0 && !narrow.over, `RA20: at 320 px nothing is cut and every target is 44 px (${JSON.stringify(narrow)})`);
+
+  // RA11, RA24, RA13: a row opens in the viewer; the reminder is set on every piece of a stack; opening reads no location.
+  await rowsOf().nth(1).locator('[data-testid=moment-open]').click().catch(() => {});
+  const viewer = await there('[data-testid=viewer-more]');
+  await pg.waitForTimeout(600);
+  const setOnFirst = await visible('text=Reminder set').count();
+  await pg.keyboard.press('ArrowRight');
+  await pg.waitForTimeout(400);
+  const setOnSecond = await visible('text=Reminder set').count();
+  await shot(pg, 'reminders-03-viewer-stack');
+  check.todo(viewer && setOnFirst > 0 && setOnSecond > 0, `RA24: a stack's reminder reads as set on both its pieces (${JSON.stringify({ viewer, setOnFirst, setOnSecond })})`);
+  await visible('[data-testid=viewer-more]').first().click().catch(() => {});
+  const menuRemind = (await visible('[data-testid=viewer-remind]').first().innerText().catch(() => '')).trim();
+  const menuGo = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  const reads1 = await pg.evaluate(() => window.__geo.reads);
+  check.todo(/Reminder set: change or stop/.test(menuRemind), `RA24: the menu says the reminder is set ("${menuRemind}")`);
+  check.todo(reads1 === reads0, `RA13: opening the list and a moment reads no location (${reads0} -> ${reads1})`);
+  check.todo(menuGo === 'When I get there', `RA12, RA25: with no destination saved the menu says When I get there ("${menuGo}")`);
+  await shot(pg, 'reminders-04-viewer-menu');
+  await pg.keyboard.press('Escape');
+  await pg.waitForTimeout(300);
+
+  // RA11, RA22: stop the reminder of the first moment in the viewer; nothing changes under it; Back reads again, the
+  // row is gone, the walker is on its neighbour and nothing is said.
+  await pg.locator('[data-testid=viewer-close]').filter({ visible: true }).first().click().catch(() => {});
+  await there('[data-testid=reminders-screen]');
+  await rowsOf().nth(0).locator('[data-testid=moment-open]').click().catch(() => {});
+  await there('[data-testid=viewer-more]');
+  await visible('[data-testid=viewer-more]').first().click().catch(() => {});
+  await visible('[data-testid=viewer-remind]').first().click().catch(() => {});
+  await there('[data-testid=remind-editor]');
+  await pg.click('[data-testid=remind-stop]').catch(() => {});
+  await pg.waitForTimeout(600);
+  const stillThere = await visible('[data-testid=viewer-more]').count();
+  await pg.locator('[data-testid=viewer-close]').filter({ visible: true }).first().click().catch(() => {});
+  await pg.waitForTimeout(1200);
+  const after = await rowWords();
+  const toast = await pg.locator('[data-testid=memories-toast]').count();
+  const landed = await rowsOf().first().evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }).catch(() => false);
+  await shot(pg, 'reminders-05-after-stop');
+  check.todo(stillThere > 0, 'RA11: stopping inside the viewer leaves the viewer as it was');
+  check.todo(after.length === 2 && after[0].includes('market') && after[1].includes('bench') && toast === 0 && landed,
+    `RA11, RA22: after Back the stopped moment is gone, with nothing said, and its neighbour is in view (${JSON.stringify({ after, toast, landed })})`);
+
+  // RA22: a reminder changed while the list is up changes nothing until the list is shown again.
+  await setRecalls(pg, ['ra-stack']);
+  await pg.waitForTimeout(1500);
+  const live = await rowWords();
+  check.todo(live.length === 2, `RA22: the list does not change under the walker (${live.length})`);
+  await backToJournal();
+  await openList();
+  await pg.waitForTimeout(1200);
+  const reshown = await rowWords();
+  check.todo(reshown.length === 1 && reshown[0].includes('market'), `RA22: it is read again when it is shown (${JSON.stringify(reshown)})`);
+
+  // RA12, RA13, RA25: When I get there keeps the place as Navigate's destination, starts no walk, and replaces a saved one, said in words.
+  const walks0 = await walksIn(pg);
+  await rowsOf().nth(0).locator('[data-testid=moment-open]').click().catch(() => {});
+  await there('[data-testid=viewer-more]');
+  await visible('[data-testid=viewer-more]').first().click().catch(() => {});
+  await visible('[data-testid=viewer-go]').first().click().catch(() => {});
+  const dest = await there('[data-testid=ready-dest]', 15000);
+  const destText = (await pg.locator('[data-testid=ready-dest]').innerText().catch(() => '')).trim();
+  const walks1 = await walksIn(pg);
+  await shot(pg, 'reminders-06-navigate');
+  check.todo(dest && /^To /.test(destText) && walks1 === walks0, `RA12, RA13: When I get there opens Navigate with the place and starts no walk (${JSON.stringify({ dest, destText, walks0, walks1 })})`);
+  await pg.goto(url);
+  await there('[data-testid=open-line]', 20000);
+  await openList();
+  await rowsOf().nth(0).locator('[data-testid=moment-open]').click().catch(() => {});
+  await there('[data-testid=viewer-more]');
+  await visible('[data-testid=viewer-more]').first().click().catch(() => {});
+  const goSaved = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  check.todo(goSaved === 'When I get there: replaces the place you saved', `RA25: with a destination saved the menu says it is replaced ("${goSaved}")`);
+  await pg.keyboard.press('Escape');
+  await pg.locator('[data-testid=viewer-close]').filter({ visible: true }).first().click().catch(() => {});
+
+  // RA27: a row's More offers Show on the map: one moment, framed on Chronicle's Map.
+  await there('[data-testid=reminders-screen]');
+  await rowsOf().nth(0).locator('[data-testid=moment-more]').click().catch(() => {});
+  const mapItem = await there('[data-testid=menu-map]', 4000);
+  await pg.click('[data-testid=menu-map]').catch(() => {});
+  const onMap = await there('[data-testid=section-map][aria-selected=true]', 6000);
+  check.todo(mapItem && onMap, `RA27: a row's More shows its one moment on Chronicle's Map (${JSON.stringify({ mapItem, onMap })})`);
+
+  // RA26: the list opens at its top every time.
+  await pg.click('[data-testid=section-memories]').catch(() => {});
+  await there('[data-testid=memories]');
+  await openList();
+  const top = await rowsOf().first().evaluate((e) => e.getBoundingClientRect().top).catch(() => -1);
+  check.todo(top >= 0 && top < 400, `RA26: the list opens at its top (${Math.round(top)})`);
+  await backToJournal();
+
+  // RA10: a read that fails says so, shows no list and no empty line, and Try again reads it.
+  await pg.evaluate(() => { window.__breakRecalls = true; });
+  await openList();
+  await pg.waitForTimeout(800);
+  const failedText = (await pg.locator('[data-testid=reminders-failed]').innerText().catch(() => '')).trim();
+  const failedRows = await rowsOf().count();
+  const failedEmpty = await pg.locator('[data-testid=reminders-empty]').count();
+  await shot(pg, 'reminders-07-failed');
+  check.todo(failedText === 'Couldn’t read your reminders.' && failedRows === 0 && failedEmpty === 0, `RA10: a failed read says so and shows neither rows nor the empty line (${JSON.stringify({ failedText, failedRows, failedEmpty })})`);
+  await pg.evaluate(() => { window.__breakRecalls = false; });
+  await pg.click('[data-testid=reminders-retry]').catch(() => {});
+  await pg.waitForTimeout(1000);
+  check.todo((await rowsOf().count()) === 1, 'RA10: Try again reads again and the list comes back');
+  await backToJournal();
+
+  // RA8: with no reminder the list says so in a statement, and the contents row is still there.
+  await setRecalls(pg, []);
+  await openList();
+  await pg.waitForTimeout(800);
+  const empty = (await pg.locator('[data-testid=reminders-empty]').innerText().catch(() => '')).trim();
+  await shot(pg, 'reminders-08-empty');
+  await backToJournal();
+  await pg.click('[data-testid=memories-menu]');
+  const rowStays = await pg.locator('[data-testid=menu-reminders]').count();
+  check.todo(empty === 'No moment has a reminder.' && (await pg.locator('[data-testid=reminders-failed]').count()) === 0 && rowStays === 1, `RA8: an empty list is one statement and the contents row stays (${JSON.stringify({ empty, rowStays })})`);
+
+  await c.close();
+}
+
+module.exports = {
+  name: 'reminders',
+  covers: [
+    'src/lib/reminders/**',
+    'src/components/reminders/**',
+    'src/components/chronicle/MemoriesMenu.tsx',
+    'src/components/chronicle/MemoriesScreen.tsx',
+  ],
+  run,
+};
