@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Reminders from anywhere"
+      ],
+      "body": "| Reminders from anywhere (a list in Memories' contents of the moments flagged \"Remind me here\", read when the owner puts it in front of them with no location read and nothing pushed, each moment in its context, oldest first, reached through Navigate's \"When I get there\"; RA1-RA26, vision gate aligned if reshaped, spec at `specs/reminders-anywhere/spec.md`) | `worktree-agent-a1d13ba200bd2002c` | specced and planned 2026-11-28, the steward's findings S1-S8 triaged into the spec and plan (no breach; four drifts and four silent areas, all accepted in whole or part); waiting on the owner's go-ahead for the plan (placement, order, replace-or-refuse a saved destination, the row's name); no test or code yet; the mock-up is `Not needed` as a builder's call |\n",
+      "target": "sha256:c1e6cbd0ca30a8d2ac35627e40388c6bd174b7ee680298ded5cad35ff9ef2a0e"
+    }
+  ]
+}
