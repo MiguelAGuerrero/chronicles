@@ -1,8 +1,10 @@
 // @layer core
 import { distanceM } from '../geo';
 import type { LngLat } from '../types';
-import { areaKey, type AlongTown, type TownRow } from './areas';
+import { areaKey, type AlongTown, type Area, type TownRow } from './areas';
 import { matches, type Candidate, type Want } from './candidates';
+import { planJourneys, type AreaData, type Journey } from './journeys';
+import type { OutingReason } from './plan';
 
 /*
  * Pick your own journey, the decisions (specs/journey-pick): the rows of the list of towns on the way, what a town holds, the picks and
@@ -74,4 +76,58 @@ export type ReadState = 'none' | 'reading' | 'done' | 'failed';
  */
 export function noStopHere(o: { read: ReadState; chipsOn: number; matched: number }): boolean {
   return o.read === 'done' && o.chipsOn > 0 && o.matched === 0;
+}
+
+/**
+ * JP15, JP23: the areas a person took, and the destination's, in the order of `rows` (the line's): the order they were taken in changes
+ * nothing. With none taken, none: the destination alone is not a journey of one's own.
+ */
+export function takenAreas(rows: readonly Area[], taken: ReadonlySet<string>, destKey: string | null): Area[] {
+  if (!rows.some((a) => taken.has(areaKey(a)))) return [];
+  return rows.filter((a) => taken.has(areaKey(a)) || areaKey(a) === destKey);
+}
+
+/** JP23: the points a road is asked for: where you stand, then every town of the areas given in their order, chapter or not. */
+export function wayPoints(origin: LngLat, areas: readonly Area[]): LngLat[] {
+  return [origin, ...areas.filter((a) => a.name).map((a) => a.at)];
+}
+
+/** The id of Your way, the one leaning that holds every chip that is on. It is not a proposal and is never offered among them. */
+export const YOURS = 'yours';
+
+/** JP13: the one leaning of Your way: every chip that is on, under the name handed in (the words are the screen's). */
+export function yoursLeaning(picked: readonly Want[], name: string): { id: string; name: string; chips: readonly string[] } {
+  return { id: YOURS, name, chips: picked.map((w) => w.id) };
+}
+
+export interface YoursInput {
+  /** Every area of the line with its read, in the line's order, the destination's last. */
+  areas: readonly AreaData[];
+  taken: ReadonlySet<string>;
+  destKey: string | null;
+  origin: LngLat | null;
+  picked: readonly Want[];
+  ceilingM: number;
+  name: string;
+}
+
+/**
+ * JP13, JP14: Your way, by the same `planJourneys` the proposals come from, over the taken towns and the destination's in the line's
+ * order. A taken town that holds nothing of the chips is `through`, never a chapter (OJ44). With none taken there is none; with towns
+ * taken and no stop anywhere, none and the reason of OJ22.
+ */
+export function planYours(i: YoursInput): { journey: Journey | null; reasons: OutingReason[] } {
+  if (!i.areas.some((a) => i.taken.has(areaKey(a.area)))) return { journey: null, reasons: [] };
+  const mine = i.areas.filter((a) => i.taken.has(areaKey(a.area)) || areaKey(a.area) === i.destKey);
+  const r = planJourneys({
+    areas: mine,
+    origin: i.origin,
+    picked: i.picked,
+    leanings: [yoursLeaning(i.picked, i.name)],
+    mixed: { id: `${YOURS}-mixed`, name: '' },
+    ceilingM: i.ceilingM,
+    toward: true,
+    keep: i.taken,
+  });
+  return { journey: r.journeys[0] ?? null, reasons: r.reasons };
 }
