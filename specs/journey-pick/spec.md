@@ -100,37 +100,37 @@ The owner's calls already made (they are the starting point; nothing below overr
 The owner's rulings of Nov 28 (this session): **decision 0230 does not govern the outing page** (D10), and **the recommended defaults stand
 for every other open decision** below, D1-D9 and D11-D13. They were recommendations; they are now the working calls, the owner's to overrule:
 
-- **D1. Reopening 0210, and where Your way lives.** With picks the person chooses the towns; the proposals still choose by variety.
+- **Call D1: Reopening 0210, and where Your way lives.** With picks the person chooses the towns; the proposals still choose by variety.
   *Recommended:* both, and Your way is the Towns view's own journey, reached and started there; it is not a card in the proposals' row
   (S6: a first position reads as a rank, which OJ18 forbids, and OJ17's dedupe would have to choose a name). The alternative, a card among
   the proposals, reopens OJ17 and OJ18 and is the owner's to rule.
-- **D2. Which towns are "on the way".** *Recommended:* the gazetteer's towns whose point lies in the band, as the machine already does
+- **Call D2: Which towns are "on the way".** *Recommended:* the gazetteer's towns whose point lies in the band, as the machine already does
   (`areasToward`); not town borders (outlines would add a tile read along the whole line). Two towns within 2 km are one row (JP34).
-- **D3. The band's width.** *Recommended:* three steps, the first today's rule (a fifth of the way, between 3 and 10 km), then 15 km
+- **Call D3: The band's width.** *Recommended:* three steps, the first today's rule (a fifth of the way, between 3 and 10 km), then 15 km
   (10 mi) and 40 km (25 mi); the page's memory like the reach, not remembered (OJ41).
-- **D4. When a town's offers are read.** *Recommended:* when its row is opened, when it is taken, and for the towns the proposals read
+- **Call D4: When a town's offers are read.** *Recommended:* when its row is opened, when it is taken, and for the towns the proposals read
   (as now); never every row at once. The alternative, reading every town in the band as the list opens, is a tile read per town for a
   long way and changes OJ37's bound.
-- **D5. The order.** *Recommended:* the line's, with no way to reorder (0213: "The order is the lie of the land").
-- **D6. A taken town that holds nothing of the chips.** *Recommended (revised, S4, S5):* it is not a chapter (OJ44 holds): it is not in
+- **Call D5: The order.** *Recommended:* the line's, with no way to reorder (0213: "The order is the lie of the land").
+- **Call D6: A taken town that holds nothing of the chips.** *Recommended (revised, S4, S5):* it is not a chapter (OJ44 holds): it is not in
   the session's plan, the bar skips it, and its row says in words that Your way goes through it; the line and the road pass through it.
   The other shape, a chapter of one point that the bar leads to ("Toward <town>", "<town> is here.", "Show the way"), makes a town a
   waypoint with nothing in it and reopens decision 0121's "No waypoints"; the owner rules that only if they want it (D11).
-- **D7. "Start from this"** on a proposal. *Recommended (revised, S6):* withdrawn from this slice (JP16). It would seed Your way with a
+- **Call D7: "Start from this"** on a proposal. *Recommended (revised, S6):* withdrawn from this slice (JP16). It would seed Your way with a
   machine's towns and call them the person's own. A person tweaks a proposal with "Leave this town out" and "Swap" as today. If the
   owner wants it, it must show the seeded towns as taken, in words, and the owner rules whether that still reads as their own choice.
-- **D8. The map.** *Recommended:* one plain dot per town in the Towns view only, the band as a faint strip, the faint line through the
+- **Call D8: The map.** *Recommended:* one plain dot per town in the Towns view only, the band as a faint strip, the faint line through the
   taken towns; a mark per kind and town outlines on the page's map stay owed (decision 0211 listed them), as a slice of their own.
-- **D9. The way in.** *Recommended:* a two-way switch under the chips, "Journeys | Towns", shown with a destination only when at least one
+- **Call D9: The way in.** *Recommended:* a two-way switch under the chips, "Journeys | Towns", shown with a destination only when at least one
   town besides the destination's lies in the band (S12a). The mock-up decides the look; this is the flow it should draw.
-- **D10. Does decision 0230 govern the outing?** (S1) **Ruled by the owner, Nov 28: no.** The outing may name the kinds a town's map read
+- **Call D10: Does decision 0230 govern the outing?** (S1) **Ruled by the owner, Nov 28: no.** The outing may name the kinds a town's map read
   shows, found or not, in OJ23's words: no place names, no counts, no quantity words. The steward's gate on Explore's Places layer
   (the old JP8b) is dropped; a row says what a chapter line says.
-- **D11. Waypoints and dots.** (S3, S4) The recommended shape stands: no plan chapter of one point, one plain dot per town and only while
+- **Call D11: Waypoints and dots.** (S3, S4) The recommended shape stands: no plan chapter of one point, one plain dot per town and only while
   the Towns view is on, no per-dot state. This slice relies on no amendment of decision 0121 (the pins slice's draft is not approved).
-- **D12. With Explore's Places layer off.** **Decided with D10:** the Towns view does not read the layer at all: rows, dots, band and an
+- **Call D12: With Explore's Places layer off.** **Decided with D10:** the Towns view does not read the layer at all: rows, dots, band and an
   opened row's kinds are the same with it on or off (JP33).
-- **D13. Are the existing leaning names a theme in code?** (S14) "Among the shops", "Past old places" and "Through green and views" live in
+- **Call D13: Are the existing leaning names a theme in code?** (S14) "Among the shops", "Past old places" and "Through green and views" live in
   `leanings.ts`, a data table the planner is handed. *Recommended:* no, as `wants.ts` and `chips.ts` are data; JP25 does not reach them.
 
 ## Mock-up
@@ -305,4 +305,12 @@ destination; towns by their borders (D2); a taken town as a plan stop of one poi
 ## Record
 
 Specced 2026-11-28 in a worktree, against `origin/main` at `6debdf88`; revised the same day after the steward's read (the triage is in
-`plan.md`). Not built: no tests, no code.
+`plan.md`) and the owner's rulings.
+
+**The pure core built 2026-11-28** (branch `worktree-agent-a9353ee2f06b7fda6`, tests first at `793562be`, then the code in three commits):
+`areas.ts` (`townsAlong`, `bandWidthM`, `bandSteps`, `areasToward` spread from the list), `journeys.ts` (`keep`, `Journey.through`),
+`journeyPick.ts` (rows, `offersOf`, the picks, `planYours`, `takenAreas`, `wayPoints`, `noStopHere`) and `readQueue.ts`. Tested by their
+ids: JP1-JP5, JP7 (the list's maths), JP8-JP15, JP18, JP22-JP25, JP29, JP30, JP34, JP35, JP38-JP40 (each in `along`, `journeyPick`,
+`readQueue` and `pickTheme` under `src/lib/__tests__/outing/`). Of these, JP4, JP5, JP7, JP9, JP12, JP13, JP18, JP23, JP24, JP29, JP30,
+JP35, JP39 and JP40 are tested in their pure half only; their screen or hook half is a todo in `pickScreen.test.ts`. Not built, because
+no drawing exists (0259): JP6, JP17, JP19-JP21, JP26-JP28, JP31-JP33, JP36, JP37 and JP41, and the screen halves above. JP16 is retired.
