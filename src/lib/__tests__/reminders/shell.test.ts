@@ -4,13 +4,13 @@ import { fakePorts } from '../fakes';
 import { navValue } from '../../startPlan';
 import type { Recall } from '../../discovery/types';
 
-// The reminders shell (specs/reminders-anywhere, RA10, RA13, RA15, RA25): it reads, and writes nothing. Test first.
+// The reminders shell (specs/reminders-anywhere, RA10, RA13, RA15, RA25): it reads, and writes nothing.
 const shell = () => import('../../reminders/shell' as string) as Promise<Record<string, any>>;
 const recall = (id: string): Recall => ({ capture_id: id, frequency: 'visit', until: null, last_fired_at: null, fired_count: 0, last_walk_id: null });
 type Db = { setRecall: (r: Recall) => Promise<void>; failNext: (m: string) => void; setMeta: (k: string, v: string) => Promise<void> };
 const dest = { at: [-71.4, 41.812] as [number, number], label: 'Fox Point', kind: 'point' as const };
 
-test('RA10: a read that fails rejects, never answers with an empty list, and Retry reads again', { todo: 'test first' }, async () => {
+test('RA10: a read that fails rejects, never answers with an empty list, and Retry reads again', async () => {
   const { createReminders } = await shell();
   const p = fakePorts();
   const r = createReminders(p);
@@ -21,7 +21,7 @@ test('RA10: a read that fails rejects, never answers with an empty list, and Ret
   assert.deepEqual(again.map((x: Recall) => x.capture_id), ['a']);
 });
 
-test('RA10: the newest read wins; one a newer read overtook answers nothing', { todo: 'test first' }, async () => {
+test('RA10: the newest read wins; one a newer read overtook answers nothing', async () => {
   const { createReminders } = await shell();
   const p = fakePorts();
   const r = createReminders(p);
@@ -32,7 +32,7 @@ test('RA10: the newest read wins; one a newer read overtook answers nothing', { 
   assert.deepEqual((await second).map((x: Recall) => x.capture_id), ['a']);
 });
 
-test('RA13, RA15: reading reminders and the saved destination writes nothing and touches neither the recorder nor the notifier', { todo: 'test first' }, async () => {
+test('RA13, RA15: reading reminders and the saved destination writes nothing and touches neither the recorder nor the notifier', async () => {
   const { createReminders } = await shell();
   const p = fakePorts();
   const r = createReminders(p);
@@ -46,7 +46,7 @@ test('RA13, RA15: reading reminders and the saved destination writes nothing and
   assert.ok(!p.log.calls('db.').some((c) => /^db\.(setMeta|setRecall|clearRecall)$/.test(c)));
 });
 
-test('RA25: a saved destination is known only when the drawer holds one, not when a walk does', { todo: 'test first' }, async () => {
+test('RA25: a saved destination is known only when the drawer holds one, not when a walk does', async () => {
   const { createReminders } = await shell();
   const p = fakePorts();
   const r = createReminders(p);

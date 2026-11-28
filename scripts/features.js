@@ -416,8 +416,7 @@ const FEATURES = [
     verbs: ['Return'],
     about: 'the reminders list in Memories\' contents: the moments flagged Remind me here, read when shown, reached through When I get there (decision 0032 pulled)',
     rule: 'reminders',
-    // Until the code lands (tests first): the bell's reader of reminders, so the row matches a source file.
-    source: ['src/lib/useReminded.ts'],
+    source: ['src/lib/reminders/**'],
     journeys: ['reminders'],
     specs: ['reminders-anywhere'],
   },

@@ -1,5 +1,6 @@
 ---
 paths:
+  - "src/lib/reminders/**"
   - "src/lib/__tests__/reminders/**"
 ---
 # Reminders from anywhere
