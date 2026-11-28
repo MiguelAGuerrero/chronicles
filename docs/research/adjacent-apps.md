@@ -611,6 +611,11 @@ way to turn it on. None needs tracking between uses to do this.
 - **Organic Maps** (iOS, Android; no account): a long tap on an empty part of the map creates a bookmark there;
   bookmarks sit in lists; a setting can show their names on the map. Source: organicmaps.app's FAQ and release notes,
   from a search summary; the pages were not opened (Nov 28). **Unverified**.
+- **Roadtrippers** (web, iOS, Android): "unrouted waypoints" keep a potential stop on the itinerary without locking it
+  into the route, and a stop can be added from saved favorites. Source: a search summary of its help center
+  (support.roadtrippers.com), Nov 28; the page was not opened. **Unverified**. The nearest to a pin that is a place to go
+  beside a plan without changing it.
 
 What they share: a long press is how a point is kept, and the point goes into a list. None of them keeps a pin without
-a list; the list is what Chronicles' shape declines (a pin is a point, a layer, and no list or count).
+a list; the list is what Chronicles' shape declines (a pin is a point, drawn where the where-to-go is chosen, with no list
+or count).

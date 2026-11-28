@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pins ("
+      ],
+      "body": "| Pins (reshaped to serve a verb: a place the walker means to go, part of the outing's where-to-go: a point pressed on Explore's or the walk's long press card and kept, local, not a moment, not a layer, drawn like a moment's pin on four maps including the outing page's, read-only, gone to by the long press's own ways, rename and remove with Undo, no list, count or watching, never on a \"?\"; PN1-PN26, vision gate re-run: reshape (A) earns Earn through Navigate, thinly, aligned if reshaped; (B) a different feature and (C) serves none, neither taken; amends 0121's \"no waypoints, pins or lists\" and 0274's citation of it, spec at `specs/pins/spec.md`) | `worktree-agent-a431755acfff8298c` | specced and planned 2026-11-28, the steward's pass triaged (S1-S11), re-gated after the owner declined a no-verb exception, waiting on the owner's go-ahead for the plan and the sixteen open calls (the reshape and the verb's reading first); no test or code yet; the mock-up is `Not needed` as a builder's call |\n",
+      "target": "sha256:9d5198b8a6c790ede97f96565b93341d3dc16f850ad2510f2896aa01ac10dc42"
+    }
+  ]
+}
