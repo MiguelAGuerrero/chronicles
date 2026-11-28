@@ -13,12 +13,12 @@ const TOWNS = [
   town('Behind', -8000, 0),
   town('Beyond', 150000, 0),
   town('Off', 60000, 30000),
-  town('Twin00', 4500 + 900, 100),
+  town('Twin00', 4500 + 900, -3000 + 100),
 ];
 const END = town('End', 125000, 0);
 const WALKED = [TOWNS[3], TOWNS[10], TOWNS[11], TOWNS[20]];
 
-test('JP1: every town in the band, none behind or beyond, the destination last, no cap', { todo: 'test first' }, async () => {
+test('JP1: every town in the band, none behind or beyond, the destination last, no cap', async () => {
   const { townsAlong } = await import('../../outing/areas');
   const { townRows } = await import('../../outing/journeyPick');
   const along = townsAlong(TOWNS, HERE, END, WALKED);
@@ -37,18 +37,18 @@ test('JP1: every town in the band, none behind or beyond, the destination last, 
   assert.equal(rows.length, 27);
 });
 
-test('JP34: two towns within 2 km are one row, the nearer along the line, whatever either holds', { todo: 'test first' }, async () => {
+test('JP34: two towns within 2 km are one row, the nearer along the line, whatever either holds', async () => {
   const { townsAlong } = await import('../../outing/areas');
   const near = townsAlong(TOWNS, HERE, END, []).map((t) => t.name);
   assert.ok(near.includes('T00') && !near.includes('Twin00'), 'the nearer along the line is the row');
   // Whether either has been walked, and the order the towns arrive in, change nothing about which one is kept.
-  const walkedTwin = townsAlong(TOWNS, HERE, END, [town('Twin00', 4500 + 900, 100)]).map((t) => t.name);
+  const walkedTwin = townsAlong(TOWNS, HERE, END, [town('Twin00', 4500 + 900, -3000 + 100)]).map((t) => t.name);
   const reversed = townsAlong([...TOWNS].reverse(), HERE, END, WALKED).map((t) => t.name);
   assert.deepEqual(walkedTwin, near);
   assert.deepEqual(reversed, near);
 });
 
-test('JP2: areasToward is the list spread to its bound, unchanged at the default width', { todo: 'test first' }, async () => {
+test('JP2: areasToward is the list spread to its bound, unchanged at the default width', async () => {
   const { areasToward, townsAlong, AREA_RULES } = await import('../../outing/areas');
   // What areasToward answered before the list existed, for these towns (captured from the code as it stood).
   const before = areasToward(TOWNS, HERE, END, WALKED).map((a) => [a.name, !!a.isNew]);
@@ -65,7 +65,7 @@ test('JP2: areasToward is the list spread to its bound, unchanged at the default
   assert.deepEqual(spread, list.filter((n) => spread.includes(n)));
 });
 
-test('JP3: in the order of the line, never by what a town holds, whether it is new or its name', { todo: 'test first' }, async () => {
+test('JP3: in the order of the line, never by what a town holds, whether it is new or its name', async () => {
   const { townsAlong } = await import('../../outing/areas');
   // Names run against the line (Z first): the order is the line's, not the alphabet's.
   const named = Array.from({ length: 6 }, (_, i) => town(String.fromCharCode(90 - i), 5000 * (i + 1), (i % 2) * 800));
@@ -78,7 +78,7 @@ test('JP3: in the order of the line, never by what a town holds, whether it is n
   assert.deepEqual(townsAlong(named, HERE, dest, []), townsAlong(named, HERE, dest, []), 'the same inputs, the same rows');
 });
 
-test('JP5: the steps in km and miles; the first is today\'s rule; a wider step adds towns, never removes one', { todo: 'test first' }, async () => {
+test('JP5: the steps in km and miles; the first is today\'s rule; a wider step adds towns, never removes one', async () => {
   const { bandWidthM, bandSteps, townsAlong } = await import('../../outing/areas');
   // Today's rule: a fifth of the way, between 3 and 10 km.
   assert.equal(bandWidthM(100000), 10000);
@@ -99,7 +99,7 @@ test('JP5: the steps in km and miles; the first is today\'s rule; a wider step a
   assert.deepEqual(at2, ['A', 'B', 'C', 'Line']);
 });
 
-test('JP7: with no town but the destination\'s in the band, the list is the destination alone', { todo: 'test first' }, async () => {
+test('JP7: with no town but the destination\'s in the band, the list is the destination alone', async () => {
   const { townsAlong } = await import('../../outing/areas');
   const { townRows } = await import('../../outing/journeyPick');
   const dest = town('Dest', 30000, 0);
