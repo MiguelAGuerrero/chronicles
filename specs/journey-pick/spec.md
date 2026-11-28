@@ -1,7 +1,8 @@
 <!-- Pick your own journey (slug journey-pick, prefix JP). Written in the repo first (2026-11-28) from the owner's session of the same day;
-     judged at the vision gate the same day; revised the same day after the steward's read (S1-S14, triaged in plan.md). Not a tab of the
-     concept doc yet; the doc wins once it exists. It builds on specs/outing-journey (OJ), whose journeys it leaves as they are. DRAFT:
-     waits on the owner's answers to D1-D13 and, before any UI code, on an approved mock-up (decision 0259; see "Mock-up"). -->
+     judged at the vision gate the same day; revised the same day after the steward's read (S1-S14, triaged in plan.md) and after the
+     owner's rulings of Nov 28 (0230 does not govern the outing; the recommended defaults for the other open decisions). Not a tab of the
+     concept doc yet; the doc wins once it exists. It builds on specs/outing-journey (OJ), whose journeys it leaves as they are. The pure
+     core is built; the screen waits, before any UI code, on an approved mock-up (decision 0259; see "Mock-up"). -->
 
 # Every town on the way, and the ones you take along: pick your own journey (JP)
 
@@ -40,21 +41,22 @@ Touches:
   - Decisions 0209 and 0211, "the underlying machine to produce any route should be the same": Your way is `planJourneys` over fewer
     areas, never a second planner. OJ44, "A town with nothing of what you asked is not a chapter": held (JP14).
   - OJ17 and OJ18, "at most three journeys ... no two cards are compared": held as written; Your way is not a card among the proposals
-    (S6, JP13b).
+    (S6, JP37).
   - Never, "A card or screen that lists what is left to find" (0237) and decision 0230, which took the card's kinds-only line about waiting
-    places away: a town's offers are said from shops (presence) and, for attractions, only where Explore's Places layer is on (JP8b).
-    Whether 0230 governs the outing at all is the owner's to rule (D10); this slice is built to need no ruling.
+    places away: the owner ruled on Nov 28 that 0230 does not govern the outing page, which may name the kinds a town's map read shows,
+    found or not (D10, decided). Still held: kinds in OJ23's words only, never a place, a count or a quantity word, and the list is of
+    towns, never of places, finds or "?".
   - Never, "Tallies" and Always, "Counts are words": no "n towns", no "2 taken", no ordinal, no "n more".
   - Never, "Ratings, reviews, stars, 'best of', rankings of places" and "Popularity": rows are in the order of the line, never by how
     much a town holds; no row is brighter for holding more; a town that holds nothing of the chips is still a row.
   - Who it is for, "not tourists working through a list", and decision 0213's "checkmarks": a taken town is said in words and by the
-    faint line through it, never by a check, a tick, a filled circle or a coloured row (JP12b).
+    faint line through it, never by a check, a tick, a filled circle or a coloured row (JP36).
   - Decision 0121's "No waypoints, pins or lists" and decision 0274's "Not a mark at each stop (0121: no pins that are not moments)":
     this slice does not rely on any amendment of them. Its shape avoids the question: a town is never a plan chapter of one point
-    (JP14), and the map's dots are one plain mark, shown only while the Towns view is on, carrying no state (JP19b). The owner rules only
+    (JP14), and the map's dots are one plain mark, shown only while the Towns view is on, carrying no state (JP41). The owner rules only
     if they want the other shapes (D11).
   - Specs outing-journey OJ25 and OJ23, and decisions 0102 and 0095: no place not yet found is named, drawn or pinned; what a town lacks
-    is said by saying nothing, except where JP14c says it after a whole read.
+    is said by saying nothing, except where JP40 says it after a whole read.
   - Decision 0115, "kinds filter what you see, never what exists": a row never says a town lacks a kind that was not read.
   - Always, "Guidance is structural: where there is a lot, and what makes a place itself"; "A route is a suggestion".
   - Local only (0005), no read before the page opens and reads bounded and stoppable (OJ35, OJ37).
@@ -64,8 +66,8 @@ Shape:
     "Journeys | Towns". Journeys is the page as it is today.
   - Towns lists every town whose point lies near the straight line from you to the destination, in the order of the line, the
     destination's town last. A closed row is a plain line: the town's name and how far away it is. Nothing else, and no control.
-  - Opening a row reads that town and says what it holds: its shop chips in the chips' words, its attraction kinds only while Explore's
-    Places layer is on, and "New to you." where OJ50 says it. The opened row has the one control: take this town along, or leave it out.
+  - Opening a row reads that town and says what it holds, in the chips' own words, shops and attraction kinds alike, found or not, and
+    "New to you." where OJ50 says it. The opened row has the one control: take this town along, or leave it out.
   - A town that is in is said in words ("Your way goes through here.") and by the faint line through it on the map; there is no tick,
     glyph, fill or colour on the row.
   - Your way is the Towns view's own journey: its summary (OJ21's words) and Start sit in that view's footer once the person has taken
@@ -76,8 +78,9 @@ Shape:
   - The map, while Towns is the view, draws the towns as one plain dot each and the band as a faint strip; the line from you passes
     through the taken ones. A tap on a dot opens its row.
   - What it leans toward is the chips that are on; nothing in the code names a theme. No preset ships in this slice.
-Criteria: JP1-JP15, JP17-JP33 (JP16 withdrawn), with the suffix ids JP1b, JP4b, JP8b, JP12b, JP13b, JP13c, JP14b, JP14c, JP19b.
-Open: D1-D13 below, each with a recommendation.
+Criteria: JP1-JP41 (JP16 withdrawn). The tooling reads an id as a prefix and digits only, so the steward's suffix ids became numbers:
+  its 1b is JP34, 4b JP35, 12b JP36, 13b JP37, 13c JP38, 14b JP39, 14c JP40, 19b JP41; its 8b is dropped by the owner's ruling on 0230.
+Open: the owner's decisions are taken (Nov 28), see "Decisions"; none remains but the mock-up.
 ```
 
 ## Decisions
@@ -94,14 +97,15 @@ The owner's calls already made (they are the starting point; nothing below overr
 - **No cap on towns** (decision 0210, the owner, Nov 17: "Whichever selection of towns produces the greatest variety ... Though that
   could be a setting"): it bounds the proposals' reads (OJ37), never what a journey may hold.
 
-Open for the owner (each is a recommendation, not a call; D1-D9 revised after the steward's read):
+The owner's rulings of Nov 28 (this session): **decision 0230 does not govern the outing page** (D10), and **the recommended defaults stand
+for every other open decision** below, D1-D9 and D11-D13. They were recommendations; they are now the working calls, the owner's to overrule:
 
 - **D1. Reopening 0210, and where Your way lives.** With picks the person chooses the towns; the proposals still choose by variety.
   *Recommended:* both, and Your way is the Towns view's own journey, reached and started there; it is not a card in the proposals' row
   (S6: a first position reads as a rank, which OJ18 forbids, and OJ17's dedupe would have to choose a name). The alternative, a card among
   the proposals, reopens OJ17 and OJ18 and is the owner's to rule.
 - **D2. Which towns are "on the way".** *Recommended:* the gazetteer's towns whose point lies in the band, as the machine already does
-  (`areasToward`); not town borders (outlines would add a tile read along the whole line). Two towns within 2 km are one row (JP1b).
+  (`areasToward`); not town borders (outlines would add a tile read along the whole line). Two towns within 2 km are one row (JP34).
 - **D3. The band's width.** *Recommended:* three steps, the first today's rule (a fifth of the way, between 3 and 10 km), then 15 km
   (10 mi) and 40 km (25 mi); the page's memory like the reach, not remembered (OJ41).
 - **D4. When a town's offers are read.** *Recommended:* when its row is opened, when it is taken, and for the towns the proposals read
@@ -119,17 +123,13 @@ Open for the owner (each is a recommendation, not a call; D1-D9 revised after th
   taken towns; a mark per kind and town outlines on the page's map stay owed (decision 0211 listed them), as a slice of their own.
 - **D9. The way in.** *Recommended:* a two-way switch under the chips, "Journeys | Towns", shown with a destination only when at least one
   town besides the destination's lies in the band (S12a). The mock-up decides the look; this is the flow it should draw.
-- **D10. Does decision 0230 govern the outing?** (S1) The outing's journeys already say, in a town's chapter line (OJ23), the attraction
-  kinds a town holds, from places of the kinds switched on in What I'm into, found or not; 0230 (Nov 19) took the same kind of line off
-  Explore's card. *Recommended, and built that way until the owner rules:* a Towns row says its shops (presence, never found or unfound)
-  and says attraction kinds only while Explore's Places layer is on (JP8b). *The owner may rule:* "0230 does not govern the outing";
-  then JP8b is dropped and a row says what a chapter line says, consistently. That ruling would also settle the proposals' chapter lines.
-- **D11. Waypoints and dots.** (S3, S4) The shape above needs no ruling. The owner rules only if they want: a taken town as a plan
-  chapter of one point (D6's other shape); dots drawn outside the Towns view or distinct when taken (JP19b's other shape). Each reopens
-  decision 0121 / 0274 for this page, whose "no waypoints" line the pins slice is separately re-reading and which this slice does not
-  rely on.
-- **D12. With Explore's Places layer off.** (S12d) *Recommended:* the rows and the dots still show (towns are not places); only the
-  attraction kinds in an opened row follow the layer (JP8b, JP33).
+- **D10. Does decision 0230 govern the outing?** (S1) **Ruled by the owner, Nov 28: no.** The outing may name the kinds a town's map read
+  shows, found or not, in OJ23's words: no place names, no counts, no quantity words. The steward's gate on Explore's Places layer
+  (the old JP8b) is dropped; a row says what a chapter line says.
+- **D11. Waypoints and dots.** (S3, S4) The recommended shape stands: no plan chapter of one point, one plain dot per town and only while
+  the Towns view is on, no per-dot state. This slice relies on no amendment of decision 0121 (the pins slice's draft is not approved).
+- **D12. With Explore's Places layer off.** **Decided with D10:** the Towns view does not read the layer at all: rows, dots, band and an
+  opened row's kinds are the same with it on or off (JP33).
 - **D13. Are the existing leaning names a theme in code?** (S14) "Among the shops", "Past old places" and "Through green and views" live in
   `leanings.ts`, a data table the planner is handed. *Recommended:* no, as `wants.ts` and `chips.ts` are data; JP25 does not reach them.
 
@@ -150,7 +150,7 @@ with Towns off; the sheet folded to "Show the map"; and the recording page, wher
   within the band along the straight line from where you stand to the destination, none behind you or beyond it, the destination's town
   last. There is no cap on how many, and no town is left out for holding nothing of what the chips ask. (Today's `areasToward` keeps
   at most seven spread along the way, OJ37: that bound is on what is read, not on the list.)
-- **JP1b · Close towns are one row.** Two towns within 2 km of each other are one row, as `distinct` makes them today: the one nearer you
+- **JP34 · (the steward's JP1b) Close towns are one row.** Two towns within 2 km of each other are one row, as `distinct` makes them today: the one nearer you
   along the line, by a rule that does not depend on what either holds, whether either is new, or its name. The row carries that one name,
   and the other cannot be taken separately. (S9: JP1's "every town" is read with this.)
 - **JP2 · One band.** The list and the proposals take their towns from one function. `areasToward` is that function's list spread to
@@ -160,7 +160,7 @@ with Towns off; the sheet folded to "Show the map"; and the recording page, wher
 - **JP4 · A closed row is a plain line.** It says the town's name and its straight-line distance "away" (OJ9's words), and nothing else:
   no control, no glyph, no "New to you.", no digit but the distance, no ordinal, no count word (few, many, several, a number), no time
   and no figure for the road.
-- **JP4b · "New to you." is said on an opened row only,** where OJ50 says it and only when there are recorded outings to read it from; a
+- **JP35 · (the steward's JP4b) "New to you." is said on an opened row only,** where OJ50 says it and only when there are recorded outings to read it from; a
   closed row never says it, so the list is never a map of where you have been.
 - **JP5 · How wide to look.** A setting, "How wide to look", chooses the band's width in steps in the units setting (km or miles), the
   first being today's rule. It is in the Towns view; it changes the list and the proposals together, is not remembered, and a change of
@@ -176,12 +176,9 @@ with Towns off; the sheet folded to "Show the map"; and the recording page, wher
 
 ### What a town holds
 
-- **JP8 · An opened row says what the town holds, by shop.** Opening a row reads that town once (the existing read) and says which of
-  the shop chips the town holds, in the chips' own words as OJ23's town line says them ("Books and second-hand here."). It says nothing
-  of how many, how good or how close; a town that holds none says nothing of shops.
-- **JP8b · Attraction kinds only where Places is on.** A row's line uses no word that an unfound attraction alone would supply while
-  Explore's Places layer is off: with it off, the row says nothing of attractions; with it on, it says the kinds in the chips' words, never
-  a place, a count or a "?" (decision 0230, 0237; D10).
+- **JP8 · An opened row says what the town holds, by kind.** Opening a row reads that town once (the existing read) and says which of the
+  chips the town holds, shop chips and attraction chips alike, found or not, in the chips' own words as OJ23's town line says them
+  ("Books and second-hand here."). It says nothing of how many, how good or how close; a town that holds none says nothing (D10).
 - **JP9 · Read when asked, and stoppable.** A town's map is read when its row is opened, when it is taken, and for the towns the
   proposals read; never all rows at once. Reads are one after another and are stopped when the destination, the band's width or the page
   changes (OJ37). While a read runs the row says "Looking." (so an opened row of a town with nothing is never mistaken for one not yet
@@ -189,15 +186,15 @@ with Towns off; the sheet folded to "Show the map"; and the recording page, wher
 - **JP10 · Kinds, never places.** A row names no place. An attraction not found yet is not named, drawn or hinted (OJ25, 0102); a
   shop is named only on a tap in a journey's own stop, never on a town's row. A row's line has no word the planner's banned words list
   holds (QC25, OJ13).
-- **JP11 · Not a list of what is left to find.** The page lists towns and never the places, finds or "?" still to find (decision
-  0237). A row says kinds only as JP8 and JP8b allow. Nothing marks a town as seen, visited, passed, done or remaining; "New to you."
-  on an opened row is the only thing said of a town's history (OJ50).
+- **JP11 · The list is of towns, never of places.** The page lists towns and never the places, finds or "?" still to find. A row says
+  kinds only as JP8 allows. Nothing marks a town as seen, visited, passed, done or remaining; "New to you." on an opened row is the
+  only thing said of a town's history (OJ50).
 
 ### Taking towns along
 
 - **JP12 · Take a town along, leave it out.** Only an opened row has a control, one, that takes the town along or leaves it out, at
   once. The destination's town is always in and its row has no control. There is no Undo: leaving it out is taking it back (S10).
-- **JP12b · Words, not ticks.** No closed row carries a control. No glyph in the Towns view is a check, a tick or a filled circle, and no
+- **JP36 · (the steward's JP12b) Words, not ticks.** No closed row carries a control. No glyph in the Towns view is a check, a tick or a filled circle, and no
   row is filled or coloured for being in. A town that is in differs from one that is not by words on its opened row ("Your way goes
   through here.") and by the faint line through it on the map. The control's visible label is its spoken name and carries the town's name
   (WCAG 2.5.3), flips with the action, and announces no second pressed or selected state.
@@ -207,16 +204,16 @@ with Towns off; the sheet folded to "Show the map"; and the recording page, wher
   every chip that is on, over the taken towns and the destination's, in the line's order). It is not named better, ranked or compared.
   With none taken the footer says in one line how to take a town and offers no Start. With towns taken and no stop to plan in any (OJ22),
   it says why in one line and offers no Start.
-- **JP13b · Never among the proposals.** Your way is never a card in the Journeys view's swipe row, and the row is the same whether or
+- **JP37 · (the steward's JP13b) Never among the proposals.** Your way is never a card in the Journeys view's swipe row, and the row is the same whether or
   not Your way would equal one of its journeys; no proposal is dropped or renamed because of Your way.
-- **JP13c · The outing spec's rules hold as written.** OJ17 ("at most three journeys are offered") and OJ18 ("named for its leaning")
+- **JP38 · (the steward's JP13c) The outing spec's rules hold as written.** OJ17 ("at most three journeys are offered") and OJ18 ("named for its leaning")
   stand unamended, because Your way is not a proposal; OJ44 stands. No edit of the owner's doc is needed for them.
 - **JP14 · A taken town with nothing is not a stop.** A taken town that holds none of the chips that are on is not a chapter of Your way
   (OJ44), so it is not in the plan the session carries and the bar skips it. It stays in Your way as a place the line and the road pass
   through (JP19, JP23). The destination's town, with none of the chips, is as OJ44 leaves it today.
-- **JP14b · Nothing is said on arriving.** On reaching a town that Your way goes through and is not a stop, the bar says nothing and offers
+- **JP39 · (the steward's JP14b) Nothing is said on arriving.** On reaching a town that Your way goes through and is not a stop, the bar says nothing and offers
   no way on foot ("<Town> is here." and "Show the way" are for a chapter, OJ30, OJ49).
-- **JP14c · What is lacking is said only after a whole read.** An opened row of a taken town says "No stop is planned here." only when its
+- **JP40 · (the steward's JP14c) What is lacking is said only after a whole read.** An opened row of a taken town says "No stop is planned here." only when its
   read finished and at least one chip is on and none matched. With no chip on, a read still running or a failed read, it says only the
   read's state (JP9) or nothing; it never says what the town lacks (decision 0115).
 - **JP15 · The order is the line's.** Taken towns are in the order along the line. There is no control to reorder, taking a town never
@@ -235,7 +232,7 @@ with Towns off; the sheet folded to "Show the map"; and the recording page, wher
   strip of its width, no darker where there is more, and the list's towns as dots; the faint line from you passes through the taken
   towns (OJ51; the road where it is found, RE1). It draws no label, kind or count of its own and no pin for a place (QC24: the map is
   given no field for a name or a kind).
-- **JP19b · One mark, no state.** The dots are drawn only while Towns is the view, all one shape, size and ink, unmarked at rest;
+- **JP41 · (the steward's JP19b) One mark, no state.** The dots are drawn only while Towns is the view, all one shape, size and ink, unmarked at rest;
   `OutingMap.towns` carries positions and nothing else. A town that is in is shown by the faint line passing through it, never by a second
   dot shape. The destination is drawn as it is today.
 - **JP20 · A dot opens its row.** A tap on a town's dot brings its row into view and opens it, as a tap on the row does; it takes
@@ -277,8 +274,8 @@ with Towns off; the sheet folded to "Show the map"; and the recording page, wher
   only with a destination, in the Towns view; the Journeys view gets neither new control.
 - **JP32 · No count read aloud.** The Towns list has no accessibility role that announces a number of items ("list, 14 items"); each
   row's name carries the town. (A point for the ux-reviewer on the web and on a phone.)
-- **JP33 · With Places off.** Explore's Places layer being off hides nothing of the Towns view but the attraction kinds JP8b names: the
-  rows, the dots and the band still show (D12).
+- **JP33 · Nothing here reads Explore's Places layer.** The rows, the dots, the band and an opened row's kinds are the same with the layer
+  on or off (D10, D12).
 
 ## How adjacent apps do it
 

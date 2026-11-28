@@ -465,6 +465,9 @@ const RETIRED = {
   // The soft cap of about 60 s and its floors went when each moment was given its own time (the owner, Nov 18, decision 0203):
   // specs/replay-pace RY10 holds that nothing shrinks to fit a total.
   'replay-rhythm': ['RR5'],
+  // "Start from this" on a proposal would seed the person's own journey with a machine's towns (the steward's S6; the owner took the
+  // recommended default, Nov 28, D7): the id is withdrawn, not reused.
+  'journey-pick': ['JP16'],
   // The Loop / One way switch went with the page rebuilt as a map (outing-journey, decision 0210, a default taken on the owner's "proceed
   // with reasonable defaults", theirs to overrule): a journey is a loop when one can be made, else one way, and says which (OJ7).
   'quick-circuit': ['QC3'],

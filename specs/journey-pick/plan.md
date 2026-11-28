@@ -1,5 +1,6 @@
-<!-- Plan for specs/journey-pick (JP1-JP33), written 2026-11-28 against origin/main 6debdf88; revised the same day after the steward's read
-     (S1-S14, triaged below). For the owner's review before any code. -->
+<!-- Plan for specs/journey-pick (JP1-JP41), written 2026-11-28 against origin/main 6debdf88; revised the same day after the steward's read
+     (S1-S14, triaged below) and the owner's rulings of Nov 28 (0230 does not govern the outing; the recommended defaults for the rest).
+     The pure core is being built; the screen waits for an approved drawing (0259). -->
 
 # Pick your own journey: the plan
 
@@ -22,22 +23,22 @@ stored. No kind, theme or preset is added.
   OJ28's wording in `useJourney.ts` and `OutingPage.tsx`, the files this slice edits most. Build the pure core first; build the hook and
   page parts after G18 lands, or rebase on it.
 - **shop-facets (SHF)** replaces the chips with facets and changes `chips.ts`, `wants.ts`, `leanings.ts`. This slice reads `CHIPS`,
-  `chipWord` and a new `isShopChip` through their current shape only (`Want` and its `match`), and names no chip.
+  `chipWord` through their current shape only (`Want` and its `match`), and names no chip.
 - A fuller per-town card and presets are other slices; the opened row is the seam they will reuse.
 
 ## The steward's findings, triaged (the steward ran on `d4c778a6`; its findings are data, each weighed against the code)
 
-| # | Finding | Triage | Where it went |
+| # | Finding | Triage | Where it went (the steward's suffix ids are JP34-JP41: 1b, 4b, 12b, 13b, 13c, 14b, 14c, 19b) |
 |---|---|---|---|
-| S1 | Every town's kinds is a screen of what waits (0237, 0230) | **Accepted**, verified: `placeCandidates` marks places `unfound` and the outing's read takes them by the kinds switched on, not by Places (`sources.ts`, `app.ts`); an opened row would say kinds from unfound places for every town. Shape: shops (presence) always, attraction kinds only while Explore's Places layer is on. The owner may instead rule that 0230 does not govern the outing (it also says them in a chapter line today, OJ23): D10. | JP8, JP8b, JP11, JP33, D10, D12 |
-| S2 | "Take this town along" on every row is a checklist | **Accepted with one change.** Closed rows are plain lines, the control lives in the opened row, no tick, glyph or fill, "in" said in words and by the map line (JP12b). Rejected in part: a *fixed* screen-reader label. A visible label that differs from the spoken name fails WCAG 2.5.3, so the label flips with the action and no pressed state is also announced (the steward's real complaint, a double signal). The mock-up and the ux-reviewer decide the look. | JP4, JP12, JP12b |
-| S3 | A field of dots is a layer of selectable points (0121, 0274) | **Accepted.** One shape, size and ink, unmarked at rest, only while Towns is the view, `OutingMap.towns` carries positions only, "in" is the faint line through. The owner rules only for the other shape (D11). | JP19, JP19b, D8, D11 |
-| S4 | A passing chapter of one point is a waypoint, and the bar would lead to a centroid | **Accepted**, verified: `walk()` routes to a chapter's last stop (`useJourneyBar.ts`), and a chapter of `stops: [area.at]` is a point with nothing there (`placePlan`'s precedent is a named destination the person chose on Explore). A taken town with nothing is **not a chapter** (OJ44 holds): not in the plan, the bar skips it, the line and the road pass through it. Dropped: the `journeyPlan.ts` change. The owner rules waypoints only if they want the other shape (D6, D11). | JP14, JP14b, D6, D11 |
-| S5 | "Just passing." may say what a town lacks and be false | **Accepted.** "Just passing." is gone. "No stop is planned here." is said only after a finished read with at least one chip on and none matching (JP14c). OJ44 needs no rewrite. | JP14, JP14c, JP9 |
-| S6 | Your way first in the row is a rank; "Start from this" seeds the owner's journey with a machine's | **Accepted.** Your way is the Towns view's own (summary and Start in its footer), appears once the person has tapped a town, is never in the proposals' row; "Start from this" is withdrawn (JP16, D7). | JP13, JP13b, JP16, D1, D7 |
-| S7 | The OJ17 amendment lives only in the plan | **Accepted in effect, moot as a premise.** With S6, OJ17 and OJ18 stand as written; JP13c says so, so there is no owner-doc edit to list. | JP13c, "Amended" below |
-| S8 | "New to you." on every row is a coverage map, `been()` is a heuristic, and the trace must be read | **Accepted in part.** "New to you." moves to the opened row only (JP4b). Rejected as stated: no trace is read for it. `been()` is fed by `walkedTowns()`, which reads derived outlines (`outlines.townsOf`), once, beside the gazetteer, today, whatever the chips are; OJ47's trace read is for visited shops and attractions and is not touched. JP6 now says what is read. The heuristic is existing OJ50 machinery and is not changed here. | JP4, JP4b, JP6 |
-| S9 | JP1 "every town" against JP3's 2 km merge | **Accepted.** | JP1b |
+| S1 | Every town's kinds is a screen of what waits (0237, 0230) | **Accepted at first, then ruled on by the owner (Nov 28): 0230 does not govern the outing.** The steward's gate on Explore's Places layer is dropped; an opened row says the kinds a town's map read shows, found or not, in OJ23's words, with no place name, count or quantity word. Verified before the ruling: the outing's read takes unfound attractions by the kinds switched on, not by Places (`sources.ts`, `app.ts`), as a chapter line already does. | JP8, JP11, JP33; D10 (decided) |
+| S2 | "Take this town along" on every row is a checklist | **Accepted with one change.** Closed rows are plain lines, the control lives in the opened row, no tick, glyph or fill, "in" said in words and by the map line (JP36). Rejected in part: a *fixed* screen-reader label. A visible label that differs from the spoken name fails WCAG 2.5.3, so the label flips with the action and no pressed state is also announced (the steward's real complaint, a double signal). The mock-up and the ux-reviewer decide the look. | JP4, JP12, JP36 |
+| S3 | A field of dots is a layer of selectable points (0121, 0274) | **Accepted.** One shape, size and ink, unmarked at rest, only while Towns is the view, `OutingMap.towns` carries positions only, "in" is the faint line through. The owner rules only for the other shape (D11). | JP19, JP41, D8, D11 |
+| S4 | A passing chapter of one point is a waypoint, and the bar would lead to a centroid | **Accepted**, verified: `walk()` routes to a chapter's last stop (`useJourneyBar.ts`), and a chapter of `stops: [area.at]` is a point with nothing there (`placePlan`'s precedent is a named destination the person chose on Explore). A taken town with nothing is **not a chapter** (OJ44 holds): not in the plan, the bar skips it, the line and the road pass through it. Dropped: the `journeyPlan.ts` change. The owner rules waypoints only if they want the other shape (D6, D11). | JP14, JP39, D6, D11 |
+| S5 | "Just passing." may say what a town lacks and be false | **Accepted.** "Just passing." is gone. "No stop is planned here." is said only after a finished read with at least one chip on and none matching (JP40). OJ44 needs no rewrite. | JP14, JP40, JP9 |
+| S6 | Your way first in the row is a rank; "Start from this" seeds the owner's journey with a machine's | **Accepted.** Your way is the Towns view's own (summary and Start in its footer), appears once the person has tapped a town, is never in the proposals' row; "Start from this" is withdrawn (JP16, D7). | JP13, JP37, JP16, D1, D7 |
+| S7 | The OJ17 amendment lives only in the plan | **Accepted in effect, moot as a premise.** With S6, OJ17 and OJ18 stand as written; JP38 says so, so there is no owner-doc edit to list. | JP38, "Amended" below |
+| S8 | "New to you." on every row is a coverage map, `been()` is a heuristic, and the trace must be read | **Accepted in part.** "New to you." moves to the opened row only (JP35). Rejected as stated: no trace is read for it. `been()` is fed by `walkedTowns()`, which reads derived outlines (`outlines.townsOf`), once, beside the gazetteer, today, whatever the chips are; OJ47's trace read is for visited shops and attractions and is not touched. JP6 now says what is read. The heuristic is existing OJ50 machinery and is not changed here. | JP4, JP35, JP6 |
+| S9 | JP1 "every town" against JP3's 2 km merge | **Accepted.** | JP34 |
 | S10 | Undo after take/leave contradicts "leaving it out is its undo" | **Accepted.** No Undo in the Towns view. | JP12 |
 | S11 | (a) a long list is announced with a count; (b) an unread and an empty row look alike; (c) reach and width both exist | **Accepted all three, (c) verified** (`OutingPage.tsx`: the reach shows only with no destination). (a) is a ux-reviewer point and JP32; (b) is "Looking." in JP9; (c) is JP31. | JP9, JP31, JP32 |
 | S12 | (a) a dead one-row view; (b) the pruned plan; (c) `fresh()` vs picks; (d) Places off | **(a), (b), (d) accepted.** **(c) rejected as stated:** `fresh()` clears `ui`, `salts`, `swaps` and Undo, not `left`; `left` is cleared in `setDest` and `setReach` only (`useJourney.ts`), so a chip change already keeps left-out towns. `taken` follows `left`; the plan notes that `fresh()` must not clear it, so nobody copies it blindly. | JP29, JP18, JP33, D9, D12 |
@@ -48,15 +49,14 @@ stored. No kind, theme or preset is added.
 
 | File | Layer | What |
 |---|---|---|
-| `src/lib/outing/areas.ts` | core | `townsAlong(towns, from, to, walked, widthM)`: every town in the band, `{ name, at, alongM, isNew }`, in line order, `distinct` by `sameM` (JP1b), none behind or beyond; `bandWidthM(lenM, step)` and `BAND_STEPS(units)`; `areasToward` becomes `spread(townsAlong(...))` (the existing even spread to `readMax`) so JP2 holds by construction. |
-| `src/lib/outing/journeyPick.ts` (new) | core | `takenAreas(rows, taken, destKey)`: the taken towns plus the destination's, in line order; `yoursLeaning(picked)`: the one `{ id: 'yours', name, chips: ids }`; `offersOf(cands, chips)`: the chips the town's candidates match, in `CHIPS` order, from the chips the caller hands it (the view hands the shop chips alone while Places is off, JP8b; core holds no word of a shop or an attraction). Holds no word of a kind. |
-| `src/lib/outing/chips.ts` | core | Exports `isShopChip(id)` (the private `SHOP_IDS`), so the view can pick the chips JP8b allows. Nothing else changes. |
+| `src/lib/outing/areas.ts` | core | `townsAlong(towns, from, to, walked, widthM)`: every town in the band, `{ name, at, alongM, isNew }`, in line order, `distinct` by `sameM` (JP34), none behind or beyond; `bandWidthM(lenM, step)` and `BAND_STEPS(units)`; `areasToward` becomes `spread(townsAlong(...))` (the existing even spread to `readMax`) so JP2 holds by construction. |
+| `src/lib/outing/journeyPick.ts` (new) | core | `takenAreas(rows, taken, destKey)`: the taken towns plus the destination's, in line order; `yoursLeaning(picked)`: the one `{ id: 'yours', name, chips: ids }`; `offersOf(cands, chips)`: the chips the town's candidates match, in the chips' order, found or not (D10); the closed row, the opened row, `planYours`, `wayPoints`, `toggleTaken`, `picksAfter`, `townsOffered`, `noStopHere`. Holds no word of a kind and no screen copy: the name of Your way is handed in. |
 | `src/lib/outing/journeys.ts` | core | `planJourneys` gains `keep?: ReadonlySet<string>` (area keys). A kept area whose `planChapter` is null is not a chapter (OJ44) and is returned on the journey as `through: Area[]`, in order, so the line and the road can pass through it. Nothing else changes; the file still names no kind. |
 | `src/lib/outing/journeyPlan.ts` | core | **Unchanged** (S4: no passing chapter exists). |
 | `src/lib/outing/readQueue.ts` (new) | core | Pure: which area to read next given the areas wanted, the reads held and the ones in progress; stops what is no longer wanted (JP9). |
 | `src/lib/outing/journeyWords.ts` | core | The words, **after the drawing is approved** (S13): the switch's labels, the take/leave labels, `YOURS_NAME`, "Your way goes through here.", "No stop is planned here.", "Looking.", `BAND_LINE`, `bandLabel`, `noTownLine`, the footer's one-liners. `LEAVE_OUT_LABEL` and `townLine` are reused. |
-| `src/lib/outing/map.ts` | core | **After the drawing:** `OutingMap` gains `towns: LngLat[]` (positions only, JP19b) and `band: LngLat[][] \| null`; still no field for a name, kind, count or state (QC24). `link` passes through the taken towns, chapters or `through`. |
-| `src/lib/outing/useJourney.ts` | view | State: `taken: ReadonlySet<string>` (area keys; cleared in `setDest` and `setBand`, not in `fresh()`, as `left`), `bandStep`, `view: 'journeys' \| 'towns'`, the opened row; `along` rows from `townsAlong`; `readQueue` driving reads for opened or taken rows beside the proposals' reads; Places layer state read through the layers module; `yours` from `outingService.journeys` with `keep`, selected as `journey` while the view is Towns (so `start()`, the road asks and the footer use it), `take`/`leave`. `roadPoints` takes the journey's chapters and `through` in line order. |
+| `src/lib/outing/map.ts` | core | **After the drawing:** `OutingMap` gains `towns: LngLat[]` (positions only, JP41) and `band: LngLat[][] \| null`; still no field for a name, kind, count or state (QC24). `link` passes through the taken towns, chapters or `through`. |
+| `src/lib/outing/useJourney.ts` | view | State: `taken: ReadonlySet<string>` (area keys; cleared in `setDest` and `setBand`, not in `fresh()`, as `left`), `bandStep`, `view: 'journeys' \| 'towns'`, the opened row; `along` rows from `townsAlong`; `readQueue` driving reads for opened or taken rows beside the proposals' reads; `yours` from `outingService.journeys` with `keep`, selected as `journey` while the view is Towns (so `start()`, the road asks and the footer use it), `take`/`leave`. `roadPoints` takes the journey's chapters and `through` in line order. |
 | `src/components/outing/OutingPage.tsx` | view | The "Journeys \| Towns" switch (JP29), the Towns footer. |
 | `src/components/outing/TownsOnTheWay.tsx` (new) | view | The list: plain closed rows, the opened row, the one control, the band step segment, the states. The sheet's existing styles and the reach segment's pattern (`outing-reach`). |
 | `src/components/map/WalkMap.tsx`, `.web.tsx`, `.native.tsx`, `types.ts` | view | A small layer for the dots and the band, beside the outing's faint link (`link`, OJ51); shown only while Towns is the view. Native: MapLibre RN. |
@@ -75,58 +75,52 @@ No other module changes. `service.ts`, `plan.ts`, `candidates.ts`, `pick.ts`, `s
 
 ## Tests per criterion
 
-Each is a todo first, named by its id, committed alone before any code (`/slice` step 5). Files are in `src/lib/__tests__/outing/` unless
-said; the feature folder is `outing`. JP16 is withdrawn: no test.
+Each is a todo first, named by its id, committed alone before any code (`/slice` step 5). Files are in `src/lib/__tests__/outing/`; the
+feature folder is `outing`. JP16 is withdrawn (RETIRED): no test. The tooling reads an id as a prefix and digits, so the steward's suffix ids
+are JP34-JP41 (JP8 is dropped by the ruling on 0230).
+
+**Built now (the pure core, no screen, no screen copy):**
 
 | Criterion | Test file and name | What it proves |
 |---|---|---|
 | JP1 | `along.test.ts` "JP1: every town in the band, none behind or beyond, the destination last, no cap" | forty towns all returned; one behind and one beyond left out; a town with nothing of the chips still listed |
-| JP1b | `along.test.ts` "JP1b: two towns within 2 km are one row, the nearer along the line, whatever either holds" | permuting chips and `isNew` leaves the pair's row |
-| JP2 | `along.test.ts` "JP2: areasToward is the list spread to its bound, unchanged at the default width" | the old fixtures' result byte-equal; with eight or fewer towns equal to the list |
+| JP34 | `along.test.ts` "JP34: two towns within 2 km are one row, the nearer along the line, whatever either holds" | permuting chips and `isNew` leaves the pair's row |
+| JP2 | `along.test.ts` "JP2: areasToward is the list spread to its bound, unchanged at the default width" | the old result byte-equal; with eight or fewer towns equal to the list |
 | JP3 | `along.test.ts` "JP3: in line order, never by what a town holds, new or name" | permuting the towns and the chips leaves the order |
-| JP4 | `pickWords.test.ts` "JP4: a closed row is its name and a straight-line distance" ; `pickState.test.ts` "JP4: a closed row has no control" | the row's shape; the banned-word and digit grep |
-| JP4b | `pickState.test.ts` "JP4b: new to you only on an opened row, and only with recorded outings" | |
-| JP5 | `along.test.ts` "JP5: the steps in km and miles; the first is today's rule; wider adds towns, never removes" ; `pickState.test.ts` "JP5: a new width starts the look again" | `bandWidthM`, `BAND_STEPS`; the reducer clears `taken` |
-| JP6 | `pickState.test.ts` "JP6: the list is built with no read of a town and no trace" (a fake `OutingDeps` whose `read` and `walked.trace` throw) | rows exist; `walkedTowns` is the only other read |
-| JP7 | `along.test.ts` "JP7: no town but the destination's gives no list"; journey checks for one, many, the failed read, no position | |
-| JP8 | `journeyPick.test.ts` "JP8: offersOf names the shop chips a town's candidates match, in chip order, no counts" | |
-| JP8b | `journeyPick.test.ts` "JP8b: with the attraction chips withheld, no word of an unfound attraction"; `pickState.test.ts` "JP8b: the view withholds attraction chips while Places is off" | over candidates with `unfound` |
-| JP9 | `readQueue.test.ts` "JP9: one at a time; opened or taken only; stopped when the wanted changes"; journey checks for "Looking." and a failed row | |
-| JP10 | `journeyPick.test.ts` "JP10: a row's line names no place and holds no banned word" | |
-| JP11 | `journeyPick.test.ts` "JP11: no row carries a seen, done or remaining field" (a key-set check) | |
-| JP12 | `pickState.test.ts` "JP12: take and leave from an opened row; the destination is always in; no Undo" | |
-| JP12b | journey check "JP12b: no control on a closed row, no tick, glyph or fill in the view, the label is the spoken name"; `pickWords.test.ts` "JP12b: the words say it" | |
-| JP13 | `journeyPick.test.ts` "JP13: Your way over the taken towns and the destination's, in line order, by planJourneys" (a spy shows no other planner); `pickState.test.ts` "JP13: Your way's summary and Start show only once a town is taken; with none, one line and no Start" | |
-| JP13b | `pickState.test.ts` "JP13b: Your way is never in the journeys row, and the row is the same whether or not it equals one" | |
-| JP13c | `journeys.test.ts` (existing OJ17/OJ18 tests) stay green unchanged | |
+| JP5 (maths) | `along.test.ts` "JP5: the steps in km and miles; the first is today's rule; wider adds towns, never removes" | `bandWidthM`, `bandSteps` |
+| JP7 (core) | `along.test.ts` "JP7: no town but the destination's gives the destination alone" | |
+| JP4, JP35 (rows) | `journeyPick.test.ts` "JP4: a closed row is its name, its place and a straight-line distance, nothing else" ; "JP35: new to you only on an opened row, and only with recorded outings" | the rows' key sets |
+| JP8 | `journeyPick.test.ts` "JP8: offersOf names the chips a town's candidates match, found or not, in chip order, no counts" | |
+| JP10 | `journeyPick.test.ts` "JP10: a row's line names no place and holds no banned word" | with `townLine` over `chipWord` |
+| JP11 | `journeyPick.test.ts` "JP11: no row carries a seen, done or remaining field" | the key sets |
+| JP9 (queue) | `readQueue.test.ts` "JP9: one at a time; the proposals', then taken, then opened; stopped when the wanted changes" | |
+| JP12 (core) | `journeyPick.test.ts` "JP12: toggling takes and leaves; the destination is always in" | |
+| JP13 | `journeyPick.test.ts` "JP13: Your way over the taken towns and the destination's, in line order, by planJourneys; none taken, none" | a spy shows no other planner |
 | JP14 | `journeyPick.test.ts` "JP14: a kept town with nothing of the chips is not a chapter and is `through`, in order" | |
-| JP14b | `journeyPlan.test.ts` "JP14b: a plan with the chapters alone leaves a through town out"; `journeyBar.test.ts` (existing hook's pure part) "JP14b: nothing is said at a town that is not a chapter" | |
-| JP14c | `pickState.test.ts` "JP14c: no stop is planned here only after a finished read with a chip on" | |
 | JP15 | `journeyPick.test.ts` "JP15: taking a town never reorders the others" | |
-| JP17 | `journeyPick.test.ts` "JP17: swap works in Your way; another like this is not offered for it" | |
-| JP18 | `pickState.test.ts` "JP18: nothing stored; destination or width drops the picks; chips and chains keep them"; a grep test that the slice's files call no `setMeta` | |
-| JP19 | `map.test.ts` "JP19: band and towns, no label, kind or count field"; journey check for the layer | |
-| JP19b | `map.test.ts` "JP19b: towns carry positions only"; journey check "dots only while Towns is the view, all one size" | |
-| JP20 | `pickState.test.ts` "JP20: a dot opens its row and takes nothing" ; journey check | |
-| JP21 | `map.test.ts` "JP21: the frame holds you, the taken towns and the destination, never the whole list" | `outingFrameBounds` |
-| JP22 | `journeyPlan.test.ts` "JP22: Your way's plan holds its chapters in order with their points and stops, nothing of which were taken" | |
-| JP23 | `pickState.test.ts` "JP23: Your way's road points are you, the taken towns in line order, chapter or not, then the destination" | |
-| JP24 | `pickWords.test.ts` "JP24: no count, ordinal, tick or progress in any line the slice adds" | |
-| JP25 | `pickTheme.test.ts` "JP25: no theme word in the slice's string literals" | whole words, "run" excluded, `wants.ts`/`chips.ts`/`leanings.ts` out of reach |
-| JP26 | `pickState.test.ts` "JP26: no host, nothing read before the page opens" | |
-| JP27 | journey check (`journey`) "JP27: with a session recording, the Towns view stays left of the capture stack at 320 px" | |
-| JP28 | `pickWords.test.ts` "JP28: every new line passes the banned-word grep; a control's spoken name carries the town" | |
-| JP29 | `pickState.test.ts` "JP29: the switch only with a destination and a town besides the destination's"; journey check; "switching keeps the picks" | |
-| JP30 | the existing `outing` unit tests and the `outing`, `journey` and `startfar` journeys unchanged and green; a journey check "JP30: with no destination the page has no new control" | |
-| JP31 | journey check "JP31: reach only with no destination, width only with one in the Towns view" | |
-| JP32 | journey check "JP32: the Towns list has no role that announces a count" | |
-| JP33 | `pickState.test.ts` "JP33: with Places off the rows, dots and band still show" | |
+| JP18 (core) | `journeyPick.test.ts` "JP18: picks drop with a new destination, reach or width, and stay through chips and chains" | `picksAfter` |
+| JP22 | `journeyPick.test.ts` "JP22: Your way's plan holds its chapters in order with their points and stops, nothing of which were taken" | |
+| JP23 (core) | `journeyPick.test.ts` "JP23: the road's points are you, every taken town in line order, chapter or not, then the destination" | `wayPoints` |
+| JP29 (core) | `journeyPick.test.ts` "JP29: the Towns view is offered only with a town besides the destination's" | `townsOffered` |
+| JP38 | `journeyPick.test.ts` "JP38: with no keep, the journeys are exactly what OJ17 and OJ18 say" | the existing OJ17/OJ18 tests stay green too |
+| JP39 (plan) | `journeyPick.test.ts` "JP39: the plan carries the chapters alone, never a town gone through" | |
+| JP40 (core) | `journeyPick.test.ts` "JP40: no stop is planned here only after a finished read with a chip on and none matching" | `noStopHere` |
+| JP24 (core), JP25 | `pickTheme.test.ts` "JP24: no count, ordinal, tick or progress word in the slice's string literals" ; "JP25: no theme word in the slice's string literals" | whole words, "run" excluded; `wants.ts`, `chips.ts`, `leanings.ts` out of reach |
+| JP30 (core) | `journeyPick.test.ts` "JP30: without keep, planJourneys gives what it gave" | |
 
-Orchestration of the reads (JP9) is split on purpose: the queue's decisions are pure (`readQueue.ts`), the effect that runs them stays in
-the hook and is exercised by the journey, as the existing "read each area once" effect is. The slice adds no write and no port, so no
-`fakePorts()` shell test. New journey checks go in `journey` (`scripts/e2e/journeys/`), which already seeds a gazetteer and a destination
-(a long way with several towns is its fixture to extend). The journeys `npm run check:affected` names are `outing`, `journey`, `startfar`,
-each run once at the end.
+A criterion marked (core), (maths), (rows), (plan), (queue) is only partly tested by the above: its screen half is a todo in `pickScreen.test.ts`
+(named by the same id) and stays untested until the screen is built, so the tooling counts it as untested.
+
+**Waits for the approved drawing (todo in `pickScreen.test.ts` until then, each with its reason):**
+
+JP4, JP35 (a closed row has no control; "New to you." on the opened row), JP5 (placement, not remembered), JP6 (the list builds with no read of a
+town and no trace: the hook), JP7 (the screen's states), JP9 (the effect, "Looking.", the failed row), JP12 (the one control in the opened row, no
+Undo), JP36 (no tick, glyph or fill; the label is the spoken name), JP13 (the footer's summary and Start), JP37 (never in the swipe row), JP39 (the
+bar says nothing), JP40 (the words), JP17 (swap and no "Another like this" in Your way), JP18 (the hook's state), JP19, JP41, JP20, JP21 (the map),
+JP23 (the hook's asks), JP24 (the page), JP26, JP27, JP28, JP29 (the switch), JP30 (the journeys unchanged), JP31, JP32, JP33.
+
+New journey checks go in `journey` (`scripts/e2e/journeys/`) when the screen is built. The journeys `npm run check:affected` names are
+`outing`, `journey`, `startfar`, each run once at the end. No e2e runs for the core: it changes no screen.
 
 ## Screens: one line per action (goal, how often, control, matrix row)
 
@@ -150,15 +144,15 @@ words on a 60-row list; the switch's place beside the chips; that no row reads a
 
 Needed, not drawn, not approved (decision 0259; spec "Mock-up"). The owner approves a drawing before any UI test or code, before the new
 screen copy and before `OutingMap.towns`. The pure core without words or surface can be built test-first now: `areas.ts` (`townsAlong`,
-`areasToward`), `journeyPick.ts`, `journeys.ts`' `keep` and `through`, `readQueue.ts`, `chips.ts`' `isShopChip`.
+`areasToward`), `journeyPick.ts`, `journeys.ts`' `keep` and `through`, `readQueue.ts`. `chips.ts` is not touched (the Places gate is gone, D10).
 
 ## Build order
 
 1. Tests first, as todos, committed alone (all JP ids; the journey checks as `check.todo`).
-2. The pure core with no words and no surface: JP1-JP3, JP1b, JP5 (the maths), JP8, JP8b (core half), JP9 (the queue), JP11, JP13 (the
+2. The pure core with no words and no surface: JP1-JP3, JP34, JP5 (the maths), JP8, JP8 (core half), JP9 (the queue), JP11, JP13 (the
    planning), JP14, JP15, JP17.
 3. After the owner approves the drawing: the words (`journeyWords.ts`), `map.ts`, then, after G18, `useJourney`, `TownsOnTheWay`,
-   `OutingPage`, the map layer (JP4, JP4b, JP6, JP12, JP12b, JP13b, JP14b, JP14c, JP18-JP24, JP29, JP31-JP33).
+   `OutingPage`, the map layer (JP4, JP35, JP6, JP12, JP36, JP37, JP39, JP40, JP18-JP24, JP29, JP31-JP33).
 4. `npm run check:affected`, typecheck, lint, `npm test`, the three journeys once.
 5. The UI review (decision 0145): the journey's pictures at 390 and 320 px, the `ux-reviewer`, each accepted finding behind a
    `journey-pick ui N` test.
@@ -185,8 +179,6 @@ can check goes in `UNTESTED` as `device: <why>` (JP20 and JP32 on native are the
   60-town fixture; a `FlatList` only if it measures (and with no role that announces a count, JP32).
 - **"Every town" leans on the gazetteer.** Its coverage and what it counts as a town decide what a row is; the slice does not change it.
   The first build step checks a real way with the bundled gazetteer and reports what it lists.
-- **Reading by the Places layer.** `offersOf`'s gate reads a layer state the outing page does not read today; the build step reads it
-  through the layers module's own reader and adds no key (the state is `map_layers`, FC8's scan applies).
 - **`through` towns and the road.** `roadPoints` must take the journey's chapters and `through` in one line order; a unit test pins it
   (JP23), as the road engine's asks are keyed by their points (RE8).
 - **Your way with no stop in any town.** The footer says why and offers no Start (JP13, OJ22); the line and the road are still drawn.
@@ -194,16 +186,16 @@ can check goes in `UNTESTED` as `device: <why>` (JP20 and JP32 on native are the
 
 ## Amended
 
-- OJ17 and OJ18: **not amended** (Your way is not a proposal, JP13c). OJ44: held. OJ48: held (the plan's shape is unchanged).
-- OJ26's label and OJ50's line: reused. OJ50's "New to you." moves on this page to the opened row (JP4b); the journeys' chapter lines
+- OJ17 and OJ18: **not amended** (Your way is not a proposal, JP38). OJ44: held. OJ48: held (the plan's shape is unchanged).
+- OJ26's label and OJ50's line: reused. OJ50's "New to you." moves on this page to the opened row (JP35); the journeys' chapter lines
   keep it where they say it.
 - Decision 0213's table gains a row (the spec's "How adjacent apps do it").
 - Rules, at build: `.claude/rules/outing.md` gains the lines under "Files to touch".
 
-## Owner decisions that remain, with the recommended answer
+## Owner decisions
 
-D1 (Your way is the Towns view's own, not a card among proposals: recommended); D2 (points, not borders); D3 (three steps, the first
-today's rule, not remembered); D4 (read on open and on take); D5 (the line's order, no reorder); D6 (a taken town with nothing is not a
-chapter); D7 ("Start from this" withdrawn); D8 (one plain dot, Towns view only); D9 (the switch only with a town besides the
-destination's); **D10 (does 0230 govern the outing? Built to need no ruling; the owner may say it does not)**; **D11 (waypoints and dots:
-rule only if the other shapes are wanted)**; D12 (rows and dots show with Places off); D13 (leaning names are data, not a theme in code).
+Taken on Nov 28: **D10 ruled (0230 does not govern the outing)**, and the recommended defaults for D1-D9, D11-D13 (Your way is the Towns view's
+own; towns by the gazetteer's points; three width steps, not remembered; reads on open and on take; the line's order, no reorder; a taken town with
+nothing is not a chapter; "Start from this" withdrawn; the switch only with a town besides the destination's; no one-point chapter and no extra
+dots; rows and dots show with Places off, indeed nothing reads the layer; leaning names are data). They are the owner's to overrule. What remains is
+the mock-up: no drawing exists, none is written here, and the screen waits.
