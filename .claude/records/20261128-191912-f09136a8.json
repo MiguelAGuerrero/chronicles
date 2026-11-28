@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pick your own journey"
+      ],
+      "body": "| Pick your own journey (with a destination named, a \"Towns\" view of every town on the way as plain lines, an opened line says what the town holds and takes it along into \"Your way\", shown in that view and planned by the same machine as the proposals; a band-width step; one plain dot per town on the map while the view is on; nothing stored, no theme or preset coded; JP1-JP41) | `worktree-agent-a9353ee2f06b7fda6` | the pure core built 2026-11-28, test-first by history (26 of 40 live criteria; JP16 retired): `townsAlong`, `bandSteps`, `Journey.through`, `planYours`, the rows, the picks' decisions and the read queue, with their unit tests; the owner ruled 0230 does not govern the outing and took the recommended defaults; the screen (the Towns view, its words, `OutingMap.towns`, `OutingPage`) is not built and waits for an approved mock-up (`## Mock-up` has no drawing, so `check:docs` reports that one line by design); the hook and page parts wait on G18 (decision 0274), which edits the same files |\n",
+      "target": "sha256:a54da3220e47145cba82259faaad7b668464f27677dc10dfd82c2735d7391a97"
+    }
+  ]
+}
