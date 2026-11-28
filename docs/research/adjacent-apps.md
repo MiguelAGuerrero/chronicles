@@ -237,6 +237,10 @@ menu, and none offers the cut point it infers (an inference from the pages and s
   minutes each adds. Source: from memory, unverified. **Unverified**. A counter-example in part: minutes rank the stops.
 - **Roadtrippers**: a start and an end, then categories of place shown within a distance of the route, added one by one
   to an itinerary. Source: from memory, unverified. **Unverified**. A counter-example in part: an itinerary is a list.
+  More, by search summary, Nov 28, 2026 (**partly verified**, the pages were not opened): the distance off the route is a radius drawn as a
+  shaded area along it (5 miles by default on the phone, 30 on the desktop site); a stop can be held as an unrouted waypoint that does
+  not change the route; stops are ordered "by what is most efficient"; Autopilot is curated. Source: support.roadtrippers.com's help
+  centre (Planning a Trip) and Roadtrippers' press release on its itinerary planner. Recorded by `/slice journey-pick`.
 
 ### Mark ground that is hard on foot (Earn)
 
