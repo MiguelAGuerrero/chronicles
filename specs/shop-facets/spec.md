@@ -1,10 +1,12 @@
 <!-- Shop facets (slug shop-facets, prefix SHF). Written in the repo first (2026-11-18) from the owner's session; not a tab of the
-     concept doc yet, and the doc wins once it exists. Nothing here is built. It amends specs/quick-circuit (QC2, QC4, QC14) and
-     specs/outing-journey (OJ11-OJ15) when it lands, and needs a new version of chronicles-data's stores contract. -->
+     concept doc yet, and the doc wins once it exists. Deferred by the owner the same day; RESUMED 2026-11-28 (the owner took it
+     out of its deferral) and refreshed against main at 6debdf88: see "Resumed" and "What changed on main". Nothing here is built.
+     It amends specs/quick-circuit (QC2, QC4, QC14) and specs/outing-journey (OJ11-OJ15, OJ18) when it lands, and needs a new
+     version of chronicles-data's stores contract. -->
 
 # Stop facets: every stop of an outing by the same facets; shops by what they sell and how (SHF)
 
-Nov 18, 2026 · @Miguel Guerrero
+Nov 18, 2026 · resumed Nov 28, 2026 · @Miguel Guerrero
 
 The owner: "I want to ensure that we're comprehensive in our shop listing, because thrifting, antiques, and books are very
 specific. And so we need to ensure that refinement makes sense there rather than it being ad hoc, because each thing you would like
@@ -17,21 +19,72 @@ museums, things you can enter are also under consideration." Asked three more th
 **"go inside" as its own facet**; and **widen the count** to every kind of stop. The slug stays `shop-facets`; SHF19 on are the
 widening.
 
+**Resumed, Nov 28.** The owner took this out of its deferral: shown that main already has the destination-first outing page and
+a curated list of eight chips, they chose, among the gaps, "Replace the chips with facets (un-defer shop-facets)". Their calls
+the same day:
+
+- **A "vintage run" is an example, never a feature.** "It was a suggestion, not necessarily something to code for. That should be
+  emergent from the capabilities they have to present types and settings for the user. So you wouldn't explicitly see that as a
+  affordance." So nothing in the code names a theme (SHF31), and a vintage-style outing is simply the picks the facets allow.
+- **At most a preset, and generic.** "At best, it could be a preset based on what settings the user provides, but it shouldn't be
+  directly coded for." Presets are the user's own settings under the user's own name, in another slice; here only the shape of a
+  pick is held so that slice needs nothing from this one (SHF32).
+- **Town fixtures stay deferred** (decision 0225, `specs/town-fixtures/`): the owner un-deferred this slice only.
+
+## What changed on main since the deferral (read at 6debdf88, 2026-11-28)
+
+- **The chips are as this spec describes them.** `wants.ts` holds three shop rows (Antiques, Books, Thrifting; Thrifting matches
+  `second_hand`, `antiques` and `vintage` and carries the aliases "vintage", "goodwill" and "resale"); `chips.ts` holds five
+  attraction rows over the atlas's `kind` (Art, Culture, Green, History, Views & oddities), their labels read with `categoryOf`
+  (decisions 0239, 0264). The page's picks are not remembered: they start from "What I'm into" (`defaultChips`, OJ12).
+- **A leaning was renamed.** The leaning over parks and viewpoints is "Through green and views" (the owner, Nov 25, `tend outing`
+  T64; `leanings.ts`). SHF27 says so. `docs/STATUS.md` already files OJ18 and the old SHF27 as the specs still saying the old name.
+- **"What I'm into" grew.** Its kinds are now the parents and their subtypes (decisions 0183, 0191; clock towers apart from water
+  towers, 0254), under the categories of `categories.ts`, whose names are the one table's (0239, 0264). The "57 kinds in five
+  groups" this spec carried is no longer a figure to hold; the first step of SHF20 reads `KINDS` again at the build. A card can
+  hide its own kind (0254): one more way a kind reaches the same switch the outing reads.
+- **Places are a layer (0230, 0234).** The Explore map's "Places" switch is a layer; the outing's attraction source
+  (`sources.ts`, `placeCandidates`) reads the kinds switched on, not the layer, and this slice does not change that.
+- **The Never list gained a line** (0230, 0237): "A card or screen that lists what is left to find". The chips are kinds and
+  never places; SHF34 holds the page to it.
+- **The session is an outing (0209), carried by a journey (0213), with the drive in it (0218, 0274).** Facets change only what a
+  stop may be; the leanings, chapters and the session's bar are untouched.
+- **Real towns cost.** A route over a real city costs 40 to 80 ms and a failed one most; a town of shops is a walk, and a shop no
+  street reaches is kept out (outing-journey audits 61, 62; `docs/DEFERRED.md`). More kinds mean more candidates: the plan carries a
+  cost line.
+- **The branch.** `claude/determined-wright-yg1fq9`, which held this spec's records, is merged: it has no commit main lacks. The
+  `IN_PROGRESS` entry for this slice now names the branch this refresh is on.
+- **Not checked from here:** whether chronicles-data's kind counts have run, and its current contract version (the app still
+  pins version 3, taken 2026-11-17; the hand-off put the data side at version 8 on Nov 18). This session does not hold that
+  repository.
+
 ## Vision
 
 ```
-Idea: The outing's shop chips become two facets of the stores data, what is sold and how it is sold, each a closed list drawn from
-  what OpenStreetMap holds; picks within a facet widen and picks across the two narrow
-Verb: earn (the shops worth a wander, asked for in the terms the data really has)
-Touches: Never "Ratings, reviews, popularity", "Tallies", "A feed of recommendations"; Always "A gate of kinds, never a measure",
-  "Restraint"; 0103 (a structured type decides, never a count), 0194 and 0196 (the vocabulary), 0209 (chips in one pool), the
-  stores contract (dimensions by version; a client ignores what it does not know)
-Verdict: aligned if reshaped
+Idea: The outing's curated chips (three shop rows and five attraction rows) become facets of the data: the kind of place, whether
+  it is entered, and for shops what is sold and how it is sold, each a closed list drawn from what OpenStreetMap holds; picks within
+  a facet widen and picks across facets narrow; nothing in the code names a theme such as a vintage run, which is only what the
+  picks make possible (the owner, Nov 18 and Nov 28)
+Verb: earn (the stops worth a wander, asked for in the terms the data really has); it serves the outing (0209), not the walk alone
+Touches (re-read against docs/VISION.md and the Never list as it stands on 2026-11-28):
+  - Never "Ratings, reviews, stars, 'best of', rankings", "Popularity, trending, foot traffic", "Tallies such as '12 of 87'",
+    and "A feed": a count decides which kinds are worth a value and is never shown, ordered or weighed (SHF6, SHF10).
+  - Never "A card or screen that lists what is left to find" (0230, added 0237): a chip is a kind, never a place or a number
+    of places (SHF34).
+  - Always "A gate of kinds, never a measure", "Guidance is structural", "Counts are words", "Restraint".
+  - 0103 (a structured type decides, never a count), 0115 (kinds filter what you see, never what exists), 0194 (shops are presence,
+    never marks or finds, QC31), 0196 and 0211 (the vocabulary, one machine), 0209 (the session is an outing), 0239 and 0264 (one
+    table of names), 0254 (a card hides its kind), the stores contract (dimensions by version; a client ignores what it does
+    not know).
+  - The owner's Nov 28 call: no theme is coded; a preset, if any, is generic (SHF31, SHF32).
+Verdict: aligned if reshaped (as on Nov 18; nothing since reverses it)
 Shape: a count decides which kinds are worth a value and never orders, weights or ranks anything a person sees; no chip says how
-  many shops it holds; errands and services are out by kind, not by popularity; a chain stays behind "Include chains"
+  many places it holds; errands and services are out by kind, not by popularity; a chain stays behind "Include chains"; no chip,
+  alias, leaning or default bundles values under a name for a purpose; what a person asks for is the picks, and the outing is
+  what those picks find
 Precedent: see "How adjacent apps do it"
-Criteria: SHF1-SHF30 below, with SHF14a, SHF20a and SHF21a
-Open: the lists themselves, after the count; the composer's form
+Criteria: SHF1-SHF34 below, with SHF14a, SHF20a and SHF21a
+Open: the lists themselves, after the count; the composer's form; the opening-hours parser (the owner's, a library choice)
 ```
 
 ## How adjacent apps do it
@@ -42,6 +95,11 @@ Open: the lists themselves, after the count; the composer's form
 - **Komoot**: the sport is asked before the destination because it changes which paths can be routed. Source: third-party guides, by search summary (partly verified). Steps where one answer changes the next question.
 - **Baymard's mobile filtering guidance**: independent facets in one sheet with a sticky Apply, the applied ones left visible outside it. Source: baymard.com, by search summary (partly verified).
 - **Google Maps**: category chips with "Open now" and a rating filter beside them. Source: from memory, unverified. The counter-example: a rating as a filter.
+- **Roadtrippers (the planner)**: categories of place are opened on a route, up to three at a time, and shown within a detour
+  radius drawn as a shaded band along the route; a stop is added by search, by category or from saved favourites. Source:
+  support.roadtrippers.com help articles and its media-center release on detours, by search summary, Nov 28, 2026. **Partly
+  verified.** The precedent that the user's levers are types and a reach, not a made-up theme; what this product leaves out is
+  the curated "must-see" recommendations (Autopilot) and the route ordered by efficiency.
 
 ## Criteria
 
@@ -62,8 +120,9 @@ The facets:
 
 On the page:
 
-- **SHF7.** The shop chips are the values of the two facets, each facet's chips together and in alphabetical order, the facets told
-  apart in words; the attraction chips are unchanged.
+- **SHF7.** The shop chips (today Antiques, Books and Thrifting, `wants.ts`) are the values of the two facets, each facet's chips
+  together and in alphabetical order, the facets told apart in words; until SHF19-SHF24 land, the five attraction chips are
+  unchanged.
 - **SHF8.** Picks within a facet widen (Books or Music); picks across the two narrow (Books and Second-hand: used bookshops). With
   picks in one facet only, the other does not narrow.
 - **SHF9.** A shop pick and an attraction pick widen, as today (OJ14): a journey may hold a bookshop and a garden.
@@ -71,7 +130,8 @@ On the page:
   says how many it would find.
 - **SHF11.** A combination that finds nothing says so in one line and says which pick to drop first, never offering a "popular"
   alternative.
-- **SHF12.** "Thrifting" is no longer a chip of its own: it is Second-hand in `how`. Typing it in the search still finds it.
+- **SHF12.** "Thrifting" is no longer a chip of its own: it is Second-hand in `how`. Typing it in the search still finds it, as a
+  synonym of that one value (an alias belongs to one value, SHF31).
 - **SHF13.** A stop's own line names it by both facets where both are known ("A used bookshop"), and by the one known otherwise.
 - **SHF14.** The chips fit a phone: two rows at most before the sheet scrolls, at 320 px, with nothing clipped.
 - **SHF14a.** (the owner, Nov 18: "If the composer gets a bit too detailed, we might opt to using a step form like a wizard, but
@@ -85,8 +145,10 @@ Every stop (the widening):
 - **SHF19.** Every stop of an outing, a shop, a gallery, a museum, a garden, a monument, a view, is described by one facet, the
   **kind of place**, a closed list shared by the places pack, the stores pack and the map's own places. One place may hold
   several kinds (a gallery that sells is a gallery and a shop) and is one stop.
-- **SHF20.** The kinds are the kinds "What I'm into" already switches (57 today, in five groups), with the kinds missing from them
-  added from the count: a gallery is none of them today. One list serves both screens: a kind added here is a switch there.
+- **SHF20.** The kinds are the kinds "What I'm into" already switches (`explore.ts`'s `KINDS`: the parents and their subtypes, 0183,
+  0191, 0254, under the categories of `categories.ts`; the count is read again at the build, the "57 in five groups" of Nov 18
+  being stale), with the kinds missing from them added from the count: a gallery is none of them today. One list serves both
+  screens: a kind added here is a switch there (SHF33).
 - **SHF20a.** (the owner, Nov 18: "some other shops consider things like farmers markets, boutiques, gift shops, visitor centers,
   and other I guess stops that aren't quite stores, for example, but are well-known attractions") The kinds are not held to what
   a shop or a monument is: a farmers' market, a boutique, a gift shop, a visitor centre and a place that is simply known and
@@ -107,14 +169,17 @@ Every stop (the widening):
   is a place that is entered, whatever else is picked; with "From outside", none is. With neither picked it does not narrow.
 - **SHF23.** `what` and `how` (SHF1-SHF5) belong to shops alone: their chips appear when Shops is among the kinds picked, or when
   no kind is picked, and are gone otherwise; a pick made in them is kept if Shops is picked again.
-- **SHF24.** Today's five attraction chips (Art, Culture, Green, History, Views) become the groups the kinds sit under, not
-  values of their own: picking a group picks its kinds, and its kinds can be opened and picked one by one.
+- **SHF24.** Today's five attraction chips (Art, Culture, Green, History, Views & oddities: ids `art`, `culture`, `parks`,
+  `history`, `viewpoints`, labels read with `categoryOf`, 0239, 0264) become the groups the kinds sit under, not values of their
+  own: picking a group picks its kinds, and its kinds can be opened and picked one by one. A group's name is the one table's
+  (`categoryOf`), never a literal.
 - **SHF25.** Across facets picks narrow, within a facet they widen, for every stop (SHF8 and SHF9 are restated: a bookshop and a
   garden in one journey are two kinds, so they widen; "Inside" with Green narrows to nothing and says so, SHF11).
 - **SHF26.** The page's first proposal still follows "What I'm into" (OJ12): the kinds switched on there are the kinds picked as
   it opens, and no step stands before it.
-- **SHF27.** The journeys' leanings ("Among the shops", "Past old places", "Through green", "A bit of each") are drawn from the
-  groups of kinds, by the same table, not from a list of chips kept beside it.
+- **SHF27.** The journeys' leanings ("Among the shops", "Past old places", "Through green and views", "A bit of each"; the third
+  renamed by the owner, Nov 25, T64) are drawn from the groups of kinds, by the same table, not from a list of chips kept beside
+  it (today `leanings.ts` names chip ids, among them `thrifting`). A leaning's name stays a phrase about what you pass.
 - **SHF28.** (the owner, Nov 18: "there has to be some consideration on operational hours as well") Opening hours are carried
   with a place where its source states them, in the source's own form, in both packs (the stores contract's reserved `hours`
   becomes a field; the places pack gains one). A place with none stated says nothing: it is never guessed open or closed.
@@ -125,6 +190,29 @@ Every stop (the widening):
 - **SHF30.** Galleries and museums join the places pack from OpenStreetMap as kinds of their own (the owner, Nov 18: "galleries
   and museums should join the pack"), beside Wikidata's; one place found in both is one place.
 
+Added on resuming (2026-11-28; the owner's calls and the Never list as it stands):
+
+- **SHF31.** (the owner, Nov 28: "a suggestion, not necessarily something to code for … emergent from the capabilities they have to
+  present types and settings") **Nothing in the code names a theme.** No chip, alias, leaning, default or preset bundles values
+  of a facet, or kinds, under a name for what an outing is for (a vintage run, an antique run, thrifting, a bookshop crawl). The
+  only names are the contract's values, each kind's own label (`categoryOf`) and the groups of kinds the app already has. An
+  alias is a synonym of exactly one value. A used-bookshop or vintage-style outing is the picks Books with Second-hand (and
+  Vintage or Antique) in `what` and `how`. Today's Thrifting chip, whose match joins `second_hand`, `antiques` and `vintage`, and
+  its aliases "vintage", "goodwill" and "resale", are what this replaces. *Finding criterion:* someone asked to plan "a vintage
+  run" finds how without the page having a word for it.
+- **SHF32.** A pick is plain: the page's picks are one set of ids per facet (the contract's values and the kinds), with no name the
+  app invented and no other state, and that set is what a saved pick would hold. Saved presets are a slice of their own (the
+  owner: generic settings under the user's own name); this slice builds no preset, key, store or list for one, and its picks
+  round-trip through plain JSON so that slice needs nothing changed here. The picks stay unremembered between openings, as now
+  (they start from "What I'm into", SHF26).
+- **SHF33.** A kind added from the count is a switch in "What I'm into" (SHF20), under its group's heading, on unless the owner
+  had switched its whole group off; no existing switch changes meaning or state (as 0254's clock and water towers kept both off
+  for a reader who had the shared one off). The outing's attraction source keeps reading only kinds that are on
+  (`placeCandidates`'s `hidden` set); a card's Hide (0254) still reaches the same switch.
+- **SHF34.** No chip, row, line or notice lists, counts or names what a pick would find that is not yet found (0230, 0237; QC17,
+  OJ25): a chip is a kind or a value, never a place or a number of places; the empty line (SHF11) says what to drop and never
+  what was there; a stop not yet found stays "Named when you reach it."
+
 The data:
 
 - **SHF15.** The shops of the map's own tiles serve both facets where their classes say (the fallback, QC14), by one table shared
@@ -134,9 +222,22 @@ The data:
 - **SHF17.** Nothing leaves the device beyond the pack's byte-range reads, as today.
 - **SHF18.** Chains stay behind "Include chains", off by default (QC13, QC41).
 
-## Surfaces (from the code)
+## Surfaces (from the code, checked 2026-11-28 at 6debdf88)
 
+Every host of the vocabulary (`grep -rn "CHIPS\|matchWants\|WANTS\|defaultChips\|chipWord\|LEANINGS" src`, outside `nav/scenic.ts`,
+whose `LEANINGS` is the scenic routes' other table and stays):
+
+- `src/components/outing/OutingPage.tsx` (the chip row, `outing-want-<id>`; the journeys' and towns' lines through `chipWord`): the
+  only screen with chips. No other screen holds a chip, so the facets add no second host.
+- `src/lib/outing/useJourney.ts`: `CHIPS`, `defaultChips(KINDS, hidden)` (OJ12), the picked set (`pickedIds`, `fresh()` clears
+  per-journey state: a new piece of pick state goes there too, `.claude/rules/outing.md`).
+- `src/lib/outing/journeyWords.ts`: the card summary and a town's line, each chip's word for a sentence (`chipWord`, 0264).
+- `src/lib/outing/service.ts`, `journeys.ts`: `LEANINGS` and `MIXED`, the leanings (SHF27).
 - `src/lib/outing/wants.ts`, `chips.ts`, `leanings.ts`: the vocabulary and what a journey leans toward.
+- `src/lib/explore/explore.ts` (`KINDS`) and `src/lib/discovery/categories.ts`: the kinds and the one table of names (SHF20, SHF24, SHF33).
+- `scripts/e2e/journeys/outing.js`, `journey.js`: the journeys that tap chips by test id.
+- The tests naming the vocabulary: `src/lib/__tests__/outing/` `chips`, `wants`, `candidates`, `journeys`, `service`, `sources`,
+  `words`, `visited`, `audit`.
 - `src/lib/outing/candidates.ts`: `matches` already means "within a dimension any value, across dimensions all"; `matchesAny` is
   what widens across picks (SHF8, SHF9).
 - `src/lib/outing/stores.ts`, `storesMerge.ts`, `storesRead.ts`, the pinned contract under `__tests__/outing/contract/`.
@@ -166,10 +267,12 @@ sizes are known; the owner chooses from the mocks.
 
 ## Open
 
-1. **The lists** (SHF2, SHF20, SHF20a): after chronicles-data's next OpenStreetMap run reports `osmKindCounts` (every value of
-   `shop`, `craft`, `tourism`, `historic`, `leisure`, `amenity` and `information` in the US; a farmers' market is
-   `amenity=marketplace`, a visitor centre `information=visitor_centre`). That run has to be started by the owner: this session
-   may not start a workflow there.
+1. **The lists** (SHF2, SHF20, SHF20a): **the blocker.** They wait on chronicles-data's `osmKindCounts` (every value of `shop`,
+   `craft`, `tourism`, `historic`, `leisure`, `amenity` and `information` in the US; a farmers' market is `amenity=marketplace`, a
+   visitor centre `information=visitor_centre`), in the `report` artifact of an OpenStreetMap run of "Manual places build" on
+   `main` (the `/data-build` skill: OpenStreetMap ticked, Wikidata unticked); Monday's scheduled build produces the same. As of
+   the hand-off no run had reported it, and a cloud session could not start the workflow (403). Whether one has since run is
+   not checked from here. What the build needs from it, and what the app's criteria depend on, is in `plan.md`, "The blocker".
 2. **Whether clothes, shoes and jewellery sold new are "worth browsing"** or errands: the owner's, kind by kind, with the count.
 3. **The table of which kinds are entered** (SHF21a), by the owner's rule: drafted with the lists and shown to the owner. By that
    rule a park with no fence is arguable, as are a cemetery and a church; the draft will say which way each went and why.
@@ -177,14 +280,22 @@ sizes are known; the owner chooses from the mocks.
 5. **Galleries and museums in the pack** (SHF30): decided; a slice of its own in chronicles-data (a contract version), after the
    count says how many there are and how many Wikidata already holds.
 6. **What the page does with hours** (SHF29), and how the source's hours text is read: OpenStreetMap's `opening_hours` is a
-   small language of its own, so reading it means a parser, a library choice that is the owner's.
+   small language of its own, so reading it means a parser, a library choice that is the owner's (`package.json` holds none today).
+   Hours can be a later step of this slice: nothing else here depends on them.
+7. **Staging** (new, 2026-11-28; `plan.md`): the shop facets first (SHF1-SHF18 and SHF31-SHF34), then the kind of place and
+   entered or from outside (SHF19-SHF27, SHF33), then hours (SHF28, SHF29); galleries and museums in the pack (SHF30) is the data
+   repository's own slice. Recommended; the owner's to change.
 
 ## Record
 
 **Deferred by the owner, 2026-11-18** ("Defer for now and keep references of your work and insight so that a future agent may
-review and pick up when I'm ready"). Everything a later session needs is in `handoff.md` beside this file: the decisions, the
-draft lists shown to the owner, what was measured, what waits on the count, and how to pick it up. Ask the owner before building.
+review and pick up when I'm ready"). **Resumed 2026-11-28**: the owner chose "Replace the chips with facets (un-defer
+shop-facets)". This refresh brought the spec up to main (6debdf88) and added SHF31-SHF34; nothing was renumbered (no test
+exists yet) and `plan.md` was written. The hand-off (`handoff.md`) still holds the decisions, the draft lists, what was measured
+and the traps; its town-fixtures half stays deferred.
 
 Nothing is built in the app. Decision 0221, widened the same day. chronicles-data: the counts of every kind of stop are built on
 its main since Nov 18 (SK1-SK12, 127 tests: every value of six keys, the second-hand among shops, and how many of each kind
-state opening hours); no OpenStreetMap run has reported them yet.
+state opening hours); no OpenStreetMap run had reported them at the hand-off.
+
+The steward has not read this refresh: it runs on the spec and plan before the owner reviews them (`/slice` step 3).

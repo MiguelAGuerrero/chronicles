@@ -9,6 +9,12 @@ ready." This file is that reference. It covers two specs that were written toget
 **Nothing of either is built in the app.** Do not start building on the strength of this file: ask the owner first. When they
 are ready, begin at "How to pick this up".
 
+> **Resumed 2026-11-28 for `shop-facets` only** (the owner chose "Replace the chips with facets (un-defer shop-facets)"). The spec
+> is refreshed against main at `6debdf88` (SHF31-SHF34 added; "What changed on main" lists what moved) and `plan.md` is new;
+> read those, then "How to pick this up" here for the count. **Town fixtures stay deferred**: everything below about them is as
+> it was on Nov 18. Two of this file's lines are out of date: the kinds table is `KINDS` with subtypes under the categories of
+> `categories.ts` (not "57 in five groups"), and the leaning over parks and viewpoints is named "Through green and views".
+
 ## What the owner decided (their words are in the two decision records)
 
 | Question | Answer |
