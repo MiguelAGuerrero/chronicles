@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pins (the walker's own marks"
+      ],
+      "body": "| Pins (the walker's own marks on the map: a point pressed on Explore's or the walk's long press card and kept, local, not a moment, a \"My pins\" layer off by default, a card to go there, rename and remove with Undo, no list, count or watching, never on a \"?\"; PN1-PN26, vision gate revised after the steward to \"serves none of the three verbs\", out unless the owner ratifies it as an exception, amends 0121's \"no waypoints, pins or lists\" and 0274's citation of it, spec at `specs/pins/spec.md`) | `worktree-agent-a431755acfff8298c` | specced and planned 2026-11-28, the steward's pass triaged (S1-S11 all accepted), waiting on the owner's go-ahead for the plan and the fifteen open calls (Q1-Q5 first); no test or code yet; the mock-up is `Not needed` as a builder's call |\n",
+      "target": "sha256:2a49c2412110bb29de61e034279301e32023d504f3a88944379ac1d08daa0659"
+    }
+  ]
+}
