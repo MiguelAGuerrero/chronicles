@@ -68,14 +68,14 @@ export function townsOffered(rows: readonly ClosedRow[], hasDest: boolean): bool
   return hasDest && rows.some((r) => !r.dest);
 }
 
-export type ReadState = 'none' | 'reading' | 'done' | 'failed';
+export type ReadState = 'none' | 'reading' | 'read' | 'failed';
 
 /**
  * JP40: whether an opened row may say that no stop is planned in a taken town: only after the read finished, with at least one chip on
  * and none matching. Else the row says the read's state or nothing, and never what a town lacks (decision 0115).
  */
 export function noStopHere(o: { read: ReadState; chipsOn: number; matched: number }): boolean {
-  return o.read === 'done' && o.chipsOn > 0 && o.matched === 0;
+  return o.read === 'read' && o.chipsOn > 0 && o.matched === 0;
 }
 
 /**

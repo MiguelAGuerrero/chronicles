@@ -200,9 +200,9 @@ test('JP38: with no keep, the journeys are exactly what OJ17 and OJ18 say', asyn
 
 test('JP40: no stop is planned here is said only after a finished read with a chip on and none matching', async () => {
   const { noStopHere } = await import('../../outing/journeyPick');
-  assert.equal(noStopHere({ read: 'done', chipsOn: 2, matched: 0 }), true);
-  assert.equal(noStopHere({ read: 'done', chipsOn: 0, matched: 0 }), false, 'with no chip on it never says what a town lacks (0115)');
-  assert.equal(noStopHere({ read: 'done', chipsOn: 2, matched: 1 }), false);
+  assert.equal(noStopHere({ read: 'read', chipsOn: 2, matched: 0 }), true);
+  assert.equal(noStopHere({ read: 'read', chipsOn: 0, matched: 0 }), false, 'with no chip on it never says what a town lacks (0115)');
+  assert.equal(noStopHere({ read: 'read', chipsOn: 2, matched: 1 }), false);
   for (const read of ['none', 'reading', 'failed'] as const) assert.equal(noStopHere({ read, chipsOn: 2, matched: 0 }), false, read);
 });
 
