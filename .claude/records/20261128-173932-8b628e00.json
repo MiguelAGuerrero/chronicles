@@ -1,0 +1,15 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Shop facets (widened",
+        "--reason",
+        "the steward's S1-S14 on the shop-facets spec and plan were triaged into both on Nov 28; the row says so"
+      ],
+      "body": "| Shop facets (widened to every stop of an outing by the same facets: the kind of place, whether it is entered or had from outside, and for shops what is sold and how; picks across facets narrowing; nothing names a theme, a vintage run being only what the picks allow; the lists drawn from a count of every OpenStreetMap kind in the US; SHF1-SHF36, decision 0221) | `worktree-agent-a8098d981955f0a13` | resumed 2026-11-28 (the owner: \"Replace the chips with facets (un-defer shop-facets)\"); spec refreshed against main at `6debdf88`, `plan.md` written and the steward's S1-S14 triaged into both; nothing built; waits on chronicles-data's kind counts (the plan's \"The blocker\"), which the owner has to start, and on the owner's calls listed under \"Open for the owner\"; town fixtures stay deferred |\n",
+      "target": "sha256:c5848a38e6a46f42384390452e7bdb2bde22b6131eea26d5bd1900ee3bf1b6a5"
+    }
+  ]
+}
