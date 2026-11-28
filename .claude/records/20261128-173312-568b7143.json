@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Outing presets and the town card (the owner's own saved settings on the outing page, named by them and applied later, none shipped or named, a \"vintage run\" being whatever they save; and a tap on a town in a journey opens, in place, the kinds the town holds, in words, from the read the page already made; OPT1-OPT27, vision gate aligned and aligned if reshaped, spec at `specs/outing-presets/spec.md`) | `worktree-agent-a8938d727929c60fd` | specced and planned 2026-11-28 against `origin/main` `6debdf88`, waiting on the owner's go-ahead for the plan (the town card's form, a name taken, a bound of 20); the steward not yet run; no test or code yet; best built after `journey-pick`, which edits the same page; the mock-up is `Not needed` as a builder's call |\n"
+    }
+  ]
+}
