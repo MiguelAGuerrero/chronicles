@@ -594,3 +594,23 @@ Looked up Nov 27, 2026, for the owner's `/investigate` of Plan an outing plannin
 What they share: the position a screen plans from is read when that screen asks for it; a position that is not
 current is marked as such (Google's gray dot), never shown as you; location off is said where it matters, with the
 way to turn it on. None needs tracking between uses to do this.
+
+### Keep a spot of your own on the map: a pin you place (Earn)
+
+- **Apple Maps** (iOS): touch and hold the map to drop a pin; "Mark My Location" from the Maps icon's quick actions
+  drops one at your position; only one dropped pin shows at a time unless it is saved to the library. Separately, with
+  "Show Parked Location" on, Maps marks the car itself when the phone leaves the car's Bluetooth or CarPlay, found by
+  searching "Parked Car", with Directions. Source: https://support.apple.com/en-bw/guide/iphone/iphfa7286b57/ios and
+  https://support.apple.com/en-qa/101587 , from a search summary of Apple's guides; the pages were not opened (Nov 28).
+  **Unverified**. Counter-example: the parked-car marker watches the phone (VISION, "nothing watches").
+- **Google Maps** (Android, iOS): touch and hold to drop a pin, tap the place's name at the bottom and choose Label for a
+  private label; a labelled place shows on your map and in search suggestions; saved places are kept in lists of up to
+  500 entries, under You, then Labeled; labelling needs Web and App Activity on. Source:
+  https://support.google.com/maps/answer/6257830 and https://support.google.com/maps/answer/7280933 , from a search
+  summary; the pages were not opened (Nov 28). **Unverified**. Counter-example: lists with a count of entries.
+- **Organic Maps** (iOS, Android; no account): a long tap on an empty part of the map creates a bookmark there;
+  bookmarks sit in lists; a setting can show their names on the map. Source: organicmaps.app's FAQ and release notes,
+  from a search summary; the pages were not opened (Nov 28). **Unverified**.
+
+What they share: a long press is how a point is kept, and the point goes into a list. None of them keeps a pin without
+a list; the list is what Chronicles' shape declines (a pin is a point, a layer, and no list or count).

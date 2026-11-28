@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Pins (the walker's own marks on the map: a point pressed on Explore's or the walk's long press card and kept, local, not a moment, a \"My pins\" layer, a card to go there, rename and remove with Undo, no list, count or watching; PN1-PN25, vision gate aligned if reshaped, amends 0121's \"no waypoints, pins or lists\" to its walk-back scope, spec at `specs/pins/spec.md`) | `worktree-agent-a431755acfff8298c` | specced and planned 2026-11-28, waiting on the owner's go-ahead for the plan and the ten open calls; the steward not run (a fork cannot spawn it); no test or code yet; the mock-up is `Not needed` as a builder's call |\n"
+    }
+  ]
+}

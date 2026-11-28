@@ -283,7 +283,7 @@ const FEATURES = [
       'src/lib/unitsStore/**',
     ],
     journeys: ['qol', 'palette'],
-    specs: ['quality-of-life', 'compass', 'native-map-frames', 'map-palette'],
+    specs: ['quality-of-life', 'compass', 'native-map-frames', 'map-palette', 'pins'],
   },
   {
     name: 'captures',
@@ -628,6 +628,7 @@ const IN_PROGRESS = {
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
+  pins: { branch: 'worktree-agent-a431755acfff8298c', since: '2026-11-28' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
