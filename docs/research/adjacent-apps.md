@@ -158,6 +158,18 @@ source.
   numbers and kudos are counter-examples (Never: fitness numbers, likes). Source: from memory, unverified.
   **Unverified**.
 
+### Come back to a place you marked, from anywhere (Return)
+
+- **Google Maps** (Android, iOS): a place saved to a list (Favorites, Want to go, Starred places) is found again under the
+  Saved tab and can carry a note; the lists open from anywhere, not only near the places. "Want to go" is a bucket list, the
+  collector's attitude VISION.md refuses (Never; decision 0230), so it is a counter-example for what the list says of what is
+  left. Source: https://support.google.com/maps/answer/7280933 (a search summary of Google's help page; the page itself was
+  not opened). **Unverified**.
+- **Apple Reminders** (iOS): a reminder can be set to fire "when I arrive" at, or leave, a place, and it sits in a list you
+  can open at any time; Location Services must be on for it to fire. The ticks and due dates are counter-examples (Never:
+  completion; nagging). Source: https://support.apple.com/en-kg/guide/iphone/set-location-based-reminders-iphdd13e4266/12.0/ios
+  (a search summary of Apple's guide; the page itself was not opened). **Unverified**.
+
 ### Group and search (Return)
 
 - **Day One**: tags with an Any/All filter; Media view filtered by Photos, Video, Audio, PDF. Source:

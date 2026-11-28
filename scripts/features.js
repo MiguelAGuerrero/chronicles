@@ -409,7 +409,7 @@ const FEATURES = [
     rule: 'notifications',
     source: ['src/lib/notify/**', 'src/components/pwa*.ts', 'src/components/NotificationSettings.tsx', 'src/lib/openers.ts'],
     journeys: ['notifications'],
-    specs: ['v1-discovery'],
+    specs: ['v1-discovery', 'reminders-anywhere'],
   },
   {
     name: 'deletion',
@@ -628,6 +628,7 @@ const IN_PROGRESS = {
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
+  'reminders-anywhere': { branch: 'worktree-agent-a1d13ba200bd2002c', since: '2026-11-28' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
