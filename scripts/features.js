@@ -224,7 +224,7 @@ const FEATURES = [
     rule: 'outing',
     source: ['src/lib/outing/**', 'src/components/outing/**'],
     journeys: ['outing', 'journey', 'startfar'],
-    specs: ['quick-circuit', 'outing-journey', 'drive-in-the-outing', 'shop-facets'],
+    specs: ['quick-circuit', 'outing-journey', 'drive-in-the-outing', 'shop-facets', 'journey-pick'],
   },
   {
     name: 'fixtures',
@@ -637,6 +637,7 @@ const IN_PROGRESS = {
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
+  'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-11-28' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
