@@ -17,7 +17,7 @@ function literals(code: string): string[] {
   return out;
 }
 
-test('JP25: no theme word in the slice\'s string literals', { todo: 'test first' }, () => {
+test('JP25: no theme word in the slice\'s string literals', () => {
   const THEMES = /\b(vintage|antiques?|thrift(ing)?|road trip|scenic)\b/i;
   for (const f of FILES) {
     const lits = literals(src(f));
@@ -29,7 +29,7 @@ test('JP25: no theme word in the slice\'s string literals', { todo: 'test first'
   assert.deepEqual(literals("// a vintage run\nconst a = 1;"), [], 'a comment is not a literal');
 });
 
-test('JP24: no count, ordinal, tick or progress word in the slice\'s string literals', { todo: 'test first' }, () => {
+test('JP24: no count, ordinal, tick or progress word in the slice\'s string literals', () => {
   // Codes such as the reason 'few' are not copy; what a person could read is held to the words of a count, an ordinal or a tick.
   const COUNTING = /\b(checkmark|tick|progress|remaining|done|first|second|third)\b|\b\d+ of \d+\b/i;
   for (const f of FILES) for (const l of literals(src(f))) assert.doesNotMatch(l, COUNTING, `${f}.ts: ${l}`);
