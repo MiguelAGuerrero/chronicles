@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Pick your own journey (with a destination named, every town on the way in a \"Towns\" view, one control to take a town along into \"Your way\", planned by the same machine as the proposals; a band-width step; the towns and band on the page's map; nothing stored, no theme or preset coded; JP1-JP30) | `worktree-agent-a9353ee2f06b7fda6` | specced 2026-11-28, gated aligned if reshaped; spec and plan written, no tests and no code; the steward has not read it; waits on the owner's answers to D1-D9 and on an approved mock-up (`## Mock-up` needs a drawing, so `check:docs` reports that one line by design); the build's hook and page parts wait on G18 (decision 0274), which edits the same files |\n"
+    }
+  ]
+}
