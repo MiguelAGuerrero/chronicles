@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pins ("
+      ],
+      "body": "| Pins (a place the walker means to go: a point pressed on Explore's or the walk's long press card and kept, local, not a moment, not a layer, drawn like a moment's pin on Explore's, the ready and the walk's maps and not on the outing page, gone to by the long press's own ways, independent of \"When I get there\", remove with Undo, rename on Explore only, no list, count or watching, never on a \"?\" or on a pin; PN1-PN28, reshape (A) accepted by the owner, aligned if reshaped, thin and this feature's alone; the steward's second pass triaged; amends 0121's \"no waypoints, pins or lists\" with a dated addendum to 0274, spec at `specs/pins/spec.md`) | `worktree-agent-a431755acfff8298c` | specced and planned 2026-11-28, both steward passes triaged, waiting on the owner's go-ahead for the plan and eight open calls (pins on every walk, no hide or clear, independent of the destination, the addendum, Rename on Explore only, the mark's drawing, the outing page drawing none, the reading's scope); no test or code yet; the mock-up is `Not needed` for the card and words, the mark's drawing pending the owner |\n",
+      "target": "sha256:26604f730c0f2f8f1278c0ed513bd6ad6b955c3a03d8d3b2f52cb2897554e639"
+    }
+  ]
+}
