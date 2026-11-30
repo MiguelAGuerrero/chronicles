@@ -19,8 +19,18 @@ function failed(r: PlaceResult) {
 
 async function make(p = fakePorts()) {
   const scheduled: unknown[] = [];
-  const pins = createMyPins({ db: p.db, clock: p.clock, newId: p.newId, deletions: { schedule: (job) => void scheduled.push(job) } });
-  return { p, pins, scheduled };
+  const waiting = new Set<string>();
+  const dismissed: number[] = [];
+  const pins = createMyPins({
+    db: p.db, clock: p.clock, newId: p.newId,
+    deletions: {
+      schedule: (job) => { scheduled.push(job); for (const id of job.ids) waiting.add(id); },
+      hidden: () => waiting,
+      // The pill's Close: the waiting delete is stored now, and nothing waits (decision 0113).
+      dismiss: async () => { for (const id of [...waiting]) { await p.db.deletePin(id); waiting.delete(id); } dismissed.push(1); },
+    },
+  });
+  return { p, pins, scheduled, waiting, dismissed };
 }
 
 test('PN1 place is busy while saving: two calls keep one pin', async () => {
@@ -85,4 +95,22 @@ test('PN24 listPins is read at mount and on the change notice; no write but by p
   off();
   await pins.list();
   assert.deepEqual(p.log.effects('db.').filter((e: string) => /Pin/.test(e)), ['db.addPin']);
+});
+
+test('pins audit 4 a pin placed at the spot of one waiting in Undo is kept, and the waiting removal is stored silently', { todo: 'test first' }, async () => {
+  const { p, pins, dismissed } = await make();
+  const old = kept(await pins.place([-75.2, 40.6]));
+  pins.remove(old.pin.id);
+  // Hidden on every map while it waits: the long press's card offers Pin this spot again.
+  const again = kept(await pins.place([-75.2, 40.6]));
+  assert.notEqual(again.pin.id, old.pin.id, 'a new pin, not the removed one');
+  assert.equal(dismissed.length, 1, 'the pending removal was dismissed, with no pill and no words of its own');
+  assert.deepEqual((await p.db.listPins()).map((x) => x.id), [again.pin.id], 'the removed pin is gone and the new one stands');
+});
+
+test('pins audit 4 a pin that is not waiting in Undo still refuses a second pin on it, and dismisses nothing', async () => {
+  const { pins, dismissed } = await make();
+  kept(await pins.place([-75.2, 40.6]));
+  assert.equal(failed(await pins.place([-75.2, 40.6])).words, null);
+  assert.equal(dismissed.length, 0);
 });

@@ -195,3 +195,19 @@ test('pins ui 14 after a failed keep the button says Retry, so "Try again" is sa
   assert.equal(c.RETRY_LABEL, 'Retry');
   assert.ok(!c.PIN_FAILED.includes(c.RETRY_LABEL), 'the button\'s word is not repeated in the failure line');
 });
+
+test('pins audit 1 a press on a "?" blocks Pin this spot over its whole drawn head and stem, and so does a press on a place\'s dot', { todo: 'test first' }, async () => {
+  const c = await core();
+  assert.equal(c.MARK_PRESS_PX, 48, 'the head is a 48 px box standing above its point: 48 px around the point covers it');
+  const mark = [-75.2, 40.6] as [number, number];
+  const dot = [-75.19, 40.61] as [number, number];
+  const heads = c.markHeads([{ at: mark }], [{ at: dot }]);
+  assert.equal(heads.length, 2, 'the "?" and the dot both keep a press clear');
+  const mPerPx = (40075016.686 * Math.cos((40.6 * Math.PI) / 180)) / (512 * 2 ** 17);
+  const above = (px: number): [number, number] => [mark[0], mark[1] + (px * mPerPx) / 111320];
+  assert.equal(c.pressOnMark(above(40), heads, 17, 40.6), true, 'a press 40 px up the head is on the "?"');
+  assert.equal(c.pressOnMark(above(60), heads, 17, 40.6), false, 'and one well clear of it is not');
+  assert.equal(c.pressOnMark(dot, heads, 17, 40.61), true, 'a press on the dot');
+  // The walk's press carries its own reach (44 px of ground): the mark's reach is that scaled to the head.
+  assert.ok(c.markReachM(44) > 44, 'the walk host reads the same head as Explore does');
+});

@@ -1,7 +1,7 @@
 // Pins (specs/pins, PN27): the decision that amends 0121 says what the reading is not. It is read, not trusted.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -46,4 +46,24 @@ test('PN27 (d) the Earn reading is this feature\'s alone and extends to no later
   assert.ok(/this feature's alone/i.test(d));
   assert.ok(/does not extend to any later saved or favourited place/i.test(d));
   for (const w of ['lookup in "Where to?"', 'a list', 'a pin made from a place', 'its own verb through the gate']) assert.ok(d.includes(w), w);
+});
+
+test('pins audit 6 PRODUCT.md does not call the built mark "the next step", and decision 0277 records the owner\'s approval of candidate A', { todo: 'test first' }, () => {
+  const root = join(__dirname, '..', '..', '..', '..');
+  const product = readFileSync(join(root, 'docs/PRODUCT.md'), 'utf8');
+  const bullet = product.split('\n').find((l) => /^- \*\*Pins\*\*/.test(l)) ?? '';
+  assert.ok(bullet.length > 0, 'the Pins bullet exists');
+  assert.ok(existsSync(join(root, 'src/components/MyPinView.tsx')), 'the mark is built');
+  assert.doesNotMatch(bullet, /next step/, 'a built mark is not "the next step"');
+  const decision = readdirSync(join(root, 'docs/decisions')).find((f) => f.startsWith('0277-')) ?? '';
+  assert.match(readFileSync(join(root, 'docs/decisions', decision), 'utf8'), /candidate A/, 'the approval is recorded');
+});
+
+test('pins audit 7 the my-pins feature says its Earn is thin and not a precedent, as the next /vision will read it', { todo: 'test first' }, () => {
+  const root = join(__dirname, '..', '..', '..', '..');
+  const s = readFileSync(join(root, 'scripts/features.js'), 'utf8');
+  const at = s.indexOf("name: 'my-pins'");
+  const entry = s.slice(at, s.indexOf('},', at));
+  assert.match(entry, /thin/);
+  assert.match(entry, /not a precedent/);
 });

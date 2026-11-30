@@ -185,6 +185,9 @@ export const pinCardH = (stacked: boolean): number => (stacked ? PIN_CARD_H + 52
 export const MY_PIN_BESIDE_PX = 26;
 /** A press lands on a "?" or a place's dot when it is within its drawn head and stem (PN25). */
 export const MARK_PRESS_PX = 40;
+/** Stubs until pins audit 1: the points a press must keep clear of (the "?" marks and the dots) and the reach that covers a drawn head. */
+export const markHeads = (marks: readonly { at: LngLat }[], _dots: readonly { at: LngLat }[]): LngLat[] => marks.map((m) => m.at);
+export const markReachM = (pressRadiusM: number): number => pressRadiusM;
 /** A press lands on a pin when it is within its drawn mark (PN28). */
 export const PIN_PRESS_PX = 24;
 

@@ -25,7 +25,7 @@ export interface PinsState {
  * walker's tap, and nothing here reads a place, a route, a clock for anything but the time a pin is set, or a location.
  * A save is one at a time, so a second tap while it runs keeps no second pin (PN1).
  */
-export function createMyPins(p: Pick<Ports, 'db' | 'clock' | 'newId'> & { deletions: { schedule(job: PinDeleteJob): void } }) {
+export function createMyPins(p: Pick<Ports, 'db' | 'clock' | 'newId'> & { deletions: { schedule(job: PinDeleteJob): void; hidden(): ReadonlySet<string>; dismiss(): Promise<void> } }) {
   const store = createStore<PinsState>({ pins: [] });
   const listeners = new Set<() => void>();
   let saving: Promise<PlaceResult> | null = null;
