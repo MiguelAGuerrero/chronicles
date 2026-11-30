@@ -143,6 +143,18 @@ The pictures were taken while the build was still moving; each finding was check
 | U12 | The ready card says "Route here" where it sets the destination | Accepted: "Set as destination" on the ready map | pins ui 12 (core) |
 | U13 | "Set this evening" can read as scheduled | Not changed: the wording is PN16's; Open 10 | |
 
+Second pass (the re-review of `shots-pins-2`; the first pass's fixes were verified). New pictures carry the suffix `-b`.
+
+| # | Finding | Verdict | Where it is held |
+|---|---|---|---|
+| R1 | "What's here?" wraps at 320 on Explore's long press card | Accepted: it takes a little more of the row, with tighter sides, so neither first-row word wraps (`pins-7d-spot-card-320-b`) | pins ui 13 (journey) |
+| R2 | At 320 the pin card covers the pin it is about | Deferred: a 320 by 640 map has no strip above a card of this height, and the walk and the ready map follow the walker, so the camera cannot be moved for it; the card's Close and Remove give the map back at once. At 390 the pin shows above the card | |
+| R3 | "Try again" twice on the failed card | Accepted: the line keeps PN21's words and the button is Retry (`RETRY_LABEL`) | pins ui 14 (unit, journey) |
+| R4 | The "far question" pictures were the walk's "Ways to Your spot" card | Accepted: the real question taken from a pin, a mark 2 km or more away and its Walk here (`pins-3a-far-question-390-b`, `pins-7f-far-question-320-b`), held by a check that it asks "When I get there" and starts no route. The existing cards' clips at 320 (the walk's ways card title, Navigate's line "past two places to find", the far question's three-line "When I get there") are not the pin's: deferred, the line a lead for the owner | PN17 (journey) |
+| R5 | The nav bar's break and the walk card's close X on a sixth row | Deferred as before: not the same switch as R1 | |
+| R6 | The same action looks different on two screens (a glyph on Pin this spot, none on the walk's Open in Maps) | Not changed: an owner call (Open 13) | |
+| R7 | pins-9 and 9b show a faint memory pin; pins-3 cannot show the merge | Noted, no code: PN14 is shown by pins-12 and pins-13 and held by the journey's measured boxes; 3c shows the merged pair come apart | |
+
 ## Open for the owner
 
 The owner accepted reshape (A) and said to keep the remaining defaults, so each is written into the criteria as recommended. The steward's second pass added the first six.
@@ -160,6 +172,8 @@ The owner accepted reshape (A) and said to keep the remaining defaults, so each 
 10. **"Set this evening" or "Kept this evening"** (U13, PN16's wording). Recommended: keep "Set": it is the word the spec chose and nothing else on the card is scheduled; the bell is a different control.
 11. **The pill's wording** (U7): "Pin removed" as built, or "Spot removed" beside "Spot pinned.". Recommended: "Pin removed": the card it comes from said "Your spot", and the pill names the kind, as "Photo deleted" does.
 12. **The ready map's way to go** (U12): "Set as destination" as built, or the bar's own "To Your spot". Recommended: as built; the bar says "To Your spot" after it.
+
+13. **The glyph on the walk's Open in Maps** (R6): Pin this spot has the teardrop on both cards and Open in Maps has its arrow only on Explore. Recommended: leave it; the walk's long press card is existing and the owner's, and the teardrop says what the new button keeps.
 
 Earlier answers, kept at my recommended defaults: **no pin on a "?"** (PN25); **a pin outlives its walk** (PN8); **no automatic end, and no Walk back here on a pin's card** (PN16, PN20); **"where I parked" is Walk me back's trace read** (PN16); no walk id (PN4); offered on Explore's and the walk's cards only (PN2); no list; no name on the map and no automatic name, an unnamed pin is "Your spot" (PN11, PN15); backup version 2 (PN7); the mock-up for the card and words is `Not needed` (above).
 

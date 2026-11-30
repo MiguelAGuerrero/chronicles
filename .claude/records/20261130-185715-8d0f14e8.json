@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- Existing cards' clips at 320 px found in the pins pictures (specs/pins UI review R4, R5), none the pin's: the walk's \"Ways to Your spot\" card cuts its title (\"Ways to Your s…\") and its second row (\"288 m · past two places to …\"), whose \"past two places to find\" is Navigate's existing line and reads close to a count of what is left to find (a lead for the owner against VISION's \"Tallies\"); the Explore far question's buttons wrap (\"What's here?\" on two lines, \"When I get there\" on three); the walk's long press card puts its close X on a sixth row. Each is the existing screen's layout; reopen with the owner's wish to reshape them.\n"
+    }
+  ]
+}

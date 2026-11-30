@@ -44,7 +44,7 @@ import { Icon } from '../../components/icons';
 import { UndoToast } from '../../components/UndoToast';
 import { OpenInMapsButton, useOpenInMaps } from '../../components/OpenInMapsButton';
 import { spotCanOpenInMaps, tileWalk } from '../../lib/atlas/mapsButton';
-import { PIN_THIS_SPOT, pinOffered, pressOnMark, pinDestLabel, pinGo, pressOnPin, pinCardH, pinCardStacked, type StoredPin, pinHandoff, pinName } from '../../lib/myPins/core';
+import { PIN_THIS_SPOT, RETRY_LABEL, pinOffered, pressOnMark, pinDestLabel, pinGo, pressOnPin, pinCardH, pinCardStacked, type StoredPin, pinHandoff, pinName } from '../../lib/myPins/core';
 import { usePinSpot } from '../../lib/myPins/usePinSpot';
 import { useMyPins } from '../../lib/myPins/useMyPins';
 import { myPins } from '../../lib/myPins';
@@ -1078,7 +1078,7 @@ export default function Explore() {
             testID="look-here"
             label={LOOK_LABEL}
             disabled={looking}
-            style={styles.spotBtn}
+            style={styles.spotLook}
             onPress={() => {
               const at = spot.at;
               setSpot(null);
@@ -1122,7 +1122,7 @@ export default function Explore() {
               disabled={looking}
               busy={walkStart.starting}
               busyLabel="Starting…"
-              style={styles.spotBtn}
+              style={styles.spotWalk}
               onPress={() => {
                 const at = spot.at;
                 // A far point, or none of your fixes fresh, asks first; a walk open routes as before (FL12).
@@ -1149,7 +1149,7 @@ export default function Explore() {
               {spotPinned ? (
                 <PinThisSpotButton
                   testID="spot-pin"
-                  label={pinSpot.wordsFor(spot.at) ? 'Try again' : PIN_THIS_SPOT}
+                  label={pinSpot.wordsFor(spot.at) ? RETRY_LABEL : PIN_THIS_SPOT}
                   busy={pinSpot.saving}
                   style={styles.spotHalfTight}
                   onPress={() => {
@@ -1385,6 +1385,9 @@ const styles = StyleSheet.create({
   spotPin: { padding: 0 },
   spotRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   spotBtn: { flex: 1 },
+  // The first row at 320 px (PN26): "What's here?" is the longer word, so it takes a little more of the row, with tighter sides, and neither wraps.
+  spotLook: { flex: 1.3, paddingHorizontal: 8 },
+  spotWalk: { flex: 1, paddingHorizontal: 8 },
   spotMaps: { alignSelf: 'stretch', marginTop: 8 },
   // Open in Maps and Pin this spot side by side under the row, so the card keeps one row of height for both (PN26).
   spotSecond: { flexDirection: 'row', gap: 8, marginTop: 8 },

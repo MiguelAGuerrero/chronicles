@@ -89,7 +89,7 @@ import { shareLogText, walkLogText } from '../lib/shareLog';
 import { notifyWalkChanged } from '../lib/walkEvents';
 import { routeAhead } from '../lib/nav/navigator';
 import { shareLabel } from '../lib/atlas/mapsButton';
-import { PIN_THIS_SPOT, pinDestLabel, pinOffered, pressOnMarkWithin, pressOnPinWithin, YOUR_SPOT, type StoredPin } from '../lib/myPins/core';
+import { PIN_THIS_SPOT, RETRY_LABEL, pinDestLabel, pinOffered, pressOnMarkWithin, pressOnPinWithin, YOUR_SPOT, type StoredPin } from '../lib/myPins/core';
 import { myPins } from '../lib/myPins';
 import { useMyPins } from '../lib/myPins/useMyPins';
 import { usePinSpot } from '../lib/myPins/usePinSpot';
@@ -2405,7 +2405,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
               {pinOffered({ host: 'walk', zoom: 0, asking: false, recording: !!walk, onMark: !!spot.onMark, onPin: false }) && (
                 <PinThisSpotButton
                   testID="spot-pin"
-                  label={pinSpot.wordsFor(spot.at) ? 'Try again' : PIN_THIS_SPOT}
+                  label={pinSpot.wordsFor(spot.at) ? RETRY_LABEL : PIN_THIS_SPOT}
                   busy={pinSpot.saving}
                   onPress={() => {
                     const at = spot.at;

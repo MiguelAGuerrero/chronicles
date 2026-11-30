@@ -233,6 +233,7 @@ async function explore(h) {
     `PN1, PN26: at 320 the long press's card keeps Pin this spot and Open in Maps whole, 44 px tall and not wrapped (${JSON.stringify(spot320)})`);
   check(spot320.first.length === 2 && spot320.first.every((t) => t <= 20), `pins ui 13: at 320 "What's here?" and "Walk here" on the long press's card stay on one line (${JSON.stringify(spot320.first)}, boxes ${JSON.stringify(spot320.firstBoxes)})`);
   await shot(pg, 'pins-7d-spot-card-320');
+  await shot(pg, 'pins-7d-spot-card-320-b');
   const before = await countOf(pg);
   await pg.evaluate(() => { window.__failPin = true; });
   await pg.click('[data-testid=spot-pin]');
@@ -240,20 +241,46 @@ async function explore(h) {
   const failedText = await pg.locator('[data-testid=spot-pin-failed]').innerText().catch(() => '');
   const retryLabel = await pg.locator('[data-testid=spot-pin]').innerText().catch(() => '');
   await shot(pg, 'pins-7e-pin-failed-320');
+  await shot(pg, 'pins-7e-pin-failed-320-b');
   check(/Couldn.t pin that/.test(failedText) && retryLabel.trim() === 'Retry' && (await countOf(pg)) === before, `PN21: a pin that could not be kept says so and keeps the card with Retry, which does not repeat the line's "Try again" (pins ui 14) (${failedText} | ${retryLabel})`);
   await pg.evaluate(() => { window.__failPin = false; });
   await pg.click('[data-testid=spot-pin]');
   await pg.waitForFunction((n) => (document.querySelector('[data-pins]')?.getAttribute('data-pins') ?? '').split('|').length === n + 1, before, { timeout: 8000 }).catch(() => {});
   check((await countOf(pg)) === before + 1 && (await pg.locator('[data-testid=atlas-spot]').count()) === 0, 'PN21: Try again keeps the pin and closes the card');
-  // The far question on Explore, with the pin on the map (a picture for the review): Walk here on a spot too far to start from.
-  await press(pg, 110, -60);
-  await pg.waitForSelector('[data-testid=walk-here]', { timeout: 8000 }).catch(() => {});
-  await pg.click('[data-testid=walk-here]').catch(() => {});
-  await pg.waitForSelector('[data-testid=spot-walk-later]', { timeout: 6000 }).catch(() => {});
-  await shot(pg, 'pins-7f-far-question-320');
-  await pg.click('[aria-label=Close]').catch(() => {});
+  // PN17: from a pin too far to start from, Walk here asks the way the long press does: Start now / When I get there (the picture the
+  // review needed, at 390 and 320). The map is zoomed out to about 12 so a press is a few kilometres from you.
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(900);
+  await pg.locator('canvas.maplibregl-canvas').last().focus();
+  for (let i = 0; i < 8; i++) {
+    const z = await pg.evaluate(() => Number(document.querySelector('[data-zoom]')?.getAttribute('data-zoom') ?? '16'));
+    if (z < 13) break;
+    await pg.keyboard.press('Minus');
+    await pg.waitForTimeout(800);
+  }
+  const farBefore = await countOf(pg);
+  await press(pg, 170, -190);
+  await pg.waitForSelector('[data-testid=spot-pin]', { timeout: 8000 }).catch(() => {});
+  await pg.click('[data-testid=spot-pin]').catch(() => {});
+  await pg.waitForFunction((n) => (document.querySelector('[data-pins]')?.getAttribute('data-pins') ?? '').split('|').length === n + 1, farBefore, { timeout: 8000 }).catch(() => {});
   await pg.waitForTimeout(500);
-
+  const centres = await marks(pg).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.x + r.width / 2; }));
+  await marks(pg).nth(centres.indexOf(Math.max(...centres))).click();
+  await pg.waitForSelector('[data-testid=pin-go]', { timeout: 8000 }).catch(() => {});
+  await pg.click('[data-testid=pin-go]').catch(() => {});
+  await pg.waitForSelector('[data-testid=spot-walk-later]', { timeout: 8000 }).catch(() => {});
+  const far = {
+    later: await pg.locator('[data-testid=spot-walk-later]').count(), now: await pg.locator('[data-testid=spot-walk-now]').count(),
+    ways: await pg.locator('text=/^Ways to /').count(), card: await pg.locator('[data-testid=atlas-pin]').count(),
+  };
+  check(far.later === 1 && far.ways === 0 && far.card === 0 && (await countOf(pg)) === farBefore + 1,
+    `PN17: Walk here on a pin too far to start from asks "When I get there" (and Start now where it can), starts no route and keeps the pin (${JSON.stringify(far)})`);
+  await shot(pg, 'pins-3a-far-question-390-b');
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(900);
+  const farFit = await pg.evaluate(() => [...document.querySelectorAll('[data-testid=atlas-spot] [data-testid]')].map((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.left < 0 || b.right > window.innerWidth); }).some(Boolean));
+  check(!farFit, 'PN26: at 320 the far question stays inside the screen');
+  await shot(pg, 'pins-7f-far-question-320-b');
   await c.close();
 }
 
