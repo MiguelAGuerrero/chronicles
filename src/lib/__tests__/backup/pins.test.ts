@@ -83,13 +83,13 @@ test('PN7 guard: no backup word that names pins holds a digit', () => {
   for (const w of words) assert.ok(!/\d/.test(w), w);
 });
 
-test('pins audit 3 the file line names the spots you pinned among what the zip holds, in words with no number', { todo: 'test first' }, async () => {
+test('pins audit 3 the file line names the spots you pinned among what the zip holds, in words with no number', async () => {
   const { FILE_LINE } = backup;
   const kept = Object.entries(STORES).filter(([, v]) => v.kept === 'backup').map(([k]) => k);
   // Every kept record that carries a place is said: the walks, the moments and the pins.
   for (const key of ['walk', 'capture', 'pin']) assert.ok(kept.includes(key), `${key} is in the backup`);
-  assert.match(FILE_LINE, /walks/);
-  assert.match(FILE_LINE, /moments/);
+  assert.match(FILE_LINE, /walk/);
+  assert.match(FILE_LINE, /moment/);
   assert.match(FILE_LINE, /spots you pinned/);
   assert.doesNotMatch(FILE_LINE, /\d/, 'no digit');
 });

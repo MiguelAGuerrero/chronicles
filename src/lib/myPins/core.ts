@@ -183,11 +183,14 @@ export const pinCardStacked = (cardWidth: number): boolean => cardWidth < PIN_ST
 export const pinCardH = (stacked: boolean): number => (stacked ? PIN_CARD_H + 52 : PIN_CARD_H);
 /** A mark whose foot has a moment's pin within this many screen pixels is moved this far to the right, so each takes its own tap (PN14). */
 export const MY_PIN_BESIDE_PX = 26;
-/** A press lands on a "?" or a place's dot when it is within its drawn head and stem (PN25). */
-export const MARK_PRESS_PX = 40;
-/** Stubs until pins audit 1: the points a press must keep clear of (the "?" marks and the dots) and the reach that covers a drawn head. */
-export const markHeads = (marks: readonly { at: LngLat }[], _dots: readonly { at: LngLat }[]): LngLat[] => marks.map((m) => m.at);
-export const markReachM = (pressRadiusM: number): number => pressRadiusM;
+/** A press lands on a "?" or a place's dot when it is within its drawn head and stem (PN25): the head is a 48 px box standing above its point, so 48 px round the point covers it, whichever way the map is turned. */
+export const MARK_PRESS_PX = 48;
+/** The reach a long press carries on a map (`pressRadiusM`: 44 px of ground). */
+export const PRESS_REACH_PX = 44;
+/** The points a press must keep clear of (PN25, pins audit 1): every "?" a map draws and every place's dot, held by the host's own inputs. */
+export const markHeads = (marks: readonly { at: LngLat }[], dots: readonly { at: LngLat }[]): LngLat[] => [...marks.map((m) => m.at), ...dots.map((d) => d.at)];
+/** The walk host knows only the press's own reach in metres: the same head as Explore reads, at that scale. */
+export const markReachM = (pressRadiusM: number): number => (pressRadiusM * MARK_PRESS_PX) / PRESS_REACH_PX;
 /** A press lands on a pin when it is within its drawn mark (PN28). */
 export const PIN_PRESS_PX = 24;
 

@@ -89,7 +89,7 @@ import { shareLogText, walkLogText } from '../lib/shareLog';
 import { notifyWalkChanged } from '../lib/walkEvents';
 import { routeAhead } from '../lib/nav/navigator';
 import { shareLabel } from '../lib/atlas/mapsButton';
-import { PIN_THIS_SPOT, RETRY_LABEL, pinDestLabel, pinOffered, pressOnMarkWithin, pressOnPinWithin, YOUR_SPOT, type StoredPin } from '../lib/myPins/core';
+import { markHeads, markReachM, PIN_THIS_SPOT, RETRY_LABEL, pinDestLabel, pinOffered, pressOnMarkWithin, pressOnPinWithin, YOUR_SPOT, type StoredPin } from '../lib/myPins/core';
 import { myPins } from '../lib/myPins';
 import { useMyPins } from '../lib/myPins/useMyPins';
 import { usePinSpot } from '../lib/myPins/usePinSpot';
@@ -697,7 +697,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
       return;
     }
     // PN25: a press on a "?" offers no Pin this spot (the press's own reach says how near counts as on it).
-    const onMark = pressOnMarkWithin(at, explore.pins.map((m) => m.at), radiusM ?? 0);
+    const onMark = pressOnMarkWithin(at, markHeads(explore.pins, []), markReachM(radiusM ?? 0));
     setSpot({ at, here: r && r.captures.length ? r : null, from: live.here, onMark });
   }
   useEffect(() => {

@@ -196,7 +196,7 @@ test('pins ui 14 after a failed keep the button says Retry, so "Try again" is sa
   assert.ok(!c.PIN_FAILED.includes(c.RETRY_LABEL), 'the button\'s word is not repeated in the failure line');
 });
 
-test('pins audit 1 a press on a "?" blocks Pin this spot over its whole drawn head and stem, and so does a press on a place\'s dot', { todo: 'test first' }, async () => {
+test('pins audit 1 a press on a "?" blocks Pin this spot over its whole drawn head and stem, and so does a press on a place\'s dot', async () => {
   const c = await core();
   assert.equal(c.MARK_PRESS_PX, 48, 'the head is a 48 px box standing above its point: 48 px around the point covers it');
   const mark = [-75.2, 40.6] as [number, number];

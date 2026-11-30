@@ -37,7 +37,7 @@ import { usePastLines } from '../../lib/pastLines/usePastLines';
 import { useWalkability } from '../../lib/walk/useWalkability';
 import { PinActions } from '../PinActions';
 import { myPins } from '../../lib/myPins';
-import { pinDestLabel, YOUR_SPOT, type StoredPin } from '../../lib/myPins/core';
+import { pinDestLabel, pressOnPinWithin, YOUR_SPOT, type StoredPin } from '../../lib/myPins/core';
 import { useMyPins } from '../../lib/myPins/useMyPins';
 import { feedback } from '../../lib/motion';
 import { shareLabel } from '../../lib/atlas/mapsButton';
@@ -295,12 +295,18 @@ export function useReady(props: {
       if (!memoOn) setPinCard(pin);
     },
     // The destination is a long press on the ready map (NV23), never mid-memo or with the bar up.
-    onLongPress: (p: LngLat) => {
+    onLongPress: (p: LngLat, radiusM?: number) => {
       if (up) {
         setUp(false);
         return;
       }
       if (memoOn) return;
+      // PN28: a long press on a kept pin opens that pin's card, as on Explore and the walk, instead of setting a destination beside it.
+      const onPin = pressOnPinWithin(p, ownPins, radiusM ?? 0);
+      if (onPin) {
+        setPinCard(onPin);
+        return;
+      }
       chooseDest({ at: p, label: 'Your spot', kind: 'point' });
     },
     fitBounds: ringBox ?? fit.bounds,

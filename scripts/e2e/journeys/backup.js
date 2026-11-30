@@ -3,7 +3,7 @@
 // photo's bytes match what the journey seeded; the page then says when. E2E_ONLY=backup runs it alone.
 const { strFromU8, unzipSync } = require('fflate');
 
-const FILE_LINE = 'One zip of every walk and moment you kept. Anyone with the file can see your walks, where they went, and your photos, videos and memos.';
+const FILE_LINE = 'One zip of every walk and moment you kept, and the spots you pinned. Anyone with the file can see your walks, where they went, the spots you pinned, and your photos, videos and memos.';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 async function run(h) {

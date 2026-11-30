@@ -609,12 +609,12 @@ export function useZoomPins(captures: Faced[], zoom: number | null, lat: number 
 
 export type { OwnPinMark };
 
-/** The marks the own pins draw at this zoom (PN12), each told whether a moment's pin (this walk's, or a memory's from earlier) is at its foot so it moves aside (PN14). */
-export function useOwnPinMarks(own: readonly StoredPin[] | undefined, capturePins: readonly CapturePin[], memoryPins: readonly CapturePin[], zoom: number | null, lat: number | null): OwnPinMark[] {
+/** The marks the own pins draw at this zoom (PN12), each told whether a moment's pin (this walk's, or a memory's from earlier) or a "?" mark is at its foot so it moves aside (PN14, pins audit 8). */
+export function useOwnPinMarks(own: readonly StoredPin[] | undefined, capturePins: readonly CapturePin[], memoryPins: readonly CapturePin[], marks: readonly { at: LngLat }[] | undefined, zoom: number | null, lat: number | null): OwnPinMark[] {
   const z = zoom == null ? 16 : Math.round(zoom * 2) / 2;
   const at = lat ?? own?.[0]?.lat ?? 0;
   const latBucket = Math.round(at);
-  return useMemo(() => (own && own.length > 0 ? ownPinMarks(own, [...capturePins, ...memoryPins].map((c) => c.lngLat), z, latBucket) : NO_OWN_MARKS), [own, capturePins, memoryPins, z, latBucket]);
+  return useMemo(() => (own && own.length > 0 ? ownPinMarks(own, [...capturePins.map((c) => c.lngLat), ...memoryPins.map((c) => c.lngLat), ...(marks ?? []).map((m) => m.at)], z, latBucket) : NO_OWN_MARKS), [own, capturePins, memoryPins, marks, z, latBucket]);
 }
 const NO_OWN_MARKS: OwnPinMark[] = [];
 

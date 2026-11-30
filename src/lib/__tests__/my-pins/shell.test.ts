@@ -97,7 +97,7 @@ test('PN24 listPins is read at mount and on the change notice; no write but by p
   assert.deepEqual(p.log.effects('db.').filter((e: string) => /Pin/.test(e)), ['db.addPin']);
 });
 
-test('pins audit 4 a pin placed at the spot of one waiting in Undo is kept, and the waiting removal is stored silently', { todo: 'test first' }, async () => {
+test('pins audit 4 a pin placed at the spot of one waiting in Undo is kept, and the waiting removal is stored silently', async () => {
   const { p, pins, dismissed } = await make();
   const old = kept(await pins.place([-75.2, 40.6]));
   pins.remove(old.pin.id);

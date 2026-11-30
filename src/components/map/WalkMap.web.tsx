@@ -1515,7 +1515,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
   }, []);
   // The walker's own pins (decision 0277): ink teardrops, one per group at this zoom, its tip the point. Not a layer. A mark is
   // a 44 px target around the 26 by 34 drawing (the touch minimum, PN12); a click looks its group up by id.
-  const ownMarks = useOwnPinMarks(props.ownPins, pins, memoryPins, view?.zoom ?? null, view?.lat ?? null);
+  const ownMarks = useOwnPinMarks(props.ownPins, pins, memoryPins, props.discoveries, view?.zoom ?? null, view?.lat ?? null);
   const ownLatest = useRef({ marks: new Map<string, OwnPinMark>(), onPress: props.onOwnPinPress });
   useLayoutEffect(() => {
     ownLatest.current = { marks: new Map(ownMarks.map((g) => [g.id, g])), onPress: props.onOwnPinPress };

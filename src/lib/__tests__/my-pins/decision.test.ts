@@ -48,7 +48,7 @@ test('PN27 (d) the Earn reading is this feature\'s alone and extends to no later
   for (const w of ['lookup in "Where to?"', 'a list', 'a pin made from a place', 'its own verb through the gate']) assert.ok(d.includes(w), w);
 });
 
-test('pins audit 6 PRODUCT.md does not call the built mark "the next step", and decision 0277 records the owner\'s approval of candidate A', { todo: 'test first' }, () => {
+test('pins audit 6 PRODUCT.md does not call the built mark "the next step", and decision 0277 records the owner\'s approval of candidate A', () => {
   const root = join(__dirname, '..', '..', '..', '..');
   const product = readFileSync(join(root, 'docs/PRODUCT.md'), 'utf8');
   const bullet = product.split('\n').find((l) => /^- \*\*Pins\*\*/.test(l)) ?? '';
@@ -59,7 +59,7 @@ test('pins audit 6 PRODUCT.md does not call the built mark "the next step", and 
   assert.match(readFileSync(join(root, 'docs/decisions', decision), 'utf8'), /candidate A/, 'the approval is recorded');
 });
 
-test('pins audit 7 the my-pins feature says its Earn is thin and not a precedent, as the next /vision will read it', { todo: 'test first' }, () => {
+test('pins audit 7 the my-pins feature says its Earn is thin and not a precedent, as the next /vision will read it', () => {
   const root = join(__dirname, '..', '..', '..', '..');
   const s = readFileSync(join(root, 'scripts/features.js'), 'utf8');
   const at = s.indexOf("name: 'my-pins'");

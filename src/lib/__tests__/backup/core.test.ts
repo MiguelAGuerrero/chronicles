@@ -163,7 +163,7 @@ test('BK8, back-up-everything audit 1: the line claims only that a file was made
 });
 
 test('BK9, back-up-everything audit 8: the page says what the file is and who can see it, with no numeral but a date\'s', () => {
-  assert.equal(FILE_LINE, 'One zip of every walk and moment you kept. Anyone with the file can see your walks, where they went, and your photos, videos and memos.');
+  assert.equal(FILE_LINE, 'One zip of every walk and moment you kept, and the spots you pinned. Anyone with the file can see your walks, where they went, the spots you pinned, and your photos, videos and memos.');
   assert.equal(YOUR_DATA, 'Your data');
   assert.equal(YOUR_DATA_NOTE, 'Back up every walk and moment');
   assert.equal(BACK_UP, 'Back up everything');
@@ -272,7 +272,7 @@ test('BZ7, backup-zip64 audit 4: the page\'s words, the file\'s name and the lin
       YOUR_DATA_NOTE: 'Back up every walk and moment',
       BACK_UP: 'Back up everything',
       BACKING_UP: 'Backing up…',
-      FILE_LINE: 'One zip of every walk and moment you kept. Anyone with the file can see your walks, where they went, and your photos, videos and memos.',
+      FILE_LINE: 'One zip of every walk and moment you kept, and the spots you pinned. Anyone with the file can see your walks, where they went, the spots you pinned, and your photos, videos and memos.',
       NEWER: 'This backup was made by a newer Chronicles. Update the app to restore it.',
       NOT_A_BACKUP: 'This file isn\'t a Chronicles backup.',
       NO_ROOM: 'There isn\'t room on this phone to make the backup: it needs as much room again as your photos, videos and memos. Try again when the phone has more room.',

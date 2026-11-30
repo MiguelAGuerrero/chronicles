@@ -45,7 +45,13 @@ export function createMyPins(p: Pick<Ports, 'db' | 'clock' | 'newId'> & { deleti
   async function keep(at: LngLat): Promise<PlaceResult> {
     try {
       // Two pins are never kept within the pin group distance at the map's closest zoom (PN28): the press would have opened that pin's card.
-      if (tooCloseToKeep(at, await list())) return { ok: false, words: null };
+      const stored = await list();
+      const waiting = p.deletions.hidden();
+      // A pin waiting in Undo is already gone from every map: a pin placed on its spot is a new one, and the removal is stored now, with
+      // no pill, toast or line of its own (the owner, Nov 30: "just auto undo, auto dismissed the undo", pins audit 4).
+      if (stored.some((x) => waiting.has(x.id) && tooCloseToKeep(at, [x]))) await p.deletions.dismiss();
+      const live = (await list()).filter((x) => !waiting.has(x.id));
+      if (tooCloseToKeep(at, live)) return { ok: false, words: null };
       const pin = newPin(p.newId(), at, p.clock.now());
       await p.db.addPin(pin);
       await refresh();

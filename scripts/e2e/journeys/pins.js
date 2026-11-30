@@ -197,6 +197,27 @@ async function explore(h) {
   check((await countOf(pg)) === 3 && (await idsOf(pg)) === idsBefore && (await pg.locator('[data-testid=own-pin][aria-label^="Grandma bench"]').count()) === 1,
     'PN20: Undo brings back the same pin, with its name');
 
+  // pins audit 4: Remove a pin, then long-press its spot and Pin this spot: the new pin is kept and the waiting removal is stored with no
+  // pill, toast or line of its own (the owner: "just auto undo, auto dismissed the undo, not notification").
+  {
+    const named = pg.locator('[data-testid=own-pin][aria-label^="Grandma bench"]');
+    const tip = await box(named.first());
+    const idsAll = await idsOf(pg);
+    await named.first().click();
+    await pg.waitForSelector('[data-testid=pin-remove]', { timeout: 5000 }).catch(() => {});
+    await pg.click('[data-testid=pin-remove]');
+    await pg.waitForSelector('[data-testid=undo-toast]', { timeout: 5000 }).catch(() => {});
+    await pressAt(pg, tip.x + tip.width / 2, tip.y + tip.height - 2);
+    await pg.waitForSelector('[data-testid=spot-pin]', { timeout: 8000 }).catch(() => {});
+    const offeredAgain = await pg.locator('[data-testid=spot-pin]').count();
+    await pg.click('[data-testid=spot-pin]').catch(() => {});
+    await pg.waitForTimeout(1200);
+    const after = await idsOf(pg);
+    const changed = idsAll.split('|').filter((i) => !after.split('|').includes(i));
+    check(offeredAgain === 1 && (await countOf(pg)) === 3 && changed.length === 1 && (await pg.locator('[data-testid=undo-toast]').count()) === 0 && (await pg.locator('[data-testid=spot-pin-failed]').count()) === 0,
+      `pins audit 4: a pin placed on one waiting in Undo is kept (3 pins, the removed id gone), and the pill goes quietly (offered ${offeredAgain}, ${await countOf(pg)} pins, removed ${changed.length}, pill ${await pg.locator('[data-testid=undo-toast]').count()})`);
+  }
+
   // The wording and the other maps: no list, count or notification; Chronicle's and the replay's maps carry no pin.
   check(dot !== null, 'PN11: the mark was measured');
   await pg.setViewportSize({ width: 320, height: 640 });
@@ -272,9 +293,10 @@ async function explore(h) {
   const far = {
     later: await pg.locator('[data-testid=spot-walk-later]').count(), now: await pg.locator('[data-testid=spot-walk-now]').count(),
     ways: await pg.locator('text=/^Ways to /').count(), card: await pg.locator('[data-testid=atlas-pin]').count(),
+    look: await pg.locator('[data-testid=look-here]').count(), name: await pg.locator('[data-testid=spot-ask-name]').innerText().catch(() => ''),
   };
-  check(far.later === 1 && far.ways === 0 && far.card === 0 && (await countOf(pg)) === farBefore + 1,
-    `PN17: Walk here on a pin too far to start from asks "When I get there" (and Start now where it can), starts no route and keeps the pin (${JSON.stringify(far)})`);
+  check(far.later === 1 && far.ways === 0 && far.card === 0 && far.look === 0 && far.name === 'Your spot' && (await countOf(pg)) === farBefore + 1,
+    `PN17, pins audit 11: Walk here on a pin too far to start from asks "When I get there" (and Start now where it can), under the pin's name, with no "What's here?", starts no route and keeps the pin (${JSON.stringify(far)})`);
   await shot(pg, 'pins-3a-far-question-390-b');
   await pg.setViewportSize({ width: 320, height: 640 });
   await pg.waitForTimeout(900);
@@ -464,6 +486,13 @@ async function walkAndReady(h) {
   await pg.click('[data-testid=pin-close]');
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(900);
+  {
+    const tip = await box(marks(pg).first());
+    await pressAt(pg, tip.x + tip.width / 2, tip.y + tip.height + 6);
+    await pg.waitForSelector('[data-testid=ready-pin]', { timeout: 8000 }).catch(() => {});
+    check((await pg.locator('[data-testid=ready-pin]').count()) === 1, 'PN28, pins audit 9: on the ready map a long press on a pin opens that pin\'s card, as on Explore and the walk');
+    await pg.click('[data-testid=pin-close]').catch(() => {});
+  }
   await marks(pg).first().click();
   await pg.waitForSelector('[data-testid=ready-pin]', { timeout: 8000 }).catch(() => {});
   const rcard = await pg.evaluate(() => ({
@@ -497,13 +526,153 @@ async function walkAndReady(h) {
   await c.close();
 }
 
+/** What a long press near a "?" or a dot does, on Explore: the card offers Walk here and no Pin this spot, and keeps no pin (PN25, pins audit 1). */
+async function places(h) {
+  const { exploreUrl, check, shot, freshPage, snapWorld, divisions, wholeWorld, areaTile } = h;
+  snapWorld.serve = true;
+  divisions.serve = true;
+  wholeWorld.serve = true;
+  try {
+    const { c, pg } = await freshPage('pins-places');
+    await c.addInitScript(() => { window.__perf = {}; });
+    await pg.setViewportSize({ width: 390, height: 844 });
+    await pg.goto(exploreUrl);
+    await pg.waitForFunction(() => !!document.querySelector('[data-testid=atlas-tile][data-name="Allentown"][data-selected="1"]'), null, { timeout: 60000 }).catch(() => {});
+    await pg.waitForTimeout(4000);
+    await (await areaTile(pg, 'Wickenden')).click().catch(() => {});
+    // A tile tapped twice opens its card over the map: close it, so the map takes the press.
+    if (await pg.locator('[data-testid=atlas-card]').count()) {
+      await pg.locator('[data-testid=atlas-card-close]').click({ timeout: 5000 }).catch(() => {});
+      await pg.waitForTimeout(1000);
+    }
+    await pg.waitForFunction(() => document.querySelectorAll('[data-testid=mark-pin]').length > 0, null, { timeout: 60000 }).catch(() => {});
+    await pg.waitForTimeout(1500);
+    const world = await pg.evaluate(() => ({
+      dots: JSON.parse(document.querySelector('[data-waiting-dots]')?.getAttribute('data-waiting-dots') ?? '[]'),
+      pins: document.querySelectorAll('[data-testid=mark-pin]').length,
+      zoom: Number(document.querySelector('[data-zoom]')?.getAttribute('data-zoom') ?? 0),
+    }));
+    check(world.pins >= 1 && world.dots.length >= 1 && world.zoom >= 12, `PN25: the world has a "?" and a place's dot to press, at a zoom where Pin this spot is offered (${world.pins} "?", ${world.dots.length} dots, zoom ${world.zoom})`);
+    const offer = async (label) => {
+      await pg.waitForSelector('[data-testid=atlas-spot]', { timeout: 8000 }).catch(() => {});
+      const r = { card: await pg.locator('[data-testid=atlas-spot]').count(), walk: await pg.locator('[data-testid=walk-here]').count(), pin: await pg.locator('[data-testid=spot-pin]').count(), pins: await countOf(pg) };
+      await pg.click('[aria-label=Close]').catch(() => {});
+      await pg.waitForTimeout(400);
+      return { label, ...r };
+    };
+    // On a "?": 12 px below its point, on the map's own pixels (its drawn head is a button above the point).
+    const markBox = await box(pg.locator('[data-testid=mark-pin]').first());
+    await pressAt(pg, markBox.x + markBox.width / 2, markBox.y + markBox.height + 6);
+    const onMark = await offer('"?"');
+    // On a dot no "?" covers.
+    const dotAt = await pg.evaluate((dots) => {
+      const rects = [...document.querySelectorAll('[data-testid=mark-pin], [data-testid=area-point]')].map((e) => e.getBoundingClientRect());
+      const canvas = document.querySelector('canvas.maplibregl-canvas').getBoundingClientRect();
+      for (const d of dots) {
+        const [x, y] = window.__project(d);
+        if (x < 20 || x > 360 || y < 150 || y > 400) continue;
+        if (!rects.some((r) => x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8)) return [x, y];
+      }
+      // This world's dots lie under its "?" (a cluster at one place): the press is then 12 px below the lowest dot, on the map's own pixels.
+      const seen = dots.map((d) => window.__project(d)).filter(([x, y]) => x > 20 && x < 360 && y > 150 && y < 400).sort((a, b) => b[1] - a[1]);
+      return seen.length ? [seen[0][0], seen[0][1] + 12] : null;
+    }, world.dots);
+    check(!!dotAt, `PN25: a place's dot to press (${JSON.stringify(await pg.evaluate((dots) => dots.map((d) => window.__project(d).map(Math.round)), world.dots))})`);
+    let onDot = null;
+    if (dotAt) {
+      await pressAt(pg, dotAt[0], dotAt[1]);
+      onDot = await offer('dot');
+    }
+    // A control: well clear of every mark and dot, the same card does offer Pin this spot (so the checks above are not vacuous).
+    const clear = await pg.evaluate((dots) => {
+      const canvas = document.querySelector('canvas.maplibregl-canvas').getBoundingClientRect();
+      const at = [...document.querySelectorAll('[data-testid=mark-pin]')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 6]; }).concat(dots.map((d) => window.__project(d)));
+      for (let y = 150; y < 400; y += 20) for (let x = 30; x < 330; x += 20) {
+        if (at.every(([a, b]) => Math.hypot(a - x, b - y) > 90)) return [x, y];
+      }
+      return null;
+    }, world.dots);
+    let control = null;
+    if (clear) {
+      await pressAt(pg, clear[0], clear[1]);
+      control = await offer('clear');
+    }
+    check(onMark.card === 1 && onMark.walk === 1 && onMark.pin === 0 && onMark.pins === 0, `PN25, pins audit 1: a long press on a "?" offers Walk here and no Pin this spot, and keeps no pin (${JSON.stringify(onMark)})`);
+    check(!!onDot && onDot.card === 1 && onDot.walk === 1 && onDot.pin === 0 && onDot.pins === 0, `PN25, pins audit 1: a long press on a place's dot offers Walk here and no Pin this spot, and keeps no pin (${JSON.stringify(onDot)})`);
+    check(!!control && control.pin === 1, `PN25: well clear of every "?" and dot the same card offers Pin this spot (${JSON.stringify(control)})`);
+    await shot(pg, 'pins-14-places-explore');
+    await c.close();
+  } finally {
+    snapWorld.serve = false;
+    divisions.serve = false;
+    wholeWorld.serve = false;
+  }
+}
+
+/** The same on the walk: a "?" it draws blocks Pin this spot, and it draws no dots (PN25, pins audit 1). */
+async function walkPlaces(h) {
+  const { navUrl, BASE, at, check, freshPage, switchLayer } = h;
+  const { c, pg } = await freshPage('pins-walk-places');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.goto(navUrl);
+  await pg.waitForSelector('[data-testid=start]', { timeout: 60000 });
+  await pg.click('[data-testid=start]');
+  await pg.waitForURL((u) => u.pathname === `${BASE}/walk`, { timeout: 15000 });
+  await switchLayer(pg, 'places');
+  const s0 = at(-0.5, -0.5);
+  await c.setGeolocation({ longitude: s0[0], latitude: s0[1] + 0.000002, accuracy: 6 });
+  await pg.waitForTimeout(2500);
+  for (let k = 0; k <= 23; k++) {
+    const q = at(-0.5 + k * 0.05, -0.5);
+    await c.setGeolocation({ longitude: q[0], latitude: q[1], accuracy: 6 });
+    await pg.waitForTimeout(1000);
+    if (k >= 8 && (await pg.locator('.maplibregl-map').last().locator('[data-testid=mark-pin]').count()) > 0) break;
+  }
+  const marksOn = pg.locator('.maplibregl-map').last().locator('[data-testid=mark-pin]');
+  const n = await marksOn.count();
+  const dots = await pg.evaluate(() => [...document.querySelectorAll('[data-waiting-dots]')].map((e) => JSON.parse(e.getAttribute('data-waiting-dots') || '[]').length));
+  check(n >= 1 && dots.every((d) => d === 0), `PN25: the walk draws "?" marks and no place dots (${n} "?", dots ${JSON.stringify(dots)})`);
+  if (n >= 1) {
+    const mb = await box(marksOn.first());
+    await pressAt(pg, mb.x + mb.width / 2, mb.y + mb.height + 6);
+    await pg.waitForSelector('[data-testid=go-here]', { timeout: 8000 }).catch(() => {});
+    const r = { card: await pg.locator('[data-testid=go-here]').count(), pin: await pg.locator('[data-testid=spot-pin]').count(), pins: await countOf(pg) };
+    check(r.card === 1 && r.pin === 0 && r.pins === 0, `PN25, pins audit 1: on the walk a long press on a "?" offers Route here and no Pin this spot, and keeps no pin (${JSON.stringify(r)})`);
+    await pg.click('[data-testid=spot-close]').catch(() => {});
+    await pg.waitForTimeout(500);
+    // A control well clear of every "?" on this walk: Pin this spot is offered.
+    const clear = await pg.evaluate(() => {
+      const canvas = [...document.querySelectorAll('canvas.maplibregl-canvas')].pop().getBoundingClientRect();
+      const at = [...document.querySelectorAll('[data-testid=mark-pin]')].map((e) => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.bottom - 6]; });
+      const keep = [...document.querySelectorAll('[data-testid=walker-puck], [data-testid=cap-photo], [data-testid=cap-voice], [data-testid=cap-note]')].map((e) => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+      for (let y = canvas.top + 120; y < canvas.bottom - 160; y += 25) for (let x = canvas.left + 30; x < canvas.right - 90; x += 25) {
+        if (at.every(([a, b]) => Math.hypot(a - x, b - y) > 90) && keep.every(([a, b]) => Math.hypot(a - x, b - y) > 70)) return [x, y];
+      }
+      return null;
+    });
+    if (clear) {
+      await pressAt(pg, clear[0], clear[1]);
+      await pg.waitForSelector('[data-testid=go-here]', { timeout: 8000 }).catch(() => {});
+      check((await pg.locator('[data-testid=spot-pin]').count()) === 1, 'PN25: well clear of every "?" the walk\'s card does offer Pin this spot');
+    }
+  }
+  await c.close();
+}
+
 async function run(h) {
   const { check } = h;
+  // PINS_PART=places runs the two places worlds alone, to iterate on them (the full journey runs without it).
+  if (process.env.PINS_PART === 'places') {
+    await places(h);
+    await walkPlaces(h);
+    return;
+  }
   await explore(h);
   await walkAndReady(h);
+  await places(h);
+  await walkPlaces(h);
   // The rest hold by their unit tests (guards read the source: src/lib/__tests__/my-pins/isolation.test.ts, decision.test.ts) and wait on the pictures:
   check.todo(false, 'PN22: the outing page\'s map carries no pin id and its copy says nothing of "on your way", "along", "near" or "passes" about a pin (a unit guard holds it; the journey needs a planned outing)');
-  check.todo(false, 'PN25: a long press on a "?" offers Route here and no Pin this spot (a unit test holds it; this world has no "?" to press)');
 }
 
 module.exports = {

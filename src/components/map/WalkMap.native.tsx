@@ -145,7 +145,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
   const pins = useZoomPins(props.captures, view?.zoom ?? props.initialZoom ?? null, view?.lat ?? null);
   const memoryPins = useZoomPins(props.memories ?? NO_CAPTURES, view?.zoom ?? props.initialZoom ?? null, view?.lat ?? null);
   // The walker's own pins (decision 0277), one mark per group at this zoom.
-  const ownMarks = useOwnPinMarks(props.ownPins, pins, memoryPins, view?.zoom ?? props.initialZoom ?? null, view?.lat ?? null);
+  const ownMarks = useOwnPinMarks(props.ownPins, pins, memoryPins, props.discoveries, view?.zoom ?? props.initialZoom ?? null, view?.lat ?? null);
   // One read of the reminders per map, for the bells on its pins (RB1, RB6).
   const reminded = useReminded();
   // One read of the reactions per map, for the bubbles on its pins (RX17); in the Marker key, as the bell is (unverified on a device).

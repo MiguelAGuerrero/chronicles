@@ -44,7 +44,7 @@ import { Icon } from '../../components/icons';
 import { UndoToast } from '../../components/UndoToast';
 import { OpenInMapsButton, useOpenInMaps } from '../../components/OpenInMapsButton';
 import { spotCanOpenInMaps, tileWalk } from '../../lib/atlas/mapsButton';
-import { PIN_THIS_SPOT, RETRY_LABEL, pinOffered, pressOnMark, pinDestLabel, pinGo, pressOnPin, pinCardH, pinCardStacked, type StoredPin, pinHandoff, pinName } from '../../lib/myPins/core';
+import { markHeads, PIN_THIS_SPOT, RETRY_LABEL, pinOffered, pressOnMark, pinDestLabel, pinGo, pressOnPin, pinCardH, pinCardStacked, type StoredPin, pinHandoff, pinName } from '../../lib/myPins/core';
 import { usePinSpot } from '../../lib/myPins/usePinSpot';
 import { useMyPins } from '../../lib/myPins/useMyPins';
 import { myPins } from '../../lib/myPins';
@@ -206,7 +206,7 @@ export default function Explore() {
   const framed = useRef<PageFramed | null>(null);
   // `ask` is a far Walk here's question, asked before anything starts (FL12, decision 0121).
   // `pin` is a kept pin's card (PN16), in the long press's place; its press had no Pin this spot (PN28).
-  const [spot, setSpot] = useState<{ at: LngLat; zoom: number; ask?: 'ask' | 'later'; onMark?: boolean; pin?: StoredPin } | null>(null);
+  const [spot, setSpot] = useState<{ at: LngLat; zoom: number; ask?: 'ask' | 'later'; onMark?: boolean; pin?: StoredPin; askName?: string } | null>(null);
   // The walker's own pins, drawn on this map (PN9-PN13); not a layer.
   const ownPins = useMyPins();
   // Pin this spot (PN1, PN21): saving while it keeps the pin, and a failed save's words, for the long press's card.
@@ -918,7 +918,7 @@ export default function Explore() {
   // tend explore 1: the scale bar clears the Towns pill, and the overlay clears the scale bar.
   // PN26: on a map too short for the pin card under the title card and the outing button (a 320 by 640 phone), they step aside while it is open.
   const chromeUnderPin = !!spot?.pin && mapSize != null && mapSize.height - 10 - pinH < topInset + 132;
-  const slots = exploreSlots({ spot: !!spot, town: !!town, free, spotH: spot?.pin ? pinH : undefined });
+  const slots = exploreSlots({ spot: !!spot, town: !!town, free, spotH: spot?.pin ? pinH : spot?.askName ? SPOT_H + 28 : undefined });
   const mapPane = (
     <View style={styles.map} onLayout={(e) => onMapLayout(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
       {/* Only while Explore is in front (NV4): one map is live at a time. */}
@@ -968,7 +968,7 @@ export default function Explore() {
               return;
             }
             // PN25: a press on a "?" or a place's dot offers no Pin this spot; the card keeps its other actions.
-            const onMark = pressOnMark(at, [...areaMarks.map((m) => m.at), ...waitingDots.map((d) => d.at)], view?.zoom ?? 0, at[1]);
+            const onMark = pressOnMark(at, markHeads(areaMarks, waitingDots), view?.zoom ?? 0, at[1]);
             setSpot({ at, zoom: view?.zoom ?? 0, onMark });
             if (!pressSeen) {
               setPressSeen(true);
@@ -1066,14 +1066,16 @@ export default function Explore() {
                 setSpot(null);
                 startWalk(to);
               // As Walk here does: a far point, or none of your fixes fresh, asks first (FL12).
-              } else setSpot({ at: to.at, zoom: spot.zoom, ask: go === 'far' ? 'later' : 'ask' });
+              } else setSpot({ at: to.at, zoom: spot.zoom, ask: go === 'far' ? 'later' : 'ask', askName: to.label });
             }}
           />
         </View>
       ) : null}
       {spot && !spot.pin ? (
         <View style={styles.spot} testID="atlas-spot">
+         {spot.askName ? <Text testID="spot-ask-name" numberOfLines={1} style={styles.spotAskName}>{spot.askName}</Text> : null}
          <View style={styles.spotRow}>
+          {spot.askName ? null : (
           <Button
             testID="look-here"
             label={LOOK_LABEL}
@@ -1085,6 +1087,7 @@ export default function Explore() {
               lookHere(at);
             }}
           />
+          )}
           {spot.ask ? (
             <>
               {spot.ask === 'ask' && (
@@ -1098,7 +1101,7 @@ export default function Explore() {
                   onPress={() => {
                     const at = spot.at;
                     setSpot(null);
-                    startWalk({ at, label: 'Your spot', kind: 'point' });
+                    startWalk({ at, label: spot.askName ?? 'Your spot', kind: 'point' });
                   }}
                 />
               )}
@@ -1110,7 +1113,7 @@ export default function Explore() {
                 onPress={() => {
                   const at = spot.at;
                   setSpot(null);
-                  void walkStart.later({ at, label: 'Your spot', kind: 'point' });
+                  void walkStart.later({ at, label: spot.askName ?? 'Your spot', kind: 'point' });
                 }}
               />
             </>
@@ -1184,7 +1187,7 @@ export default function Explore() {
       {overlay ? <View style={[styles.overlay, { bottom: slots.overlayBottom }]} pointerEvents="box-none">{overlay}</View> : null}
       {/* On a town's page, the way back also sits low, where a thumb reaches (round 3), over the map above the row. */}
       {town ? (
-        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + (spot.pin ? pinH : SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? SPOT_GO_H : 0)) + 8 } : null]}>
+        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + (spot.pin ? pinH : (spot.askName ? 28 : 0) + SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? SPOT_GO_H : 0)) + 8 } : null]}>
           <Icon name="chevron-back" size={18} color={theme.ink} />
           <Text style={styles.backPillText} numberOfLines={1}>Towns</Text>
         </Pressable>
@@ -1383,6 +1386,7 @@ const styles = StyleSheet.create({
   },
   // A pin's card carries its own ground and padding (PinActions).
   spotPin: { padding: 0 },
+  spotAskName: { fontSize: 16, fontWeight: '700', color: theme.ink, marginBottom: 8, marginLeft: 4 },
   spotRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   spotBtn: { flex: 1 },
   // The first row at 320 px (PN26): "What's here?" is the longer word, so it takes a little more of the row, with tighter sides, and neither wraps.

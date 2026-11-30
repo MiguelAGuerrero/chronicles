@@ -354,7 +354,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   ("Your spot" until then). It is never offered on a "?" or a place's dot, never made from a place, and a screen reader hears
   "Spot pinned." once. A pin is part of no walk (deleting a walk leaves it), is carried by the whole-app backup (format 2) and not by
   a walk's own export, and is removed through the Undo pill. There is no list, count, order, "visited" or notification, the outing
-  page draws none and the planner reads none, and Walk me back never leads to one. Drawing pins on the maps, a pin's card (go there as the long press does, Open in Maps, Rename on Explore, Remove) and its look are the next step.
+  page draws none and the planner reads none, and Walk me back never leads to one. The pins are drawn on Explore's, the ready and the walk's maps (the owner's ink teardrop), a tap or a long press on one opens its card (go there as the long press does, Open in Maps, Rename on Explore, Remove), and a pin placed on one waiting in the Undo pill is kept with the removal stored silently; none of it has run on a device.
 - **Drive there first** (decision 0121): on Explore's area card, Walk to a
   place within 2 km starts the walk at once; past 2 km (or with no fresh
   position) it asks **Walk now** or **When I get there**, and past 10 km offers

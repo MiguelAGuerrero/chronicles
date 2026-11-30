@@ -1,0 +1,25 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- The restore slice must carry pins (specs/pins PN7, the steward's S5): the backup's `readBackup` reads `pins.json` back, but nothing writes it into the app yet, and the restore's rule \"adds what is in the file\" would bring back a pin removed since the backup was made. It must read `pins.json`, merge by id, write through the one Db queue, say what it did in words with no number, and decide that question with the owner (specs/pins Open 14, recommended: it does come back, said once). The frozen v2 sample (`backup-v2.zip`, built by the writer, schema.version 24, sha-256 pinned) is real and v2 is unreleased, so the format may still change.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "set",
+        "Pin this spot's built edges",
+        "--reason",
+        "the steward's S1: the reach covers the head, the dots are held by markHeads and a scan, and the pin hook has arrived"
+      ],
+      "body": "- Pin this spot's built edges (specs/pins PN1, PN10, PN25): the walk host says \"Spot pinned.\" only through `AccessibilityInfo.announceForAccessibility`, which does nothing on the web, and the walk has no silent live region for it, so a web screen reader on the walk hears nothing (Explore's own live region says it). A press near a \"?\" or a place's dot is kept clear by 48 px round its point (the head's box), the walk reading the press's own reach scaled to it (`markReachM`) and Explore the zoom's pixels; the walk draws no dots, so if it ever does they join `markHeads` in the same change (a scan fails otherwise). A press near an existing pin is judged against the pins the map's hook has read, and `tooCloseToKeep` stops a second pin on one spot whatever the hook has read.\n",
+      "target": "sha256:c3884ac4a52f15e50ba2f8b24d8bbdbbae1179cc2aeb05d4c254f29f5579f21f"
+    }
+  ]
+}
