@@ -245,6 +245,14 @@ const FEATURES = [
     specs: ['map-layers', 'explore-dense-city', 'smooth-switches', 'storefronts', 'where-ive-been'],
   },
   {
+    name: 'my-pins',
+    verbs: ['Earn'],
+    about: 'the walker\'s own pins: a spot pressed and kept, a place they mean to go (specs/pins; decision 0277); drawn like a moment\'s pin, never a layer, never read by the planner',
+    source: ['src/lib/myPins/**', 'src/components/{MyPinView,PinActions}.tsx'],
+    journeys: ['pins'],
+    specs: ['pins'],
+  },
+  {
     name: 'walkability',
     verbs: ['Earn'],
     about: 'how a street treats someone on foot: the bands, the walkability layer and its icons, the area card\'s line, the heads-up',
@@ -283,7 +291,7 @@ const FEATURES = [
       'src/lib/unitsStore/**',
     ],
     journeys: ['qol', 'palette'],
-    specs: ['quality-of-life', 'compass', 'native-map-frames', 'map-palette', 'pins'],
+    specs: ['quality-of-life', 'compass', 'native-map-frames', 'map-palette'],
   },
   {
     name: 'captures',

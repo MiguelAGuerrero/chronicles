@@ -1257,5 +1257,38 @@ export function dbContract(name: string, fresh: (legacy?: Legacy) => Promise<Db>
       assert.deepEqual(got.members.map((m) => m.moment_id).sort(), ['b1', 'b2']);
       assert.deepEqual(got.links, [{ from_id: 'b2', to_id: 'b1', created_at: 1 }]);
     });
+
+    // Pins (specs/pins, PN6, PN8): the walker's own marks. Written before the methods exist, so a todo until they do.
+    type PinRow = { id: string; lat: number; lon: number; set_at: number; name: string | null };
+    type PinDb = { addPin(p: PinRow): Promise<void>; renamePin(id: string, name: string | null): Promise<void>; deletePin(id: string): Promise<void>; listPins(): Promise<PinRow[]> };
+    const pdb = (db: Db) => db as unknown as PinDb;
+
+    test('PN6 addPin, renamePin, deletePin, listPins: the same row back; a rename and a clear; a missing id is a no-op; an id is used once', { todo: 'test first' }, async () => {
+      const db = await fresh();
+      assert.deepEqual(await pdb(db).listPins(), []);
+      await pdb(db).addPin({ id: 'p1', lat: 41.8, lon: -71.4, set_at: 10, name: null });
+      await pdb(db).addPin({ id: 'p2', lat: 41.9, lon: -71.5, set_at: 20, name: 'Camp' });
+      const got = await pdb(db).listPins();
+      assert.deepEqual(got.map((p) => p.id).sort(), ['p1', 'p2']);
+      assert.deepEqual(got.find((p) => p.id === 'p2'), { id: 'p2', lat: 41.9, lon: -71.5, set_at: 20, name: 'Camp' });
+      await pdb(db).renamePin('p1', 'Car park');
+      assert.equal((await pdb(db).listPins()).find((p) => p.id === 'p1')?.name, 'Car park');
+      await pdb(db).renamePin('p1', null);
+      assert.equal((await pdb(db).listPins()).find((p) => p.id === 'p1')?.name, null, 'a cleared name is none');
+      await pdb(db).deletePin('p1');
+      await pdb(db).deletePin('nope');
+      assert.deepEqual((await pdb(db).listPins()).map((p) => p.id), ['p2']);
+    });
+
+    test('PN8 deleteWalk and deleteMoments leave pins', { todo: 'test first' }, async () => {
+      const db = await fresh();
+      await db.createWalk(walk('a', 1));
+      await db.addMoment(momentOf(capture('a1', 'a', 10)));
+      await pdb(db).addPin({ id: 'p1', lat: LAT, lon: LON, set_at: 5, name: 'Spot' });
+      await db.deleteMoments(['a1']);
+      assert.deepEqual((await pdb(db).listPins()).map((p) => p.id), ['p1'], 'a moment\'s delete leaves it');
+      await db.deleteWalk('a');
+      assert.deepEqual((await pdb(db).listPins()).map((p) => p.id), ['p1'], 'a walk\'s delete leaves it');
+    });
   });
 }

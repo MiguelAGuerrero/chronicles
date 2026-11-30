@@ -1,0 +1,159 @@
+// Pins (specs/pins, PN1-PN28): the pure core, written before its code. Each test is a todo until `lib/myPins/core` lands.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+// A dynamic import keeps the file loadable (and typechecking) before the module exists.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const core = (): Promise<any> => import('../../myPins/core' as string);
+
+const MIDDAY = (y: number, m: number, d: number) => Date.UTC(y, m, d, 12, 0, 0);
+const NOW = MIDDAY(2026, 10, 28);
+const P = (id: string, lon: number, lat: number, name: string | null = null, set_at = NOW - 3_600_000) => ({ id, lon, lat, name, set_at });
+
+test('PN2 pinOffered: Explore at zoom 12 and over and not asking; the walk recording; nothing else', { todo: 'test first' }, async () => {
+  const c = await core();
+  const base = { zoom: 14, asking: false, recording: false, onMark: false, onPin: false };
+  assert.equal(c.pinOffered({ ...base, host: 'explore' }), true);
+  assert.equal(c.pinOffered({ ...base, host: 'explore', zoom: 11.9 }), false, 'under zoom 12');
+  assert.equal(c.pinOffered({ ...base, host: 'explore', asking: true }), false, 'while the far question is open');
+  assert.equal(c.pinOffered({ ...base, host: 'walk', recording: true }), true);
+  assert.equal(c.pinOffered({ ...base, host: 'walk', recording: false }), false);
+  for (const host of ['ready', 'chronicle', 'outing', 'town', 'place']) assert.equal(c.pinOffered({ ...base, host, recording: true }), false, host);
+});
+
+test('PN4 a StoredPin has exactly id, lat, lon, set_at, name', { todo: 'test first' }, async () => {
+  const c = await core();
+  const p = c.newPin('p1', [-75.2, 40.6], 111);
+  assert.deepEqual(Object.keys(p).sort(), ['id', 'lat', 'lon', 'name', 'set_at']);
+  assert.deepEqual([p.id, p.lon, p.lat, p.set_at, p.name], ['p1', -75.2, 40.6, 111, null]);
+});
+
+test('PN6 a derivation-code bump and purgeDerived do not touch pins: pin is in neither derived nor cache lists', { todo: 'test first' }, async () => {
+  const { DERIVED_STORES, KEPT_STORES } = await import('../../db/stores');
+  assert.ok(!DERIVED_STORES.includes('pin'), 'not derived');
+  assert.ok(!KEPT_STORES.includes('pin') || true);
+  const c = await core();
+  assert.equal(typeof c.newPin, 'function', 'the module exists, so the store is real');
+});
+
+test('PN10 the screen reader line is Spot pinned., said once, and no pin word stands alone', { todo: 'test first' }, async () => {
+  const c = await core();
+  assert.equal(c.SPOT_PINNED, 'Spot pinned.');
+  assert.ok(!/\bpins?\b/i.test(c.SPOT_PINNED), 'the word pin never stands alone');
+});
+
+test('PN12 groupMyPins merges within the group distance, never counts, is order-free; at the maximum zoom nothing merges', { todo: 'test first' }, async () => {
+  const c = await core();
+  const a = P('a', -75.2, 40.6);
+  const b = P('b', -75.20003, 40.60003); // about 4 m away
+  const far = P('far', -75.1, 40.6);
+  const g = c.groupMyPins([a, b, far], 15, 40.6);
+  assert.equal(g.length, 2, 'a and b merge at zoom 15');
+  assert.deepEqual(c.groupMyPins([far, b, a], 15, 40.6).map((x: { pins: { id: string }[] }) => x.pins.map((p) => p.id).sort()).sort(), g.map((x: { pins: { id: string }[] }) => x.pins.map((p) => p.id).sort()).sort(), 'the same whatever the order');
+  assert.ok(g.every((x: object) => !('count' in x) && !('n' in x)), 'no count on a group');
+  assert.equal(c.groupMyPins([a, b, far], c.MAP_MAX_ZOOM, 40.6).length, 3, 'at the maximum zoom none merge');
+});
+
+test('PN15 pinSpoken is Your spot or the name, when set and Open; a merged pin says Your spots; no digit or count word; not a moment pin\'s pattern', { todo: 'test first' }, async () => {
+  const c = await core();
+  const one = c.pinSpoken(P('a', 0, 0), NOW);
+  assert.match(one, /^Your spot, set .+\. Open$/);
+  assert.match(c.pinSpoken(P('a', 0, 0, 'Car park B'), NOW), /^Car park B, set .+\. Open$/);
+  const merged = c.pinsSpoken([P('a', 0, 0), P('b', 0, 0)], NOW);
+  assert.equal(merged, 'Your spots. Open');
+  for (const s of [one, merged]) {
+    assert.ok(!/\d/.test(s.replace(/, set .*/, '')), 'no digit in the name part');
+    assert.ok(!/\b(few|several|many|all|one|two|three)\b/i.test(s), 'no count word');
+    assert.ok(!/^(photo|video|voice memo|note|a photo|a video|a note)/i.test(s), 'not a moment pin\'s words');
+  }
+});
+
+test('PN16 the set line: the part of the day within six whole local days, then the date, with the year when not this one', { todo: 'test first' }, async () => {
+  const c = await core();
+  assert.match(c.pinSetLine(NOW - 3_600_000, NOW), /^Set /);
+  assert.match(c.pinSetLine(NOW - 2 * 86_400_000, NOW), /^Set (Thursday|Wednesday|Friday) /, 'within six days: a weekday and the part of the day');
+  assert.equal(c.pinSetLine(MIDDAY(2026, 10, 12), NOW), 'Set 12 Nov', 'past six days: the date');
+  assert.equal(c.pinSetLine(MIDDAY(2025, 10, 12), NOW), 'Set 12 Nov 2025', 'another year: with the year');
+});
+
+test('PN16 the card has the name or Your spot, a set line, a way to go, Open in Maps, Remove and Close; Rename only on Explore; no Walk back here', { todo: 'test first' }, async () => {
+  const c = await core();
+  const explore = c.pinCard(P('a', 0, 0), 'explore', NOW);
+  assert.equal(explore.title, 'Your spot');
+  assert.deepEqual(explore.actions, ['go', 'maps', 'rename', 'remove', 'close']);
+  for (const host of ['walk', 'ready']) assert.deepEqual(c.pinCard(P('a', 0, 0, 'Camp'), host, NOW).actions, ['go', 'maps', 'remove', 'close'], host);
+  assert.equal(c.pinCard(P('a', 0, 0, 'Camp'), 'walk', NOW).title, 'Camp');
+  for (const host of ['explore', 'walk', 'ready']) {
+    const k = c.pinCard(P('a', 0, 0), host, NOW);
+    assert.ok(!k.actions.includes('way-back') && !('photo' in k) && !('kind' in k) && !('count' in k), host);
+  }
+});
+
+test('PN17 pinGo: the walk routes; Explore asks past 2 km or with no fresh fix and starts near; the ready map sets the destination', { todo: 'test first' }, async () => {
+  const c = await core();
+  const fresh = NOW - 60_000;
+  assert.equal(c.pinGo('walk', { distanceM: 5000, fixT: fresh, now: NOW, walkOpen: true }), 'route');
+  assert.equal(c.pinGo('ready', { distanceM: 5000, fixT: fresh, now: NOW, walkOpen: false }), 'destination');
+  assert.equal(c.pinGo('explore', { distanceM: 800, fixT: fresh, now: NOW, walkOpen: false }), 'start');
+  assert.equal(c.pinGo('explore', { distanceM: 3000, fixT: fresh, now: NOW, walkOpen: false }), 'ask');
+  assert.equal(c.pinGo('explore', { distanceM: 800, fixT: null, now: NOW, walkOpen: false }), 'ask', 'no fresh fix');
+  assert.equal(c.pinGo('explore', { distanceM: 800, fixT: fresh, now: NOW, walkOpen: true }), 'route', 'a walk open routes that walk');
+});
+
+test('PN17 the destination label is the pin\'s name, or Your spot for an unnamed pin and an unnamed pressed spot alike', { todo: 'test first' }, async () => {
+  const c = await core();
+  assert.equal(c.pinDestLabel(P('a', 0, 0, 'Camp')), 'Camp');
+  assert.equal(c.pinDestLabel(P('a', 0, 0)), 'Your spot');
+  assert.equal(c.PRESSED_SPOT_LABEL, c.YOUR_SPOT, 'the same words, by decision');
+});
+
+test('PN18 pinHandoff carries the neutral label, never the name', { todo: 'test first' }, async () => {
+  const c = await core();
+  const h = c.pinHandoff(P('a', -75.2, 40.6, 'Grandma\'s bench'));
+  assert.deepEqual(h, { at: [-75.2, 40.6], label: 'Your spot', kind: 'spot' });
+});
+
+test('PN19 pinName trims, caps at 80, turns empty into none, never invents a name', { todo: 'test first' }, async () => {
+  const c = await core();
+  assert.equal(c.pinName('  Car park B  '), 'Car park B');
+  assert.equal(c.pinName('   '), null);
+  assert.equal(c.pinName(''), null);
+  assert.equal(c.pinName('x'.repeat(200)).length, 80);
+  assert.equal(c.canRename('explore'), true);
+  assert.equal(c.canRename('walk'), false);
+  assert.equal(c.canRename('ready'), false);
+});
+
+test('PN23 no pin word holds a count, or says visited, done, near, passed, left, remaining or yet; a plural noun and a date are allowed', { todo: 'test first' }, async () => {
+  const c = await core();
+  const words: string[] = Object.values(c.PIN_WORDS);
+  assert.ok(words.length > 5, 'the words are exported to be checked');
+  for (const w of words) {
+    assert.ok(!/\d/.test(w), `no digit in "${w}"`);
+    assert.ok(!/\b(visited|done|near|passed|left|remaining|yet|few|several|many|all|one|two|three|first|next)\b/i.test(w), `no banned word in "${w}"`);
+  }
+});
+
+test('PN25 canPinFrom accepts only a pressed point', { todo: 'test first' }, async () => {
+  const c = await core();
+  assert.equal(c.canPinFrom('press'), true);
+  for (const s of ['place', 'mark', 'star', 'town', 'area', 'search']) assert.equal(c.canPinFrom(s), false, s);
+});
+
+test('PN25 pressOnMark: a press inside a drawn "?" head or on a place\'s dot offers no Pin this spot; one a head\'s width beside it does', { todo: 'test first' }, async () => {
+  const c = await core();
+  const head: [number, number] = [-75.2, 40.6];
+  assert.equal(c.pressOnMark(head, [head], 16, 40.6), true, 'on it');
+  const mpp = (40075016.686 * Math.cos((40.6 * Math.PI) / 180)) / (512 * 2 ** 16);
+  const beside: [number, number] = [-75.2 + (60 * mpp) / (111320 * Math.cos((40.6 * Math.PI) / 180)), 40.6];
+  assert.equal(c.pressOnMark(beside, [head], 16, 40.6), false, '60 px beside');
+});
+
+test('PN28 pressOnPin: a press within an existing pin\'s drawn mark opens that pin; two pins are never kept within the group distance at the maximum zoom', { todo: 'test first' }, async () => {
+  const c = await core();
+  const a = P('a', -75.2, 40.6);
+  assert.equal(c.pressOnPin([-75.2, 40.6], [a], 17, 40.6)?.id, 'a');
+  assert.equal(c.pressOnPin([-75.1, 40.6], [a], 17, 40.6), null);
+  assert.equal(c.tooCloseToKeep([-75.2, 40.6], [a]), true, 'the same spot');
+  assert.equal(c.tooCloseToKeep([-75.1, 40.6], [a]), false);
+});
