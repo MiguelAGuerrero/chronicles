@@ -35,7 +35,14 @@ import { useStorefrontsLayer } from '../../lib/layers/useStorefrontsLayer';
 import { useLayers } from '../../lib/layers/useLayers';
 import { usePastLines } from '../../lib/pastLines/usePastLines';
 import { useWalkability } from '../../lib/walk/useWalkability';
-import { BAR_H, CAP, raisedHeight, useStackLayout } from './layout';
+import { PinActions } from '../PinActions';
+import { myPins } from '../../lib/myPins';
+import { pinDestLabel, YOUR_SPOT, type StoredPin } from '../../lib/myPins/core';
+import { useMyPins } from '../../lib/myPins/useMyPins';
+import { feedback } from '../../lib/motion';
+import { shareLabel } from '../../lib/atlas/mapsButton';
+import { openInMaps } from '../../lib/nav/openInMaps';
+import { BAR_H, CAP, raisedHeight, STACK_GAP, useStackLayout } from './layout';
 import { ReadyBar } from './ReadyBar';
 
 const NONE: never[] = [];
@@ -82,6 +89,9 @@ export function useReady(props: {
   const [firstWalk, setFirstWalk] = useState(false);
   const [webNoteOff, setWebNoteOff] = useState(true);
   const [dest, setDest] = useState<Waypoint | null>(null);
+  // The walker's own pins, drawn on this map (PN9-PN13; not a layer), and the one whose card is open (PN16).
+  const ownPins = useMyPins();
+  const [pinCard, setPinCard] = useState<StoredPin | null>(null);
   const [settings, setSettings] = useState<ExploreSettings>(DEFAULT_SETTINGS);
   const [up, setUp] = useState(false);
   const [memoOn, setMemoOn] = useState(false);
@@ -157,6 +167,16 @@ export function useReady(props: {
   const chooseDest = (d: Waypoint | null) => {
     setDest(d);
     savePendingDest(d).catch(() => {});
+  };
+  // Open in Maps from a pin's card: the neutral label rides in the link, never the pin's name (0058, PN18).
+  const openMapsAt = (to: LngLat) => {
+    feedback('tap');
+    openInMaps(to, shareLabel('spot', YOUR_SPOT), 'walk').then(
+      (ok) => {
+        if (!ok) setMomentError({ message: 'Couldn’t open a maps app.', tone: 'error' });
+      },
+      () => setMomentError({ message: 'Couldn’t open a maps app.', tone: 'error' }),
+    );
   };
   const dismissWebNote = () => {
     setWebNoteOff(true);
@@ -241,6 +261,7 @@ export function useReady(props: {
     /** A tap on the map closes the Layers panel (ML4), and lowers the raised bar as Escape does (T45, decision 0233). */
     onPress: () => {
       layers.closePanel();
+      setPinCard(null);
       if (up) setUp(false);
     },
     trace: NONE,
@@ -263,6 +284,16 @@ export function useReady(props: {
     hideScaleOnBlank: true,
     marks: dest ? [dest.at] : undefined,
     ring,
+    ownPins,
+    // A tap on a pin's mark opens its card; with the bar up it lowers the bar, and mid-memo it does nothing, as a moment's pin
+    // does (PN16). A mark of several pins zooms in by itself (PN12).
+    onOwnPinPress: (pin: StoredPin) => {
+      if (up) {
+        setUp(false);
+        return;
+      }
+      if (!memoOn) setPinCard(pin);
+    },
     // The destination is a long press on the ready map (NV23), never mid-memo or with the bar up.
     onLongPress: (p: LngLat) => {
       if (up) {
@@ -324,9 +355,39 @@ export function useReady(props: {
         )}
       </View>
 
+      {/* A pin's card (PN16, PN26): above the strip and left of the stack, so the stack stays; "Walk here" is the destination
+          (NV23), set from the pin's place under its name or "Your spot"; no Rename here (a keyboard would cover the stack). */}
+      {pinCard ? (
+        <View style={[styles.pinRow, { left: at.sideInset, right: at.right + CAP + STACK_GAP, bottom: at.barTop + 12 }]} pointerEvents="box-none">
+          <View style={styles.pinCard} testID="ready-pin">
+            <PinActions
+              key={pinCard.id}
+              pin={pinCard}
+              host="ready"
+              now={Date.now()}
+              onClose={() => setPinCard(null)}
+              onMaps={() => {
+                const pin = pinCard;
+                setPinCard(null);
+                openMapsAt([pin.lon, pin.lat]);
+              }}
+              onRemove={() => {
+                myPins.remove(pinCard.id);
+                setPinCard(null);
+              }}
+              onGo={() => {
+                const pin = pinCard;
+                setPinCard(null);
+                chooseDest({ at: [pin.lon, pin.lat], label: pinDestLabel(pin), kind: 'point' });
+              }}
+            />
+          </View>
+        </View>
+      ) : null}
+
       {/* Locate (QL9), in the stack's column where Recenter sits on the walk (NR9). */}
       <LocateButton ref={locateRef} busy={locating} onPress={locate} bottom={at.edgeBottom('locate')} right={at.edgeRight} />
-      <LayersControl map="navigate" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: range(settings.rangeM) })} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={at.insets.top + 152} />
+      {!pinCard && <LayersControl map="navigate" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: range(settings.rangeM) })} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={at.insets.top + 152} />}
       {/* The capture stack keeping moments (NR9), and its pills. */}
       <MomentBar disabled={walkStart.starting} onMoment={onMoment} onError={onMomentError} onRecording={setMemoOn} focused={focused} />
 
@@ -389,6 +450,12 @@ export function useReady(props: {
 }
 
 const styles = StyleSheet.create({
+  // A pin's card (PN16): above the strip, left of the stack; the card carries its own ground.
+  pinRow: { position: 'absolute', alignItems: 'center', zIndex: 2 },
+  pinCard: {
+    width: '100%', maxWidth: 520, borderRadius: theme.radius, backgroundColor: theme.surface,
+    shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 6,
+  },
   said: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   top: { position: 'absolute', gap: 8, alignItems: 'center', maxWidth: 640, alignSelf: 'center', zIndex: 2 },
   closeRow: { alignSelf: 'stretch', flexDirection: 'row' },

@@ -14,6 +14,8 @@ import { AreaPointView } from '../AreaPoint';
 import { ComplexLabelView } from '../ComplexLabel';
 import { COMPLEX_STYLE } from '../../lib/complexes/mapLayer';
 import { namedStars, StarView, starLabel } from '../StarView';
+import { MyPinView, MY_PIN_H, MY_PIN_W } from '../MyPinView';
+import { MAP_MAX_ZOOM, MY_PIN_BESIDE_PX } from '../../lib/myPins/core';
 import type { Star } from '../../lib/places';
 import { declutterMarks, spreadKey } from '../../lib/markNames';
 import { boxAround, boxHolds, drawsPin, metersPerPixel, PIN_REACH_PX, pinDrawBox, pinReactions, pinReminded, pinThumb, stalkLift, type CapturePin, type ViewBox, type WalkClock } from '../../lib/pins';
@@ -38,7 +40,7 @@ import { fitBearing, followMoves } from '../../lib/compass';
 import { groundGeoJSON, groundStyle } from '../../lib/areas/groundDraw';
 import {
   alternatesGeoJSON, TRACE_EDGE_OPACITY, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, roomCells, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, borderMoves, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, WALK_ROOM, walkRoomGeoJSON, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, COLORS, coneGeoJSON, OVERTURE_CREDIT, GAZETTEER_CREDIT, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, poiLabelLayers,
-  FIT_MAX_ZOOM, FIT_PADDING, FLAT_NORTH_UP, LINE_SOURCE, LINE_SOURCE_IDS, PAST_STYLE, REPLAY_LINES, resendKey, revealGradient, revealStop, type CollectedFeatures, mapWorkerUrl, type ReplayMapFrame, type WalkMapHandle, type WalkMapProps,
+  FIT_MAX_ZOOM, FIT_PADDING, FLAT_NORTH_UP, LINE_SOURCE, LINE_SOURCE_IDS, PAST_STYLE, REPLAY_LINES, resendKey, revealGradient, revealStop, type CollectedFeatures, mapWorkerUrl, type ReplayMapFrame, type WalkMapHandle, type WalkMapProps, useOwnPinMarks, ownPinLabel, type OwnPinMark,
 } from './types';
 import { nextSend, type Sent } from './sent';
 import { hopLines, hopsKey, revealedRuns, type LineReveal } from '../../lib/ceremony/reveal';
@@ -1510,6 +1512,73 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
       queueMicrotask(() => m.root.unmount());
     }
     starMarkers.current.clear();
+  }, []);
+  // The walker's own pins (decision 0277): ink teardrops, one per group at this zoom, its tip the point. Not a layer. A mark is
+  // a 44 px target around the 26 by 34 drawing (the touch minimum, PN12); a click looks its group up by id.
+  const ownMarks = useOwnPinMarks(props.ownPins, pins, memoryPins, view?.zoom ?? null, view?.lat ?? null);
+  const ownLatest = useRef({ marks: new Map<string, OwnPinMark>(), onPress: props.onOwnPinPress });
+  useLayoutEffect(() => {
+    ownLatest.current = { marks: new Map(ownMarks.map((g) => [g.id, g])), onPress: props.onOwnPinPress };
+  });
+  const [ownOpenedAt] = useState(() => Date.now());
+  const ownMarkers = useRef(new Map<string, { marker: Marker; root: Root; key: string }>());
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const drop = (m: { marker: Marker; root: Root }) => {
+      m.marker.remove();
+      queueMicrotask(() => m.root.unmount());
+    };
+    const live = new Set<string>();
+    for (const g of ownMarks) {
+      live.add(g.id);
+      const key = `${g.at.join(',')}|${g.pins.map((p) => p.id).join(',')}|${g.beside}`;
+      const existing = ownMarkers.current.get(g.id);
+      const label = ownPinLabel(g, props.now ?? ownOpenedAt);
+      if (existing?.key === key) {
+        if (existing.marker.getElement().getAttribute('aria-label') !== label) existing.marker.getElement().setAttribute('aria-label', label);
+        continue;
+      }
+      if (existing) drop(existing);
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.setAttribute('aria-label', label);
+      el.dataset.testid = 'own-pin';
+      el.dataset.ids = g.pins.map((p) => p.id).join(',');
+      el.dataset.beside = String(g.beside);
+      const padX = (44 - MY_PIN_W) / 2;
+      el.style.cssText = `background:none;border:0;cursor:pointer;width:44px;height:44px;padding:${44 - MY_PIN_H}px ${padX}px 0;display:flex;align-items:flex-end;justify-content:center`;
+      const id = g.id;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const m = ownLatest.current.marks.get(id);
+        if (!m) return;
+        // Several pins in one mark: the map comes in on it, no count said (PN12).
+        if (m.pins.length > 1) map.easeTo({ center: m.at, zoom: Math.min(map.getZoom() + 2, MAP_MAX_ZOOM), duration: animateRef.current ? MOTION.ease : 0 });
+        else ownLatest.current.onPress?.(m.pins[0]);
+      });
+      const root = createRoot(el);
+      root.render(<MyPinView />);
+      // Anchored at the tip, so the marked point stays under it; beside a moment's pin the mark moves right (PN14).
+      const marker = new Marker({ element: el, anchor: 'bottom', offset: [g.beside ? MY_PIN_BESIDE_PX : 0, 0] }).setLngLat(g.at).addTo(map);
+      marker.getElement().style.zIndex = '2';
+      ownMarkers.current.set(g.id, { marker, root, key });
+    }
+    for (const [id, m] of ownMarkers.current) {
+      if (live.has(id)) continue;
+      drop(m);
+      ownMarkers.current.delete(id);
+    }
+    // The e2e reads the ids drawn (joined by |); a map whose host passes no pins carries no attribute at all (PN13).
+    if (props.ownPins) container.current?.setAttribute('data-pins', ownMarks.flatMap((g) => g.pins.map((p) => p.id)).sort().join('|'));
+    else container.current?.removeAttribute('data-pins');
+  }, [ready, ownMarks, props.ownPins, props.now, ownOpenedAt]);
+  useEffect(() => () => {
+    for (const m of ownMarkers.current.values()) {
+      m.marker.remove();
+      queueMicrotask(() => m.root.unmount());
+    }
+    ownMarkers.current.clear();
   }, []);
   // Explore's "?" marks, as DOM markers like the stars; clicks look the mark up by id.
   const markLatest = useRef(props.onDiscoveryPress);

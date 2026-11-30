@@ -348,7 +348,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   navigating. Off-route re-routes quietly; arrival says "You're here".
   Bridges and tunnels cross what lies under them without a turn onto it, and a
   route starts on the street you are walking along.
-- **Pins** (decision 0277, specs/pins PN1-PN28; built on the web's logic, the pin's mark waits for the owner's approved drawing): the
+- **Pins** (decision 0277, specs/pins PN1-PN28; with the owner's approved mark, an ink teardrop, drawn on Explore, the ready map and the walk): the
   long press's card on Explore (zoom 12 and over) and on a recording walk has **Pin this spot**, a secondary button, which keeps the
   pressed point as the walker's own pin: local, not a moment, not a layer, a place they mean to go, named only in their own words
   ("Your spot" until then). It is never offered on a "?" or a place's dot, never made from a place, and a screen reader hears

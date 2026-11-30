@@ -154,3 +154,18 @@ test('PN28 pressOnPin: a press within an existing pin\'s drawn mark opens that p
   assert.equal(c.tooCloseToKeep([-75.2, 40.6], [a]), true, 'the same spot');
   assert.equal(c.tooCloseToKeep([-75.1, 40.6], [a]), false);
 });
+
+test('PN14 ownPinMarks: a mark with a moment\'s pin at its foot is beside it; one with none near, or a moment far off, is not; grouping is as PN12', async () => {
+  const c = await core();
+  const a = P('a', -75.2, 40.6);
+  const b = P('b', -75.1, 40.6);
+  const atA: [number, number] = [-75.2, 40.6];
+  const farAway: [number, number] = [-75.0, 40.7];
+  const marks = c.ownPinMarks([a, b], [atA, farAway], 16, 40.6);
+  assert.deepEqual(marks.map((m: { id: string; beside: boolean }) => [m.id, m.beside]), [['a', true], ['b', false]]);
+  assert.equal(c.ownPinMarks([a, b], [], 16, 40.6).every((m: { beside: boolean }) => !m.beside), true, 'no moment, no shift');
+  // At the closest zoom a moment 3 m off is further than the mark's width, so it is not beside.
+  const near: [number, number] = [-75.2 + 0.00003, 40.6];
+  assert.equal(c.ownPinMarks([a], [near], 22, 40.6)[0].beside, false);
+  assert.equal(c.ownPinMarks([a], [near], 16, 40.6)[0].beside, true);
+});

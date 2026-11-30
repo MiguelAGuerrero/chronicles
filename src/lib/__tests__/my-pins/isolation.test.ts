@@ -1,13 +1,11 @@
 // Pins (specs/pins, PN5, PN13, PN22, PN23, PN24): what may and may not import the pin modules, read from the source.
-// Guards that hold from the start are plain tests; the two that read a host for the pin hook or a drawn mark wait for the mark.
+// Guards: PN13 and PN24 read the hosts for the pin hook and the drawn marks, now the mark is built.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
-// The two that read a host for a pin hook or a drawn mark wait for the pin's mark (specs/pins/mark.png): the owner approves its look first.
-const WAITS = { todo: 'waits for the pin\'s mark (the owner approves specs/pins/mark.png first)' };
 
 function files(dir: string): string[] {
   const abs = join(ROOT, dir);
@@ -50,8 +48,8 @@ test('PN22 guard: OutingPage and src/lib/outing import no pin module', () => {
   assert.deepEqual(importing(['src/components/outing', 'src/lib/outing']), []);
 });
 
-test('PN13 only Explore\'s, the ready and the walk map pass ownPins', WAITS, () => {
-  const passing = files('src').filter((f) => /\bownPins\s*=/.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f)).sort();
+test('PN13 only Explore\'s, the ready and the walk map pass ownPins', () => {
+  const passing = files('src').filter((f) => !f.includes('__tests__') && /\bownPins\s*=/.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f)).sort();
   assert.deepEqual(passing, ['src/app/(tabs)/explore.tsx', 'src/app/walk.tsx', 'src/components/walk/useReady.tsx']);
 });
 
@@ -62,7 +60,7 @@ test('PN23 nothing in myPins imports location, notify or the recorder', () => {
   assert.deepEqual(bad, []);
 });
 
-test('PN24 the pin hook is used by the three maps\' hosts and nothing else', WAITS, () => {
-  const users = files('src').filter((f) => /useMyPins/.test(readFileSync(f, 'utf8')) && !/lib\/myPins\//.test(f.replace(/\\/g, '/'))).map((f) => relative(ROOT, f)).sort();
+test('PN24 the pin hook is used by the three maps\' hosts and nothing else', () => {
+  const users = files('src').filter((f) => !f.includes('__tests__') && /useMyPins/.test(readFileSync(f, 'utf8')) && !/lib\/myPins\//.test(f.replace(/\\/g, '/'))).map((f) => relative(ROOT, f)).sort();
   assert.deepEqual(users, ['src/app/(tabs)/explore.tsx', 'src/app/walk.tsx', 'src/components/walk/useReady.tsx']);
 });

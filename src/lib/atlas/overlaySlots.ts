@@ -20,14 +20,16 @@ const SPOT_TOP = 10 + 68 + GAP;
  * pill (only while Move map is on), the scale bar, then the one-at-a-time overlay. `showBottom` and `townBottom` are the pills'
  * places, when they have one.
  */
-export function exploreSlots(o: { spot: boolean; town: boolean; free?: boolean }): { scaleBottom: number; overlayBottom: number; showBottom?: number; townBottom?: number } {
-  const base = o.spot ? SPOT_TOP : PILL_BOTTOM;
+export function exploreSlots(o: { spot: boolean; town: boolean; free?: boolean; spotH?: number }): { scaleBottom: number; overlayBottom: number; showBottom?: number; townBottom?: number } {
+  // A kept pin's card is taller than the long press's choices (PN26): the bars clear it.
+  const spotTop = o.spotH ? 10 + o.spotH + GAP : SPOT_TOP;
+  const base = o.spot ? spotTop : PILL_BOTTOM;
   const step = PILL_H + GAP;
   const townBottom = o.town ? base : undefined;
   const showBottom = o.free ? base + (o.town ? step : 0) : undefined;
   const clearOfBelow = base + (o.town ? step : 0) + (o.free ? step : 0);
   // The long press's choices span the map's width, so the bar rises above them as well as above the pills.
-  const scaleBottom = o.town || o.free ? clearOfBelow : o.spot ? SPOT_TOP : SCALE_BOTTOM;
+  const scaleBottom = o.town || o.free ? clearOfBelow : o.spot ? spotTop : SCALE_BOTTOM;
   return { scaleBottom, overlayBottom: Math.max(clearOfBelow, scaleBottom + SCALE_H + GAP), ...(showBottom != null ? { showBottom } : {}), ...(townBottom != null ? { townBottom } : {}) };
 }
 

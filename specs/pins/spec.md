@@ -119,7 +119,9 @@ What differs and why: the apps keep a point in a list and sync it; here there is
 
 ## Mock-up
 
-Not needed: the card is the long press's existing card (same slot, same buttons, plus a title, Remove and, on Explore, Rename) and the pin joins the maps as a moment's pin does; no new screen, sheet or dialog, flow or component, nothing regrouped. It is the builder's judgement (decision 0259), the owner's to overrule. **One thing is not covered by this line and is not skipped: the mark's own look**, a new always-drawn mark beside seven look-alikes (PN11). The plan's first build step is to draw it beside them on one map at 390 px (the pin's states: one, merged, over a moment's pin) and ask the owner to approve the drawing before any code for it; this line stays `Not needed` only so that `check:docs` and the Stop hook pass for the card and the words. If the owner wants the whole slice held to a drawing, they say so and the section takes a `Drawing:` and an `Approved:` line (Open 6).
+Not needed: the card is the long press's existing card (same slot, same buttons, plus a title, Remove and, on Explore, Rename) and the pin joins the maps as a moment's pin does; no new screen, sheet or dialog, flow or component, nothing regrouped. That is the builder's judgement (decision 0259), the owner's to overrule.
+
+The mark's own look, a new always-drawn mark beside seven look-alikes (PN11), was drawn first and the owner chose candidate A, the ink teardrop, 26 by 34 px, its tip the exact point, in session on 2026-11-30; candidate B was not taken (the drawing is `specs/pins/mark.png`, its source `specs/pins/mark.html`; the owner's approval is in the session, not a quoted line, so this section stays on the small-change form). It is built as drawn (`src/components/MyPinView.tsx`): ink with a white edge and a white dot, no text, the same alone, merged (no count) and beside a moment's pin, where it moves 26 px to the right so each takes its own tap (PN14).
 
 ## Open for the owner
 

@@ -10,31 +10,42 @@ import { LiftIn, theme } from './ui';
 // One pill shows at a time, in the newest host: a screen, or the capture
 // viewer over it (on a phone a Modal hides whatever the screen draws).
 let hosts: number[] = [];
+// The hosts that are the screen in front (`front`): one of them shows before any other, whatever mounted last, since a tab kept
+// mounted under the walk screen can mount after it (a reload of Navigate), and its pill is drawn in a tab nobody sees (pins PN20).
+let fronts: number[] = [];
 let nextHost = 1;
 const hostListeners = new Set<() => void>();
-const topHost = () => hosts[hosts.length - 1] ?? 0;
+const topHost = () => fronts[fronts.length - 1] ?? hosts[hosts.length - 1] ?? 0;
 const subscribeHosts = (fn: () => void) => {
   hostListeners.add(fn);
   return () => {
     hostListeners.delete(fn);
   };
 };
-const setHosts = (next: number[]) => {
+const setHosts = (next: number[], nextFronts: number[] = fronts) => {
   hosts = next;
+  fronts = nextFronts;
   for (const l of [...hostListeners]) l();
 };
 
 /**
  * "Walk deleted · Undo · Close" until the owner taps one (UC1), or "Couldn't delete" after a failure
- * (D6). Every screen that can delete renders one; only the newest shows.
+ * (D6). Every screen that can delete renders one; only the newest shows, the newest of those in front first (`front`).
  */
 /** `column`: this host is Memories' column, in front; while it draws the pill, the pill counts there (tend tabs audit 33). */
-export function UndoToast(props: { style?: StyleProp<ViewStyle>; column?: boolean }) {
+export function UndoToast(props: { style?: StyleProp<ViewStyle>; column?: boolean; front?: boolean }) {
   const [id] = useState(() => nextHost++);
   useEffect(() => {
     setHosts([...hosts, id]);
-    return () => setHosts(hosts.filter((h) => h !== id));
+    return () => setHosts(hosts.filter((h) => h !== id), fronts.filter((h) => h !== id));
   }, [id]);
+  // A screen that is in front says so: it is shown over the others, the newest of the fronts first.
+  const front = !!props.front;
+  useEffect(() => {
+    if (!front) return;
+    setHosts(hosts, [...fronts.filter((h) => h !== id), id]);
+    return () => setHosts(hosts, fronts.filter((h) => h !== id));
+  }, [id, front]);
   const top = useSyncExternalStore(subscribeHosts, topHost, topHost);
   const st = usePendingState();
   const mine = top === id;

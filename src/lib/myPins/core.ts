@@ -118,6 +118,20 @@ export function groupMyPins(pins: readonly StoredPin[], zoom: number, lat: numbe
   return groups;
 }
 
+/** One mark the own pins draw: the pins merged into it, and whether a moment's pin stands at its foot (PN14). */
+export interface OwnPinMark extends PinGroup {
+  beside: boolean;
+}
+
+/**
+ * The marks the own pins draw at this zoom (PN12), each told whether a moment's pin is within the mark's width of its foot, so
+ * the map draws it that far to the right and each takes its own tap (PN14). The zoom is the map's, in half levels, as the moment pins'.
+ */
+export function ownPinMarks(pins: readonly StoredPin[], momentAts: readonly LngLat[], zoom: number, lat: number): OwnPinMark[] {
+  const reachM = MY_PIN_BESIDE_PX * metersPerPixel(zoom, lat);
+  return groupMyPins(pins, zoom, lat).map((g) => ({ ...g, beside: momentAts.some((m) => distanceM(m, g.at) <= reachM) }));
+}
+
 /** Which actions a pin's card holds on each map, in order (PN16); Rename only on Explore (PN19, PN26), never Walk back here. */
 export type PinAction = 'go' | 'maps' | 'rename' | 'remove' | 'close';
 
@@ -153,6 +167,10 @@ export function pinOffered(o: { host: PinHost; zoom: number; asking: boolean; re
 export type PinSource = 'press' | 'place' | 'mark' | 'star' | 'town' | 'area' | 'search';
 export const canPinFrom = (source: PinSource | string): boolean => source === 'press';
 
+/** The pin card's height on the maps (title, set line, two rows of 44 px buttons, 8 px gaps and padding): the host keeps the stack, pills and the back pill above it (PN26). */
+export const PIN_CARD_H = 172;
+/** A mark whose foot has a moment's pin within this many screen pixels is moved this far to the right, so each takes its own tap (PN14). */
+export const MY_PIN_BESIDE_PX = 26;
 /** A press lands on a "?" or a place's dot when it is within its drawn head and stem (PN25). */
 export const MARK_PRESS_PX = 40;
 /** A press lands on a pin when it is within its drawn mark (PN28). */

@@ -41,10 +41,14 @@ import { ENTRY_LABEL } from '../../lib/outing/words';
 import type { CategoryId } from '../../lib/discovery/types';
 import type { WaitingDot, WalkMapHandle } from '../../components/map/types';
 import { Icon } from '../../components/icons';
+import { UndoToast } from '../../components/UndoToast';
 import { OpenInMapsButton, useOpenInMaps } from '../../components/OpenInMapsButton';
 import { spotCanOpenInMaps, tileWalk } from '../../lib/atlas/mapsButton';
-import { PIN_THIS_SPOT, pinOffered, pressOnMark } from '../../lib/myPins/core';
+import { PIN_THIS_SPOT, pinOffered, pressOnMark, pinDestLabel, pinGo, pressOnPin, PIN_CARD_H, type StoredPin, pinHandoff, pinName } from '../../lib/myPins/core';
 import { usePinSpot } from '../../lib/myPins/usePinSpot';
+import { useMyPins } from '../../lib/myPins/useMyPins';
+import { myPins } from '../../lib/myPins';
+import { PinActions } from '../../components/PinActions';
 import { Banner, Button, theme } from '../../components/ui';
 import {
   ATLAS_RULES, areaPins, canWalkTo, distanceWords, familiarity, findsIn, nextDoor, nextFrame, readerTook, townPicked, townReachM, storefrontsOf, waitingMarks, walkTarget,
@@ -200,10 +204,13 @@ export default function Explore() {
   // What this visit to the page has framed; opening a page or going back starts a new visit.
   const framed = useRef<PageFramed | null>(null);
   // `ask` is a far Walk here's question, asked before anything starts (FL12, decision 0121).
-  const [spot, setSpot] = useState<{ at: LngLat; zoom: number; ask?: 'ask' | 'later'; onMark?: boolean } | null>(null);
+  // `pin` is a kept pin's card (PN16), in the long press's place; its press had no Pin this spot (PN28).
+  const [spot, setSpot] = useState<{ at: LngLat; zoom: number; ask?: 'ask' | 'later'; onMark?: boolean; pin?: StoredPin } | null>(null);
+  // The walker's own pins, drawn on this map (PN9-PN13); not a layer.
+  const ownPins = useMyPins();
   // Pin this spot (PN1, PN21): saving while it keeps the pin, and a failed save's words, for the long press's card.
   const pinSpot = usePinSpot();
-  const spotPinned = !!spot && pinOffered({ host: 'explore', zoom: spot.zoom, asking: !!spot.ask, recording: false, onMark: !!spot.onMark, onPin: false });
+  const spotPinned = !!spot && !spot.pin && pinOffered({ host: 'explore', zoom: spot.zoom, asking: !!spot.ask, recording: false, onMark: !!spot.onMark, onPin: false });
   const [toast, setToast] = useState<string | null>(null);
   const [pressSeen, setPressSeen] = useState(true);
   // The hint steps aside while the bar's Edit pill is up (tend tabs T36), and counts no seconds under a Modal or a
@@ -689,7 +696,7 @@ export default function Explore() {
 
   const topInset = mapTopInset(insets.top, Platform.OS === 'web');
   // The fit's padding, so selecting an area centres it where a tap's frame would (EC5).
-  const mapPad = useMemo(() => ({ top: topInset + 84, right: 24, bottom: spot ? 80 : 24, left: 24 }), [topInset, spot]);
+  const mapPad = useMemo(() => ({ top: topInset + 84, right: 24, bottom: spot ? (spot.pin ? PIN_CARD_H + 20 : 80) : 24, left: 24 }), [topInset, spot]);
   // WT13, audits 2 and 4: a tap on a dot, or on a "?" with places under it, eases the map in around it until it has
   // room; a "?" with nothing under it, or at the closest zoom, opens the selected area's card.
   const zoomTo = useCallback((at: LngLat, key: string) => {
@@ -698,6 +705,8 @@ export default function Explore() {
     const px = Math.max(120, Math.min(size.width - mapPad.left - mapPad.right, size.height - mapPad.top - mapPad.bottom));
     frame([at], (px / 2) * metresPerPx(Math.min(z, PIN_ROOM.maxZoom), at[1]));
   }, [split, zoomHalf, frame, mapPad, mapSize, sel?.area.level, found]);
+  // A tap on a pin's mark opens its card (PN16); a mark of several pins zooms in by itself (PN12).
+  const onOwnPinPress = useCallback((pin: StoredPin) => setSpot({ at: [pin.lon, pin.lat], zoom: view?.zoom ?? 0, pin }), [view?.zoom]);
   const openSelected = useCallback(() => {
     if (!sel) return;
     setSpot(null);
@@ -904,7 +913,7 @@ export default function Explore() {
   ) : null;
 
   // tend explore 1: the scale bar clears the Towns pill, and the overlay clears the scale bar.
-  const slots = exploreSlots({ spot: !!spot, town: !!town, free });
+  const slots = exploreSlots({ spot: !!spot, town: !!town, free, spotH: spot?.pin ? PIN_CARD_H : undefined });
   const mapPane = (
     <View style={styles.map} onLayout={(e) => onMapLayout(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
       {/* Only while Explore is in front (NV4): one map is live at a time. */}
@@ -919,7 +928,9 @@ export default function Explore() {
           captures={NONE}
           walker={exploreDot(pos)}
           walkerMuted={pos.state === 'earlier'}
-          marks={spot ? [spot.at] : NONE}
+          marks={spot && !spot.pin ? [spot.at] : NONE}
+          ownPins={ownPins}
+          onOwnPinPress={onOwnPinPress}
           areaPoints={areaPoints}
           complexes={complexLayer}
           discoveries={areaMarks}
@@ -943,6 +954,12 @@ export default function Explore() {
             if (looking) return;
             if ((view?.zoom ?? 0) < 10) {
               setToast('Zoom in to look closer');
+              return;
+            }
+            // PN28: a long press on a kept pin opens that pin's card, with no Pin this spot, so a second pin is never kept on it.
+            const onPin = pressOnPin(at, ownPins, view?.zoom ?? 0, at[1]);
+            if (onPin) {
+              setSpot({ at: [onPin.lon, onPin.lat], zoom: view?.zoom ?? 0, pin: onPin });
               return;
             }
             // PN25: a press on a "?" or a place's dot offers no Pin this spot; the card keeps its other actions.
@@ -1015,8 +1032,42 @@ export default function Explore() {
         ) : null}
       </View>
       {focused && searching && searchAvailable({ plan: !!plan || outingOpen }) ? <SearchSheet top={topInset + 8} origin={searching.origin} onPick={pickPlace} onClose={closeSearch} /> : null}
+      {/* PN20: a removed pin waits in the Undo pill like any delete (decision 0113). In front only while Explore is, so it shows then; below the title card and the outing button, where nothing else of Explore's stands. */}
+      {focused ? <UndoToast front style={{ top: topInset + 132 }} /> : null}
       {/* The long press's choices sit over the map where it was pressed, never inside the scrolled list (round 3). */}
-      {spot ? (
+      {spot?.pin ? (
+        <View style={[styles.spot, styles.spotPin]} testID="atlas-pin">
+          <PinActions
+            key={spot.pin.id}
+            pin={spot.pin}
+            host="explore"
+            now={Date.now()}
+            onClose={() => setSpot(null)}
+            onMaps={() => openMaps(pinHandoff(spot.pin!))}
+            onRemove={() => {
+              myPins.remove(spot.pin!.id);
+              setSpot(null);
+            }}
+            onRename={async (raw) => {
+              const r = await myPins.rename(spot.pin!.id, raw);
+              if (!r.ok) return r.words;
+              setSpot({ ...spot, pin: { ...spot.pin!, name: pinName(raw) } });
+              return null;
+            }}
+            onGo={() => {
+              const pin = spot.pin!;
+              const to: Waypoint = { at: [pin.lon, pin.lat], label: pinDestLabel(pin), kind: 'point' };
+              const go = pinGo('explore', { distanceM: youAt ? metresBetween(youAt, to.at) : null, fixT: stale ? null : fixSeen.current || null, now: Date.now(), walkOpen: !!openInfo.walk });
+              if (go === 'route' || go === 'start') {
+                setSpot(null);
+                startWalk(to);
+              // As Walk here does: a far point, or none of your fixes fresh, asks first (FL12).
+              } else setSpot({ at: to.at, zoom: spot.zoom, ask: go === 'far' ? 'later' : 'ask' });
+            }}
+          />
+        </View>
+      ) : null}
+      {spot && !spot.pin ? (
         <View style={styles.spot} testID="atlas-spot">
          <View style={styles.spotRow}>
           <Button
@@ -1130,7 +1181,7 @@ export default function Explore() {
       {overlay ? <View style={[styles.overlay, { bottom: slots.overlayBottom }]} pointerEvents="box-none">{overlay}</View> : null}
       {/* On a town's page, the way back also sits low, where a thumb reaches (round 3), over the map above the row. */}
       {town ? (
-        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? SPOT_GO_H : 0) + 8 } : null]}>
+        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + (spot.pin ? PIN_CARD_H : SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? SPOT_GO_H : 0)) + 8 } : null]}>
           <Icon name="chevron-back" size={18} color={theme.ink} />
           <Text style={styles.backPillText} numberOfLines={1}>Towns</Text>
         </Pressable>
@@ -1327,6 +1378,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface, borderRadius: theme.radius, padding: 8,
     shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 6,
   },
+  // A pin's card carries its own ground and padding (PinActions).
+  spotPin: { padding: 0 },
   spotRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   spotBtn: { flex: 1 },
   spotMaps: { alignSelf: 'stretch', marginTop: 8 },

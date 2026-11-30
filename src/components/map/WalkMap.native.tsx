@@ -34,11 +34,13 @@ import { capFitBounds } from '../../lib/zoomOut';
 import type { DotSource } from '../../lib/liveDot';
 import { markEnter, pinDrops, sameSeen } from '../../lib/enter';
 import { useReducedMotion } from '../../lib/motion';
+import { MyPinView } from '../MyPinView';
+import { MAP_MAX_ZOOM, MY_PIN_BESIDE_PX } from '../../lib/myPins/core';
 import { useUnits } from '../../lib/useUnits';
 import { MOTION, REPLAY_ENGINE } from '../../lib/motionTokens';
 import {
   alternatesGeoJSON, PAST_STYLE, type PastView, TRACE_EDGE_OPACITY, storefrontLayerOrder, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, WALK_BELOW, COLORS, coneGeoJSON, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, POI_SOURCE_LAYER,
-  LINE_SOURCE, type CollectedFeatures, type WalkMapHandle, type WalkMapProps, FLAT_NORTH_UP, resendKey, type ReplayMapFrame, FIT_MAX_ZOOM, FIT_PADDING,
+  LINE_SOURCE, type CollectedFeatures, type WalkMapHandle, type WalkMapProps, useOwnPinMarks, ownPinLabel, type OwnPinMark, FLAT_NORTH_UP, resendKey, type ReplayMapFrame, FIT_MAX_ZOOM, FIT_PADDING,
 } from './types';
 
 const VIEW_TIMEOUT_MS = 4000;
@@ -142,6 +144,8 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
   // Pins grouped for the current zoom, so nearby ones merge instead of piling up.
   const pins = useZoomPins(props.captures, view?.zoom ?? props.initialZoom ?? null, view?.lat ?? null);
   const memoryPins = useZoomPins(props.memories ?? NO_CAPTURES, view?.zoom ?? props.initialZoom ?? null, view?.lat ?? null);
+  // The walker's own pins (decision 0277), one mark per group at this zoom.
+  const ownMarks = useOwnPinMarks(props.ownPins, pins, memoryPins, view?.zoom ?? props.initialZoom ?? null, view?.lat ?? null);
   // One read of the reminders per map, for the bells on its pins (RB1, RB6).
   const reminded = useReminded();
   // One read of the reactions per map, for the bubbles on its pins (RX17); in the Marker key, as the bell is (unverified on a device).
@@ -354,8 +358,16 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
   // handler (the replay's card beat) never meets an empty ref (native-map-frames audit 4).
   const handlers = useRef<PinHandlers>({});
   useLayoutEffect(() => {
-    handlers.current = { onMemoryPress: props.onMemoryPress, onPinPress: props.onPinPress, onDiscoveryPress: props.onDiscoveryPress, onStarPress: props.onStarPress };
+    handlers.current = { onMemoryPress: props.onMemoryPress, onPinPress: props.onPinPress, onDiscoveryPress: props.onDiscoveryPress, onStarPress: props.onStarPress, onOwnPinPress: props.onOwnPinPress };
   });
+  // A mark of several own pins comes apart two levels closer (PN12); stable, so the memo list never redraws for it.
+  const zoomRef = useRef(view?.zoom ?? props.initialZoom ?? 16);
+  useLayoutEffect(() => {
+    zoomRef.current = view?.zoom ?? props.initialZoom ?? 16;
+  });
+  const zoomInOn = useCallback((at: LngLat) => {
+    cameraRef.current?.easeTo({ center: at, zoom: Math.min(zoomRef.current + 2, MAP_MAX_ZOOM), duration: MOTION.ease });
+  }, []);
   // A fit is a request made while mounted: a map brought back (the home, after a walk) keeps its view.
   const onFitSettled = useRef(props.onFitSettled);
   useEffect(() => {
@@ -623,6 +635,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
         />
         <ComplexLabelMarkers labels={props.complexes?.labels ?? NO_LABELS} />
         <AreaPointMarkers points={props.areaPoints ?? NO_AREA_POINTS} />
+        <OwnPinMarkers marks={ownMarks} now={props.now ?? openedAt} pressable={!!props.onOwnPinPress} handlers={handlers} onZoomIn={zoomInOn} />
         <StarMarkers stars={props.stars ?? NO_STARS} names={names} selected={props.selectedStar} pressable={!!props.onStarPress} handlers={handlers} />
       </Map>
       {scale && scaleOn && <ScaleBar bar={scale} inset={props.scaleInset} />}
@@ -636,6 +649,8 @@ const styles = StyleSheet.create({
   cover: { ...StyleSheet.absoluteFill, backgroundColor: COLORS.veil },
   // A 48 pt target around the 36 pt pin.
   pinHit: { paddingHorizontal: 6, paddingTop: 4 },
+  // A 44 pt target around the 26 by 34 mark, its bottom edge the tip.
+  ownPinHit: { width: 44, height: 44, paddingHorizontal: 9, paddingTop: 10 },
 });
 
 /**
@@ -1068,7 +1083,7 @@ const GlideFollow = memo(function GlideFollow(p: GlideIn & { ready: boolean; fol
  * when pressed. The Marker's own onPress: on iOS the annotation's tap recognizer swallows touches meant for
  * a Pressable inside it.
  */
-type PinHandlers = Pick<WalkMapProps, 'onMemoryPress' | 'onPinPress' | 'onDiscoveryPress' | 'onStarPress'>;
+type PinHandlers = Pick<WalkMapProps, 'onMemoryPress' | 'onPinPress' | 'onDiscoveryPress' | 'onStarPress' | 'onOwnPinPress'>;
 type Pins = ReturnType<typeof useZoomPins>;
 type Sets = ReturnType<typeof useReactionSets>;
 type ComplexLabels = NonNullable<NonNullable<WalkMapProps['complexes']>['labels']>;
@@ -1162,6 +1177,30 @@ const AreaPointMarkers = memo(function AreaPointMarkers({ points }: { points: No
   return points.map((p) => (
     <Marker key={`area:${p.id}:${p.name ?? ''}:${p.selected ? 1 : 0}`} id={`area:${p.id}`} lngLat={p.at} anchor="top" offset={[0, -6]}>
       <AreaPointView pin={p} />
+    </Marker>
+  ));
+});
+
+/**
+ * The walker's own pins (decision 0277): an ink teardrop per group, its tip the point (anchor "bottom"), a 44 pt target
+ * around the 26 by 34 drawing, moved right beside a moment's pin (PN14). A memo list like the stars: a press is read from
+ * `handlers` when it lands, so a screen's new closure never redraws the marks. Never run on a device
+ * (docs/NATIVE_UNVERIFIED.md).
+ */
+const OwnPinMarkers = memo(function OwnPinMarkers({ marks, now, pressable, handlers, onZoomIn }: { marks: readonly OwnPinMark[]; now: number; pressable: boolean; handlers: RefObject<PinHandlers>; onZoomIn: (at: LngLat) => void }) {
+  return marks.map((g) => (
+    <Marker
+      key={`own:${g.id}:${g.pins.length}:${g.beside}`}
+      id={`own:${g.id}:${g.pins.length}:${g.beside}`}
+      lngLat={g.at}
+      anchor="bottom"
+      offset={[g.beside ? MY_PIN_BESIDE_PX : 0, 0]}
+      // Several pins in one mark: the map comes in on it, no count said (PN12).
+      onPress={pressable ? () => (g.pins.length > 1 ? onZoomIn(g.at) : handlers.current?.onOwnPinPress?.(g.pins[0])) : undefined}
+    >
+      <View accessible accessibilityRole="button" accessibilityLabel={ownPinLabel(g, now)} style={styles.ownPinHit}>
+        <MyPinView />
+      </View>
     </Marker>
   ));
 });

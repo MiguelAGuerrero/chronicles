@@ -18,6 +18,7 @@ import type { RoadFeature } from '../../lib/streets';
 import { useMemo } from 'react';
 import { metersPerPixel, PIN_GROUP_PX, pinsFor, type CapturePin, type WalkClock } from '../../lib/pins';
 import type { Star } from '../../lib/places';
+import { ownPinMarks, pinsSpoken, type OwnPinMark, type PinGroup, type StoredPin } from '../../lib/myPins/core';
 import type { LngLat, StreetSegment } from '../../lib/types';
 import type { CircleLayerSpecification } from 'maplibre-gl';
 
@@ -190,6 +191,16 @@ export interface WalkMapProps {
   /** Places walked, drawn as stars (the home map); the caller picks them for the zoom. */
   stars?: Star[];
   onStarPress?: (star: Star) => void;
+  /**
+   * The walker's own pins (decision 0277), drawn as ink teardrops on Explore's, the ready and the live walk's maps only
+   * (PN11); never the outing page, the Chronicle, the replay or a day. Not a layer: no `map_layers` key.
+   */
+  ownPins?: StoredPin[];
+  /**
+   * A mark of one pin was tapped (PN16). A mark of several pins is zoomed in on by the map itself, two levels or to its
+   * closest zoom, where they come apart (PN12), and calls nothing.
+   */
+  onOwnPinPress?: (pin: StoredPin) => void;
   /** Called with the camera once it settles, so a map taken down can come back where it was. */
   onCameraChange?: (camera: { center: LngLat; zoom: number }) => void;
   /** Called with the zoom and latitude once the camera settles, for picking stars. */
@@ -595,6 +606,20 @@ export function useZoomPins(captures: Faced[], zoom: number | null, lat: number 
     [captures, z, latBucket],
   );
 }
+
+export type { OwnPinMark };
+
+/** The marks the own pins draw at this zoom (PN12), each told whether a moment's pin (this walk's, or a memory's from earlier) is at its foot so it moves aside (PN14). */
+export function useOwnPinMarks(own: readonly StoredPin[] | undefined, capturePins: readonly CapturePin[], memoryPins: readonly CapturePin[], zoom: number | null, lat: number | null): OwnPinMark[] {
+  const z = zoom == null ? 16 : Math.round(zoom * 2) / 2;
+  const at = lat ?? own?.[0]?.lat ?? 0;
+  const latBucket = Math.round(at);
+  return useMemo(() => (own && own.length > 0 ? ownPinMarks(own, [...capturePins, ...memoryPins].map((c) => c.lngLat), z, latBucket) : NO_OWN_MARKS), [own, capturePins, memoryPins, z, latBucket]);
+}
+const NO_OWN_MARKS: OwnPinMark[] = [];
+
+/** What a screen reader hears of an own-pin mark: its name and when it was set, or "Your spots" for several (PN13). */
+export const ownPinLabel = (g: PinGroup, now: number): string => pinsSpoken(g.pins, now);
 
 /** A press reaches 44 px around it, the same as pin grouping, in meters at this zoom (15 to 150 m). */
 export function pressRadiusM(zoom: number, lat: number): number {

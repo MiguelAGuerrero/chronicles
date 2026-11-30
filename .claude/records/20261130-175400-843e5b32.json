@@ -1,0 +1,40 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- [ ] **Do:** on a phone, keep a pin on the walk and on the ready map, then look at its mark: the ink teardrop (`MyPinView`, react-native-svg 26 by 34) in a native `Marker` anchored at its bottom, and long-press just under its tip. **Expect:** the tip sits exactly on the pressed point at every zoom and while the map pans; the mark takes a 44 pt target with no neighbour covering it; a tap opens the pin's card; a long press under the tip opens the same card with no Pin this spot. **Native:** MapLibre RN's `Marker` with an SVG child and `offset` is unverified on a device (the web build draws a DOM button), as is `accessibilityRole=\"button\"` reading \"Your spot, set this evening. Open\".\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- [ ] **Do:** keep two pins within about a thumb's width of each other, then a third far off, and a pin within a few metres of a moment's pin; tap the merged mark; zoom to the closest level. **Expect:** two close pins draw as one mark with no number and the screen reader says \"Your spots. Open\"; a tap on it eases in two levels (`cameraRef.easeTo`, to zoom 22 at most) until they come apart; the pin beside a moment's pin is drawn 26 pt to its right (the Marker's `offset`) so each takes its own tap and neither covers the walker's dot or the capture stack. **Native:** the Marker `offset` and the camera ease are unverified on a device.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- [ ] **Do:** on a phone, tap a pin's mark on Explore, on the ready map and on the walk, then Remove. **Expect:** the pin's card sits where the long press's card sits (above the strip and left of the stack on the walk and the ready map, over the map's bottom on Explore); the capture stack stays whole and tappable; Remove hides the mark at once and the Undo pill shows on that screen over the map (`UndoToast`'s `front`, the screen in front showing its pill even when another tab mounted after it) and Undo brings the same pin back. **Native:** the pill's front priority and Explore's new host are web-checked only; the keyboard on Explore's Rename field over the card is unverified.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- The pin's mark, built edges (specs/pins PN11, PN12, PN14): a mark of several pins zooms in by the map's own ease (two levels, to zoom 22 at most) and calls nothing, so on a live walk whose camera follows the walker the next fix may ease it back (not measured: the journey zooms on Explore); a mark is \"beside\" a moment's pin by the pin's own point, so a moment standing on a start or end marker (which lifts its drawing) can be a little further than the mark's 26 px reach says and the mark then draws unshifted over its head; the look-alike comparison of PN11 is by the pictures of the `pins` journey (`E2E_SHOTS`), not a check; and `UndoToast`'s `front` is the one new rule for the pill (a screen in front shows it before a tab that mounted later), used by Explore and the walk screen only. Reopen with a measurement of the walk's follow camera, or an owner's report of an uncovered or unreachable mark.\n"
+    }
+  ]
+}

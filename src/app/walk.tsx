@@ -89,8 +89,11 @@ import { shareLogText, walkLogText } from '../lib/shareLog';
 import { notifyWalkChanged } from '../lib/walkEvents';
 import { routeAhead } from '../lib/nav/navigator';
 import { shareLabel } from '../lib/atlas/mapsButton';
-import { PIN_THIS_SPOT, pinOffered, pressOnMarkWithin } from '../lib/myPins/core';
+import { PIN_THIS_SPOT, pinDestLabel, pinOffered, pressOnMarkWithin, pressOnPinWithin, YOUR_SPOT, type StoredPin } from '../lib/myPins/core';
+import { myPins } from '../lib/myPins';
+import { useMyPins } from '../lib/myPins/useMyPins';
 import { usePinSpot } from '../lib/myPins/usePinSpot';
+import { PinActions } from '../components/PinActions';
 import { travelMode, type TravelMode } from '../lib/nav/handoff';
 import { DRIVE_LABEL, END_LABEL, MUTE_LABEL, SHOWN_LINE, UNMUTE_LABEL } from '../lib/roads/words';
 import { HANDOFF_HINT, handoffHint, openInMaps } from '../lib/nav/openInMaps';
@@ -634,7 +637,10 @@ function WalkScreen(props: { onMinimize: () => void }) {
   // A long press on the map opens a small sheet for that spot: Go here, and
   // what happened here (every capture near it, on any walk) when there is any.
   const [here, setHere] = useState<HereResult | null>(null);
-  const [spot, setSpot] = useState<{ at: LngLat; here: HereResult | null; from: LngLat | null; onMark?: boolean } | null>(null);
+  // `pin` is a kept pin's card (PN16), in the long press's place; its press had no Pin this spot (PN28).
+  const [spot, setSpot] = useState<{ at: LngLat; here: HereResult | null; from: LngLat | null; onMark?: boolean; pin?: StoredPin } | null>(null);
+  // The walker's own pins, drawn on the walk's map (PN9-PN13); not a layer.
+  const ownPins = useMyPins();
   // Pin this spot (PN1, PN21): saving while it keeps the pin, and a failed save's words, for the long press's card.
   const pinSpot = usePinSpot();
   const hereTaps = useRef(0);
@@ -662,6 +668,16 @@ function WalkScreen(props: { onMinimize: () => void }) {
       db.setMeta(walkPassKey(walk.id), String(clampPass(next.passM))).catch(() => {});
     }
   };
+  // A tap on a pin's mark opens its card (PN16), with the long press's guards; a mark of several zooms in by itself (PN12).
+  function pressOwnPin(pin: StoredPin) {
+    if (cap.voiceStartedAt != null || stopping || viewing || here) return;
+    setMarkOpen(null);
+    setOptions(false);
+    setMemory(null);
+    feedback('tap');
+    hereTaps.current += 1;
+    setSpot({ at: [pin.lon, pin.lat], here: null, from: live.here, pin });
+  }
   async function pressMap(at: LngLat, radiusM?: number) {
     if (cap.voiceStartedAt != null || stopping || viewing || here) return;
     setMarkOpen(null);
@@ -673,6 +689,12 @@ function WalkScreen(props: { onMinimize: () => void }) {
     if (tap !== hereTaps.current) return; // a newer press won
     // Storage still holds what waits in Undo: it isn't counted here (deletion audit 7).
     const r = found && { ...found, captures: found.captures.filter((c) => !deletions.hidden().has(c.id)) };
+    // PN28: a long press on a kept pin opens that pin's card with no Pin this spot, so a second pin is never kept on it.
+    const onPin = pressOnPinWithin(at, ownPins, radiusM ?? 0);
+    if (onPin) {
+      setSpot({ at: [onPin.lon, onPin.lat], here: null, from: live.here, pin: onPin });
+      return;
+    }
     // PN25: a press on a "?" offers no Pin this spot (the press's own reach says how near counts as on it).
     const onMark = pressOnMarkWithin(at, explore.pins.map((m) => m.at), radiusM ?? 0);
     setSpot({ at, here: r && r.captures.length ? r : null, from: live.here, onMark });
@@ -1158,7 +1180,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
   const wayBack = useMemo(() => wayBackTarget({ start: walkStart, landing: live.landing, chosen: chosenAt }), [walkStart, live.landing, chosenAt]);
   const awayFromStart = showsWayBack(wayBack, live.here);
   const marks = useMemo<LngLat[]>(
-    () => [...(navigation.nav ? [navigation.nav.dest.at] : []), ...(spot ? [spot.at] : [])],
+    () => [...(navigation.nav ? [navigation.nav.dest.at] : []), ...(spot && !spot.pin ? [spot.at] : [])],
     [navigation.nav, spot],
   );
 
@@ -1526,6 +1548,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
           } else if (item) reach.ask(id, item.at, setMarkReach);
         }}
         marks={marks}
+        ownPins={ownPins}
+        onOwnPinPress={pressOwnPin}
         ring={ring}
         fitBounds={previewFit ?? ringFit}
         fitKey={previewFit ? previewKey : ringKey}
@@ -1564,6 +1588,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
       {!walk ? (
         <>
           {ready.overlay}
+          {/* PN20: the ready map's pin is removed through the pill like any delete; the walking screen's host is not mounted here. */}
+          <UndoToast front={screenFocused} style={{ top: at.insets.top + 64 }} />
           {/* The compass over Locate while the map is turned (CP2); the live walk has its own, below. */}
           <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={at.edgeBottom('back')} right={at.edgeRight} focusAfter={readyLocateRef} />
         </>
@@ -2090,7 +2116,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
         focusAfter={compassNext}
       />
       {/* Layers (ML3): the bottom-left corner above the scale bar, clear of the navigation bar. */}
-      <LayersControl map="walk" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: formatRange(settings.rangeM) })} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={walkClearTop(at.insets.top, navigation.nav ? navBarH || NAV_BAR_H : null)} />
+      {!spot?.pin && <LayersControl map="walk" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: formatRange(settings.rangeM) })} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={walkClearTop(at.insets.top, navigation.nav ? navBarH || NAV_BAR_H : null)} />}
       {quiet && (
         <QuietEndAsk
           at={quiet.at}
@@ -2304,7 +2330,36 @@ function WalkScreen(props: { onMinimize: () => void }) {
           />
         </View>
       )}
-      {spot && (
+      {spot?.pin && (
+        // A kept pin's card, where the long press's sits, left of the stack so the stack never moves (PN16, PN26).
+        <View style={[styles.spotRow, cardAt]} pointerEvents="box-none">
+          <View style={[styles.spot, styles.spotPin]} testID="walk-pin">
+            <PinActions
+              key={spot.pin.id}
+              pin={spot.pin}
+              host="walk"
+              now={Date.now()}
+              onClose={() => setSpot(null)}
+              // A pin's name never rides in the link (0058, PN18).
+              onMaps={() => {
+                const at = spot.at;
+                setSpot(null);
+                handOff(at, YOUR_SPOT);
+              }}
+              onRemove={() => {
+                myPins.remove(spot.pin!.id);
+                setSpot(null);
+              }}
+              onGo={() => {
+                const pin = spot.pin!;
+                setSpot(null);
+                goTo({ at: [pin.lon, pin.lat], label: pinDestLabel(pin), kind: 'point' });
+              }}
+            />
+          </View>
+        </View>
+      )}
+      {spot && !spot.pin && (
         // Above the capture row (bottom 92, 68 tall), in the pills' place, so the row never moves or hides.
         <View style={[styles.spotRow, cardAt]} pointerEvents="box-none">
           <View style={styles.spot} accessibilityViewIsModal>
@@ -2404,7 +2459,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
       {/* At the top, clear of the voice memo's own Undo and the caption pill above the capture row (UI review). */}
       {/* T42, tend walk-screen audit 18: while navigating, under the whole top column (the two-row bar and the chip or
           notice under it), never at 64 over the bar's buttons, even before the first measure. */}
-      <UndoToast style={{ top: insets.top + (navigation.nav ? 4 + Math.max(topColH, navBarH || NAV_BAR_H) + 8 : 64) }} />
+      <UndoToast front={screenFocused} style={{ top: insets.top + (navigation.nav ? 4 + Math.max(topColH, navBarH || NAV_BAR_H) + 8 : 64) }} />
 
       {/* Add to a thread for the moment just made (CT3): the app's Modal, the only one up on this screen when the pill shows. */}
       <Modal visible={!!threading} transparent animationType="fade" onRequestClose={() => threadCard.current?.requestClose()}>
@@ -2503,6 +2558,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface, borderRadius: theme.radius, padding: 16, gap: 12, width: '100%', maxWidth: 520,
     shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 6,
   },
+  // A pin's card carries its own ground and padding (PinActions).
+  spotPin: { padding: 0 },
   spotTitle: { fontSize: 16, fontWeight: '700', color: theme.ink },
   spotFailed: { fontSize: 13, color: theme.ink, marginTop: 4 },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: theme.edge, marginTop: 8 },
