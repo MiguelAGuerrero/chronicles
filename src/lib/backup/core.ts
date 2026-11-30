@@ -1,5 +1,6 @@
 // @layer core
 import type { ChecklistArea, ChecklistItem, Find } from '../explore/explore';
+import type { StoredPin } from '../myPins/core';
 import type { Mark, Offered, Recall } from '../discovery/types';
 import type { PendingJob } from '../deletion/pending';
 import type { MetaFamily, MetaKey } from '../meta';
@@ -20,7 +21,7 @@ import { ZIP32 } from './zip';
 
 export const BACKUP_FORMAT = 'chronicles-backup';
 /** Whole numbers. A change to the file adds a version, an upgrade step from the one before, and a frozen sample (BK4). */
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 
 /** Truth in the file; a cache recomputed from it; or the one cache carried because it cannot be made again here. */
 export type Kept = 'backup' | 'cache' | 'carried';
@@ -39,6 +40,7 @@ export const STORES: Record<string, { kept: Kept; why: string; file?: string }> 
   still: { kept: 'backup', file: 'stills.json', why: 'a still spell is read with the trace (MO8)' },
   gap_fill: { kept: 'backup', file: 'gap_fills.json', why: 'a stretch kept or dismissed across a gap is the person\'s choice' },
   reaction: { kept: 'backup', file: 'reactions.json', why: 'a moment\'s reactions are truth (decision 0176)' },
+  pin: { kept: 'backup', file: 'pins.json', why: 'a pin is the walker\'s own record, part of no walk (decision 0277)' },
   thread: { kept: 'backup', file: 'threads.json', why: 'the person\'s threads are truth (decision 0104)' },
   thread_member: { kept: 'backup', file: 'threads.json', why: 'a moment\'s place in a thread is truth' },
   moment_link: { kept: 'backup', file: 'threads.json', why: 'a reply between moments is truth' },
@@ -138,6 +140,7 @@ export const FILE = {
   stills: 'stills.json',
   gap_fills: 'gap_fills.json',
   reactions: 'reactions.json',
+  pins: 'pins.json',
   threads: 'threads.json',
   recalls: 'recalls.json',
   finds: 'finds.json',
@@ -160,6 +163,8 @@ export interface BackupRows {
   stills: Still[];
   gap_fills: GapDecision[];
   reactions: StoredReaction[];
+  /** The walker's own pins (PN7, decision 0277), from format 2; a version 1 file reads as none. */
+  pins: StoredPin[];
   threads: ThreadsData;
   recalls: Recall[];
   finds: Find[];
@@ -190,8 +195,13 @@ export interface BackupDoc {
 
 /** One step from a version to the next: `UPGRADES[n]` reads a version-n file as version n + 1. */
 export type Upgrade = (doc: BackupDoc) => BackupDoc;
-/** Empty while only version 1 is released. */
-export const UPGRADES: Readonly<Record<number, Upgrade>> = {};
+/**
+ * Version 1 to 2 (PN7, decision 0277): the file gains `pins.json`; a version 1 file has none, so it reads as no pins.
+ * Never edited after release: the frozen samples beside `fixtures/` hold it.
+ */
+export const UPGRADES: Readonly<Record<number, Upgrade>> = {
+  1: (doc) => ({ manifest: { ...doc.manifest, version: 2 }, files: { ...doc.files, [FILE.pins]: Array.isArray(doc.files[FILE.pins]) ? doc.files[FILE.pins] : [] } }),
+};
 
 const extOf = (ref: string) => {
   const m = /\.([A-Za-z0-9]{1,5})$/.exec(ref.split(/[?#]/)[0]);
@@ -268,6 +278,7 @@ export function readBackup(entries: Record<string, string>, o: { steps?: Readonl
       stills: list(FILE.stills),
       gap_fills: list(FILE.gap_fills),
       reactions: list(FILE.reactions),
+      pins: list(FILE.pins),
       threads: isObject(th) ? (th as unknown as ThreadsData) : { threads: [], members: [], links: [] },
       recalls: list(FILE.recalls),
       finds: list(FILE.finds),
@@ -287,6 +298,8 @@ export interface PendingOmits {
   moments: Set<string>;
   pieces: Set<string>;
   threads: Set<string>;
+  /** Pins whose remove waits in the pill (PN7, BK14). */
+  pins: Set<string>;
   /** `thread/moment` keys. */
   members: Set<string>;
   /** Moments whose finds stay, as a media delete keeps them. */
@@ -294,7 +307,7 @@ export interface PendingOmits {
 }
 
 export function pendingOmits(jobs: readonly PendingJob[]): PendingOmits {
-  const o: PendingOmits = { walks: new Set(), moments: new Set(), pieces: new Set(), threads: new Set(), members: new Set(), keepFinds: new Set() };
+  const o: PendingOmits = { walks: new Set(), moments: new Set(), pieces: new Set(), threads: new Set(), pins: new Set(), members: new Set(), keepFinds: new Set() };
   for (const { spec } of jobs) {
     switch (spec.type) {
       case 'walk':
@@ -317,6 +330,9 @@ export function pendingOmits(jobs: readonly PendingJob[]): PendingOmits {
         break;
       case 'remove':
         o.members.add(`${spec.threadId}/${spec.momentId}`);
+        break;
+      case 'pin':
+        o.pins.add(spec.pinId);
         break;
       // A split or a join waiting loses nothing stored: the file holds the moment as stored.
       default:
@@ -356,6 +372,7 @@ export function withoutPending(rows: Omit<BackupRows, 'traces'>, o: PendingOmits
     stills: rows.stills.filter((r) => !walkGone(r.walk_id)),
     gap_fills: rows.gap_fills.filter((r) => !walkGone(r.walk_id)),
     reactions: rows.reactions.filter((r) => kept.has(r.moment_id)),
+    pins: rows.pins.filter((p) => !o.pins.has(p.id)),
     threads: {
       threads: rows.threads.threads.filter((t) => !o.threads.has(t.id) && !thin.has(t.id)),
       members: members.filter((m) => !thin.has(m.thread_id)),

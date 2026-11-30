@@ -102,7 +102,7 @@ export function createBackupWriter(p: Pick<Ports, 'db' | 'clock'>) {
     const held = new Set(walks.map((w) => w.id));
     const moments: Moment[] = (await db.momentsBetween(0, Number.MAX_SAFE_INTEGER)).map((m) => (m.walk_id != null && !held.has(m.walk_id) ? { ...m, walk_id: null } : m));
     const rows: Omit<BackupRows, 'traces' | 'walks' | 'moments'> = {
-      pauses: [], stills: [], gap_fills: [], reactions: [], threads: { threads: [], members: [], links: [] }, recalls: [], finds: [],
+      pauses: [], stills: [], gap_fills: [], reactions: [], pins: [], threads: { threads: [], members: [], links: [] }, recalls: [], finds: [],
       checklist_areas: [], checklist_items: [], marks: [], offered: [], transcripts: [], meta: { keys: {}, walks: {} },
     };
     for (const w of walks) {
@@ -118,6 +118,7 @@ export function createBackupWriter(p: Pick<Ports, 'db' | 'clock'>) {
     }
     rows.marks.push(...(await db.listMarks(null)));
     rows.reactions = await db.listReactions();
+    rows.pins = await db.listPins();
     rows.threads = await db.listThreads();
     rows.recalls = await db.listRecalls();
     rows.finds = await db.listFinds();
@@ -216,6 +217,7 @@ export function createBackupWriter(p: Pick<Ports, 'db' | 'clock'>) {
     add(FILE.stills, rest.stills);
     add(FILE.gap_fills, rest.gap_fills);
     add(FILE.reactions, rest.reactions);
+    add(FILE.pins, rest.pins);
     add(FILE.threads, rest.threads);
     add(FILE.recalls, rest.recalls);
     add(FILE.finds, rest.finds);

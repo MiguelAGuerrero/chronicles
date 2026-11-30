@@ -18,7 +18,7 @@ export const WALK_SAVES_WAIT_MS = 10_000;
  * does nothing.
  */
 export function createDeleteRunner(p: {
-  db: Pick<Db, 'getMoments' | 'getMomentsByIds' | 'updateMoment' | 'deleteWalk' | 'deleteMoments' | 'deletePieces' | 'splitPiece' | 'joinMoment' | 'referencesTo' | 'applyThreads'>;
+  db: Pick<Db, 'getMoments' | 'getMomentsByIds' | 'updateMoment' | 'deleteWalk' | 'deleteMoments' | 'deletePieces' | 'splitPiece' | 'joinMoment' | 'referencesTo' | 'applyThreads' | 'deletePin'>;
   removeMedia: (refs: string[], folders?: string[]) => Promise<unknown>;
   /** Drops the in-memory reminders of what went (the recall check's copy). */
   forgetRecalls: () => void;
@@ -97,6 +97,10 @@ export function createDeleteRunner(p: {
         return;
       case 'remove':
         await p.db.applyThreads({ deleteMembers: [{ thread_id: spec.threadId, moment_id: spec.momentId }] });
+        return;
+      case 'pin':
+        // The walker's own pin: one row, no files, no reminders, no walk (PN20).
+        await p.db.deletePin(spec.pinId);
         return;
     }
   };

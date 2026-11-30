@@ -1,12 +1,13 @@
 // Pins (specs/pins, PN5, PN13, PN22, PN23, PN24): what may and may not import the pin modules, read from the source.
-// The guards that hold from the start (nothing imports pins yet) are plain tests; the ones that need the code are todos.
+// Guards that hold from the start are plain tests; the two that read a host for the pin hook or a drawn mark wait for the mark.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
-const TODO = { todo: 'test first' };
+// The two that read a host for a pin hook or a drawn mark wait for the pin's mark (specs/pins/mark.png): the owner approves its look first.
+const WAITS = { todo: 'waits for the pin\'s mark (the owner approves specs/pins/mark.png first)' };
 
 function files(dir: string): string[] {
   const abs = join(ROOT, dir);
@@ -49,19 +50,19 @@ test('PN22 guard: OutingPage and src/lib/outing import no pin module', () => {
   assert.deepEqual(importing(['src/components/outing', 'src/lib/outing']), []);
 });
 
-test('PN13 only Explore\'s, the ready and the walk map pass ownPins', TODO, () => {
+test('PN13 only Explore\'s, the ready and the walk map pass ownPins', WAITS, () => {
   const passing = files('src').filter((f) => /\bownPins\s*=/.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f)).sort();
   assert.deepEqual(passing, ['src/app/(tabs)/explore.tsx', 'src/app/walk.tsx', 'src/components/walk/useReady.tsx']);
 });
 
-test('PN23 nothing in myPins imports location, notify or the recorder', TODO, () => {
+test('PN23 nothing in myPins imports location, notify or the recorder', () => {
   const mine = files('src/lib/myPins');
   assert.ok(mine.length >= 3, 'the module exists, so there is something to scan');
   const bad = importing(['src/lib/myPins'], /from\s+['"][^'"]*(expo-location|\/notify|\/recorder|\/location)[^'"]*['"]/);
   assert.deepEqual(bad, []);
 });
 
-test('PN24 the pin modules are the only readers: the pin hook is used by the three maps\' hosts and nothing else', TODO, () => {
+test('PN24 the pin hook is used by the three maps\' hosts and nothing else', WAITS, () => {
   const users = files('src').filter((f) => /useMyPins/.test(readFileSync(f, 'utf8')) && !/lib\/myPins\//.test(f.replace(/\\/g, '/'))).map((f) => relative(ROOT, f)).sort();
   assert.deepEqual(users, ['src/app/(tabs)/explore.tsx', 'src/app/walk.tsx', 'src/components/walk/useReady.tsx']);
 });

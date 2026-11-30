@@ -187,11 +187,11 @@ test('BZ6 the records are ours, over fflate\'s streams: no new dependency, no fi
   assert.ok(fromFflate, 'backup/zip.ts is built around fflate');
   assert.deepEqual(fromFflate[1].split(',').map((s) => s.trim()).filter(Boolean).sort(), ['ZipPassThrough', 'strFromU8', 'strToU8'], 'its streams and its text, not its Zip or its unzip');
   assert.equal(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies.fflate, '^0.8.2');
-  assert.deepEqual(readdirSync(join(__dirname, 'fixtures')).sort(), ['backup-v1.sha256', 'backup-v1.zip'], 'no file past a limit is committed');
+  assert.deepEqual(readdirSync(join(__dirname, 'fixtures')).sort(), ['backup-v1.sha256', 'backup-v1.zip', 'backup-v2.sha256', 'backup-v2.zip'], 'no file past a limit is committed');
 });
 
 test('backup-zip64 audit 7: ZIP64 is the container\'s, outside BACKUP_VERSION, and every reader of a backup goes through backup/zip.ts (a text check of the rule and the sources)', () => {
-  assert.equal(BACKUP_VERSION, 1, 'the format stays version 1');
+  assert.equal(BACKUP_VERSION, 2, 'the format is version 2 (pins, decision 0277); ZIP64 stays outside it');
   const rule = readFileSync(join(root, '.claude', 'rules', 'backup.md'), 'utf8');
   assert.match(rule, /ZIP64 is the container's, outside `BACKUP_VERSION`; every reader of a backup goes through `backup\/zip\.ts`/);
   const files: string[] = [];

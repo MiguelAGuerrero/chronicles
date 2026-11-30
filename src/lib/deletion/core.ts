@@ -1,5 +1,6 @@
 // @layer core
 import type { Faced } from '../moment';
+import { PIN_CLOSE_STAYS, PIN_REMOVED } from '../myPins/core';
 import { THUMB } from '../thumbPlan';
 import type { Capture, CaptureKind, WalkSummary } from '../types';
 import { kindsClause } from '../pins';
@@ -11,7 +12,7 @@ import { numberWord } from '../resurface/lines';
  * `db.deleteCaptures`; the Undo window is `pending.ts`.
  */
 
-export type DeleteKind = 'walk' | 'media' | 'moment' | 'piece' | 'split' | 'join' | 'thread' | 'remove';
+export type DeleteKind = 'walk' | 'media' | 'moment' | 'piece' | 'split' | 'join' | 'thread' | 'remove' | 'pin';
 
 /** Photos, videos and memos: what "Remove photos, videos and memos" takes (D2). Notes stay. */
 export const isMedia = (c: { kind: CaptureKind }): boolean => c.kind !== 'text';
@@ -164,6 +165,8 @@ export function toastText(kind: DeleteKind, what?: CaptureKind, dropped?: boolea
   if (kind === 'thread') return 'Thread deleted';
   if (kind === 'remove') return 'Removed from the thread';
   if (kind === 'join') return 'Joined with the earlier moment';
+  // A pin is the walker's own mark, not a moment (PN20, specs/pins).
+  if (kind === 'pin') return PIN_REMOVED;
   if (!what) return 'Moment deleted';
   if (kind === 'split') {
     const noun = KIND_NOUN[what];
@@ -180,6 +183,7 @@ export function toastText(kind: DeleteKind, what?: CaptureKind, dropped?: boolea
 /** What the pill's Close keeps, said for a screen reader (UC3, ui-conformance audit 11). */
 export function dismissLabel(kind: DeleteKind): string {
   if (kind === 'remove') return 'Close, it stays removed';
+  if (kind === 'pin') return PIN_CLOSE_STAYS;
   if (kind === 'media') return 'Close, they stay removed';
   if (kind === 'split') return 'Close, it stays split out';
   if (kind === 'join') return 'Close, it stays joined';

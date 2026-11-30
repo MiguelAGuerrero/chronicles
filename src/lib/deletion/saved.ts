@@ -1,7 +1,7 @@
 // @layer core
 import type { PendingJob } from './pending';
 
-const KINDS = new Set(['walk', 'media', 'moment', 'piece', 'split', 'join', 'thread', 'remove']);
+const KINDS = new Set(['walk', 'media', 'moment', 'piece', 'split', 'join', 'thread', 'remove', 'pin']);
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const numOrNull = (v: unknown) => v === null || num(v);
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
@@ -32,6 +32,8 @@ export function isPendingJob(v: unknown): v is PendingJob {
       return str(s.threadId);
     case 'remove':
       return str(s.threadId) && str(s.momentId);
+    case 'pin':
+      return str(s.pinId);
     default:
       return false;
   }

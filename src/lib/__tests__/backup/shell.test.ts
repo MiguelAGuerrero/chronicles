@@ -446,8 +446,8 @@ test('BZ1, back-up-everything audit 12, backup-zip64 audit 2: a library of more 
   assert.equal(io.delivered, 1);
   assert.equal(await db.getMeta('backup_last'), String(NOW), 'and its date kept');
   const back = await readBack(io.read, io.size());
-  // 70,000 photos, the seeded library's 4 files and 2 traces, 15 JSON stores and the manifest.
-  assert.equal(back.entries.length, 70_000 + 4 + 2 + 16, 'every entry by our reader');
+  // 70,000 photos, the seeded library's 4 files and 2 traces, 16 JSON stores (pins.json among them, decision 0277) and the manifest.
+  assert.equal(back.entries.length, 70_000 + 4 + 2 + 17, 'every entry by our reader');
   for (let i = 0; i < 70_000; i++) assert.equal(strFromU8(back.media[`media/${MANY(i)}`]), `photo ${i}`);
   for (const [ref, b] of Object.entries(FILES)) assert.deepEqual([...back.media[`media/${ref}`]], [...b]);
   const r = readBackup(back.text);
@@ -473,7 +473,7 @@ test('BZ2, back-up-everything audit 13, backup-zip64 audit 6: a backup holding o
   assert.equal(io.delivered, 1);
   assert.ok(io.size() > 4 * GiB);
   const back = await readBack(io.read, io.size());
-  assert.equal(back.entries.length, 1 + 70_000 + 4 + 2 + 16);
+  assert.equal(back.entries.length, 1 + 70_000 + 4 + 2 + 17);
   assert.equal(back.sizes['media/walks/w1/long.mov'], big, 'the long video whole, its CRC checked');
   // Its data descriptor takes eight-byte sizes (APPNOTE 4.3.9.2), and the next entry begins right after it.
   const i = back.entries.findIndex((e) => e.name === 'media/walks/w1/long.mov');
@@ -623,7 +623,7 @@ test('BZ3 the seeded library\'s backup is fflate\'s Zip\'s bytes, entry by entry
   } finally {
     Date.now = now;
   }
-  assert.equal(entries.length, 22);
+  assert.equal(entries.length, 23);
   assert.equal(Buffer.compare(Buffer.from(ours), Buffer.concat(theirs)), 0, 'the same bytes as today\'s writer');
 });
 

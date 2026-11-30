@@ -134,7 +134,8 @@ test('BK4 the frozen sample of each released format version reads into today\'s 
   const r = readBackup(entries);
   assert.equal(r.ok, true, r.ok ? '' : r.words);
   if (!r.ok) return;
-  assert.equal(r.manifest.version, 1);
+  assert.equal(r.manifest.version, 2, 'read through UPGRADES[1] as today\'s format (decision 0277)');
+  assert.deepEqual(r.rows.pins, [], 'a version 1 file holds no pins');
   assert.deepEqual(r.rows.walks.map((w) => w.id), ['w1']);
   assert.ok(r.rows.traces.w1.length >= 3, 'the walk\'s trace');
   assert.ok(r.rows.moments.some((m) => m.walk_id === null), 'a loose moment');

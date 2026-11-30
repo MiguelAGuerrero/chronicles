@@ -22,7 +22,9 @@ export type DeleteSpec =
   /** An entry's pieces stacked into the previous moment (decision 0197, SW9); the emptied entry goes. */
   | { type: 'join'; fromId: string; intoId: string }
   | { type: 'thread'; threadId: string }
-  | { type: 'remove'; threadId: string; momentId: string };
+  | { type: 'remove'; threadId: string; momentId: string }
+  /** One of the walker's own pins (PN20, decision 0277): part of no walk, so no walk's delete reaches it. */
+  | { type: 'pin'; pinId: string };
 
 export interface PendingJob {
   kind: DeleteKind;
