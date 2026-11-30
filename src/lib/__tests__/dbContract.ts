@@ -1258,12 +1258,12 @@ export function dbContract(name: string, fresh: (legacy?: Legacy) => Promise<Db>
       assert.deepEqual(got.links, [{ from_id: 'b2', to_id: 'b1', created_at: 1 }]);
     });
 
-    // Pins (specs/pins, PN6, PN8): the walker's own marks. Written before the methods exist, so a todo until they do.
+    // Pins (specs/pins, PN6, PN8): the walker's own marks.
     type PinRow = { id: string; lat: number; lon: number; set_at: number; name: string | null };
     type PinDb = { addPin(p: PinRow): Promise<void>; renamePin(id: string, name: string | null): Promise<void>; deletePin(id: string): Promise<void>; listPins(): Promise<PinRow[]> };
     const pdb = (db: Db) => db as unknown as PinDb;
 
-    test('PN6 addPin, renamePin, deletePin, listPins: the same row back; a rename and a clear; a missing id is a no-op; an id is used once', { todo: 'test first' }, async () => {
+    test('PN6 addPin, renamePin, deletePin, listPins: the same row back; a rename and a clear; a missing id is a no-op', async () => {
       const db = await fresh();
       assert.deepEqual(await pdb(db).listPins(), []);
       await pdb(db).addPin({ id: 'p1', lat: 41.8, lon: -71.4, set_at: 10, name: null });
@@ -1280,7 +1280,7 @@ export function dbContract(name: string, fresh: (legacy?: Legacy) => Promise<Db>
       assert.deepEqual((await pdb(db).listPins()).map((p) => p.id), ['p2']);
     });
 
-    test('PN8 deleteWalk and deleteMoments leave pins', { todo: 'test first' }, async () => {
+    test('PN8 deleteWalk and deleteMoments leave pins', async () => {
       const db = await fresh();
       await db.createWalk(walk('a', 1));
       await db.addMoment(momentOf(capture('a1', 'a', 10)));

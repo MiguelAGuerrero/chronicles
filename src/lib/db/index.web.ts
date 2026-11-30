@@ -14,6 +14,7 @@ import type { AtlasArea } from '../atlas/atlas';
 import type { Complex } from '../complexes/types';
 import type { Mark, Offered, Place, Recall } from '../discovery/types';
 import { migrateTypes, type StoredReaction } from '../reactions/core';
+import type { StoredPin } from '../myPins/core';
 import type { Transcript } from '../transcript/core';
 import { DERIVED_STORES } from './stores';
 import type { Capture, GapDecision, Moment, Pause, Still, StreetSegment, TracePoint, VisitedSegment, Walk, WalkSummary } from '../types';
@@ -26,7 +27,7 @@ import { momentOf, type Flat } from '../moment';
 
 // Same tables as the native SQLite store, as IndexedDB object stores.
 const DB_NAME = 'chronicles';
-const VERSION = 23;
+const VERSION = 24;
 
 /** Raised when another open tab holds an older version of the database. */
 export class BlockedByOtherTabError extends Error {
@@ -193,6 +194,10 @@ export function migrate(d: IDBDatabase, tx: IDBTransaction, oldVersion: number, 
     lines.createIndex('tiles', 'tiles', { multiEntry: true });
     // Read by key alone, so listing what is stale never loads a line's runs.
     lines.createIndex('code', 'code');
+  }
+  if (oldVersion < 24 && upTo >= 24) {
+    // Pins (PN6, specs/pins, decision 0277): the walker's own marks, truth, keyed by id; part of no walk.
+    d.createObjectStore('pin', { keyPath: 'id' });
   }
 }
 
@@ -908,6 +913,27 @@ export const db: Db = {
   },
   async listReactions() {
     return (await done((await store('reaction')).getAll())) as StoredReaction[];
+  },
+  async addPin(pin) {
+    const tx = (await conn()).transaction('pin', 'readwrite');
+    tx.objectStore('pin').put({ id: pin.id, lat: pin.lat, lon: pin.lon, set_at: pin.set_at, name: pin.name });
+    await committed(tx);
+  },
+  async renamePin(id, name) {
+    const tx = (await conn()).transaction('pin', 'readwrite');
+    const st = tx.objectStore('pin');
+    const row = (await done(st.get(id))) as StoredPin | undefined;
+    if (row) st.put({ ...row, name });
+    await committed(tx);
+  },
+  async deletePin(id) {
+    const tx = (await conn()).transaction('pin', 'readwrite');
+    tx.objectStore('pin').delete(id);
+    await committed(tx);
+  },
+  async listPins() {
+    const all = (await done((await store('pin')).getAll())) as StoredPin[];
+    return all.sort((a, b) => a.set_at - b.set_at || (a.id < b.id ? -1 : 1));
   },
   async setTranscript(t) {
     const tx = (await conn()).transaction('transcript', 'readwrite');

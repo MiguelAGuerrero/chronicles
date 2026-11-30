@@ -6,19 +6,20 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const DECISIONS = join(__dirname, '..', '..', '..', '..', 'docs', 'decisions');
+const TODO = { todo: 'test first' };
 /** 0274's text as the owner accepted it on Nov 27, up to where an addendum may begin (sha-256). */
 const ORIGINAL_0274 = '8dc3a006b53bbcda6e5e0c0d85cce3eb2c87e0e21dac13fd9179bf1c2fedf208';
 const MARK = '\n## Addendum (2026-11-28)';
 
 const decisionFile = () => readdirSync(DECISIONS).find((n) => /^0277-.*\.md$/.test(n));
 
-test('PN27 the decision exists and is listed in the decisions README', { todo: 'test first' }, () => {
+test('PN27 the decision exists and is listed in the decisions README', TODO, () => {
   const name = decisionFile();
   assert.ok(name, 'docs/decisions/0277-*.md');
   assert.ok(readFileSync(join(DECISIONS, 'README.md'), 'utf8').includes(`[0277](${name})`), 'linked in README.md');
 });
 
-test('PN27 (a) 0274 is cited by a dated addendum and its own text is unchanged', { todo: 'test first' }, () => {
+test('PN27 (a) 0274 is cited by a dated addendum and its own text is unchanged', TODO, () => {
   const text = readFileSync(join(DECISIONS, '0274-a-far-outing-starts-with-the-drive.md'), 'utf8');
   const at = text.indexOf(MARK);
   assert.ok(at > 0, 'an addendum dated 2026-11-28 is appended');
@@ -29,25 +30,25 @@ test('PN27 (a) 0274 is cited by a dated addendum and its own text is unchanged',
   assert.ok(/addendum/i.test(d) && !/read as this record/i.test(d), 'the decision says addendum and does not rewrite 0274\'s citation');
 });
 
-test('PN27 (b) it quotes only owner words the session recorded', { todo: 'test first' }, () => {
+test('PN27 (b) it quotes only owner words the session recorded', TODO, () => {
   const d = readFileSync(join(DECISIONS, decisionFile() ?? 'missing'), 'utf8');
   assert.ok(d.includes('I think a waypoint has been misinterpreted'));
   assert.ok(d.includes('there are cases where I would want to pin certain locations on the map'));
   assert.ok(!/"a waypoint has been misinterpreted/.test(d), 'not the compressed line');
 });
 
-test('PN27 (c) "a list to work through" stays refused', { todo: 'test first' }, () => {
+test('PN27 (c) "a list to work through" stays refused', TODO, () => {
   const d = readFileSync(join(DECISIONS, decisionFile() ?? 'missing'), 'utf8');
   assert.ok(/a list to work through[^.]*stays refused/i.test(d));
 });
 
-test('PN27 (d) the Earn reading is this feature\'s alone and extends to no later saved or favourited place', { todo: 'test first' }, () => {
+test('PN27 (d) the Earn reading is this feature\'s alone and extends to no later saved or favourited place', TODO, () => {
   const d = readFileSync(join(DECISIONS, decisionFile() ?? 'missing'), 'utf8');
   assert.ok(/this feature's alone/i.test(d));
   assert.ok(/does not extend to any later saved or favourited place/i.test(d));
   for (const w of ['lookup in "Where to?"', 'a list', 'a pin made from a place', 'its own verb through the gate']) assert.ok(d.includes(w), w);
 });
 
-test('PN27 the decision file exists on disk where the test looks', { todo: 'test first' }, () => {
+test('PN27 the decision file exists on disk where the test looks', TODO, () => {
   assert.ok(existsSync(DECISIONS));
 });

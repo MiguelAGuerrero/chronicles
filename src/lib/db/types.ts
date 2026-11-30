@@ -7,6 +7,7 @@ import type { Complex } from '../complexes/types';
 import type { WalkLine } from '../pastLines/core';
 import type { Mark, Offered, Place, Recall } from '../discovery/types';
 import type { StoredReaction } from '../reactions/core';
+import type { StoredPin } from '../myPins/core';
 import type { Transcript } from '../transcript/core';
 import type { ChecklistArea, ChecklistItem, ExploreRead, Find } from '../explore/explore';
 import type { LandingRow } from '../landing/view';
@@ -185,6 +186,16 @@ export interface Db {
   /** A moment's changed rows in one transaction (RL10): every one is kept, or none; a row with `reaction: null` deletes. */
   setReactions(rows: StoredReaction[]): Promise<void>;
   listReactions(): Promise<StoredReaction[]>;
+
+  /**
+   * The walker's own pins (specs/pins, PN6, decision 0277): truth, never derived, not part of any walk. `addPin` keeps a row
+   * (an id already there is replaced, so an Undo can put one back); `renamePin` sets or clears its name; `deletePin` of a
+   * missing id does nothing. `deleteWalk`, `deleteMoments` and `purgeDerived` never touch them (PN8).
+   */
+  addPin(pin: StoredPin): Promise<void>;
+  renamePin(id: string, name: string | null): Promise<void>;
+  deletePin(id: string): Promise<void>;
+  listPins(): Promise<StoredPin[]>;
 
   /** A memo's words, read on the phone (decision 0169): one per capture, replaced by capture. A cache beside the memo. */
   setTranscript(t: Transcript): Promise<void>;

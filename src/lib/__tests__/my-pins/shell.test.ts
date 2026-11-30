@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fakePorts } from '../fakes';
 
+const TODO = { todo: 'test first' };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const shell = (): Promise<any> => import('../../myPins/shell' as string);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -15,14 +16,14 @@ async function make(p = fakePorts()) {
   return { p, pins, scheduled };
 }
 
-test('PN1 place is busy while saving: two calls keep one pin', { todo: 'test first' }, async () => {
+test('PN1 place is busy while saving: two calls keep one pin', TODO, async () => {
   const { p, pins } = await make();
   const [a, b] = await Promise.all([pins.place([-75.2, 40.6]), pins.place([-75.2, 40.6])]);
   assert.equal((await (p.db as Any).listPins()).length, 1);
   assert.ok(a.ok !== b.ok || (a.ok && b.ok && a.pin.id === b.pin.id), 'the second call keeps no second pin');
 });
 
-test('PN1 placing keeps the point, the time and no name, and tells the screen reader once', { todo: 'test first' }, async () => {
+test('PN1 placing keeps the point, the time and no name, and tells the screen reader once', TODO, async () => {
   const { p, pins } = await make();
   const r = await pins.place([-75.2, 40.6]);
   assert.equal(r.ok, true);
@@ -31,7 +32,7 @@ test('PN1 placing keeps the point, the time and no name, and tells the screen re
   assert.equal(r.said, 'Spot pinned.');
 });
 
-test('PN17 setting a pin as the destination leaves the pin; clearing or reaching the destination leaves it too', { todo: 'test first' }, async () => {
+test('PN17 setting a pin as the destination leaves the pin; clearing or reaching the destination leaves it too', TODO, async () => {
   const { p, pins } = await make();
   const r = await pins.place([-75.2, 40.6]);
   // The destination is Navigate's meta; the pin store is separate and nothing there writes to it.
@@ -42,7 +43,7 @@ test('PN17 setting a pin as the destination leaves the pin; clearing or reaching
   assert.ok(!p.log.effects('db.').some((e: string) => e.includes('deletePin')), 'no delete came of the destination');
 });
 
-test('PN20 remove hands the delete to the pill: the pin is hidden at once and stored only when the pill lets go', { todo: 'test first' }, async () => {
+test('PN20 remove hands the delete to the pill: the pin is hidden at once and stored only when the pill lets go', TODO, async () => {
   const { p, pins, scheduled } = await make();
   const r = await pins.place([-75.2, 40.6]);
   pins.remove(r.pin.id);
@@ -51,7 +52,7 @@ test('PN20 remove hands the delete to the pill: the pin is hidden at once and st
   assert.equal((await (p.db as Any).listPins()).length, 1, 'still stored until the pill lets go');
 });
 
-test('PN21 a failed addPin or renamePin keeps nothing and says Couldn\'t pin that. Try again.; Retry writes once', { todo: 'test first' }, async () => {
+test('PN21 a failed addPin or renamePin keeps nothing and says Couldn\'t pin that. Try again.; Retry writes once', TODO, async () => {
   const { p, pins } = await make();
   (p.db as Any).failNext('addPin');
   const bad = await pins.place([-75.2, 40.6]);
@@ -67,7 +68,7 @@ test('PN21 a failed addPin or renamePin keeps nothing and says Couldn\'t pin tha
   assert.equal((await (p.db as Any).listPins())[0].name, null, 'the old name stands');
 });
 
-test('PN24 listPins is read at mount and on the change notice; no write but by place, rename, remove', { todo: 'test first' }, async () => {
+test('PN24 listPins is read at mount and on the change notice; no write but by place, rename, remove', TODO, async () => {
   const { p, pins } = await make();
   assert.equal(p.log.calls('db.listPins').length, 0, 'nothing read before a map asks');
   let heard = 0;

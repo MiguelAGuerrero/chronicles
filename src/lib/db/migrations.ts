@@ -301,4 +301,9 @@ export const MIGRATIONS: readonly string[] = [
   ALTER TABLE atlas_area ADD COLUMN outline_id TEXT;
   ALTER TABLE atlas_area ADD COLUMN point_from TEXT;
   `,
+  // Pins (PN6, specs/pins, decision 0277): the walker's own marks, truth beside a walk's moments but part of no walk. A point, when
+  // it was set and a name that is the walker's, none until given.
+  `
+  CREATE TABLE pin (id TEXT PRIMARY KEY, lat REAL NOT NULL, lon REAL NOT NULL, set_at INTEGER NOT NULL, name TEXT);
+  `,
 ];

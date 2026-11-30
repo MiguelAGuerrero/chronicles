@@ -17,6 +17,7 @@ import type { AtlasArea } from '../atlas/atlas';
 import type { Complex } from '../complexes/types';
 import type { Mark, Offered, Recall } from '../discovery/types';
 import type { StoredReaction } from '../reactions/core';
+import type { StoredPin } from '../myPins/core';
 import type { Transcript } from '../transcript/core';
 import { countsOf, recountNewStreets } from '../deletion/core';
 import { exploredKey, walkPassKey } from '../explore/explore';
@@ -799,6 +800,18 @@ export function makeSqliteDb(open: () => Promise<SQLiteDatabase>, openWriter?: (
     },
     async listReactions() {
       return (await conn()).getAllAsync<StoredReaction>('SELECT moment_id, family, reaction, set_at FROM reaction');
+    },
+    addPin(pin) {
+      return write((t) => t.runAsync('INSERT OR REPLACE INTO pin (id, lat, lon, set_at, name) VALUES (?, ?, ?, ?, ?)', pin.id, pin.lat, pin.lon, pin.set_at, pin.name).then(() => {}));
+    },
+    renamePin(id, name) {
+      return write((t) => t.runAsync('UPDATE pin SET name = ? WHERE id = ?', name, id).then(() => {}));
+    },
+    deletePin(id) {
+      return write((t) => t.runAsync('DELETE FROM pin WHERE id = ?', id).then(() => {}));
+    },
+    async listPins() {
+      return (await conn()).getAllAsync<StoredPin>('SELECT id, lat, lon, set_at, name FROM pin ORDER BY set_at, id');
     },
     setTranscript(r) {
       return write((t) =>

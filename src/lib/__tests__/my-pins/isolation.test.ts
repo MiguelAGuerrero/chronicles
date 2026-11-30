@@ -6,6 +6,7 @@ import { join, relative } from 'node:path';
 import { test } from 'node:test';
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
+const TODO = { todo: 'test first' };
 
 function files(dir: string): string[] {
   const abs = join(ROOT, dir);
@@ -33,34 +34,34 @@ function importing(targets: string[], pattern = /from\s+['"][^'"]*(myPins|MyPinV
 const PLACES_AND_ROUTES = ['src/lib/presence', 'src/lib/explore', 'src/lib/outing', 'src/lib/landing', 'src/lib/areas', 'src/lib/atlas', 'src/lib/discovery', 'src/lib/nav'];
 const MOMENT_SIDE = ['src/components/chronicle', 'src/app/replay', 'src/app/day', 'src/app/chronicle.tsx', 'src/app/(tabs)/index.tsx', 'src/lib/export'];
 
-test('PN5 guard: no module of presence, explore, outing, landing, areas, atlas, discovery or nav imports a pin module', { todo: 'test first' }, () => {
+test('PN5 guard: no module of presence, explore, outing, landing, areas, atlas, discovery or nav imports a pin module', () => {
   assert.ok(PLACES_AND_ROUTES.flatMap(files).length > 50, 'the scan found the modules it guards');
   assert.deepEqual(importing(PLACES_AND_ROUTES), []);
 });
 
-test('PN5 guard: no Chronicle, replay, day, walk export or share file imports a pin module', { todo: 'test first' }, () => {
+test('PN5 guard: no Chronicle, replay, day, walk export or share file imports a pin module', () => {
   assert.ok(MOMENT_SIDE.flatMap(files).length > 10, 'the scan found the files it guards');
   assert.deepEqual(importing(MOMENT_SIDE), []);
 });
 
-test('PN22 guard: OutingPage and src/lib/outing import no pin module', { todo: 'test first' }, () => {
+test('PN22 guard: OutingPage and src/lib/outing import no pin module', () => {
   assert.ok(files('src/components/outing/OutingPage.tsx').length === 1 && files('src/lib/outing').length > 10);
   assert.deepEqual(importing(['src/components/outing', 'src/lib/outing']), []);
 });
 
-test('PN13 only Explore\'s, the ready and the walk map pass ownPins', { todo: 'test first' }, () => {
+test('PN13 only Explore\'s, the ready and the walk map pass ownPins', TODO, () => {
   const passing = files('src').filter((f) => /\bownPins\s*=/.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f)).sort();
   assert.deepEqual(passing, ['src/app/(tabs)/explore.tsx', 'src/app/walk.tsx', 'src/components/walk/useReady.tsx']);
 });
 
-test('PN23 nothing in myPins imports location, notify or the recorder', { todo: 'test first' }, () => {
+test('PN23 nothing in myPins imports location, notify or the recorder', TODO, () => {
   const mine = files('src/lib/myPins');
   assert.ok(mine.length >= 3, 'the module exists, so there is something to scan');
   const bad = importing(['src/lib/myPins'], /from\s+['"][^'"]*(expo-location|\/notify|\/recorder|\/location)[^'"]*['"]/);
   assert.deepEqual(bad, []);
 });
 
-test('PN24 the pin modules are the only readers: the pin hook is used by the three maps\' hosts and nothing else', { todo: 'test first' }, () => {
+test('PN24 the pin modules are the only readers: the pin hook is used by the three maps\' hosts and nothing else', TODO, () => {
   const users = files('src').filter((f) => /useMyPins/.test(readFileSync(f, 'utf8')) && !/lib\/myPins\//.test(f.replace(/\\/g, '/'))).map((f) => relative(ROOT, f)).sort();
   assert.deepEqual(users, ['src/app/(tabs)/explore.tsx', 'src/app/walk.tsx', 'src/components/walk/useReady.tsx']);
 });

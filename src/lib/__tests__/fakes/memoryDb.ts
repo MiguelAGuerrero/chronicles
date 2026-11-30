@@ -20,6 +20,7 @@ import type { LandingRow } from '../../landing/view';
 import { parseEdit } from '../../mediaEdit';
 import { thinThreads } from '../../threads/rules';
 import type { Link, Member, Thread, ThreadsChange } from '../../threads/types';
+import type { StoredPin } from '../../myPins/core';
 import type { Capture, GapDecision, Moment, Pause, Still, StreetSegment, TracePoint, VisitedSegment, Walk, WalkSummary } from '../../types';
 
 /** The `Db` methods that only read: left out of a fake's `effects()` log. */
@@ -28,7 +29,7 @@ export const DB_READS = [
   'getPauses', 'getStills', 'getGapDecisions', 'listThreads',
   'listAreas', 'listWalkAreas', 'getSegmentsIn', 'getVisited', 'visitedSegmentIds', 'streetKeysBefore', 'listSummaries', 'getSummary',
   'placesIn', 'listMarks', 'listOffered', 'looseMoments', 'listRecalls', 'listTranscripts', 'listLandings', 'listAtlasAreas', 'getOutlineTiles', 'getWalkTiles', 'getWalkLinesIn', 'listWalkLineCodes', 'complexesNear',
-  'listChecklistAreas', 'checklistItemsIn', 'listExploreReads', 'listFinds', 'getMeta',
+  'listChecklistAreas', 'checklistItemsIn', 'listExploreReads', 'listFinds', 'getMeta', 'listPins',
 ] as const;
 
 /** An IndexedDB key, as the web store's keys are: a number, a string, or an array of them. */
@@ -150,6 +151,7 @@ export function memoryDb(legacy: { marks?: Mark[]; offered?: Offered[] } = {}): 
   const recalls = new Table<Recall>((r) => r.capture_id);
   const transcripts = new Table<Transcript>((r) => r.capture_id);
   const reactions = new Table<StoredReaction>((r) => `${r.moment_id}|${r.family}`);
+  const pins = new Table<StoredPin>((p) => p.id);
   const dropReactions = (ids: string[]) => {
     const gone = new Set(ids);
     for (const r of reactions.all()) if (gone.has(r.moment_id)) reactions.delete(`${r.moment_id}|${r.family}`);
@@ -514,6 +516,19 @@ export function memoryDb(legacy: { marks?: Mark[]; offered?: Offered[] } = {}): 
     },
     async listReactions() {
       return out(reactions.all());
+    },
+    async addPin(pin) {
+      pins.put({ ...pin });
+    },
+    async renamePin(id, name) {
+      const row = pins.get(id);
+      if (row) pins.put({ ...row, name });
+    },
+    async deletePin(id) {
+      pins.delete(id);
+    },
+    async listPins() {
+      return out(pins.all()).sort((a, b) => a.set_at - b.set_at || (a.id < b.id ? -1 : 1));
     },
     async setTranscript(t) {
       transcripts.put(t);

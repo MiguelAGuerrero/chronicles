@@ -6,7 +6,7 @@ import { wayBackTarget } from '../../nav/wayBack';
 const START: [number, number] = [-71.4, 41.812];
 const LANDING: [number, number] = [-71.39, 41.82];
 
-test('PN5 wayBackTarget takes the trace and the hand-set spot and no pin: its input type has no pin field and extra pins change nothing', { todo: 'test first' }, () => {
+test('PN5 wayBackTarget takes the trace and the hand-set spot and no pin: its input type has no pin field and extra pins change nothing', () => {
   const base = { start: START, landing: LANDING, chosen: null };
   const plain = wayBackTarget(base);
   // @ts-expect-error a pin is not an input of the walk-back point
