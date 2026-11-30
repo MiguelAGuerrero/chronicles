@@ -169,6 +169,9 @@ export const canPinFrom = (source: PinSource | string): boolean => source === 'p
 
 /** The pin card's height on the maps (title, set line, two rows of 44 px buttons, 8 px gaps and padding): the host keeps the stack, pills and the back pill above it (PN26). */
 export const PIN_CARD_H = 172;
+/** Stubs until the layout fix (pins ui 2-4): the stack width and a stacked card's height. */
+export const pinCardStacked = (_cardWidth: number): boolean => false;
+export const pinCardH = (_stacked: boolean): number => PIN_CARD_H;
 /** A mark whose foot has a moment's pin within this many screen pixels is moved this far to the right, so each takes its own tap (PN14). */
 export const MY_PIN_BESIDE_PX = 26;
 /** A press lands on a "?" or a place's dot when it is within its drawn head and stem (PN25). */
