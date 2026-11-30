@@ -25,16 +25,16 @@ function enclosingHook(node: ts.Node): string | null {
   return null;
 }
 
-test('tend map 17: the pin, star and "?" tap handlers are filled before paint, as the map\'s own are', () => {
+test('tend map 17: the pin, star, "?" and own-pin tap handlers are filled before paint, as the map\'s own are', () => {
   const sf = ts.createSourceFile(WEB, readFileSync(WEB, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const fills = new Map<string, string | null>();
   walk(sf, (n) => {
     if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
       const left = n.left.getText();
-      if (['latest.current', 'starLatest.current', 'markLatest.current'].includes(left)) fills.set(left, enclosingHook(n));
+      if (['latest.current', 'starLatest.current', 'markLatest.current', 'ownLatest.current'].includes(left)) fills.set(left, enclosingHook(n));
     }
   });
-  for (const ref of ['latest.current', 'starLatest.current', 'markLatest.current']) {
+  for (const ref of ['latest.current', 'starLatest.current', 'markLatest.current', 'ownLatest.current']) {
     assert.ok(fills.has(ref), `the web map still fills ${ref}`);
     assert.equal(fills.get(ref), 'useLayoutEffect', `${ref} is filled in a layout effect: a passive one lets a tap in the next frame reach the previous handler`);
   }
@@ -44,7 +44,7 @@ test('tend map 17: the pin, star and "?" tap handlers are filled before paint, a
 // in a cleanup or a timer inside the layout effect, a second fill in a passive effect, or a click listener calling the
 // handler it closed over all passed it. Every fill is now held to a layout effect's own body, and every marker click to
 // reading its ref, with no bare call to a handler.
-const REFS = ['latest', 'starLatest', 'markLatest'];
+const REFS = ['latest', 'starLatest', 'markLatest', 'ownLatest'];
 const HANDLERS = new Set(['onPress', 'onStarPress', 'onDiscoveryPress', 'props.onStarPress', 'props.onDiscoveryPress', 'props.onPinPress', 'props.onMemoryPress']);
 const isFn = (n: ts.Node): n is ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration =>
   ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n);
@@ -65,14 +65,14 @@ test('tend map audit 40: every fill of a tap ref is in a layout effect\'s own bo
       clicks.push(n.arguments[1]);
     }
   });
-  assert.equal(fills.length, 3, `one fill per ref (${fills.map((f) => f.getText().slice(0, 40)).join('; ')})`);
+  assert.equal(fills.length, 4, `one fill per ref (${fills.map((f) => f.getText().slice(0, 40)).join('; ')})`);
   for (const f of fills) {
     const fn = nearestFn(f);
     const call = fn?.parent;
     assert.ok(fn && call && ts.isCallExpression(call) && call.expression.getText() === 'useLayoutEffect' && call.arguments[0] === fn,
       `${f.left.getText()} is filled directly in a useLayoutEffect's own callback, never in a nested function or a passive effect`);
   }
-  assert.equal(clicks.length, 3, 'the pins, the stars and the "?" marks each take one click listener');
+  assert.equal(clicks.length, 4, 'the pins, the stars, the "?" marks and the walker\'s own pins each take one click listener (pins PN12)');
   const read = new Set<string>();
   for (const fn of clicks) {
     const text = fn.getText();

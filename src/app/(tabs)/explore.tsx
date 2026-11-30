@@ -1151,7 +1151,7 @@ export default function Explore() {
                   testID="spot-pin"
                   label={pinSpot.wordsFor(spot.at) ? 'Try again' : PIN_THIS_SPOT}
                   busy={pinSpot.saving}
-                  style={styles.spotHalf}
+                  style={styles.spotHalfTight}
                   onPress={() => {
                     const at = spot.at;
                     void pinSpot.run(at, (said) => {

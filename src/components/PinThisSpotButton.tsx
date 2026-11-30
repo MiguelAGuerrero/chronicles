@@ -5,7 +5,7 @@ import { Button, theme } from './ui';
 /**
  * "Pin this spot" on a long press's card (PN1, pins ui 5): the card's secondary button, never the accent, with the pin's own small
  * glyph (the mark's teardrop, 12 by 15) so it says what it keeps, as Open in Maps carries its arrow. Its label turns "Try again" after a
- * failed save (PN21), and it is busy while one saves (a second tap keeps no second pin).
+ * failed save (PN21), and it waits while one is being saved (a second tap keeps no second pin).
  */
 export function PinThisSpotButton(props: { label: string; busy: boolean; onPress: () => void; testID: string; style?: StyleProp<ViewStyle> }) {
   return (

@@ -482,7 +482,7 @@ module.exports = {
   name: 'pins',
   covers: [
     'src/lib/myPins/**',
-    'src/components/{MyPinView,PinActions}.tsx',
+    'src/components/{MyPinView,PinActions,PinThisSpotButton}.tsx',
     'src/components/map/{types,WalkMap.web,WalkMap.native}.ts*',
     'src/components/walk/useReady.tsx',
     'src/app/(tabs)/explore.tsx',

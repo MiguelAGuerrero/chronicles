@@ -249,7 +249,7 @@ const FEATURES = [
     verbs: ['Earn'],
     about: 'the walker\'s own pins: a spot pressed and kept, a place they mean to go (specs/pins; decision 0277); drawn like a moment\'s pin, never a layer, never read by the planner',
     rule: 'my-pins',
-    source: ['src/lib/myPins/**', 'src/components/{MyPinView,PinActions}.tsx'],
+    source: ['src/lib/myPins/**', 'src/components/{MyPinView,PinActions,PinThisSpotButton}.tsx'],
     journeys: ['pins'],
     specs: ['pins'],
   },
