@@ -46,6 +46,7 @@ export const RENAME_FAILED = "Couldn't rename that. Try again.";
 export const PIN_REMOVED = 'Pin removed';
 export const PIN_CLOSE_STAYS = 'Close, it stays removed';
 export const ROUTE_HERE = 'Route here';
+export const SET_AS_DESTINATION = 'Set as destination';
 export const WALK_HERE = 'Walk here';
 export const OPEN_IN_MAPS_LABEL = 'Open in Maps';
 export const RENAME_LABEL = 'Rename';
@@ -138,7 +139,8 @@ export type PinAction = 'go' | 'maps' | 'rename' | 'remove' | 'close';
 export const canRename = (host: PinHost): boolean => host === 'explore';
 
 /** The card's way to go carries the long press's own word on that map (PN17): Explore walks there, the walk and the ready map route. */
-export const goLabel = (host: PinCardHost): string => (host === 'explore' ? WALK_HERE : ROUTE_HERE);
+/** The way to go, labelled by its outcome on each map (pins ui 12): a walk on Explore, a route on the walk, the destination on the ready map. */
+export const goLabel = (host: PinCardHost): string => (host === 'explore' ? WALK_HERE : host === 'ready' ? SET_AS_DESTINATION : ROUTE_HERE);
 
 export interface PinCard {
   title: string;
@@ -169,9 +171,14 @@ export const canPinFrom = (source: PinSource | string): boolean => source === 'p
 
 /** The pin card's height on the maps (title, set line, two rows of 44 px buttons, 8 px gaps and padding): the host keeps the stack, pills and the back pill above it (PN26). */
 export const PIN_CARD_H = 172;
-/** Stubs until the layout fix (pins ui 2-4): the stack width and a stacked card's height. */
-export const pinCardStacked = (_cardWidth: number): boolean => false;
-export const pinCardH = (_stacked: boolean): number => PIN_CARD_H;
+/**
+ * Below this card width "Open in Maps" cannot share a row with the way to go without wrapping (pins ui 2-4): Explore's card at 390 is
+ * 366 wide and shares; the walk's, which stops left of the capture column (about 290), and any card on a 320 px phone stack.
+ */
+export const PIN_STACK_W = 340;
+export const pinCardStacked = (cardWidth: number): boolean => cardWidth < PIN_STACK_W;
+/** The card's height: title, set line and two rows of buttons, or three when stacked (8 px padding and gaps). */
+export const pinCardH = (stacked: boolean): number => (stacked ? PIN_CARD_H + 52 : PIN_CARD_H);
 /** A mark whose foot has a moment's pin within this many screen pixels is moved this far to the right, so each takes its own tap (PN14). */
 export const MY_PIN_BESIDE_PX = 26;
 /** A press lands on a "?" or a place's dot when it is within its drawn head and stem (PN25). */

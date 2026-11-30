@@ -1,0 +1,22 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pins ("
+      ],
+      "body": "| Pins (a place the walker means to go: a point pressed on Explore's or the walk's long press card and kept, local, not a moment, not a layer; PN1-PN28, reshape (A) accepted, the plan approved with its defaults; decision 0277 written; amends 0121's \"no waypoints, pins or lists\" with a dated addendum to 0274, spec at `specs/pins/spec.md`) | `worktree-agent-a431755acfff8298c` | built 2026-11-30: the data layer (migration 32, IndexedDB 24, the Db contract in both stores), the core and shell, deletion through the pill, backup format 2 with its frozen sample, Pin this spot on Explore's and the walk's long press cards, the owner's candidate A mark (an ink teardrop) drawn on Explore, the ready map and the walk, the pin's card on all three, the `pins` journey (48 checks, two todos held by unit guards), the ux-reviewer's pass triaged (`pins ui 1-12`) and the decision and the docs; the mark and the cards never ran on a device; four wording choices wait for the owner (specs/pins Open 9-12); no audit yet |\n",
+      "target": "sha256:e3b5bd5ea9334f96c2d6481d39f3cd87a993c241bc0994342967766017c5b85e"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- Two layout findings of the pins review that are not the pin's (specs/pins UI review U4, U6): the navigation bar's line (\"405 m · 5 min · Your spot\") breaks mid-phrase at 320 px whatever the place's name, since the destination label is the bar's own; and the walk's long press card is five stacked rows, one of them Pin this spot. Both are the existing screens' layout and the owner's to reshape; the pin adds one row and one label. Reopen with the owner's wish for the bar to cut a long place name with an ellipsis and keep \"Your spot\" whole, or for a two-column grid on the card.\n"
+    }
+  ]
+}

@@ -364,7 +364,6 @@ export function useReady(props: {
               key={pinCard.id}
               pin={pinCard}
               host="ready"
-              now={Date.now()}
               onClose={() => setPinCard(null)}
               onMaps={() => {
                 const pin = pinCard;

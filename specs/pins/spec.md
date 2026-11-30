@@ -123,6 +123,26 @@ Not needed: the card is the long press's existing card (same slot, same buttons,
 
 The mark's own look, a new always-drawn mark beside seven look-alikes (PN11), was drawn first and the owner chose candidate A, the ink teardrop, 26 by 34 px, its tip the exact point, in session on 2026-11-30; candidate B was not taken (the drawing is `specs/pins/mark.png`, its source `specs/pins/mark.html`; the owner's approval is in the session, not a quoted line, so this section stays on the small-change form). It is built as drawn (`src/components/MyPinView.tsx`): ink with a white edge and a white dot, no text, the same alone, merged (no count) and beside a moment's pin, where it moves 26 px to the right so each takes its own tap (PN14).
 
+## UI review (the ux-reviewer's pass over the first pictures, Nov 30)
+
+The pictures were taken while the build was still moving; each finding was checked against the current build before it was taken. Regression tests are named `pins ui N` (unit in `src/lib/__tests__/my-pins/core.test.ts` and `deletion/pillHost.test.ts`, the rest checks of the `pins` journey). New pictures: `scratchpad/shots-pins-2`.
+
+| # | Finding | Verdict | Where it is held |
+|---|---|---|---|
+| U1 | Close and Cancel under the Locate button at 390 | Accepted: Locate and Move map step aside while a card is open | pins ui 1 (journey) |
+| U2 | At 320 "Open in Maps" wraps, Close cut, the card covers the title and the outing button | Accepted: the card stacks below 340 px, its height drives the bars and the map's padding, the title and the outing button step aside on a map too short for it, a long name stops at two lines | pins ui 2 (`pinCardStacked`, `pinCardH`, journey) |
+| U3 | "Open in Maps" wraps in the walk's and the ready map's card | Accepted: one column for the way to go and Open in Maps where the card is narrow | pins ui 3 (core, journey) |
+| U4 | The same at 320; the bar's "Your / spot" breaks | Layout accepted (pins ui 3). The bar's wrap is the navigation bar's own and is not new (a pressed spot reads the same): deferred, `docs/DEFERRED.md` | pins ui 3 |
+| U5 | Pin this spot has no glyph, though PN1 says it has | Accepted: the mark's small teardrop before the label, on Explore and the walk | pins ui 5 (journey) |
+| U6 | The walk's spot card is five stacked rows | Deferred: the card is the long press's existing one and the owner's; Pin this spot is its only new row; a two-column grid there is a change to that card, not to pins | |
+| U7 | The Undo pill looks faded | Accepted, and the cause was larger than opacity: Explore and the ready map had no pill host, so the pill drew in a hidden tab. Both host one now and a screen in front shows first. The pill is opaque three seconds on | pins ui 7 (`topPillHost`, journey) |
+| U8 | Remove between Rename and Close | The last row is Remove, Rename (Explore), Close on all three maps, Close always last. Remove before Close is the owner's to flip (Open 9) | |
+| U9 | No picture of a merged pin, two pins apart, a pin beside a moment's pin at 320 | Accepted: pictures 3, 3b, 3c, 9b | the pictures |
+| U10 | The mark reads as different from the look-alikes | Passed | PN11 |
+| U11 | The 26 by 34 mark against the 44 pt target | Accepted as a note and a measurement: the target is 44 by 44, its drawing 26 by 34 at its bottom centre, and where it meets a moment's pin the mark moves 26 px so each takes its own tap | PN11, PN14 (journey) |
+| U12 | The ready card says "Route here" where it sets the destination | Accepted: "Set as destination" on the ready map | pins ui 12 (core) |
+| U13 | "Set this evening" can read as scheduled | Not changed: the wording is PN16's; Open 10 | |
+
 ## Open for the owner
 
 The owner accepted reshape (A) and said to keep the remaining defaults, so each is written into the criteria as recommended. The steward's second pass added the first six.
@@ -135,6 +155,11 @@ The owner accepted reshape (A) and said to keep the remaining defaults, so each 
 6. **The mark's drawing.** Recommended: draw the mark beside its look-alikes at 390 px and have the owner approve it before any code for it (the Mock-up section). The alternative is 0259's "build and show" with pictures in the report.
 7. **The outing page draws no pin** (PN22). Recommended: yes (the steward's). The Earn claim stands on Navigate's destination alone, and is thin (Vision, Verb).
 8. **The Earn reading is this feature's alone** (PN27). Recommended: yes, recorded in the decision; nothing later may cite it.
+
+9. **The last row's order** (U8): Remove, Rename, Close as built, or Rename, Close, Remove with Remove last. Recommended: as built (Close is always last and in the same place on all three maps; Remove acts at once with Undo, so its place is not dangerous).
+10. **"Set this evening" or "Kept this evening"** (U13, PN16's wording). Recommended: keep "Set": it is the word the spec chose and nothing else on the card is scheduled; the bell is a different control.
+11. **The pill's wording** (U7): "Pin removed" as built, or "Spot removed" beside "Spot pinned.". Recommended: "Pin removed": the card it comes from said "Your spot", and the pill names the kind, as "Photo deleted" does.
+12. **The ready map's way to go** (U12): "Set as destination" as built, or the bar's own "To Your spot". Recommended: as built; the bar says "To Your spot" after it.
 
 Earlier answers, kept at my recommended defaults: **no pin on a "?"** (PN25); **a pin outlives its walk** (PN8); **no automatic end, and no Walk back here on a pin's card** (PN16, PN20); **"where I parked" is Walk me back's trace read** (PN16); no walk id (PN4); offered on Explore's and the walk's cards only (PN2); no list; no name on the map and no automatic name, an unnamed pin is "Your spot" (PN11, PN15); backup version 2 (PN7); the mock-up for the card and words is `Not needed` (above).
 

@@ -49,6 +49,17 @@ async function cardFits(pg, rootTestId, ids) {
 async function explore(h) {
   const { exploreUrl, check, shot, freshPage } = h;
   const { c, pg } = await freshPage('pins-explore');
+  // PN21: a pin that cannot be kept says so and the same button tries again; the store refuses a write while window.__failPin is set.
+  await c.addInitScript(() => {
+    window.__failPin = false;
+    for (const m of ['add', 'put']) {
+      const was = IDBObjectStore.prototype[m];
+      IDBObjectStore.prototype[m] = function (...a) {
+        if (window.__failPin && this.name === 'pin') throw new DOMException('refused', 'AbortError');
+        return was.apply(this, a);
+      };
+    }
+  });
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.goto(exploreUrl);
   await pg.waitForSelector('[data-testid=atlas-carousel]', { timeout: 60000 }).catch(() => {});
@@ -62,6 +73,8 @@ async function explore(h) {
   check(offered === 1 && !!sb && sb.height >= 44 && (await pg.locator('[data-testid=spot-maps]').count()) === 1 && (await pg.locator('[data-testid=walk-here]').count()) === 1
     && (await pg.locator('[data-testid=spot-pin]').innerText()) === 'Pin this spot',
     `PN1: the long press's card offers "Pin this spot" beside Walk here and Open in Maps, 44 px tall (${offered}, ${sb && Math.round(sb.height)})`);
+  check((await pg.locator('[data-testid=spot-pin] [data-testid=pin-glyph]').count()) === 1,
+    'pins ui 5: Pin this spot carries the pin\'s own small glyph before its label, as Open in Maps carries its arrow');
   await shot(pg, 'pins-1-spot-card');
   check((await countOf(pg)) === 0 && (await idsOf(pg)) === '', 'PN13: Explore\'s map carries the data-pins attribute, empty with no pin kept');
   await pg.click('[data-testid=spot-pin]');
@@ -118,10 +131,17 @@ async function explore(h) {
   check((await countOf(pg)) === 3 && (await marks(pg).count()) === 2 && (await merged.count()) === 1 && !/\d/.test((await merged.innerText()) || ''),
     `PN12: two close pins draw as one mark, said "Your spots", no count; the third stands alone (${await marks(pg).count()} marks for ${await countOf(pg)} pins)`);
   await shot(pg, 'pins-3-merged');
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(900);
+  await shot(pg, 'pins-3b-merged-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(900);
   await merged.click();
   await pg.waitForFunction(() => document.querySelectorAll('[data-testid=own-pin]').length === 3, null, { timeout: 8000 }).catch(() => {});
   check((await marks(pg).count()) === 3 && (await idsOf(pg)) === idsBefore && (await pg.locator('[data-testid=atlas-pin]').count()) === 0,
     `PN12: a tap on a merged mark zooms until its pins come apart, and opens no card (${await marks(pg).count()} marks)`);
+
+  await shot(pg, 'pins-3c-zoomed-apart');
 
   // PN16: a tap on a single pin opens its card: Your spot, when it was set, a way to go, Open in Maps, Rename (Explore), Remove, Close.
   await marks(pg).last().click();
@@ -136,6 +156,8 @@ async function explore(h) {
     `PN16: a pin's card has Your spot, its set line, Walk here, Open in Maps, Rename, Remove and Close (${JSON.stringify(card)})`);
   const fits = await cardFits(pg, 'atlas-pin', ['pin-go', 'pin-maps', 'pin-rename', 'pin-remove', 'pin-close']);
   check(fits.ok, `PN26: at 390 px every action of the card fits, 44 px tall and not wrapped (${fits.why || JSON.stringify(fits.card)})`);
+  check((await pg.locator('[data-testid=locate]:visible').count()) === 0 && (await pg.locator('[data-testid=atlas-move-map]:visible').count()) === 0,
+    'pins ui 1: with a pin card open on Explore the Locate and Move map buttons step aside, so nothing sits under Close');
   await shot(pg, 'pins-4-explore-card');
 
   // PN19: Rename on Explore: the field is 16 px or more, Cancel keeps the old name, Done keeps the new.
@@ -166,6 +188,10 @@ async function explore(h) {
   check((await countOf(pg)) === 2 && (await marks(pg).count()) === 2 && (await pg.locator('[data-testid=undo-toast]').count()) === 1 && !ends.some((t) => /delete|forget|erase/i.test(t)),
     `PN20: Remove hides the pin at once and the Undo pill stands (${await marks(pg).count()} marks; card buttons ${JSON.stringify(ends)})`);
   await shot(pg, 'pins-6-removed');
+  await pg.waitForTimeout(3000);
+  const rest = await pg.evaluate(() => { let a = document.querySelector('[data-testid=undo-toast]'); let o = 1; while (a && a !== document.body) { o = Math.min(o, Number(getComputedStyle(a).opacity)); a = a.parentElement; } const u = document.querySelector('[data-testid=undo]')?.getBoundingClientRect(); return { o, undo: !!u && u.width >= 44 && u.height >= 44 }; });
+  check(rest.o === 1 && rest.undo, `pins ui 7: three seconds on, the Undo pill is fully opaque with a 44 px Undo within reach (${JSON.stringify(rest)})`);
+  await shot(pg, 'pins-6b-removed-at-rest');
   await pg.click('[data-testid=undo]');
   await pg.waitForTimeout(700);
   check((await countOf(pg)) === 3 && (await idsOf(pg)) === idsBefore && (await pg.locator('[data-testid=own-pin][aria-label^="Grandma bench"]').count()) === 1,
@@ -180,6 +206,53 @@ async function explore(h) {
   const fits320 = await cardFits(pg, 'atlas-pin', ['pin-go', 'pin-maps', 'pin-rename', 'pin-remove', 'pin-close']);
   check(fits320.ok, `PN26: at 320 px every action of the card fits, 44 px tall and not wrapped (${fits320.why || JSON.stringify(fits320.card)})`);
   await shot(pg, 'pins-7-explore-card-320');
+  const clash = await pg.evaluate(() => {
+    const card = document.querySelector('[data-testid=atlas-pin]')?.getBoundingClientRect();
+    const hit = (id) => { const e = [...document.querySelectorAll(`[data-testid=${id}]`)].find((x) => x.getBoundingClientRect().width > 0); const b = e?.getBoundingClientRect(); return !!(card && b && b.left < card.right && b.right > card.left && b.top < card.bottom && b.bottom > card.top); };
+    return ['atlas-title-card', 'outing-entry', 'scale-bar', 'atlas-move-map', 'locate', 'compass', 'layers'].filter(hit);
+  });
+  check(clash.length === 0, `pins ui 2: at 320 by 640 the pin card covers none of Explore's controls, the scale bar or the title (${clash.join(',') || 'none'})`);
+  // pins ui 2: a long name stops at two lines with an ellipsis and every button stays whole; Rename's field at 320.
+  await pg.click('[data-testid=pin-rename]');
+  await pg.waitForSelector('[data-testid=pin-name]', { timeout: 5000 }).catch(() => {});
+  await pg.fill('[data-testid=pin-name]', 'Grandma bench at the corner of the old orchard by the river bend, left of the gate');
+  await shot(pg, 'pins-7b-rename-320');
+  await pg.click('[data-testid=pin-rename-done]');
+  await pg.waitForSelector('[data-testid=pin-title]', { timeout: 5000 }).catch(() => {});
+  await pg.waitForTimeout(500);
+  const longFits = await cardFits(pg, 'atlas-pin', ['pin-go', 'pin-maps', 'pin-rename', 'pin-remove', 'pin-close']);
+  const titleH = await pg.evaluate(() => Math.round(document.querySelector('[data-testid=pin-title]').getBoundingClientRect().height));
+  check(longFits.ok && titleH <= 44, `pins ui 2: an 80-character name stops at two lines and the buttons still fit at 320 (title ${titleH} px; ${longFits.why || 'fits'})`);
+  await shot(pg, 'pins-7c-long-name-320');
+  await pg.click('[data-testid=pin-close]');
+  // PN1, PN21 at 320: the long press's card with Pin this spot, a failed keep with its words and the same button as Retry.
+  await press(pg, -60, 20);
+  await pg.waitForSelector('[data-testid=spot-pin]', { timeout: 8000 }).catch(() => {});
+  const spot320 = await pg.evaluate(() => { const r = (id) => document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect(); const b = r('spot-pin'); const m = r('spot-maps'); const lines = (id) => { const e = document.querySelector(`[data-testid=${id}]`); return e ? [...e.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.textContent.trim()).map((d) => Math.round(d.getBoundingClientRect().height)) : []; }; return { pin: b && [Math.round(b.width), Math.round(b.height), Math.round(b.right)], maps: m && [Math.round(m.width), Math.round(m.height)], text: [...lines('spot-pin'), ...lines('spot-maps')], w: window.innerWidth }; });
+  check(!!spot320.pin && spot320.pin[1] <= 56 && spot320.pin[1] >= 44 && spot320.pin[2] <= spot320.w && !!spot320.maps && spot320.maps[1] <= 56 && spot320.text.length > 0 && spot320.text.every((t) => t <= 20),
+    `PN1, PN26: at 320 the long press's card keeps Pin this spot and Open in Maps whole, 44 px tall and not wrapped (${JSON.stringify(spot320)})`);
+  await shot(pg, 'pins-7d-spot-card-320');
+  const before = await countOf(pg);
+  await pg.evaluate(() => { window.__failPin = true; });
+  await pg.click('[data-testid=spot-pin]');
+  await pg.waitForSelector('[data-testid=spot-pin-failed]', { timeout: 6000 }).catch(() => {});
+  const failedText = await pg.locator('[data-testid=spot-pin-failed]').innerText().catch(() => '');
+  const retryLabel = await pg.locator('[data-testid=spot-pin]').innerText().catch(() => '');
+  await shot(pg, 'pins-7e-pin-failed-320');
+  check(/Couldn.t pin that/.test(failedText) && /Try again/.test(retryLabel) && (await countOf(pg)) === before, `PN21: a pin that could not be kept says so and keeps the card with Try again (${failedText} | ${retryLabel})`);
+  await pg.evaluate(() => { window.__failPin = false; });
+  await pg.click('[data-testid=spot-pin]');
+  await pg.waitForFunction((n) => (document.querySelector('[data-pins]')?.getAttribute('data-pins') ?? '').split('|').length === n + 1, before, { timeout: 8000 }).catch(() => {});
+  check((await countOf(pg)) === before + 1 && (await pg.locator('[data-testid=atlas-spot]').count()) === 0, 'PN21: Try again keeps the pin and closes the card');
+  // The far question on Explore, with the pin on the map (a picture for the review): Walk here on a spot too far to start from.
+  await press(pg, 110, -60);
+  await pg.waitForSelector('[data-testid=walk-here]', { timeout: 8000 }).catch(() => {});
+  await pg.click('[data-testid=walk-here]').catch(() => {});
+  await pg.waitForSelector('[data-testid=spot-walk-later]', { timeout: 6000 }).catch(() => {});
+  await shot(pg, 'pins-7f-far-question-320');
+  await pg.click('[aria-label=Close]').catch(() => {});
+  await pg.waitForTimeout(500);
+
   await c.close();
 }
 
@@ -231,6 +304,12 @@ async function walkAndReady(h) {
   check(wOffered === 1 && (await pg.locator('[data-testid=go-here]').count()) === 1 && (await pg.locator('[data-testid=spot-handoff]').count()) === 1,
     `PN1: on a recording walk the long press's card offers "Pin this spot" beside Route here and Open in Maps (${wOffered})`);
   await shot(pg, 'pins-8-walk-spot-card');
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(800);
+  await shot(pg, 'pins-8b-walk-spot-card-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(800);
+  check((await pg.locator('[data-testid=spot-pin] [data-testid=pin-glyph]').count()) === 1, 'pins ui 5: on the walk Pin this spot carries the pin glyph too');
   await pg.click('[data-testid=spot-pin]');
   await pg.waitForSelector('[data-testid=own-pin]', { timeout: 8000 }).catch(() => {});
   await pg.waitForTimeout(500);
@@ -259,6 +338,14 @@ async function walkAndReady(h) {
   check(!overlap(drawn, stackBox) && !overlap(drawn, dotBox),
     `PN14: the mark covers neither the walker's dot nor the capture stack (${JSON.stringify(drawn)}, dot ${JSON.stringify(dotBox)})`);
   await shot(pg, 'pins-9-walk-beside-moment');
+  // PN11: the mark's drawn shape is told from every other marker on this map by size: no other marker is 26 by 34.
+  const sizes = await pg.evaluate(() => [...document.querySelectorAll('button[data-ids]:not([data-testid=own-pin]), [data-testid=walker-puck] svg, [data-testid=memory-pin]')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+  check(sizes.length >= 1 && sizes.every(([w, hh]) => !(Math.abs(w - 26) <= 2 && Math.abs(hh - 34) <= 2)), `PN11: no other marker on the walk map is the mark's 26 by 34 (${JSON.stringify(sizes)})`);
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(900);
+  await shot(pg, 'pins-9b-walk-beside-moment-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(900);
 
   // PN16, PN19: a tap on the mark opens its card, with Route here and no Rename; the stack stays one tap away (PN3, PN26).
   await marks(pg).first().click();
@@ -336,6 +423,19 @@ async function walkAndReady(h) {
   await pg.waitForTimeout(800);
   check((await countOf(pg)) === 1 && (await marks(pg).count()) === 1, `PN13: the ready map draws the pin kept on the walk (${await countOf(pg)})`);
   await shot(pg, 'pins-12-ready-mark');
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(900);
+  await shot(pg, 'pins-12b-ready-mark-320');
+  await marks(pg).first().click();
+  await pg.waitForSelector('[data-testid=ready-pin]', { timeout: 8000 }).catch(() => {});
+  const rfits320 = await cardFits(pg, 'ready-pin', ['pin-go', 'pin-maps', 'pin-remove', 'pin-close']);
+  const rb320 = await box(pg.locator('[data-testid=ready-pin]'));
+  const rstack320 = await Promise.all(['moment-photo', 'moment-voice', 'moment-note'].map((id) => box(pg.locator(`[data-testid=${id}]`).filter({ visible: true }).first())));
+  check(rfits320.ok && rstack320.every((b) => !!b && !overlap(b, rb320)), `PN26, pins ui 3: at 320 the ready map's pin card fits and meets none of the capture stack (${rfits320.why || JSON.stringify(rb320)})`);
+  await shot(pg, 'pins-13b-ready-card-320');
+  await pg.click('[data-testid=pin-close]');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(900);
   await marks(pg).first().click();
   await pg.waitForSelector('[data-testid=ready-pin]', { timeout: 8000 }).catch(() => {});
   const rcard = await pg.evaluate(() => ({
@@ -345,7 +445,7 @@ async function walkAndReady(h) {
   const rfits = await cardFits(pg, 'ready-pin', ['pin-go', 'pin-maps', 'pin-remove', 'pin-close']);
   const rb = await box(pg.locator('[data-testid=ready-pin]'));
   const rstack = await Promise.all(readyStack.map((id) => box(pg.locator(`[data-testid=${id}]`).filter({ visible: true }).first())));
-  check(rcard.title === 'Your spot' && rcard.go === 'Route here' && !rcard.rename && rfits.ok && !rcard.layers && rstack.every((b) => !!b && !overlap(b, rb)),
+  check(rcard.title === 'Your spot' && rcard.go === 'Set as destination' && !rcard.rename && rfits.ok && !rcard.layers && rstack.every((b) => !!b && !overlap(b, rb)),
     `PN16, PN19, PN26: the ready map's pin card has no Rename, fits at 390 px and meets none of the capture stack (${JSON.stringify(rcard)}; ${rfits.why || JSON.stringify(rb)})`);
   await shot(pg, 'pins-13-ready-card');
   await pg.click('[data-testid=pin-go]');
@@ -374,7 +474,6 @@ async function run(h) {
   await explore(h);
   await walkAndReady(h);
   // The rest hold by their unit tests (guards read the source: src/lib/__tests__/my-pins/isolation.test.ts, decision.test.ts) and wait on the pictures:
-  check.todo(false, 'PN11: the mark told from the eight look-alikes in one picture at 390 px (the pictures of this run; the parent\'s ux-reviewer and steward judge them)');
   check.todo(false, 'PN22: the outing page\'s map carries no pin id and its copy says nothing of "on your way", "along", "near" or "passes" about a pin (a unit guard holds it; the journey needs a planned outing)');
   check.todo(false, 'PN25: a long press on a "?" offers Route here and no Pin this spot (a unit test holds it; this world has no "?" to press)');
 }

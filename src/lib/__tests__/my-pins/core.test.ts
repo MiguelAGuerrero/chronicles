@@ -171,14 +171,14 @@ test('PN14 ownPinMarks: a mark with a moment\'s pin at its foot is beside it; on
 });
 
 // The ux-reviewer's pass over the first pictures (specs/pins, the triage in its record): "pins ui N" regression tests.
-test('pins ui 12 goLabel names the outcome on each map: Walk here on Explore, Route here on the walk, Set as destination on the ready map', { todo: 'test first' }, async () => {
+test('pins ui 12 goLabel names the outcome on each map: Walk here on Explore, Route here on the walk, Set as destination on the ready map', async () => {
   const c = await core();
   assert.equal(c.goLabel('explore'), 'Walk here');
   assert.equal(c.goLabel('walk'), 'Route here');
   assert.equal(c.goLabel('ready'), 'Set as destination');
 });
 
-test('pins ui 2, 3, 4 the card stacks its go-actions below a width where "Open in Maps" would wrap, and its height says so', { todo: 'test first' }, async () => {
+test('pins ui 2, 3, 4 the card stacks its go-actions below a width where "Open in Maps" would wrap, and its height says so', async () => {
   const c = await core();
   // Explore at 390 (366), the walk at 390 (290, left of the capture column), Explore at 320 (296), the walk at 320 (224).
   assert.equal(c.pinCardStacked(366), false);

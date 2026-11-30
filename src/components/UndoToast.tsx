@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { dismissLabel, toastText } from '../lib/deletion/core';
 import { deletions } from '../lib/deletion';
+import { topPillHost } from '../lib/deletion/pillHost';
 import { usePendingState } from '../lib/deletion/useDeletions';
 import { columnPills, holdCount } from '../lib/space/sight';
 import { Icon } from './icons';
@@ -15,7 +16,7 @@ let hosts: number[] = [];
 let fronts: number[] = [];
 let nextHost = 1;
 const hostListeners = new Set<() => void>();
-const topHost = () => fronts[fronts.length - 1] ?? hosts[hosts.length - 1] ?? 0;
+const topHost = () => topPillHost(hosts, fronts);
 const subscribeHosts = (fn: () => void) => {
   hostListeners.add(fn);
   return () => {

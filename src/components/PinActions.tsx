@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { canRename, CLOSE_LABEL, goLabel, NAME_LABEL, OPEN_IN_MAPS_LABEL, pinCard, REMOVE_LABEL, RENAME_LABEL, type PinCardHost, type StoredPin } from '../lib/myPins/core';
+import { StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { canRename, CLOSE_LABEL, goLabel, NAME_LABEL, OPEN_IN_MAPS_LABEL, pinCard, pinCardStacked, REMOVE_LABEL, RENAME_LABEL, type PinCardHost, type StoredPin } from '../lib/myPins/core';
 import { Button, theme } from './ui';
 
 /**
@@ -8,11 +8,16 @@ import { Button, theme } from './ui';
  * set in words, a way to go (the long press's own word on that map), Open in Maps, Remove and Close; and on Explore only, Rename,
  * a one-line field with the shared Done and Cancel (a keyboard on the walk or the ready map would cover the capture stack, PN26).
  * No photo, kind, count or Walk back here. The host places it where its long press card sits and owns what the buttons do.
+ *
+ * Layout (PN26, pins ui 2-4): where the card is wide enough the way to go and Open in Maps share a row; narrower (the walk's card
+ * stops left of the capture column, and a 320 px phone) each has a row, so no label wraps. The last row holds Remove, Rename
+ * (Explore) and Close, Close always last. A long name stops at two lines with an ellipsis.
  */
 export function PinActions(props: {
   pin: StoredPin;
   host: PinCardHost;
-  now: number;
+  /** When the card is read (its set line says it in words); the card's own opening time when not given. */
+  now?: number;
   onGo: () => void;
   onMaps: () => void;
   /** Resolves with the words of a failed rename, or null once it is kept (PN21). */
@@ -20,11 +25,14 @@ export function PinActions(props: {
   onRemove: () => void;
   onClose: () => void;
 }) {
-  const card = pinCard(props.pin, props.host, props.now);
+  const [opened] = useState(() => props.now ?? Date.now());
+  const card = pinCard(props.pin, props.host, opened);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(props.pin.name ?? '');
   const [failed, setFailed] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [width, setWidth] = useState<number | null>(null);
+  const stacked = width != null && pinCardStacked(width);
 
   const save = async () => {
     if (!props.onRename || saving) return;
@@ -35,8 +43,11 @@ export function PinActions(props: {
     if (!words) setEditing(false);
   };
 
+  const go = card.actions.includes('go') ? <Button testID="pin-go" label={goLabel(props.host)} onPress={props.onGo} style={styles.half} /> : null;
+  const maps = card.actions.includes('maps') ? <Button testID="pin-maps" variant="secondary" label={OPEN_IN_MAPS_LABEL} onPress={props.onMaps} style={styles.half} /> : null;
+
   return (
-    <View testID="pin-card" style={styles.card} accessibilityViewIsModal>
+    <View testID="pin-card" style={styles.card} accessibilityViewIsModal onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
       {editing ? (
         <View style={styles.rename}>
           <Text style={styles.label}>{NAME_LABEL}</Text>
@@ -59,17 +70,24 @@ export function PinActions(props: {
         </View>
       ) : (
         <>
-          <Text testID="pin-title" accessibilityRole="header" style={styles.title}>{card.title}</Text>
-          <Text testID="pin-set" style={styles.set}>{card.setLine}</Text>
+          <Text testID="pin-title" accessibilityRole="header" numberOfLines={2} style={styles.title}>{card.title}</Text>
+          <Text testID="pin-set" numberOfLines={1} style={styles.set}>{card.setLine}</Text>
+          {stacked ? (
+            <>
+              {go ? <View style={styles.row}>{go}</View> : null}
+              {maps ? <View style={styles.row}>{maps}</View> : null}
+            </>
+          ) : (
+            <View style={styles.row}>
+              {go}
+              {maps}
+            </View>
+          )}
           <View style={styles.row}>
-            {card.actions.includes('go') ? <Button testID="pin-go" label={goLabel(props.host)} onPress={props.onGo} style={styles.half} /> : null}
-            {card.actions.includes('maps') ? <Button testID="pin-maps" variant="secondary" label={OPEN_IN_MAPS_LABEL} onPress={props.onMaps} style={styles.half} /> : null}
-          </View>
-          <View style={styles.row}>
+            {card.actions.includes('remove') ? <Button testID="pin-remove" variant="secondary" label={REMOVE_LABEL} onPress={props.onRemove} style={styles.half} /> : null}
             {card.actions.includes('rename') && canRename(props.host) && props.onRename ? (
               <Button testID="pin-rename" variant="secondary" label={RENAME_LABEL} onPress={() => setEditing(true)} style={styles.half} />
             ) : null}
-            {card.actions.includes('remove') ? <Button testID="pin-remove" variant="secondary" label={REMOVE_LABEL} onPress={props.onRemove} style={styles.half} /> : null}
             <Button testID="pin-close" variant="secondary" label={CLOSE_LABEL} onPress={props.onClose} style={styles.half} />
           </View>
         </>

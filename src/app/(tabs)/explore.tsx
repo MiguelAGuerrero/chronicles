@@ -44,11 +44,12 @@ import { Icon } from '../../components/icons';
 import { UndoToast } from '../../components/UndoToast';
 import { OpenInMapsButton, useOpenInMaps } from '../../components/OpenInMapsButton';
 import { spotCanOpenInMaps, tileWalk } from '../../lib/atlas/mapsButton';
-import { PIN_THIS_SPOT, pinOffered, pressOnMark, pinDestLabel, pinGo, pressOnPin, PIN_CARD_H, type StoredPin, pinHandoff, pinName } from '../../lib/myPins/core';
+import { PIN_THIS_SPOT, pinOffered, pressOnMark, pinDestLabel, pinGo, pressOnPin, pinCardH, pinCardStacked, type StoredPin, pinHandoff, pinName } from '../../lib/myPins/core';
 import { usePinSpot } from '../../lib/myPins/usePinSpot';
 import { useMyPins } from '../../lib/myPins/useMyPins';
 import { myPins } from '../../lib/myPins';
 import { PinActions } from '../../components/PinActions';
+import { PinThisSpotButton } from '../../components/PinThisSpotButton';
 import { Banner, Button, theme } from '../../components/ui';
 import {
   ATLAS_RULES, areaPins, canWalkTo, distanceWords, familiarity, findsIn, nextDoor, nextFrame, readerTook, townPicked, townReachM, storefrontsOf, waitingMarks, walkTarget,
@@ -696,7 +697,9 @@ export default function Explore() {
 
   const topInset = mapTopInset(insets.top, Platform.OS === 'web');
   // The fit's padding, so selecting an area centres it where a tap's frame would (EC5).
-  const mapPad = useMemo(() => ({ top: topInset + 84, right: 24, bottom: spot ? (spot.pin ? PIN_CARD_H + 20 : 80) : 24, left: 24 }), [topInset, spot]);
+  // The pin card's height follows its width (pins ui 2-4): the bars, pills and back pill clear it, and the map pads for it.
+  const pinH = pinCardH(pinCardStacked(Math.min((mapSize?.width ?? width) - 24, 420)));
+  const mapPad = useMemo(() => ({ top: topInset + 84, right: 24, bottom: spot ? (spot.pin ? pinH + 20 : 80) : 24, left: 24 }), [topInset, spot, pinH]);
   // WT13, audits 2 and 4: a tap on a dot, or on a "?" with places under it, eases the map in around it until it has
   // room; a "?" with nothing under it, or at the closest zoom, opens the selected area's card.
   const zoomTo = useCallback((at: LngLat, key: string) => {
@@ -913,7 +916,9 @@ export default function Explore() {
   ) : null;
 
   // tend explore 1: the scale bar clears the Towns pill, and the overlay clears the scale bar.
-  const slots = exploreSlots({ spot: !!spot, town: !!town, free, spotH: spot?.pin ? PIN_CARD_H : undefined });
+  // PN26: on a map too short for the pin card under the title card and the outing button (a 320 by 640 phone), they step aside while it is open.
+  const chromeUnderPin = !!spot?.pin && mapSize != null && mapSize.height - 10 - pinH < topInset + 132;
+  const slots = exploreSlots({ spot: !!spot, town: !!town, free, spotH: spot?.pin ? pinH : undefined });
   const mapPane = (
     <View style={styles.map} onLayout={(e) => onMapLayout(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
       {/* Only while Explore is in front (NV4): one map is live at a time. */}
@@ -1011,7 +1016,7 @@ export default function Explore() {
       )}
       {/* The page's title floats over the map, lifted by a shadow; near you, it is the way into your own town.
           On a town's page it has no back arrow: the pill low on the screen is the one way back (decision 0077). */}
-      <View style={[styles.titleWrap, { top: topInset + 8, left: 12 }]} pointerEvents="box-none">
+      {chromeUnderPin ? null : <View style={[styles.titleWrap, { top: topInset + 8, left: 12 }]} pointerEvents="box-none">
         <View style={styles.titleRowWrap} pointerEvents="box-none">
         <View style={styles.titleCard} testID="atlas-title-card">
           <View accessibilityRole="header" style={styles.titleText} testID="atlas-title">
@@ -1030,7 +1035,7 @@ export default function Explore() {
             <Text style={styles.entryText} numberOfLines={1}>{ENTRY_LABEL}</Text>
           </Pressable>
         ) : null}
-      </View>
+      </View>}
       {focused && searching && searchAvailable({ plan: !!plan || outingOpen }) ? <SearchSheet top={topInset + 8} origin={searching.origin} onPick={pickPlace} onClose={closeSearch} /> : null}
       {/* PN20: a removed pin waits in the Undo pill like any delete (decision 0113). In front only while Explore is, so it shows then; below the title card and the outing button, where nothing else of Explore's stands. */}
       {focused ? <UndoToast front style={{ top: topInset + 132 }} /> : null}
@@ -1041,7 +1046,6 @@ export default function Explore() {
             key={spot.pin.id}
             pin={spot.pin}
             host="explore"
-            now={Date.now()}
             onClose={() => setSpot(null)}
             onMaps={() => openMaps(pinHandoff(spot.pin!))}
             onRemove={() => {
@@ -1140,12 +1144,11 @@ export default function Explore() {
           {spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? (
             <View style={styles.spotSecond}>
               {spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) ? (
-                <OpenInMapsButton testID="spot-maps" variant="button" target={{ at: spot.at, label: 'Your spot', kind: 'spot' }} onOpen={openMaps} style={styles.spotHalf} />
+                <OpenInMapsButton testID="spot-maps" variant="button" target={{ at: spot.at, label: 'Your spot', kind: 'spot' }} onOpen={openMaps} style={styles.spotHalfTight} />
               ) : null}
               {spotPinned ? (
-                <Button
+                <PinThisSpotButton
                   testID="spot-pin"
-                  variant="secondary"
                   label={pinSpot.wordsFor(spot.at) ? 'Try again' : PIN_THIS_SPOT}
                   busy={pinSpot.saving}
                   style={styles.spotHalf}
@@ -1162,14 +1165,14 @@ export default function Explore() {
           ) : null}
           {spot && pinSpot.wordsFor(spot.at) ? <Text testID="spot-pin-failed" accessibilityRole="alert" style={styles.spotFailed}>{pinSpot.wordsFor(spot.at)}</Text> : null}
         </View>
-      ) : finding.edgeLocate ? (
+      ) : spot ? null : finding.edgeLocate ? (
         <LocateButton ref={locateRef} busy={locating} onPress={locate} bottom={8} />
       ) : null}
       {/* The compass (CP2): above Locate, only while the map is turned and on screen. */}
       {focused && !spot && <LayersControl map="explore" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status })} top={insets.top + 8} right={12} paneWidth={screen.w} clearBottom={insets.bottom + 100} />}
       {focused && !spot && <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={8 + 44 + 12} focusAfter={finding.edgeLocate ? locateRef : moveMapRef} />}
       {/* Free look (FL2, FL5): Move map above the compass's slot; while it is on, the middle is marked and Show areas here loads it. */}
-      {focused && !plan && !outingOpen && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={8 + 44 + 12 + 44 + 12} />}
+      {focused && !plan && !outingOpen && !spot && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={8 + 44 + 12 + 44 + 12} />}
       {focused && !plan && !outingOpen && free && <CentreMark />}
       {focused && !plan && !outingOpen && free && <ShowAreasPill onPress={showHere} bottom={slots.showBottom ?? 12} />}
       {toast ? <View style={styles.toast} accessibilityLiveRegion="polite"><Text style={styles.toastText}>{toast}</Text></View> : null}
@@ -1181,7 +1184,7 @@ export default function Explore() {
       {overlay ? <View style={[styles.overlay, { bottom: slots.overlayBottom }]} pointerEvents="box-none">{overlay}</View> : null}
       {/* On a town's page, the way back also sits low, where a thumb reaches (round 3), over the map above the row. */}
       {town ? (
-        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + (spot.pin ? PIN_CARD_H : SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? SPOT_GO_H : 0)) + 8 } : null]}>
+        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + (spot.pin ? pinH : SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? SPOT_GO_H : 0)) + 8 } : null]}>
           <Icon name="chevron-back" size={18} color={theme.ink} />
           <Text style={styles.backPillText} numberOfLines={1}>Towns</Text>
         </Pressable>
@@ -1386,6 +1389,8 @@ const styles = StyleSheet.create({
   // Open in Maps and Pin this spot side by side under the row, so the card keeps one row of height for both (PN26).
   spotSecond: { flexDirection: 'row', gap: 8, marginTop: 8 },
   spotHalf: { flex: 1 },
+  // Open in Maps beside Pin this spot: tighter sides so its words stay on one line on a 320 px phone (PN26).
+  spotHalfTight: { flex: 1, paddingHorizontal: 8 },
   spotFailed: { fontSize: 13, color: theme.ink, marginTop: 4, textAlign: 'center' },
   spotClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 16, backgroundColor: theme.ink, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 },

@@ -94,6 +94,7 @@ import { myPins } from '../lib/myPins';
 import { useMyPins } from '../lib/myPins/useMyPins';
 import { usePinSpot } from '../lib/myPins/usePinSpot';
 import { PinActions } from '../components/PinActions';
+import { PinThisSpotButton } from '../components/PinThisSpotButton';
 import { travelMode, type TravelMode } from '../lib/nav/handoff';
 import { DRIVE_LABEL, END_LABEL, MUTE_LABEL, SHOWN_LINE, UNMUTE_LABEL } from '../lib/roads/words';
 import { HANDOFF_HINT, handoffHint, openInMaps } from '../lib/nav/openInMaps';
@@ -2338,7 +2339,6 @@ function WalkScreen(props: { onMinimize: () => void }) {
               key={spot.pin.id}
               pin={spot.pin}
               host="walk"
-              now={Date.now()}
               onClose={() => setSpot(null)}
               // A pin's name never rides in the link (0058, PN18).
               onMaps={() => {
@@ -2403,9 +2403,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
               />
               {/* PN1, PN2: Pin this spot, a secondary button on a recording walk's card, not on a "?" or a place's dot (PN25). */}
               {pinOffered({ host: 'walk', zoom: 0, asking: false, recording: !!walk, onMark: !!spot.onMark, onPin: false }) && (
-                <Button
+                <PinThisSpotButton
                   testID="spot-pin"
-                  variant="secondary"
                   label={pinSpot.wordsFor(spot.at) ? 'Try again' : PIN_THIS_SPOT}
                   busy={pinSpot.saving}
                   onPress={() => {
