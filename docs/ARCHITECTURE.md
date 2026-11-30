@@ -306,6 +306,11 @@ Activity density (AD1-AD16)
   net/tileReader.ts          TileReader and TileMemo: a PMTiles archive by tile, once per version, deadlines, a failed archive reopened
   activity/useOvertureRelease.ts the release known, for screens that judge staleness
   activity/overture.ts       Overture's places by tile (pmtiles, byte ranges); the release check (meta)
+Pins (specs/pins, decision 0277)
+  myPins/core.ts             StoredPin, the words, groupMyPins (no count, none merged at the closest zoom), pinOffered, pressOnMark*/pressOnPin*, pinGo, pinCard, pinSetLine
+  myPins/shell.ts            createMyPins: place (busy while saving), rename, remove (to the Undo pill), refresh; index.ts is the app's instance
+  myPins/useMyPins.ts, usePinSpot.ts  the maps' pins (read at mount and on a change), and the long press card's Pin this spot
+  ../components/PinActions.tsx  a pin's card body (go, Open in Maps, Remove, Close; Rename on Explore only)
 Map layers (ML1-ML13)
   layers/registry.ts         the list of layers: name, icon, default, legend rows (a layer is data)
   layers/state.ts            the stored setting decoded and defaulted; the old walk_layer read in once; needsStorefrontsRead
@@ -634,6 +639,10 @@ Truth (`lib/types.ts`):
   piece. A place write is the moment's (`db.updateMoment`).
 - `Pause`, `Still`: walk_id, started_at, ended_at.
 - `GapDecision` (`gap_fill`, kept): a stretch kept or dismissed, with its line, so a map update never moves it.
+
+Pins (`myPins/core.ts`, truth, decision 0277): `StoredPin` (`pin`: id, lat, lon, set_at, name or null). The walker's own mark,
+part of no walk: `deleteWalk`, `deleteMoments` and `purgeDerived` never touch it, the whole-app backup carries it (`pins.json`,
+format 2), a remove waits in the Undo pill (`DeleteSpec` `pin`). SQLite migration 32 and IndexedDB 24 made it. No walk id, no kind.
 
 Reactions (`reactions/core.ts`, truth, decision 0176): `StoredReaction` (`reaction`: moment_id, family, reaction,
 set_at; one row per moment and family). A moment carries nothing of them; `deleteMoments` and `deleteWalk` take its rows.

@@ -37,3 +37,6 @@ The owner's answers, in person, Nov 27:
 - Nothing leaves the device (0005); nothing tracks before the tap (0036).
 - Native, never run on a phone: a session begun in the car with the screen locked, its ride kept, and the bar's "<Town> is here."
   on arrival.
+
+## Addendum (2026-11-28)
+Decision [0277](0277-a-pin-is-a-place-the-walker-means-to-go.md) reverses 0121's "no waypoints, pins or lists" for the walker's own pins. The line above, "Not a mark at each stop (0121: no pins that are not moments)", stands for the replay's drive: no mark of its own on the dashed ride. Its citation of 0121 is addended here, dated, and not rewritten: a pin is a mark the walker makes, never one the replay or the outing draws for them.

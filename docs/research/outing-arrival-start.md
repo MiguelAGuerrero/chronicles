@@ -152,3 +152,5 @@ None.
 - What the session's screen shows today before a first fix when no destination waits (`useNavigation`'s "Waiting for your position"
   is said only for a destination): seen on the web build before criterion 3 is written as a check.
 - Native, never on a phone: the ride recorded with the screen locked in the car, the bar's arrival line, a session begun with no fix.
+
+**Addendum (2026-11-28), decision 0277:** row F's "high: 0121's 'no pins that are not moments'" stands for a mark the replay or the outing would draw at each stop. It does not stand against a pin the walker makes themselves, which 0277 allows as a place they mean to go (`specs/pins`).

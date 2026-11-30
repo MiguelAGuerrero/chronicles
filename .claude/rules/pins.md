@@ -8,6 +8,10 @@ paths:
 ---
 # Map: pins and icons (a pin's head, bell and words, the map's palette, the pins near the view, taps, the selected star)
 
+## The walker's own pins
+
+A pin is not a capture pin: its own record, mark and card (`.claude/rules/my-pins.md`, decision 0277). Drawn like a moment's pin, always, on Explore's, the ready and the walk's map (no layer), told apart by shape and size from `CapturePinView`, `MarkPinView` and `StarView`; the mark waits for the owner's approved look (`specs/pins/mark.png`).
+
 ## Icons and pins
 
 - Icons come from `@expo/vector-icons` (Ionicons), via `src/components/icons.tsx`.

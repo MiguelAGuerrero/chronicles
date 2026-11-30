@@ -20,6 +20,7 @@ Deleting a walk, its media, or a moment (`lib/deletion`): what goes, Undo, and w
   recounted (`recountNewStreets`). A deleted moment takes its reminder and its
   find. Removing a walk's media keeps its finds (`keepFinds`). Offered places,
   checklists and storefront areas never move.
+- **A pin is the walker's own place, not part of a walk** (decision 0277, PN8): `deleteWalk`, `deleteMoments` and `purgeDerived` never touch a pin, and a walk's confirm and pill say nothing of it. Removing a pin is its own kind (`DeleteSpec` `{ type: 'pin' }`, toast "Pin removed") through this same Undo window.
 - **Threads follow the moments** (decision 0104): `deleteMoments` and `deleteWalk` also delete the memberships and reply links of the moments they delete and dissolve a thread left with fewer than two, in the same transaction. Deleting a thread (`threads.deleteThread`) uses this same Undo window and deletes no moment.
 - **Storage:** `db.deleteWalk` and `db.deleteMoments` (a moment with every piece; decision 0123), one transaction each
   (web: any error aborts it, `atomically`). Rows go first, then files

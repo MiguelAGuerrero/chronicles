@@ -1,0 +1,80 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)",
+        "--new"
+      ],
+      "body": "- [ ] **Do:** install a build with this slice over one from before it (migrations at user_version 31), open it, then long-press a spot on Explore and tap Pin this spot. **Expect:** the app opens with every walk and moment as before, the `pin` table exists (user_version 32) and the write reaches SQLite through the single write queue; the pin is there after a force-quit and reopen (Pins, decision 0277). (PN6)\n",
+      "intro": "The walker's own pins: a point pressed on Explore's or the walk's long press card, kept on the device as its own record, a place they mean to go. Built on the web's logic and its stores; the pin's mark waits for the owner's approved drawing (`specs/pins/mark.png`), so the Marker, its tap and the pin's card are added to this list with that code.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- [ ] **Do:** at 320 px wide, long-press a spot on Explore at zoom 12 or closer, then on a recording walk's map; read the card with Pin this spot beside Open in Maps (Explore) and among the walk card's buttons. **Expect:** no label wraps on Explore, the back pill sits clear of the card, the walk card's buttons wrap without covering the capture stack, and a long press on a \"?\" offers no Pin this spot (Pins, decision 0277). (PN1, PN2, PN3, PN25, PN26)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- [ ] **Do:** with a pin kept, make a whole-app backup and share it; unzip it, and turn on VoiceOver or TalkBack and tap Pin this spot. **Expect:** the file holds `pins.json` with the pin's point, name and time and a manifest of version 2; the screen reader says \"Spot pinned.\" once (Pins, decision 0277; back-up-everything). (PN7, PN10)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)",
+        "--new"
+      ],
+      "body": "- A pin shown on the outing page, or planned around as a stop (specs/pins PN-D1): it is where order and \"next stop\" would arrive, and 0213 and OJ34 keep nothing between outings. It must carry: never numbered, ticked or marked passed; ordered only by 0213's lie-of-the-land rule; no \"left\", \"done\", \"on your way\", \"along\" or \"near\"; the journey's towns, line and order byte-equal unless the walker chose the pin; read through the gate again (0161's guard). PN22 holds until then.\n",
+      "intro": "Left for later by the pins slice (specs/pins, decision 0277). The owner's calls of Nov 28 are in the decision; each item below carries its own verb through the gate.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- A moment naming a pin it was kept at (specs/pins PN-D2, reshape B), a different feature: read at read time and never stored (0246), only a pin set before the moment and within 60 m, never quoting \"Your spot\", and a removed or renamed pin changing old moments' lines is a cost the gate must weigh against \"a map update never loses a memory\". `justAfter` names a kind, \"never its words\" (MC5), so it is a new kind of line.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- Pins, left for later (specs/pins PN-D3): a lookup by name in \"Where to?\", a list of pins, a bulk clear, a way to hide pins or find far ones, a pin from a place (never: PN25), a pin set from the ready map's destination or a card on its long press (changes NV23's flow), a note, photo or reminder on a pin, a pin's walk id, a name drawn on the map, Rename on the walk or the ready map (a keyboard would cover the capture stack), sharing a pin. Pins never complete and cannot be hidden or cleared together: a stale pin is removed from its own card.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pins (PN1-PN28, decision 0277)"
+      ],
+      "body": "- Pin this spot's built edges (specs/pins PN1, PN10, PN25): the walk host says \"Spot pinned.\" only through `AccessibilityInfo.announceForAccessibility`, which does nothing on the web, and the walk has no silent live region for it, so a web screen reader on the walk hears nothing (Explore's own live region says it); a press on a \"?\" is judged by the press's own reach (`onLongPress`'s `radiusM`), not by the drawn head, which stands above its point, and the walk host reads only the \"?\" marks it draws, not the small place dots; a press near an existing pin is judged against pins only once a map has read them (the hook arrives with the pin's mark), so until then only `tooCloseToKeep` stops a second pin on one spot.\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pins ("
+      ],
+      "body": "| Pins (a place the walker means to go: a point pressed on Explore's or the walk's long press card and kept, local, not a moment, not a layer; PN1-PN28, reshape (A) accepted, the plan approved with its defaults; decision 0277 written; amends 0121's \"no waypoints, pins or lists\" with a dated addendum to 0274, spec at `specs/pins/spec.md`) | `worktree-agent-a431755acfff8298c` | built 2026-11-30 except the pin's mark: the data layer (migration 32, IndexedDB 24, the Db contract in both stores), the core and shell, deletion through the pill, backup format 2 with its frozen sample, Pin this spot on Explore's and the walk's long press cards, the pin's card body, the decision and the docs; the pin's mark, drawing on the maps, tapping a pin and the card's wiring, and the `pins` journey wait for the owner's approval of `specs/pins/mark.png` (A or B); no audit yet |\n",
+      "target": "sha256:a810994d900af735e6d8c33ebc6c4707b8c521b0620413bc923e0b68215f6f93"
+    }
+  ]
+}

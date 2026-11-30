@@ -14,6 +14,7 @@ Your data: the whole-app backup zip (decision 0241; specs/back-up-everything, BK
 - **The format is versioned and never rewritten.** `BACKUP_VERSION` is a whole number; a change to the file adds a
   version, an `UPGRADES` step from the one before, and a frozen sample beside `fixtures/backup-v1.zip` (its sha-256
   pinned). Never make a released sample again (BK4).
+- **Pins ride in `pins.json`** (decision 0277, format 2): `UPGRADES[1]` reads a version 1 file as none, the frozen sample is `fixtures/backup-v2.zip`, and a pin waiting in Undo is left out (BK14). A walk's own bundle carries none.
 - **One walk's trace at a time**, and media through `ZipPassThrough` in chunks (BK2, BK6): never collect every trace or
   file before writing.
 - **The date only after the hand-over** (`backup_last`, decision 0249): set once `io.deliver()` resolves; the words
