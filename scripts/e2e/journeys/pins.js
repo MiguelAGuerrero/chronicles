@@ -672,7 +672,7 @@ async function run(h) {
   await places(h);
   await walkPlaces(h);
   // The rest hold by their unit tests (guards read the source: src/lib/__tests__/my-pins/isolation.test.ts, decision.test.ts) and wait on the pictures:
-  check.todo(false, 'PN22: the outing page\'s map carries no pin id and its copy says nothing of "on your way", "along", "near" or "passes" about a pin (a unit guard holds it; the journey needs a planned outing)');
+  // PN22 (the outing page draws no pin and the planner reads none) is held by the unit guards in src/lib/__tests__/my-pins/isolation.test.ts; the e2e world has no planned outing.
 }
 
 module.exports = {

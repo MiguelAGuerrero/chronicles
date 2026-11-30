@@ -141,7 +141,7 @@ async function run(h) {
   const trace = j('trace/w-e2e.json');
   const moments = j('moments.json');
   const photo = zip ? zip['media/walks/w-e2e/p-e2e.jpg'] : null;
-  const match = !!man && man.format === 'chronicles-backup' && man.version === 1 && man.schema?.store === 'indexeddb'
+  const match = !!man && man.format === 'chronicles-backup' && man.version === 2 && man.stores.includes('pins.json') && man.schema?.store === 'indexeddb'
     && JSON.stringify((walks ?? []).map((w) => w.id)) === '["w-e2e"]'
     && JSON.stringify((trace ?? []).map((p) => p.t - T)) === '[10000,20000,30000]'
     && JSON.stringify((moments ?? []).map((m) => m.id).sort()) === '["n-e2e","p-e2e"]'

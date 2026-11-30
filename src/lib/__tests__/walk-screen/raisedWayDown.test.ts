@@ -82,7 +82,7 @@ test('tend walk-screen audit 30: raised, a pin, a place, a memory or a long pres
   // tend walk-screen audit 30: the ready screen's pin and long press, as its map tap (T45).
   const ready = read('components/walk/useReady.tsx');
   assert.match(ready, /onPinPress: \(cs: Faced\[\]\) => \{\s*if \(up\) \{\s*setUp\(false\);\s*return;\s*\}/, 'the ready map: a pin tap lowers the raised bar');
-  assert.match(ready, /onLongPress: \(p: LngLat\) => \{\s*if \(up\) \{\s*setUp\(false\);\s*return;\s*\}/, 'and a long press');
+  assert.match(ready, /onLongPress: \(p: LngLat(?:, radiusM\?: number)?\) => \{\s*if \(up\) \{\s*setUp\(false\);\s*return;\s*\}/, 'and a long press');
 });
 
 // tend walk-screen audit 35 (the batch's review: auditor F8, ux U5, U6): Done sat inside the settings' scroll, after their
