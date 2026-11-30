@@ -228,9 +228,10 @@ async function explore(h) {
   // PN1, PN21 at 320: the long press's card with Pin this spot, a failed keep with its words and the same button as Retry.
   await press(pg, -60, 20);
   await pg.waitForSelector('[data-testid=spot-pin]', { timeout: 8000 }).catch(() => {});
-  const spot320 = await pg.evaluate(() => { const r = (id) => document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect(); const b = r('spot-pin'); const m = r('spot-maps'); const lines = (id) => { const e = document.querySelector(`[data-testid=${id}]`); return e ? [...e.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.textContent.trim()).map((d) => Math.round(d.getBoundingClientRect().height)) : []; }; return { pin: b && [Math.round(b.width), Math.round(b.height), Math.round(b.right)], maps: m && [Math.round(m.width), Math.round(m.height)], text: [...lines('spot-pin'), ...lines('spot-maps')], w: window.innerWidth }; });
+  const spot320 = await pg.evaluate(() => { const r = (id) => document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect(); const b = r('spot-pin'); const m = r('spot-maps'); const look = r('look-here'); const walkHere = r('walk-here'); const lines = (id) => { const e = document.querySelector(`[data-testid=${id}]`); return e ? [...e.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.textContent.trim()).map((d) => Math.round(d.getBoundingClientRect().height)) : []; }; return { pin: b && [Math.round(b.width), Math.round(b.height), Math.round(b.right)], maps: m && [Math.round(m.width), Math.round(m.height)], text: [...lines('spot-pin'), ...lines('spot-maps')], first: [...lines('look-here'), ...lines('walk-here')], firstBoxes: [look && Math.round(look.width), walkHere && Math.round(walkHere.width)], w: window.innerWidth }; });
   check(!!spot320.pin && spot320.pin[1] <= 56 && spot320.pin[1] >= 44 && spot320.pin[2] <= spot320.w && !!spot320.maps && spot320.maps[1] <= 56 && spot320.text.length > 0 && spot320.text.every((t) => t <= 20),
     `PN1, PN26: at 320 the long press's card keeps Pin this spot and Open in Maps whole, 44 px tall and not wrapped (${JSON.stringify(spot320)})`);
+  check(spot320.first.length === 2 && spot320.first.every((t) => t <= 20), `pins ui 13: at 320 "What's here?" and "Walk here" on the long press's card stay on one line (${JSON.stringify(spot320.first)}, boxes ${JSON.stringify(spot320.firstBoxes)})`);
   await shot(pg, 'pins-7d-spot-card-320');
   const before = await countOf(pg);
   await pg.evaluate(() => { window.__failPin = true; });
@@ -239,7 +240,7 @@ async function explore(h) {
   const failedText = await pg.locator('[data-testid=spot-pin-failed]').innerText().catch(() => '');
   const retryLabel = await pg.locator('[data-testid=spot-pin]').innerText().catch(() => '');
   await shot(pg, 'pins-7e-pin-failed-320');
-  check(/Couldn.t pin that/.test(failedText) && /Try again/.test(retryLabel) && (await countOf(pg)) === before, `PN21: a pin that could not be kept says so and keeps the card with Try again (${failedText} | ${retryLabel})`);
+  check(/Couldn.t pin that/.test(failedText) && retryLabel.trim() === 'Retry' && (await countOf(pg)) === before, `PN21: a pin that could not be kept says so and keeps the card with Retry, which does not repeat the line's "Try again" (pins ui 14) (${failedText} | ${retryLabel})`);
   await pg.evaluate(() => { window.__failPin = false; });
   await pg.click('[data-testid=spot-pin]');
   await pg.waitForFunction((n) => (document.querySelector('[data-pins]')?.getAttribute('data-pins') ?? '').split('|').length === n + 1, before, { timeout: 8000 }).catch(() => {});

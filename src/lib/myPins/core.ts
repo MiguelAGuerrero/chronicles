@@ -42,6 +42,8 @@ export const YOUR_SPOT = 'Your spot';
 export const PRESSED_SPOT_LABEL = YOUR_SPOT;
 export const SPOT_PINNED = 'Spot pinned.';
 export const PIN_FAILED = "Couldn't pin that. Try again.";
+/** The card's button after a failed keep (PN21): the line above already says "Try again", so the button is Retry (pins ui 14). */
+export const RETRY_LABEL = 'Try again';
 export const RENAME_FAILED = "Couldn't rename that. Try again.";
 export const PIN_REMOVED = 'Pin removed';
 export const PIN_CLOSE_STAYS = 'Close, it stays removed';

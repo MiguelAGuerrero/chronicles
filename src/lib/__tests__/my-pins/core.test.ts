@@ -189,3 +189,9 @@ test('pins ui 2, 3, 4 the card stacks its go-actions below a width where "Open i
   assert.equal(c.pinCardH(false), c.PIN_CARD_H);
   assert.ok(c.pinCardH(true) <= 232, 'and still leaves the map room');
 });
+
+test('pins ui 14 after a failed keep the button says Retry, so "Try again" is said once, in the line', { todo: 'test first' }, async () => {
+  const c = await core();
+  assert.equal(c.RETRY_LABEL, 'Retry');
+  assert.ok(!c.PIN_FAILED.includes(c.RETRY_LABEL), 'the button\'s word is not repeated in the failure line');
+});
