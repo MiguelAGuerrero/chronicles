@@ -89,6 +89,8 @@ import { shareLogText, walkLogText } from '../lib/shareLog';
 import { notifyWalkChanged } from '../lib/walkEvents';
 import { routeAhead } from '../lib/nav/navigator';
 import { shareLabel } from '../lib/atlas/mapsButton';
+import { PIN_THIS_SPOT, pinOffered, pressOnMarkWithin } from '../lib/myPins/core';
+import { usePinSpot } from '../lib/myPins/usePinSpot';
 import { travelMode, type TravelMode } from '../lib/nav/handoff';
 import { DRIVE_LABEL, END_LABEL, MUTE_LABEL, SHOWN_LINE, UNMUTE_LABEL } from '../lib/roads/words';
 import { HANDOFF_HINT, handoffHint, openInMaps } from '../lib/nav/openInMaps';
@@ -632,7 +634,9 @@ function WalkScreen(props: { onMinimize: () => void }) {
   // A long press on the map opens a small sheet for that spot: Go here, and
   // what happened here (every capture near it, on any walk) when there is any.
   const [here, setHere] = useState<HereResult | null>(null);
-  const [spot, setSpot] = useState<{ at: LngLat; here: HereResult | null; from: LngLat | null } | null>(null);
+  const [spot, setSpot] = useState<{ at: LngLat; here: HereResult | null; from: LngLat | null; onMark?: boolean } | null>(null);
+  // Pin this spot (PN1, PN21): saving while it keeps the pin, and a failed save's words, for the long press's card.
+  const pinSpot = usePinSpot();
   const hereTaps = useRef(0);
   const [hereKey, setHereKey] = useState(0);
   // Explore's settings (E16-E21) live in the walk's drawer, saved as they change; the range is a ring on this map while it is up.
@@ -669,7 +673,9 @@ function WalkScreen(props: { onMinimize: () => void }) {
     if (tap !== hereTaps.current) return; // a newer press won
     // Storage still holds what waits in Undo: it isn't counted here (deletion audit 7).
     const r = found && { ...found, captures: found.captures.filter((c) => !deletions.hidden().has(c.id)) };
-    setSpot({ at, here: r && r.captures.length ? r : null, from: live.here });
+    // PN25: a press on a "?" offers no Pin this spot (the press's own reach says how near counts as on it).
+    const onMark = pressOnMarkWithin(at, explore.pins.map((m) => m.at), radiusM ?? 0);
+    setSpot({ at, here: r && r.captures.length ? r : null, from: live.here, onMark });
   }
   useEffect(() => {
     logText.current = null;
@@ -2340,6 +2346,19 @@ function WalkScreen(props: { onMinimize: () => void }) {
                   handOff(at, 'Your spot');
                 }}
               />
+              {/* PN1, PN2: Pin this spot, a secondary button on a recording walk's card, not on a "?" or a place's dot (PN25). */}
+              {pinOffered({ host: 'walk', zoom: 0, asking: false, recording: !!walk, onMark: !!spot.onMark, onPin: false }) && (
+                <Button
+                  testID="spot-pin"
+                  variant="secondary"
+                  label={pinSpot.wordsFor(spot.at) ? 'Try again' : PIN_THIS_SPOT}
+                  busy={pinSpot.saving}
+                  onPress={() => {
+                    const at = spot.at;
+                    void pinSpot.run(at, () => setSpot(null));
+                  }}
+                />
+              )}
               {spot.here && (
                 <Button
                   testID="here-open"
@@ -2358,6 +2377,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
                 <Icon name="close" size={22} color={theme.ink} />
               </Pressable>
             </View>
+            {pinSpot.wordsFor(spot.at) ? <Text testID="spot-pin-failed" accessibilityRole="alert" style={styles.spotFailed}>{pinSpot.wordsFor(spot.at)}</Text> : null}
           </View>
         </View>
       )}
@@ -2484,6 +2504,7 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 6,
   },
   spotTitle: { fontSize: 16, fontWeight: '700', color: theme.ink },
+  spotFailed: { fontSize: 13, color: theme.ink, marginTop: 4 },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: theme.edge, marginTop: 8 },
   markSub: { fontSize: 14, color: theme.muted },
   markHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },

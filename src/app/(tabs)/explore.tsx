@@ -43,6 +43,8 @@ import type { WaitingDot, WalkMapHandle } from '../../components/map/types';
 import { Icon } from '../../components/icons';
 import { OpenInMapsButton, useOpenInMaps } from '../../components/OpenInMapsButton';
 import { spotCanOpenInMaps, tileWalk } from '../../lib/atlas/mapsButton';
+import { PIN_THIS_SPOT, pinOffered, pressOnMark } from '../../lib/myPins/core';
+import { usePinSpot } from '../../lib/myPins/usePinSpot';
 import { Banner, Button, theme } from '../../components/ui';
 import {
   ATLAS_RULES, areaPins, canWalkTo, distanceWords, familiarity, findsIn, nextDoor, nextFrame, readerTook, townPicked, townReachM, storefrontsOf, waitingMarks, walkTarget,
@@ -198,7 +200,10 @@ export default function Explore() {
   // What this visit to the page has framed; opening a page or going back starts a new visit.
   const framed = useRef<PageFramed | null>(null);
   // `ask` is a far Walk here's question, asked before anything starts (FL12, decision 0121).
-  const [spot, setSpot] = useState<{ at: LngLat; zoom: number; ask?: 'ask' | 'later' } | null>(null);
+  const [spot, setSpot] = useState<{ at: LngLat; zoom: number; ask?: 'ask' | 'later'; onMark?: boolean } | null>(null);
+  // Pin this spot (PN1, PN21): saving while it keeps the pin, and a failed save's words, for the long press's card.
+  const pinSpot = usePinSpot();
+  const spotPinned = !!spot && pinOffered({ host: 'explore', zoom: spot.zoom, asking: !!spot.ask, recording: false, onMark: !!spot.onMark, onPin: false });
   const [toast, setToast] = useState<string | null>(null);
   const [pressSeen, setPressSeen] = useState(true);
   // The hint steps aside while the bar's Edit pill is up (tend tabs T36), and counts no seconds under a Modal or a
@@ -940,7 +945,9 @@ export default function Explore() {
               setToast('Zoom in to look closer');
               return;
             }
-            setSpot({ at, zoom: view?.zoom ?? 0 });
+            // PN25: a press on a "?" or a place's dot offers no Pin this spot; the card keeps its other actions.
+            const onMark = pressOnMark(at, [...areaMarks.map((m) => m.at), ...waitingDots.map((d) => d.at)], view?.zoom ?? 0, at[1]);
+            setSpot({ at, zoom: view?.zoom ?? 0, onMark });
             if (!pressSeen) {
               setPressSeen(true);
               db.setMeta(PRESS_HINT_KEY, '1').catch(() => {});
@@ -1077,10 +1084,32 @@ export default function Explore() {
             <Icon name="close" size={22} color={theme.ink} />
           </Pressable>
          </View>
-          {/* OM4, OM5: where Walk here is offered, Open in Maps under the row, an outlined button; not while the far question is open. */}
-          {spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) ? (
-            <OpenInMapsButton testID="spot-maps" variant="button" target={{ at: spot.at, label: 'Your spot', kind: 'spot' }} onOpen={openMaps} style={styles.spotMaps} />
+          {/* OM4, OM5: where Walk here is offered, Open in Maps under the row, an outlined button; not while the far question is open.
+              PN1, PN2: Pin this spot beside it, a secondary button, where Walk here is offered and not on a "?" or a place's dot (PN25). */}
+          {spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? (
+            <View style={styles.spotSecond}>
+              {spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) ? (
+                <OpenInMapsButton testID="spot-maps" variant="button" target={{ at: spot.at, label: 'Your spot', kind: 'spot' }} onOpen={openMaps} style={styles.spotHalf} />
+              ) : null}
+              {spotPinned ? (
+                <Button
+                  testID="spot-pin"
+                  variant="secondary"
+                  label={pinSpot.wordsFor(spot.at) ? 'Try again' : PIN_THIS_SPOT}
+                  busy={pinSpot.saving}
+                  style={styles.spotHalf}
+                  onPress={() => {
+                    const at = spot.at;
+                    void pinSpot.run(at, (said) => {
+                      setSpot(null);
+                      setSaid((v) => ({ text: said, n: v.n + 1 }));
+                    });
+                  }}
+                />
+              ) : null}
+            </View>
           ) : null}
+          {spot && pinSpot.wordsFor(spot.at) ? <Text testID="spot-pin-failed" accessibilityRole="alert" style={styles.spotFailed}>{pinSpot.wordsFor(spot.at)}</Text> : null}
         </View>
       ) : finding.edgeLocate ? (
         <LocateButton ref={locateRef} busy={locating} onPress={locate} bottom={8} />
@@ -1101,7 +1130,7 @@ export default function Explore() {
       {overlay ? <View style={[styles.overlay, { bottom: slots.overlayBottom }]} pointerEvents="box-none">{overlay}</View> : null}
       {/* On a town's page, the way back also sits low, where a thumb reaches (round 3), over the map above the row. */}
       {town ? (
-        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) ? SPOT_GO_H : 0) + 8 } : null]}>
+        <Pressable testID="atlas-back-pill" accessibilityRole="button" accessibilityLabel="Back to the towns" onPress={leave} style={[styles.backPill, spot ? { bottom: 10 + SPOT_H + (spotCanOpenInMaps({ zoom: spot.zoom, asking: !!spot.ask }) || spotPinned ? SPOT_GO_H : 0) + 8 } : null]}>
           <Icon name="chevron-back" size={18} color={theme.ink} />
           <Text style={styles.backPillText} numberOfLines={1}>Towns</Text>
         </Pressable>
@@ -1301,6 +1330,10 @@ const styles = StyleSheet.create({
   spotRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   spotBtn: { flex: 1 },
   spotMaps: { alignSelf: 'stretch', marginTop: 8 },
+  // Open in Maps and Pin this spot side by side under the row, so the card keeps one row of height for both (PN26).
+  spotSecond: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  spotHalf: { flex: 1 },
+  spotFailed: { fontSize: 13, color: theme.ink, marginTop: 4, textAlign: 'center' },
   spotClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 16, backgroundColor: theme.ink, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 },
   toastText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
