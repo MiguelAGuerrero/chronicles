@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pins: the mark beside its look-alikes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --ink: #1d2430; --walker: #1d3557; --trace: #15803d; --photo: #286766; --voice: #544516; --found: #1f7a4d;
+    --land: #f1ede4; --park: #dde7d3; --road: #ffffff; --casing: #d8d1c3; --note: #5a6472;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 20px 24px; background: #ffffff; font: 13px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); width: 860px; }
+  h1 { font-size: 17px; margin: 0 0 2px; }
+  .sub { color: var(--note); margin: 0 0 14px; max-width: 820px; }
+  .maps { display: flex; gap: 20px; }
+  .col { width: 390px; }
+  .col h2 { font-size: 14px; margin: 0 0 6px; }
+  .col h2 span { font-weight: 400; color: var(--note); }
+  .map { position: relative; width: 390px; height: 560px; background: var(--land); border: 1px solid #cfc8b8; overflow: hidden; }
+  .map svg.base { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+  .pin { position: absolute; width: 36px; height: 44px; }
+  .pin .head { position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 18px; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .pin .stem { position: absolute; left: 16.5px; top: 35px; width: 3px; height: 9px; }
+  .pin.faint { opacity: .55; transform: scale(.75); transform-origin: bottom center; }
+  .disc { position: absolute; width: 18px; height: 18px; border-radius: 9px; background: var(--ink); border: 1.5px solid #fff; display: flex; align-items: center; justify-content: center; }
+  .mark { position: absolute; width: 36px; height: 44px; }
+  .mark .head { position: absolute; left: 1px; top: 0; width: 34px; height: 34px; border-radius: 9px; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); color: #fff; font-weight: 800; font-size: 19px; }
+  .mark .stem { position: absolute; left: 16.5px; top: 33px; width: 3px; height: 11px; }
+  .star { position: absolute; width: 36px; height: 36px; border-radius: 18px; background: var(--ink); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .dest { position: absolute; width: 26px; height: 26px; border-radius: 13px; background: #fff; border: 4px solid var(--walker); }
+  .dot { position: absolute; width: 18px; height: 18px; border-radius: 9px; background: var(--walker); border: 2px solid #fff; }
+  .tag { position: absolute; width: 17px; height: 17px; border-radius: 9px; background: #e7edf6; color: #26456f; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 1px solid #8aa3c4; }
+  .tag.cand { background: #fff2c9; color: #6b4a00; border-color: #c9a227; }
+  .legend { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; columns: 2; column-gap: 14px; }
+  .legend li { break-inside: avoid; margin: 0 0 3px; }
+  .legend b { display: inline-block; min-width: 17px; text-align: center; background: #e7edf6; color: #26456f; border-radius: 9px; font-size: 10px; margin-right: 4px; }
+  .legend b.c { background: #fff2c9; color: #6b4a00; }
+  .ask { margin: 14px 0 0; padding: 10px 12px; background: #f4f6f9; border: 1px solid #d6dde7; max-width: 820px; }
+  .ask p { margin: 0 0 4px; }
+  .small { font-size: 12px; color: var(--note); }
+</style>
+</head>
+<body>
+<h1>Pins: the pin's mark beside its look-alikes</h1>
+<p class="sub">One map at 390 px (the Explore, ready and walk maps draw it), the same base twice: candidate A on the left, candidate B on the right. Each map holds the eight marks the new one must be told from (blue tags 1-8) and the pin (yellow tags 9-11). Plain ink, no number, no name, never the accent or the found green. Drawn from the app's own colours and sizes (<code>CapturePinView</code>, <code>MarkPinView</code>, <code>StarView</code>, the map's <code>marks</code> and walker layers).</p>
+
+<div class="maps">
+  <div class="col" id="colA"><h2>A: a teardrop <span>(recommended)</span></h2><div class="map" id="mapA"></div><ul class="legend" id="legA"></ul></div>
+  <div class="col" id="colB"><h2>B: a small diamond</h2><div class="map" id="mapB"></div><ul class="legend" id="legB"></ul></div>
+</div>
+
+<div class="ask">
+  <p><b>To approve:</b> the mark's look. Pick A, B, or say what to change (size, shape, a white or ink fill). Nothing is built for the mark until then.</p>
+  <p class="small"><b>A</b> reads as "a spot of mine" in a glance and its tip is the exact point; it stands taller (26 x 34 px) beside the 36 px moment pins. <b>B</b> is quieter (22 px) and sits on its point with no stem, but is the least findable on a busy map, and needs a 44 px hit area around it. Both are ink, as the "?" and the star are, and told from them by shape: a point and a diamond, not a disc or a rounded square. A merged pin is drawn as the same single mark, with no count (state 10 shows a pin beside a moment's pin, each reachable).</p>
+</div>
+
+<script>
+  var SVG = 'http://www.w3.org/2000/svg';
+  var ico = {
+    camera: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    mic: '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0" fill="none" stroke="#fff" stroke-width="2"/><rect x="11" y="18" width="2" height="3"/></svg>',
+    bell: '<svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0z"/></svg>',
+    clock: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.6 5.7 21.5l1.7-7.2L2 9.6 9 9z"/></svg>',
+    leaf: '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15zM5 19l8-8" stroke="#1f7a4d" stroke-width="1.6" fill="#fff"/></svg>'
+  };
+
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+  function put(map, node, x, y, w, h) { node.style.left = (x - w / 2) + 'px'; node.style.top = (y - h) + 'px'; map.appendChild(node); return node; }
+  function putc(map, node, x, y, w, h) { node.style.left = (x - w / 2) + 'px'; node.style.top = (y - h / 2) + 'px'; map.appendChild(node); return node; }
+  function tag(map, n, x, y, cand) { var t = el('<div class="tag' + (cand ? ' cand' : '') + '">' + n + '</div>'); t.style.left = x + 'px'; t.style.top = y + 'px'; map.appendChild(t); }
+
+  function base() {
+    return '<svg class="base" width="390" height="560" viewBox="0 0 390 560">' +
+      '<rect x="210" y="40" width="150" height="110" rx="14" fill="#dde7d3"/>' +
+      '<rect x="20" y="410" width="120" height="100" rx="12" fill="#dde7d3"/>' +
+      '<g stroke="#d8d1c3" stroke-width="9" fill="none" stroke-linecap="round"><path d="M0 170H390"/><path d="M0 330H390"/><path d="M110 0V560"/><path d="M280 0V560"/><path d="M0 470H200L260 520"/></g>' +
+      '<g stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"><path d="M0 170H390"/><path d="M0 330H390"/><path d="M110 0V560"/><path d="M280 0V560"/><path d="M0 470H200L260 520"/></g>' +
+      '<path d="M60 330H110V170H200V240" stroke="#fff" stroke-width="7.5" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>' +
+      '<path d="M60 330H110V170H200V240" stroke="#15803d" stroke-width="4.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function momentPin(color, icon, faint) {
+    return el('<div class="pin' + (faint ? ' faint' : '') + '"><div class="head" style="background:' + color + '">' + icon + '</div><div class="stem" style="background:' + color + '"></div></div>');
+  }
+  function qMark(color, glyph) {
+    return el('<div class="mark"><div class="head" style="background:' + color + '">' + glyph + '</div><div class="stem" style="background:' + color + '"></div></div>');
+  }
+  function teardrop() {
+    return el('<svg class="abs" width="30" height="38" viewBox="0 0 30 38"><path d="M15 37C15 37 2.5 23 2.5 14a12.5 12.5 0 0 1 25 0C27.5 23 15 37 15 37z" fill="#1d2430" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="14" r="4.6" fill="#fff"/></svg>');
+  }
+  function diamond() {
+    return el('<div class="abs" style="width:24px;height:24px;border-radius:5px;background:#1d2430;border:2.2px solid #fff;transform:rotate(45deg);box-shadow:0 1px 3px rgba(0,0,0,.3)"><div style="position:absolute;left:6px;top:6px;width:7px;height:7px;border-radius:4px;background:#fff"></div></div>');
+  }
+
+  function draw(id, cand) {
+    var m = document.getElementById(id);
+    m.innerHTML = base();
+    // 1 a moment's pin (photo), 7 a moment's pin with a reminder bell
+    put(m, momentPin('#286766', ico.camera, false), 70, 150, 36, 44); tag(m, 1, 94, 98);
+    var bellPin = put(m, momentPin('#544516', ico.mic, false), 330, 210, 36, 44);
+    bellPin.appendChild(el('<div class="disc" style="right:-3px;top:-2px">' + ico.bell + '</div>')); tag(m, 7, 354, 156);
+    // 2 the faint memory pin with its clock badge
+    var mem = put(m, momentPin('#286766', ico.camera, true), 160, 318, 36, 44);
+    var memWrap = el('<div class="abs" style="width:36px;height:44px"></div>'); memWrap.style.left = (160 - 18) + 'px'; memWrap.style.top = (318 - 44) + 'px';
+    memWrap.appendChild(el('<div class="disc" style="right:-2px;top:4px;background:#1d2430">' + ico.clock + '</div>')); m.appendChild(memWrap); tag(m, 2, 188, 262);
+    // 3 a "?", 4 a found place's pin, 5 a star
+    put(m, qMark('#1d2430', '?'), 240, 110, 36, 44); tag(m, 3, 264, 58);
+    put(m, qMark('#1f7a4d', ico.leaf), 330, 100, 36, 44); tag(m, 4, 354, 48);
+    putc(m, el('<div class="star">' + ico.star + '</div>'), 60, 440, 36, 36); tag(m, 5, 80, 410);
+    // 6 the destination mark, 8 the walker's dot
+    putc(m, el('<div class="dest"></div>'), 300, 400, 26, 26); tag(m, 6, 316, 372);
+    putc(m, el('<div class="dot"></div>'), 200, 240, 18, 18); tag(m, 8, 214, 216);
+
+    // 9 the candidate, alone; 10 beside a moment's pin; 11 two close together drawn as one
+    var c1 = cand === 'A' ? teardrop() : diamond();
+    if (cand === 'A') { c1.style.left = (150 - 15) + 'px'; c1.style.top = (498 - 38) + 'px'; m.appendChild(c1); }
+    else { c1.style.left = (150 - 12) + 'px'; c1.style.top = (484 - 12) + 'px'; m.appendChild(c1); }
+    tag(m, 9, 176, 470, true);
+
+    var mp = put(m, momentPin('#87244e', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>', false), 214, 546, 36, 44);
+    var c2 = cand === 'A' ? teardrop() : diamond();
+    if (cand === 'A') { c2.style.left = (240 - 15) + 'px'; c2.style.top = (548 - 38) + 'px'; } else { c2.style.left = (240 - 12) + 'px'; c2.style.top = (535 - 12) + 'px'; }
+    m.appendChild(c2); tag(m, 10, 262, 508, true);
+
+    var c3 = cand === 'A' ? teardrop() : diamond();
+    if (cand === 'A') { c3.style.left = (330 - 15) + 'px'; c3.style.top = (520 - 38) + 'px'; } else { c3.style.left = (330 - 12) + 'px'; c3.style.top = (508 - 12) + 'px'; }
+    m.appendChild(c3); tag(m, 11, 350, 470, true);
+  }
+
+  function legend(id) {
+    var rows = [
+      ['', '1', 'a moment’s pin (photo)'], ['', '2', 'the faint memory pin, with its clock badge'], ['', '3', 'a "?" (a place still to find)'],
+      ['', '4', 'a found place’s pin (found green)'], ['', '5', 'a star'], ['', '6', 'the destination’s mark, with its ring'],
+      ['', '7', 'a moment’s pin wearing the reminder bell'], ['', '8', 'the walker’s dot, on the green trace'],
+      ['c', '9', 'a pin, alone'], ['c', '10', 'a pin beside a moment’s pin: each takes its own tap'], ['c', '11', 'close pins: one mark, no count']
+    ];
+    document.getElementById(id).innerHTML = rows.map(function (r) { return '<li><b class="' + r[0] + '">' + r[1] + '</b>' + r[2] + '</li>'; }).join('');
+  }
+  draw('mapA', 'A'); draw('mapB', 'B'); legend('legA'); legend('legB');
+</script>
+</body>
+</html>
