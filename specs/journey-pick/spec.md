@@ -338,10 +338,13 @@ destination; towns by their borders (D2); a taken town as a plan stop of one poi
 Specced 2026-11-28 in a worktree, against `origin/main` at `6debdf88`; revised the same day after the steward's read (the triage is in
 `plan.md`) and the owner's rulings.
 
-**The pure core built 2026-11-28** (branch `worktree-agent-a9353ee2f06b7fda6`, tests first at `793562be`, then the code in three commits):
-`areas.ts` (`townsAlong`, `bandWidthM`, `bandSteps`, `areasToward` spread from the list), `journeys.ts` (`keep`, `Journey.through`),
-`journeyPick.ts` (rows, `offersOf`, the picks, `planYours`, `takenAreas`, `wayPoints`, `noStopHere`) and `readQueue.ts`. Tested by their
-ids: JP1-JP5, JP7 (the list's maths), JP8-JP15, JP18, JP22-JP25, JP29, JP30, JP34, JP35, JP38-JP40 (each in `along`, `journeyPick`,
-`readQueue` and `pickTheme` under `src/lib/__tests__/outing/`). Of these, JP4, JP5, JP7, JP9, JP12, JP13, JP18, JP23, JP24, JP29, JP30,
-JP35, JP39 and JP40 are tested in their pure half only; their screen or hook half is a todo in `pickScreen.test.ts`. Not built, because
-no drawing exists (0259): JP6, JP17, JP19-JP21, JP26-JP28, JP31-JP33, JP36, JP37 and JP41, and the screen halves above. JP16 is retired.
+**The pure core built 2026-11-28; the screen built 2026-12-01** (branch `worktree-agent-a9353ee2f06b7fda6`): the core is `areas.ts`, `journeys.ts`
+(`keep`, `through`), `journeyPick.ts`, `readQueue.ts`, `map.ts`; the screen is `TownsOnTheWay.tsx`, the entry row in `OutingPage.tsx`, the
+state in `useJourney.ts`, `service.yours`, the words in `journeyWords.ts` and the map's `townDots` and `townBand` (web and native), built to
+candidate B as the owner approved it. Every live criterion is tested (`check:test-first` reads 40 of 40; JP16 is retired): the unit tests are
+`along`, `journeyPick`, `readQueue`, `townsMap`, `pickWords`, `pickSource` and `pickTheme` under `src/lib/__tests__/outing/`; the `journey`
+journey carries the Towns view end to end. Judgment calls: the Towns footer is Start alone as drawn (no "When I get there"); a press on the map
+is the nearest town within 300 m or the map's own press radius; Swap in Your way (JP17) is the planner's behaviour, tested, with no chapter
+list on screen in B; the empty state (no town besides the destination) is covered by `townsOffered` and `townsAlong` and was not seen in the
+e2e world, where every nearby destination has a town between. Native paths never run on a device are in `docs/NATIVE_UNVERIFIED.md`; what is
+deferred is in `docs/DEFERRED.md`.
