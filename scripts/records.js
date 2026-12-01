@@ -53,7 +53,8 @@
 //                                                           base with HEAD and the working tree against HEAD
 //
 // Bodies come from --file <path> or stdin, so nothing needs shell quoting. A body is one item: a file or stdin
-// holding several top-level bullets is refused (add one item per call); its sub-bullets are indented lines.
+// holding a second top-level bullet ("- ", "* ", "+ " at column 0) is refused (add one item per call); its
+// sub-bullets are indented lines, and flush-left numbered lines nest under the item.
 // <match> is text that occurs in exactly one entry of the operation's scope; a match that falls only inside a
 // sub-bullet is refused, naming the parent item (an operation acts on the whole item: give text from its first
 // line). <section>, a "From …" title or text in exactly one of them. An inbox entry the pending operations
@@ -368,8 +369,9 @@ function asItem(body, { marker = '- ', what = 'entry' } = {}) {
   let lines = bodyLines(body, what);
   if (lines.some((l) => l.trim() === '')) fail(`an ${what} has no blank line inside it (it would end the bullet there); remove the blank lines`);
   checkBody(lines, what);
-  // A second top-level bullet would be indented under the first (P24): one item per call.
-  const second = lines.findIndex((l, k) => k > 0 && ITEM.test(l));
+  // A second top-level bullet would be indented under the first (P24): one item per call. Only a bullet marker
+  // (-, *, +) at column 0 counts; a flush-left numbered line stays part of the item, nested under it.
+  const second = lines.findIndex((l, k) => k > 0 && /^[-*+]\s/.test(l));
   if (second > 0) fail(`the ${what} holds more than one top-level bullet (its line ${second + 1}, "${lines[second]}"): add one item per call, each with its own --file; a sub-bullet is indented`);
   if (!ITEM.test(lines[0])) lines[0] = marker + lines[0];
   const indent = ' '.repeat(ITEM.exec(lines[0])[0].length);
