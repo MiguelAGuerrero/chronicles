@@ -805,7 +805,7 @@ export function MemoriesScreen() {
         open={!!menuMoment}
         onlyType={typeOnly}
         // The slip stays quiet: its More offers no Reaction (reactions audit 17).
-        reaction={menuMoment && !menuFromSlip && !remindMenu ? { set: menuSet, moment: menuMoment.id, onPick: (id) => void reactions.choose(menuMoment.id, id).catch(() => {}) } : undefined}
+        reaction={menuMoment && !menuFromSlip ? (remindMenu ? undefined : { set: menuSet, moment: menuMoment.id, onPick: (id) => void reactions.choose(menuMoment.id, id).catch(() => {}) }) : undefined}
         onClose={() => setMenuFor(null)}
         onLess={remindMenu ? undefined : () => {
           const id = menuFor;

@@ -1,0 +1,106 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [owner] **Reminders from anywhere** (reminders audit 4, low): Escape and the phone's hardware Back from the Reminders list, and the same from the Reactions lens, are not handled: `MemoriesScreen` has no Escape handler or `BackHandler`, and the Back control returns to the journal alone (RA2 says only that). On Android the tabs' `backBehavior=\"initialRoute\"` (`src/app/(tabs)/_layout.tsx`) takes hardware Back from Chronicle to the initial route, so it leaves the list rather than closing it. Test if built: `reminders audit 4: Escape returns to the journal`, for the list and the lens alike.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere** (reminders audit 7, low): the landing's scroll relies on the row's `onLayout` alone, so Back to the same row twice, or to a neighbour that did not move, scrolls nothing; and `remindIds` is not cleared when the viewer closes, so the context read re-runs for every `state.version` while the list is closed. Test if built: `reminders audit 7: Back after the last row leaves lands on its predecessor in view`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere** (reminders ui 5, low): at 320 px a moment card's dateline line breaks mid-clause (\"… · On / its own\"), nothing cut. It is the shared `MomentCard`, so the fix is non-breaking spaces inside each clause there, for every list that draws it.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere** (reminders ui 6, low): the viewer's bottom line \"Note · Nov 21, 5:31 AM · Reminder set\" wraps to two lines beside the arrow controls at 390 and at 320 px (the pictures `reminders-09` and `reminders-11`), nothing cut; the four arrow controls look alike and the small pair are under 44 pt: confirm their spoken names and hit areas. Existing viewer chrome, not this slice's.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere** (reminders audit 9, low): the comment in `sqliteStore.referencesTo` (about line 303) says a reminder \"is kept on a piece's id\", which the viewer, the bell and the firing check contradict: they key a reminder by the moment's own id (`specs/reminders-anywhere` RA24). A one-line comment correction, for a later run.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [ ] **Do:** with two flagged moments on a phone, open Reminders, open a row's \"…\" and choose Show on the map; then return to Memories. **Expect:** Chronicle's Map opens framed on that one moment (its bell on the pin) and nothing else is framed, and Memories then shows the journal, not the list. (RA27, RA22)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [ ] **Do:** open the first of two flagged moments from Reminders, stop its reminder in the viewer's More, then step to the next moment and back; close the viewer. **Expect:** the viewer steps through both moments as it had them, nothing changes in the list behind it, and on closing the stopped row is gone and the row beside it is in view. (RA11, RA22)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [ ] **Do:** on an Android phone, from Reminders press the hardware Back. **Expect:** note what happens: with the tabs' `backBehavior=\"initialRoute\"` it is expected to leave Chronicle for the initial tab rather than close the list, as from the Reactions lens (deferred, RA2); and coming back to Chronicle shows the journal. (RA2, RA22)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "note",
+        "on a phone with no walk open, flag a moment"
+      ],
+      "body": "  - Reworded by the review of Dec 1 (steward S7, the owner's name \"Your reminder\"): expect no prompt from the list or the viewer before Navigate opens, and none beyond what Navigate itself asks as it always does when it opens (its resting bar reads a fix, NR8); the unnamed place reads \"To Your reminder · <distance> away\"; the saved-destination line is a second muted line under \"When I get there\", read when the menu opens.\n",
+      "target": "sha256:cde56d804d5b65959efeb5976dd17648746faa1198204956b55f7c4de9b45173"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "set",
+        "Reminders from anywhere"
+      ],
+      "body": "| Reminders from anywhere (a list in Memories' contents of the moments flagged Remind me here: read when it is opened, never while it is open, put away when Memories loses focus, with no location read and nothing pushed; each moment its ordinary card, oldest first by when it was kept; the viewer changes or stops the reminder and offers When I get there, which keeps the place as Navigate's destination (\"To Your reminder\" when unnamed), replacing a saved one and saying so in a second line, and starts nothing; a row's … is Open and Show on the map; no count, due or fired state; RA1-RA27, decisions 0032 pulled and 0278) | built; web only | tests first, then the code, 2026-12-01 (`check:test-first` 30 of 30): unit tests and the `reminders` journey (new) green, typecheck and lint clean; the review of the built slice (steward: no breach; ux: 2 major; auditor: 4 medium) fixed as `reminders audit 1-6, 8` and `reminders ui 1-4`, 5 deferred, 3 rejected, 1 answered by the owner; the UI re-check is owed; native unverified | `specs/reminders-anywhere/spec.md` | UI review and the auditor's pass done by the coordinator (Dec 1), no `/audit` asked |\n",
+      "target": "sha256:3b101c4881d05bc3c374a46b1a459a732866fb755e7e9dee8ee964819826cc26"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "set",
+        "Reminders from anywhere"
+      ],
+      "body": "| Reminders from anywhere (a list in Memories' contents of the moments flagged Remind me here: read when it is opened, never while it is open, put away when Memories loses focus, with no location read and nothing pushed; each moment its ordinary card, oldest first by when it was kept; the viewer changes or stops the reminder and offers When I get there, which keeps the place as Navigate's destination (\"To Your reminder\" when unnamed), replacing a saved one and saying so in a second line, and starts nothing; a row's … is Open and Show on the map; no count, due or fired state; RA1-RA27, decisions 0032 pulled and 0278) | built; web only | tests first, then the code, 2026-12-01 (`check:test-first` 27 of 27; RA5b, RA18b and RA23b are tested by name): unit tests and the `reminders` journey (new) green, typecheck and lint clean; the review of the built slice (steward: no breach; ux: 2 major; auditor: 4 medium) fixed as `reminders audit 1-6, 8` and `reminders ui 1-4`, 5 deferred, 3 rejected, 1 answered by the owner; the UI re-check is owed; native unverified | `specs/reminders-anywhere/spec.md` | UI review and the auditor's pass done by the coordinator (Dec 1), no `/audit` asked |\n",
+      "target": "sha256:8ab5c7b0b17f89f642fc19ed0e30a2e3861f2f2a1838356da580af2beada8cfa"
+    }
+  ]
+}

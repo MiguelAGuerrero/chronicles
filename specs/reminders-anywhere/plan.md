@@ -15,9 +15,9 @@ Each has a recommended answer; the spec is written to it (its "Open for the owne
    walk is open.
 4. **Replace or refuse a saved destination** (S5): replace as Explore's does, and say so in the menu before the tap.
 5. **The row's name** (S6): keep "Reminders" (the app's own word for the thing); the empty line only states.
-6. **The unread-place destination name** (S3): "Your flagged moment".
+6. **The unread-place destination name** (S3): "Your reminder" (the owner, Dec 1; it was "Your flagged moment").
 7. **Show on the map** (RA27, not yet a criterion): recommended yes, one moment at a time, never "all flagged".
-8. **A viewer fix** (S4): the viewer's reminder lookups use the shown piece as well as the moment's id.
+8. **A viewer fix** (S4): **superseded by spec RA24.** The owner approved it on condition the bell's keying was checked first; it was checked, the viewer, the bell and the firing check all key a reminder by the moment's own id and a stack join refuses an entry with a reminder, so no viewer fix was made.
 9. **Quiet by default**: named under Controls below.
 
 ## The look (the brief, if the owner wants a drawing)
@@ -53,7 +53,7 @@ New
   where several do), oldest first by `t` then id (RA3, RA4, RA24); `landing(rows, leftId)`: the row beside one that left
   (RA11). Takes no location and no clock but `now`. The only code that gathers moments by reminder (RA17).
 - `src/lib/reminders/lines.ts` (`@layer core`): every sentence and label the screen and the contents row write: the hint, the
-  empty line "No moment has a reminder.", the failed line, Retry's name, the destination's names ("Your flagged moment"), the
+  empty line "No moment has a reminder.", the failed line, Retry's name, the destination's names ("Your reminder"), the
   menu's "When I get there" and "When I get there: replaces the place you saved" (RA7, RA8, RA10, RA12, RA21, RA25). No digit.
 - `src/lib/reminders/shell.ts` (`@layer shell`): `createReminders(ports)`: `read()` returns the live reminders or rejects; a
   read a newer one overtook writes nothing (RA10, RA15); `savedDestination()` reads `loadPendingDest` for RA25;
@@ -75,9 +75,7 @@ Edited
   the carrying piece (RA24); on Back the row beside a vanished one (RA11); the Contents leaving while it is up (as
   Reactions, reactions audit 4); and `useStartWalk().later` for When I get there, offered for a moment with a fix and no walk
   open (the signal the journal already uses for an open walk).
-- `src/components/CaptureView.tsx`: `onGoHere`'s menu text is `goLabel ?? 'Route here'` and its line `goNote`, additive
-  props, so the walk screen is unchanged; the reminder lookups at the info line (`recalls.has(current.id)`), the menu item
-  and the editor's `current` also consult the shown piece's id (RA24, Open 8).
+- `src/components/CaptureView.tsx`: additive props only: `goLabel` (the menu line's words), `goNote` (a second muted line), `onMenu` (told when the menu opens) and `status` (a line in the info line). **Superseded:** the reminder lookups (`recalls.has(current.id)`) were not edited (spec RA24); the earlier plan said they would be.
 - `docs/PRODUCT.md`, `docs/ARCHITECTURE.md` (the new folder), `docs/STATUS.md` and `docs/NATIVE_UNVERIFIED.md` (the last two
   through `npm run records`), at the end of the build.
 
@@ -97,7 +95,7 @@ New feature folder `src/lib/__tests__/reminders/`, each test named by its id and
 | RA9 | journey: one and several seeded reminders give the same title and the same rows |
 | RA10 | `shell.test.ts` over `fakePorts()`: a rejected read says so and never an empty list; Retry reads again; the newest read wins; a stale read writes nothing |
 | RA11 | `lens.test.ts`: `landing` gives the next row, the previous when it was last, none when it was the only one; journey: open a row, step with no position, stop the reminder in the viewer, Back: the row is gone, the neighbour is where the walker lands, nothing is said; a deleted moment and its Undo |
-| RA12 | journey: a moment's menu says "When I get there"; it opens Navigate ready with the place named (or "Your flagged moment") and no walk started; `shell.test.ts`: it writes only the saved destination |
+| RA12 | journey: a moment's menu says "When I get there"; it opens Navigate ready with the place named (or "Your reminder") and no walk started; `shell.test.ts`: it writes only the saved destination |
 | RA13 | `shell.test.ts`: opening the list, the viewer and choosing When I get there touch neither the location task nor the notifier and write only the destination; journey: no walk is started and no prompt appears at the place |
 | RA14 | journey: with a walk open the control is absent and the rest is the same; a moment with an unread place name is listed with no claim and still offers When I get there |
 | RA15 | `shell.test.ts`: nothing written, no meta key, no store; the meta keys test is unchanged |
@@ -208,3 +206,34 @@ unverified precedent, is carried below (S1, RA21, RA12, the spec's precedent lin
 | Note (c): the list never scrolls to a remembered position or "latest" | **accepted**: RA26 |
 | Note (d): no paging is acceptable | **accepted**: stays Deferred |
 | Exceptions: no `vision-ok:` and no `scripts/vision.allow.json` entry is added or needed | none to review |
+
+## The review round (Dec 1): the steward, the ux-reviewer, the auditor on 209fe826
+
+Each claim was checked against the code before it was acted on. Tests are named `reminders audit N` (behaviour) or
+`reminders ui N` (a screen), written first and committed as todos (`ac107d87`), then fixed (`0a630b43`).
+
+| Finding | Decision | Test |
+|---|---|---|
+| steward S1, ux 1: a placed moment's row reads "No place kept" | **accepted**: RA5b; `placedContext` strips it for a moment with a fix, said as shown | `reminders ui 1 (RA5b)`, unit and journey |
+| auditor 1: When I get there can fail silently | **accepted**: the shell's `keepPlace` returns whether the write answered; the viewer stays up and says "Couldn’t keep the place." in its info line; the viewer no longer resets to its first moment on this path | `reminders audit 1`, shell test |
+| auditor 2: the guard and the label are not tested | **accepted**: `walkAllowsLater` and `laterTarget` in core; mutation of the walk guard shown red; journey step with a seeded open walk (minimized) | `reminders audit 2`, unit and journey |
+| auditor 3: RA11/RA22 cannot fail | **accepted**: the journey checks the list behind the viewer after Stop, and steps to the neighbour; a syntax-tree scan that no read of the reminders sits in an effect or a subscription, shown red on a snippet and on a mutation of `MemoriesScreen` | `reminders audit 3` (journey), `audit 3b` (scan) |
+| steward S3: the open list persists when leaving Memories | **accepted**: put away on blur (`useFocusEffect` cleanup); a journey step through another tab | `reminders audit 5` |
+| ux 2, auditor 8: the saved-destination state | **accepted**: two lines in one item ("When I get there", muted "Replaces the place you saved"), read when the menu opens, nothing said when the read fails; pictures at 390 and 320 | `reminders ui 2`, journey |
+| steward S6: a row's menu | **accepted**: Open and Show on the map only (RA18b); `MemoryMenu` offers Show less and Not this one only when given them. The Reactions lens offers the fuller menu, as every list does; it is unchanged | `reminders ui 3`, scan and journey |
+| steward S2: landing | **accepted**: RA23b, landing marks nothing | `reminders ui 4` (RA23b), scan and journey |
+| auditor 5: two hollow tests | **accepted**: the label scan reads the screen's own syntax tree and the contents row, shown red on a snippet; the RA16 test now runs `dueRecalls` and `afterFire` | `reminders audit 6` |
+| auditor 4: Escape and hardware Back | **accepted as an amendment**: RA2 now says only that Back returns to the journal; the Reactions lens has neither either; deferred for both, with the Android `backBehavior: 'initialRoute'` fact | no code |
+| steward S4, auditor 9: the plan's call 8 and the CaptureView entry are stale | **accepted**: marked superseded above | none (docs) |
+| auditor 6: RA24 inside RA22's window | **accepted**: RA24 holds "as of the read" | none (spec wording) |
+| ux 8: When I get there only from this list | **accepted**: RA12 says why | none (spec wording) |
+| steward S7: the native item's "no location prompt" | **accepted**: the item is noted (Navigate may ask as it always does), and items are added for Show on the map from a row, the viewer's stepping and hardware Back | records |
+| steward S5: a decision record | **accepted**: 0278, "A list is asked for, never a to-do" | none |
+| auditor 7 (landing edge cases, `remindIds` not cleared on close) | **deferred**, `[loop]` low, with its test name | `reminders audit 7` (named, not built) |
+| ux 4 (the dateline breaks mid-clause at 320 in the shared card) | **deferred**, `[loop]` low | none |
+| ux 9 (the viewer's bottom line wraps) | **deferred**, `[loop]` low: seen at 390 and 320, two lines beside the arrows, nothing cut | none |
+| auditor 9 (`sqliteStore.referencesTo` says "on a piece's id") | **deferred**, `[loop]` low: a one-line comment correction for a later run | none |
+| ux 5 (the empty line gives no orientation) | **rejected**: RA8 deliberately refuses an instruction; the owner's call | none |
+| ux 7 (oldest first primes a to-do reading) | **rejected**: the owner chose it; watch on a phone | none |
+| ux 3 (a card names the first piece, the viewer opens another) | **rejected**: the viewer was not changed, so a row opens it as everywhere and the reminder shows on every piece (RA24) | none |
+| ux 6 (the destination's name) | **put to the owner, answered Dec 1**: "Your reminder" | the journey, unit and lines tests |
