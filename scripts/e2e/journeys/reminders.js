@@ -15,6 +15,11 @@ const INIT = () => {
   g.getCurrentPosition = (...a) => { window.__geo.reads += 1; return get(...a); };
   g.watchPosition = (...a) => { window.__geo.reads += 1; window.__geo.watching += 1; return watch(...a); };
   g.clearWatch = (id) => { window.__geo.watching = Math.max(0, window.__geo.watching - 1); return clear(id); };
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (...a) {
+    if (window.__failMeta && this.name === 'meta') throw new DOMException('broken for the test', 'UnknownError');
+    return put.apply(this, a);
+  };
   const getAll = IDBObjectStore.prototype.getAll;
   IDBObjectStore.prototype.getAll = function (...a) {
     if (window.__breakRecalls && this.name === 'recall') throw new DOMException('broken for the test', 'UnknownError');
@@ -352,6 +357,35 @@ async function run(h) {
   await there('[data-testid=open-line]', 20000);
   await pg.waitForTimeout(1500);
 
+  // reminders ui 5 (RA12): a place that could not be kept is said in a polite pill under the control that was tapped, in white on
+  // ink, and nothing opens: the viewer stays and Navigate never shows. The worst case is a stack's piece at 390 and at 320.
+  await openList();
+  await rowsOf().nth(0).locator('[data-testid=moment-open]').click({ timeout: 5000 }).catch(() => {});
+  await there('[data-testid=viewer-more]');
+  await visible('[data-testid=viewer-more]').first().click().catch(() => {});
+  await pg.evaluate(() => { window.__failMeta = true; });
+  await visible('[data-testid=viewer-go]').first().click().catch(() => {});
+  await pg.waitForTimeout(800);
+  const probe5 = () => pg.evaluate(() => {
+    const el = document.querySelector('[data-testid=viewer-status]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: el.textContent.trim(), live: el.getAttribute('aria-live'), bg: getComputedStyle(el).backgroundColor, inside: r.left >= 0 && r.right <= window.innerWidth + 1, ready: !!document.querySelector('[data-testid=ready-dest]'), viewer: !!document.querySelector('[data-testid=viewer-more]') };
+  });
+  const fail390 = await probe5();
+  await shot(pg, 'reminders-14-keep-failed');
+  const vp5 = pg.viewportSize();
+  await pg.setViewportSize({ width: 320, height: 720 });
+  await pg.waitForTimeout(700);
+  const fail320 = await probe5();
+  await shot(pg, 'reminders-15-keep-failed-320');
+  await pg.setViewportSize(vp5);
+  await pg.evaluate(() => { window.__failMeta = false; });
+  check.todo(!!fail390 && fail390.text === 'Couldn’t keep the place.' && fail390.live === 'polite' && fail390.bg === 'rgb(29, 36, 48)' && fail390.inside && fail390.viewer && !fail390.ready && !!fail320 && fail320.inside,
+    `reminders ui 5 (RA12): a place that could not be kept is said in a polite ink pill, inside the screen at 390 and 320, and nothing opens (${JSON.stringify({ fail390, fail320 })})`);
+  await closeViewer();
+  await backToJournal();
+
   // RA10: a read that fails says so, shows no list and no empty line, and Try again reads it.
   await pg.evaluate(() => { window.__breakRecalls = true; });
   await openList();
@@ -377,6 +411,37 @@ async function run(h) {
   await pg.click('[data-testid=memories-menu]');
   const rowStays = await pg.locator('[data-testid=menu-reminders]').count();
   check(empty === 'No moment has a reminder.' && (await pg.locator('[data-testid=reminders-failed]').count()) === 0 && rowStays === 1, `RA8: an empty list is one statement and the contents row stays (${JSON.stringify({ empty, rowStays })})`);
+
+  // reminders ui 6 (RA5b): a moment with no fix still says "No place kept", and one with a read place keeps its place line.
+  await pg.evaluate(({ now, day, at }) => new Promise((resolve) => {
+    const req = indexedDB.open('chronicles');
+    req.onsuccess = () => {
+      const tx = req.result.transaction(['moment', 'recall', 'walk'], 'readwrite');
+      const note = (id, t, p, body, walk) => ({ id, walk_id: walk, t, lat: p ? p[1] : null, lon: p ? p[0] : null, segment_id: null, piece_ids: [id], pieces: [{ id, moment_id: id, t, kind: 'text', file_path: null, body }] });
+      tx.objectStore('walk').put({ id: 'ra-fox-walk', started_at: now - 3 * day, ended_at: now - 3 * day + 3600000, title: null, epilogue: null, open: false, area: 'Fox Point', snapped_build: null });
+      tx.objectStore('moment').put(note('ra-nofix', now - 2 * day, null, 'A note whose place was never kept.', null));
+      tx.objectStore('moment').put(note('ra-placed', now - 3 * day + 600000, at, 'A note kept on the Fox Point walk.', 'ra-fox-walk'));
+      for (const id of ['ra-nofix', 'ra-placed']) tx.objectStore('recall').put({ capture_id: id, frequency: 'visit', until: null, last_fired_at: null, fired_count: 0, last_walk_id: null });
+      tx.oncomplete = () => resolve(true);
+    };
+  }), { now: Date.now(), day: DAY, at: at[0] });
+  await pg.reload();
+  await there('[data-testid=open-line]', 20000);
+  await pg.waitForTimeout(2000);
+  await openList();
+  await pg.waitForTimeout(1500);
+  const six = await rowWords();
+  const noFixRow = six.find((w) => /never kept/.test(w)) ?? '';
+  const placedRow = six.find((w) => /Fox Point walk/.test(w)) ?? '';
+  const spoken6 = await rowsOf().locator('[data-testid=moment-open]').evaluateAll((es) => es.map((e) => e.getAttribute('aria-label') || ''));
+  await shot(pg, 'reminders-16-no-fix-and-placed');
+  const vp6 = pg.viewportSize();
+  await pg.setViewportSize({ width: 320, height: 720 });
+  await pg.waitForTimeout(700);
+  await shot(pg, 'reminders-17-no-fix-and-placed-320');
+  await pg.setViewportSize(vp6);
+  check.todo(six.length === 2 && /No place kept/.test(noFixRow) && /Fox Point/.test(placedRow) && !/No place kept/.test(placedRow) && spoken6.some((l) => /No place kept/.test(l)) && spoken6.some((l) => /Fox Point/.test(l)),
+    `reminders ui 6 (RA5b): a moment with no fix keeps "No place kept" and one with a read place keeps its place (${JSON.stringify({ six, spoken6 })})`);
 
   await c.close();
 }
