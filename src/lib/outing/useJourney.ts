@@ -263,10 +263,12 @@ export function useJourney(you: LngLat | null) {
   const recorded = !!rows?.walked?.length;
   const wantedSet = new Set(wanted);
   const pickedIds2 = pickedIds ?? [];
+  // One lookup of which towns are new, not a search per row: a long way lists hundreds.
+  const newByKey = new Map(along.map((t) => [areaKey(t), t.isNew] as const));
   const rowViews: TownRowView[] = lineRows.map((r) => {
     const session = reads[r.key] ?? null;
     const read: ReadState = !hasPicks || !wantedSet.has(r.key) ? 'none' : !(r.key in reads) ? 'reading' : session ? 'read' : 'failed';
-    const isNew = along.find((t) => areaKey(t) === r.key)?.isNew ?? areas.find((a) => areaKey(a) === r.key)?.isNew ?? false;
+    const isNew = newByKey.get(r.key) ?? (r.dest ? areas.find((a) => areaKey(a) === r.key)?.isNew : undefined) ?? false;
     const o = openRow(r, { isNew, recorded, cands: session ? outingService.candidates(session, chains) : [], chips: CHIPS });
     const matched = o.offers.filter((w) => pickedIds2.includes(w.id)).length;
     const isTaken = taken.has(r.key);
