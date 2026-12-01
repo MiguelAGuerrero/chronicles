@@ -279,6 +279,131 @@ test('TG24 check:test-first reads a branch\'s history and exits 1 naming the id 
   assert.equal(pkg.scripts['check:test-first'], 'node scripts/test-first.js');
 });
 
+// test-first fix P6: check:test-first reads the syntax of each commit's test files, not their lines. A temporary repo with
+// a spec, an empty test file on main and one commit per entry of `commits` (each a map of test file to its content); the
+// script's own output and exit code, as `npm run check:test-first` gives them.
+let p6Repos = 0;
+function p6Run(ids: string[], commits: Record<string, string>[]) {
+  const repo = join(tmp, `p6-${++p6Repos}`);
+  const git = (...a: string[]) => execFileSync('git', ['-c', 'user.email=t@example.invalid', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: repo, encoding: 'utf8' });
+  mkdirSync(join(repo, 'src', 'lib', '__tests__', 'pins'), { recursive: true });
+  mkdirSync(join(repo, 'scripts', 'e2e', 'journeys'), { recursive: true });
+  mkdirSync(join(repo, 'specs', 'demo'), { recursive: true });
+  writeFileSync(join(repo, 'specs', 'demo', 'spec.md'), ids.map((id, i) => `${i + 1}. **${id}** criterion\n`).join(''));
+  writeFileSync(join(repo, 'src', 'lib', '__tests__', 'pins', 'demo.test.ts'), '');
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'spec');
+  git('checkout', '-qb', 'slice');
+  commits.forEach((files, i) => {
+    for (const [f, text] of Object.entries(files)) writeFileSync(join(repo, f), text);
+    git('add', '-A');
+    git('commit', '-qm', `commit ${i}`);
+  });
+  let out = '';
+  let code = 0;
+  try {
+    out = execFileSync('node', [join(ROOT, 'scripts', 'test-first.js'), 'demo'], { cwd: repo, encoding: 'utf8', env: { ...process.env, TEST_FIRST_ROOT: repo, TEST_FIRST_BASE: 'main' } });
+  } catch (e) {
+    const err = e as { status: number; stdout: string };
+    code = err.status;
+    out = err.stdout;
+  }
+  return { code, out };
+}
+const P6_TEST = 'src/lib/__tests__/pins/demo.test.ts';
+const P6_E2E = 'scripts/e2e/journeys/demo.js';
+
+test('test-first fix P6: a todo through a shared options constant, as the pins slice wrote it, is a todo', () => {
+  const todo = [
+    "const TODO = 'test first';",
+    "test('PN1: one', TODO, () => {});",
+    "test('PN2: two', { todo: TODO }, () => {});",
+    "test('PN3: three', { timeout: 10, todo: TODO }, () => {});",
+  ].join('\n');
+  const real = ["test('PN1: one', () => {});", "test('PN2: two', () => {});", "test('PN3: three', () => {});"].join('\n');
+  const { code, out } = p6Run(['PN1', 'PN2', 'PN3'], [{ [P6_TEST]: todo }, { [P6_TEST]: real }]);
+  assert.match(out, /PN1 ok: todo at \w+, real at \w+/);
+  assert.match(out, /PN2 ok/);
+  assert.match(out, /PN3 ok/);
+  assert.match(out, /3 of 3 criteria of demo were tested first/);
+  assert.equal(code, 0, out);
+});
+
+test('test-first fix P6: an options object built elsewhere in the file, and a spread of it, are read', () => {
+  const todo = [
+    "const OPTS = { todo: 'test first' };",
+    "const WIDER = { ...OPTS, timeout: 10 };",
+    "test('PN1: one', OPTS, () => {});",
+    "test('PN2: two', { ...OPTS }, () => {});",
+    "test('PN3: three', WIDER, () => {});",
+  ].join('\n');
+  const real = ["test('PN1: one', () => {});", "test('PN2: two', () => {});", "test('PN3: three', () => {});"].join('\n');
+  const { code, out } = p6Run(['PN1', 'PN2', 'PN3'], [{ [P6_TEST]: todo }, { [P6_TEST]: real }]);
+  assert.match(out, /3 of 3 criteria of demo were tested first/);
+  assert.equal(code, 0, out);
+});
+
+test('test-first fix P6: a call whose id and options are on lines after its opening is read as one call', () => {
+  const todo = [
+    'test(',
+    "  'PN1: one',",
+    "  { todo: 'test first' },",
+    '  () => {},',
+    ');',
+    "check.todo(ok,",
+    "  'PN2: two');",
+    'test(',
+    "  'PN3: three', {",
+    "    todo: 'test first',",
+    '  }, () => {});',
+  ].join('\n');
+  const real = ["test('PN1: one', () => {});", "check(ok, 'PN2: two');", "test('PN3: three', () => {});"].join('\n');
+  const { code, out } = p6Run(['PN1', 'PN2', 'PN3'], [{ [P6_TEST]: todo }, { [P6_TEST]: real }]);
+  assert.match(out, /3 of 3 criteria of demo were tested first/);
+  assert.equal(code, 0, out);
+});
+
+test('test-first fix P6: test.todo(), it.todo() and the e2e journeys\' check.todo( and it( are todos, and the real forms are real', () => {
+  const todoTest = ["test.todo('PN1: one');", "it.todo('PN2: two');"].join('\n');
+  const realTest = ["test('PN1: one', () => {});", "it('PN2: two', () => {});"].join('\n');
+  const todoE2e = ["check.todo(ok, 'PN3: three');", "it('PN4: four', { todo: 'test first' }, () => {});"].join('\n');
+  const realE2e = ["check(ok, 'PN3: three');", "it('PN4: four', () => {});"].join('\n');
+  const { code, out } = p6Run(['PN1', 'PN2', 'PN3', 'PN4'], [{ [P6_TEST]: todoTest, [P6_E2E]: todoE2e }, { [P6_TEST]: realTest, [P6_E2E]: realE2e }]);
+  assert.match(out, /4 of 4 criteria of demo were tested first/);
+  assert.equal(code, 0, out);
+});
+
+test('test-first fix P6: options it cannot resolve are reported for that id, never counted as a real test or a todo', () => {
+  const unknown = [
+    "import { OPTS } from './opts';",
+    "test('PN1: one', makeOpts(), () => {});",
+    "test('PN2: two', OPTS, () => {});",
+    "test('PN3: three', ...args);",
+    "test('PN4: four', { ...OPTS }, () => {});",
+    "test('PN5: five', { todo: 'test first' }, () => {});",
+  ].join('\n');
+  const real = ["test('PN1: one', () => {});", "test('PN2: two', () => {});", "test('PN3: three', () => {});", "test('PN4: four', () => {});", "test('PN5: five', () => {});"].join('\n');
+  const { code, out } = p6Run(['PN1', 'PN2', 'PN3', 'PN4', 'PN5'], [{ [P6_TEST]: unknown }, { [P6_TEST]: real }]);
+  for (const id of ['PN1', 'PN2', 'PN3', 'PN4']) assert.match(out, new RegExp(`${id} FAILED: could not read the options of ${id}'s test`), out);
+  assert.match(out, /PN5 ok/);
+  assert.match(out, /1 of 5 criteria of demo were tested first/);
+  assert.equal(code, 1, out);
+});
+
+test('test-first fix P6: a whole history like the pins slice: a tests-first commit with a shared TODO constant, then real tests, reads as tested first', () => {
+  const ids = Array.from({ length: 6 }, (_, i) => `PN${i + 1}`);
+  const first = ["import assert from 'node:assert/strict';", "import { test } from 'node:test';", '', "const TODO = 'test first';", '', ...ids.map((id) => `test('${id}: it does the thing', TODO, () => {\n  assert.fail();\n});\n`)].join('\n');
+  const second = ["import assert from 'node:assert/strict';", "import { test } from 'node:test';", '', ...ids.map((id) => `test('${id}: it does the thing', () => {\n  assert.ok(true);\n});\n`)].join('\n');
+  const { code, out } = p6Run(ids, [{ [P6_TEST]: first }, { [P6_TEST]: second }]);
+  assert.match(out, /6 of 6 criteria of demo were tested first/);
+  assert.equal(code, 0, out);
+  // The same history with the real tests in the first commit is still refused, naming the commit.
+  const none = p6Run(ids, [{ [P6_TEST]: second }]);
+  assert.equal(none.code, 1);
+  assert.match(none.out, /PN1 FAILED: its test at \w+ was never a todo first/);
+});
+
 test('TG25 check.todo reports and never fails the run; check still throws', () => {
   const { check } = load(join(ROOT, 'scripts', 'e2e', 'check.js')) as { check: ((ok: boolean, what: string) => void) & { todo(ok: boolean, what: string): void } };
   const lines: string[] = [];
