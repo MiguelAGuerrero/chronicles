@@ -1,0 +1,15 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Lease: the tooling proposals of the Nov 28 insights file",
+        "--reason",
+        "the same holder widens its own lease to the two gate tests its changes edit (P9 makes them process files); the owner's yes of 2026-12-01"
+      ],
+      "body": "| Lease: the tooling proposals of the Nov 28 insights file and the orchestrator's lessons (the owner's yes, 2026-12-01) | `skill/proposals-20261201` | holds `scripts/records.js`, `scripts/tend.js`, `.claude/skills/tend/traps.md`, `.claude/skills/tend/inbox.md`, `.claude/skills/tend/runlog.md`, `.claude/skills/tend-orchestrator/SKILL.md`, `.claude/skills/tend-orchestrator/briefs.md`, `.claude/skills/slice/SKILL.md`, `.claude/skills/README.md`, `src/lib/__tests__/arch/records.test.ts`, `src/lib/__tests__/arch/tend.test.ts` from 2026-12-01T02:11Z, lease skill-proposals-20261201 |\n",
+      "target": "sha256:9e2609e43db959b1ae9dd14aa70ac4593429186bdabfc0657f44e6bae80e42bd"
+    }
+  ]
+}
