@@ -146,7 +146,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   A place too far to walk to no longer offers "When I get there" alone (decision 0218, DO6): Explore's card asks "Start now" or
   "When I get there" at every distance, and Start now begins the outing where you are, the drive included, with the place ahead
   on the session's bar as a journey's town is.
-- **Towns on the way** (specs/journey-pick JP1-JP55, the owner's drawing, 2026-12-01; web verified by the `journey` journey, native unverified): with a
+- **Towns on the way** (specs/journey-pick JP1-JP57, the owner's drawing, 2026-12-01; web verified by the `journey` journey, native unverified): with a
   destination named and a town besides it on the way, a row under the journeys, "Towns on the way", opens a view of its own with Back. It lists
   every town near the straight line, in the line's order, each a name and how far away it is; "How wide to look" sets the band in three steps
   named by distance (the first today's rule at this way's length). A row opens in place to say which of the chips that are on the town holds, in the chips' words (none on, no kind), with

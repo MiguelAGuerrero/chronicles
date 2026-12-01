@@ -67,8 +67,8 @@ Shape:
     candidate B). The page is otherwise as it is today.
   - Towns lists every town whose point lies near the straight line from you to the destination, in the order of the line, the
     destination's town last. A closed row is a plain line: the town's name and how far away it is. Nothing else, and no control.
-  - Opening a row reads that town and says what it holds, in the chips' own words, shops and attraction kinds alike, found or not, and
-    "New to you." where OJ50 says it. The opened row has the one control: take this town along, or leave it out.
+  - Opening a row reads that town and says which of the chips that are on it holds, in the chips' own words, shops and attraction kinds
+    alike, found or not (none on, no kind), and "New to you." where OJ50 says it. The opened row has the one control: take this town along, or leave it out.
   - A town that is in is said in words ("Your way goes through here.") and by the faint line through it on the map; there is no tick,
     glyph, fill or colour on the row.
   - Your way is the Towns view's own journey: its summary (OJ21's words) and Start sit in that view's footer once the person has taken
@@ -79,7 +79,7 @@ Shape:
   - The map, while Towns is the view, draws the towns as one plain dot each and the band as a faint strip; the line from you passes
     through the taken ones. A tap on a dot opens its row.
   - What it leans toward is the chips that are on; nothing in the code names a theme. No preset ships in this slice.
-Criteria: JP1-JP41 (JP16 withdrawn). The tooling reads an id as a prefix and digits only, so the steward's suffix ids became numbers:
+Criteria: JP1-JP57 (JP16 withdrawn; JP42-JP57 came from the reviews of the built view). The tooling reads an id as a prefix and digits only, so the steward's suffix ids became numbers:
   its 1b is JP34, 4b JP35, 12b JP36, 13b JP37, 13c JP38, 14b JP39, 14c JP40, 19b JP41; its 8b is dropped by the owner's ruling on 0230.
 Open: the owner's decisions are taken (Nov 28), see "Decisions"; none remains but the mock-up.
 ```
@@ -225,7 +225,9 @@ but the best case.
 - **JP9 · Read when asked, and stoppable.** A town's map is read when its row is opened, when it is taken, and for the towns the
   proposals read; never all rows at once. Reads are one after another and are stopped when the destination, the band's width or the page
   changes (OJ37). While a read runs the row says "Looking." (so an opened row of a town with nothing is never mistaken for one not yet
-  read); a failed read says "Couldn't read the map there." on that row alone, with Try again.
+  read); a failed read says "Couldn't read the map there." on that row alone, with Try again. **A read that never returns** (a stalled
+  network, not a failure) leaves "Looking." until it lands or fails: nothing times it out today, and Back is the way out of the view (it
+  lets go of the rows' reads). A timeout that turns a stall into a failure with Try again is deferred (DEFERRED), not built.
 - **JP10 · Kinds, never places.** A row names no place. An attraction not found yet is not named, drawn or hinted (OJ25, 0102); a
   shop is named only on a tap in a journey's own stop, never on a town's row. A row's line has no word the planner's banned words list
   holds (QC25, OJ13).
@@ -331,25 +333,35 @@ but the best case.
 - **JP44 · (the steward's JP13b) Your way's footer says what is true.** Start is offered only when every taken town and the destination's have
   been read. With the taken towns read and nothing to plan, the footer says "No stop is planned here."; while a taken town or the
   destination is read it says "Looking." in muted ink and offers no Start; after a failed read it says "Couldn't read the map there." with
-  Try again. With no chip on it keeps its hint, and the page's chips line is the cue. It never says "Open a town to take it along." once a
-  town is taken with a chip on, and never a quantity word or the destination's name as a verdict on the picks.
+  Try again. With no chip on and nothing taken it keeps its hint. **With a town taken and no chip on** the footer never says "Open a town
+  to take it along."; it says in one line that a chip is needed ("Switch on a chip.", the idiom of OJ22's next-move line), offers no
+  Start, and reads the same at 320 px. It never says "Open a town to take it along." once a town is taken, and never a quantity word or
+  the destination's name as a verdict on the picks. "No stop is planned here." is on the row and, once a town is taken, in the footer: the
+  same line in two places, the footer's never naming the destination.
 - **JP45 · (the steward's JP19b) No line until a town is taken.** With none taken the Towns view draws the band and the dots alone and no
-  line; once a town is taken the line passes through it, a town gone through included.
+  line; once a town is taken the line passes through it, a town gone through included. Leaving the last taken town out takes the line
+  away at once.
 - **JP46 · (the steward's JP41b) Separate dots, and the destination's own mark.** `OutingMap.towns` leaves out the destination, which is drawn
   as it is today, its own mark. No dot is drawn where it would overlap another on screen; the walker, the destination and the line stay. The
-  faint line is at line weight in the page's route colour (OJ51), not a thick white-edged ribbon; the band is lighter.
+  faint line is at line weight in the page's route colour (OJ51), not a thick white-edged ribbon; the band is lighter. **No dot is
+  dropped, kept or ordered by what its town holds, by "New to you.", by whether it is taken, or by whether it was read:** which dots are
+  drawn depends on positions and the framing alone, so a later "keep the interesting ones" cannot arrive unseen.
 - **JP47 · The entry row in sight (ux 1).** At 390 px wide the "Towns on the way" row is in the page's pinned footer directly under the
   journey card (and its dots), one line of about 48 px, above "See this journey": in view at first look with a destination set and a
   town besides the destination in the band. Below 360 px it is in the page's scroll under the chips, as the drawing has it, below the first
   look; at no width is it at the end of a scroll that has more under it.
 - **JP48 · Try again is the row's own (auditor 1, 7).** A failed row's Try again asks that town again and only that town; the row leaves
-  "Looking." with its read, and the list of towns has its own Try again.
+  "Looking." with its read, and the list of towns has its own Try again. The footer's Try again (a taken town or the destination failed)
+  asks those towns and the destination only, never another row's read.
 - **JP49 · Reads are never discarded for asking (auditor 2).** One read runs at a time; opening or closing another row never discards the
-  read in flight; a town already read is not read again when its row is opened again.
+  read in flight; a town already read is not read again when its row is opened again, and a read already held or in flight is never
+  started a second time (a chip tapped as a read lands does not read it twice). Opening a row never cancels or restarts Your way's road: the
+  towns the road waits for are the taken ones and the destination, not the rows opened.
 - **JP50 · Plans are kept (auditor 3).** A chapter's plan is kept for its town, the chips, the ceiling and the chains: taking a town plans
   only that town, and a read that lands replans no proposal.
 - **JP51 · A taken town gone from the list is dropped (auditor 9).** A town taken whose row the list no longer has (a new position or list)
-  is not in the footer, the line or the road.
+  is not in the footer, the line or the road, and is dropped for good: a position that moves back does not take it again, and taking another
+  town does not keep it.
 - **JP52 · Targets (ux 13).** The opened row's control and the width steps are 48 px high and Back has a 48 px target.
 - **JP53 · Rows are memoized (auditor 5).** Opening a row re-renders no other row; the rows' views are not built while the view is closed,
   and offers are worked out only for rows opened and read.
@@ -357,6 +369,13 @@ but the best case.
   opens nothing.
 - **JP55 · The sheet holds its height (ux 15).** In the Towns view the sheet has one height, so opening a row never changes it and the map is
   not framed again; the towns' list scrolls inside it.
+
+- **JP56 · A row opened comes into view whole (ux U1).** When a row is opened the list scrolls so the whole opened row, its control
+  included, is above the footer: at 320 px with a town taken (the tallest footer) the control is inside the list window, not under the
+  footer.
+- **JP57 · A failed read leads with Try again (ux U2).** A row whose read failed says so and leads with Try again; "Take this town along" is
+  not offered beside it until the town is read (a town already taken keeps "Leave this town out"). A taken town whose read failed makes the
+  footer say "Couldn't read the map there." with its own Try again, at 390 and 320 px, never "Looking." for good.
 
 ## How adjacent apps do it
 
@@ -418,3 +437,10 @@ nodes in the list; before the fix every tap rebuilt every row (the counter was a
 virtualized on that evidence; a phone's cost is a native check. Red before green: the journey's checks for JP44, JP45, JP46, JP47, JP48, JP52,
 JP53, JP55 and JP42 were `not ok` on the old build; JP49, JP44, JP47 and JP48 were turned red again by putting each bug back (a read discarded
 when the wanted set changes, a plan over the reads there are, the entry row in the scroll, a Try again that does nothing).
+
+**After the re-check (2026-12-01).** The owner's Claude Doc for this spec needs the same edits as this mirror (the Shape and JP8 now say "of
+the chips that are on"; the criteria run JP1-JP57); the doc wins and is not touched from here. New words, for the owner: "Switch on a chip."
+(JP44). Accepted: the ux-reviewer's U1 and U2, the steward's S1, S3 and the additions to JP44-JP46, the auditor's F2-F5 and its test
+findings (the tests are `journey-pick audit 12`-`18`). Deferred, in DEFERRED: the auditor's F1 (wanted sessions are unbounded: the cap is the
+owner's call) and F6's spacing, the ux-reviewer's U3-U9, the scroll cue at 320 and the stalled read's timeout. S2 (the same line twice) is
+kept as built. Reads can stall: with no timeout a read that never returns leaves "Looking." until Back (JP9).

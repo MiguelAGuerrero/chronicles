@@ -87,4 +87,4 @@ Two specs are written and not built, deferred by the owner: `specs/shop-facets/`
 
 Town fixtures' data set was built on Nov 26 (G13, decision 0268): its code is `src/lib/fixtures/` and its rules `.claude/rules/town-fixtures.md`; the spec's screens (TF6-TF13) still wait on a mock-up, and the outing's parts (TF15, TF16) on their own slice.
 
-The Towns view (specs/journey-pick, JP1-JP55) has its own rule file: `.claude/rules/outing-pick.md`.
+The Towns view (specs/journey-pick, JP1-JP57) has its own rule file: `.claude/rules/outing-pick.md`.

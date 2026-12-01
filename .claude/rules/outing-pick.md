@@ -8,7 +8,7 @@ paths:
 
 Split from `outing.md` (its size budget). The page and its machine are in `.claude/rules/outing.md`.
 
-## Rules and traps (specs/journey-pick, JP1-JP41; the owner's drawing B, approved 2026-12-01)
+## Rules and traps (specs/journey-pick, JP1-JP57; the owner's drawing B, approved 2026-12-01)
 
 - **One list of the towns on the way** (`areas.ts`): `townsAlong` is every town in the band, in the line's order, with no cap; `areasToward` is that list spread to `readMax`, so the page's list and the proposals' areas are never two answers. A band width is a distance step (`bandSteps`: 0 is OJ20's rule). Two towns within `sameM` are one row, the nearer along the line, by distance alone.
 - **A row is a town and a distance** (`journeyPick.ts`, `ClosedRow`); an opened row adds `offers` (only the chips that are on that a town's candidates match, found or not, as a chapter's line does: decision 0230 does not govern the outing for the chips the person has on, the owner, Nov 28; with no chip on a row names no kind, JP42) and `isNew` only when there are recorded outings. A row has no seen, done, visited, passed or remaining field; do not add one.
