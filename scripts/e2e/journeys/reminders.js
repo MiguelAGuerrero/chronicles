@@ -86,6 +86,19 @@ async function run(h) {
   };
   const backToJournal = () => pg.click('[data-testid=reminders-back]').catch(() => {});
   const visible = (sel) => pg.locator(sel).filter({ visible: true });
+  // The web's viewer takes no Escape: an open menu is closed by its own button, then the viewer by its close button.
+  const closeViewer = async () => {
+    for (let i = 0; i < 3; i++) {
+      if (!(await visible('[data-testid=viewer-more]').count())) return;
+      if (await visible('[data-testid=viewer-reaction], [data-testid=viewer-remind], [data-testid=viewer-go]').count()) {
+        // The menu's scrim covers the bar: a tap on the blank page closes it.
+        await pg.mouse.click(30, 600);
+        await pg.waitForTimeout(400);
+      }
+      await visible('[data-testid=viewer-close]').last().click({ timeout: 3000 }).catch(() => {});
+      await pg.waitForTimeout(600);
+    }
+  };
 
   await pg.goto(url);
   await pg.waitForSelector('[data-testid=tab-chronicle]', { timeout: 30000 });
@@ -144,7 +157,7 @@ async function run(h) {
   });
   check(!!a11y && a11y.lists === 0 && !a11y.itemsWord && a11y.small.length === 0 && !a11y.triage, `RA18, RA20: no list role, no count in a label, 44 px targets, no triage control (${JSON.stringify(a11y)})`);
   const vp = pg.viewportSize();
-  await pg.setViewportSize({ width: 320, height: vp.height });
+  await pg.setViewportSize({ width: 320, height: 720 });
   await pg.waitForTimeout(500);
   const narrow = await pg.evaluate(() => {
     const root = document.querySelector('[data-testid=reminders-screen]');
@@ -175,15 +188,16 @@ async function run(h) {
   check(reads1 === reads0, `RA13: opening the list and a moment reads no location (${reads0} -> ${reads1})`);
   check(menuGo === 'When I get there', `RA12, RA25: with no destination saved the menu says When I get there ("${menuGo}")`);
   await shot(pg, 'reminders-04-viewer-menu');
-  await pg.keyboard.press('Escape');
-  await pg.waitForTimeout(300);
+  await closeViewer();
 
   // RA11, RA22: stop the reminder of the first moment in the viewer; nothing changes under it; Back reads again, the
   // row is gone, the walker is on its neighbour and nothing is said.
-  await pg.locator('[data-testid=viewer-close]').filter({ visible: true }).first().click().catch(() => {});
   await there('[data-testid=reminders-screen]');
-  await rowsOf().nth(0).locator('[data-testid=moment-open]').click().catch(() => {});
+  await pg.waitForTimeout(400);
+  const opened0 = await rowsOf().nth(0).locator('[data-testid=moment-open]').click({ timeout: 4000 }).then(() => true, (e) => String(e).slice(0, 120));
   await there('[data-testid=viewer-more]');
+  await pg.waitForTimeout(500);
+  const shownOld = await visible('text=river path').count();
   await visible('[data-testid=viewer-more]').first().click().catch(() => {});
   await visible('[data-testid=viewer-remind]').first().click().catch(() => {});
   await there('[data-testid=remind-editor]');
@@ -196,7 +210,7 @@ async function run(h) {
   const toast = await pg.locator('[data-testid=memories-toast]').count();
   const landed = await rowsOf().first().evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }).catch(() => false);
   await shot(pg, 'reminders-05-after-stop');
-  check(stillThere > 0, 'RA11: stopping inside the viewer leaves the viewer as it was');
+  check(stillThere > 0 && shownOld > 0, `RA11: the first row opens its moment, and stopping inside the viewer leaves the viewer as it was (${JSON.stringify({ opened0, shownOld, stillThere })})`);
   check(after.length === 2 && after[0].includes('market') && after[1].includes('bench') && toast === 0 && landed,
     `RA11, RA22: after Back the stopped moment is gone, with nothing said, and its neighbour is in view (${JSON.stringify({ after, toast, landed })})`);
 
@@ -230,8 +244,7 @@ async function run(h) {
   await visible('[data-testid=viewer-more]').first().click().catch(() => {});
   const goSaved = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/^[^A-Za-z]+/, '').replace(/\s+/g, ' ').trim();
   check(goSaved === 'When I get there: replaces the place you saved', `RA25: with a destination saved the menu says it is replaced ("${goSaved}")`);
-  await pg.keyboard.press('Escape');
-  await pg.locator('[data-testid=viewer-close]').filter({ visible: true }).first().click().catch(() => {});
+  await closeViewer();
 
   // RA27: a row's More offers Show on the map: one moment, framed on Chronicle's Map.
   await pg.waitForSelector('[data-testid=viewer-more]', { state: 'detached', timeout: 6000 }).catch(() => {});
