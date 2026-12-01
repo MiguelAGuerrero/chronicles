@@ -438,6 +438,124 @@ async function run(h) {
     await pg.click('[data-testid=outing-towns-back]');
     await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
   }
+  // ---- After the re-check (specs/journey-pick JP44, JP45, JP48, JP56, JP57): written before the fixes, so each `check.todo` shows `not ok` on the build before ----
+  {
+    const txt = async (sel) => ((await pg.locator(sel).innerText().catch(() => '')) ?? '').replace(/[-]/g, '').replace(/\s+/g, ' ').trim();
+    const count = (sel) => pg.locator(sel).count();
+    const box = (sel) => pg.locator(sel).first().boundingBox().catch(() => null);
+    const vp = pg.viewportSize() ?? { width: 390, height: 844 };
+    const links = () => pg.locator('[data-testid=outing-map]').getAttribute('data-link-points').then(Number);
+    const rowNames = () => pg.locator('[data-testid^=outing-town-open-]').evaluateAll((els) => els.map((e) => (e.innerText ?? '').split('\n').map((x) => x.replace(/[-]/g, '').trim()).filter(Boolean)[0]));
+    await pg.click('[data-testid=outing-towns-entry]');
+    await pg.waitForSelector('[data-testid=outing-towns-title]', { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(1200);
+    const names = await rowNames();
+    const ns = names.indexOf(TOWN);
+    const other = names.findIndex((n, i) => i !== ns && n !== END);
+    // JP56 (ux U1): at 320 with a town taken (the tallest footer) an opened row comes into view whole, its control above the footer.
+    await pg.click(`[data-testid=outing-town-open-${ns}]`);
+    await pg.waitForSelector(`[data-testid=outing-take-${ns}]`, { timeout: 15000 }).catch(() => {});
+    await pg.click(`[data-testid=outing-take-${ns}]`);
+    await pg.waitForTimeout(500);
+    await pg.setViewportSize({ width: 320, height: 720 });
+    await pg.waitForTimeout(700);
+    await pg.click(`[data-testid=outing-town-open-${other}]`);
+    await pg.waitForSelector(`[data-testid=outing-take-${other}]`, { timeout: 30000 }).catch(() => {});
+    await pg.waitForTimeout(1000);
+    {
+      const t = await box(`[data-testid=outing-take-${other}]`);
+      const f = await box('[data-testid=outing-towns-footer]');
+      const l = await box('[data-testid=outing-towns]');
+      check.todo(!!t && !!f && !!l && t.y >= l.y - 1 && t.y + t.height <= f.y + 1, `JP56, journey-pick ui 23: at 320 x 720 with a town taken, an opened row's control is inside the list window, above the footer (${JSON.stringify(t)} / footer ${JSON.stringify(f)})`);
+      await shot(pg, '40-opened-row-above-footer-320');
+    }
+    await pg.click(`[data-testid=outing-town-open-${other}]`);
+    await pg.setViewportSize(vp);
+    await pg.waitForTimeout(500);
+    // JP45: leaving the last taken town out takes the line away at once.
+    await pg.click(`[data-testid=outing-take-${ns}]`);
+    await pg.waitForTimeout(600);
+    check.todo((await links()) === 0, `JP45: leaving the last taken town out takes the line away at once (${await links()} points)`);
+    // JP44 (steward S1): with a town taken and no chip on, the footer says a chip is needed, offers no Start, and says it at 320 too.
+    await pg.click(`[data-testid=outing-take-${ns}]`);
+    await pg.waitForTimeout(400);
+    await pg.click('[data-testid=outing-towns-back]');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
+    await pg.click('[data-testid=outing-want-books]');
+    await pg.waitForTimeout(500);
+    await pg.click('[data-testid=outing-towns-entry]');
+    await pg.waitForSelector('[data-testid=outing-towns-title]', { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(800);
+    {
+      const foot = await txt('[data-testid=outing-towns-footer]');
+      check.todo(foot === 'Switch on a chip.' && (await count('[data-testid=outing-start]')) === 0, `JP44, journey-pick audit 21: with a town taken and no chip on the footer says a chip is needed and offers no Start (${foot})`);
+      await shot(pg, '42-taken-no-chip');
+      await pg.setViewportSize({ width: 320, height: 720 });
+      await pg.waitForTimeout(700);
+      const foot320 = await txt('[data-testid=outing-towns-footer]');
+      check.todo(foot320 === 'Switch on a chip.', `JP44: and says the same at 320 px (${foot320})`);
+      await shot(pg, '42-taken-no-chip-320');
+      await pg.setViewportSize(vp);
+      await pg.waitForTimeout(400);
+    }
+    await pg.click('[data-testid=outing-towns-back]');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
+    await pg.click('[data-testid=outing-want-books]');
+    await pg.waitForTimeout(800);
+    // JP57 (ux U2) and JP48 (auditor 5, 15): a failed read leads with Try again and offers no "take"; a taken town that failed makes the footer
+    // say so with its own Try again, which asks that town and not another row's.
+    {
+      await pg.click('[data-testid=outing-towns-entry]');
+      await pg.waitForSelector('[data-testid=outing-width-2]', { timeout: 15000 }).catch(() => {});
+      await pg.click('[data-testid=outing-width-2]');
+      await pg.waitForTimeout(1200);
+      const errs0 = h.errors.length;
+      let mode = 'fail';
+      await pg.route(/\.pbf(\?|$)/, async (r) => {
+        if (mode === 'fail') {
+          await new Promise((res) => setTimeout(res, 1500));
+          return r.abort('failed');
+        }
+        return r.fallback();
+      });
+      const total = await pg.locator('[data-testid^=outing-town-open-]').count();
+      // Two rows whose reads fail: the first is left alone, the second is taken while it is being read.
+      const failed = [];
+      for (let i = 0; i < total && failed.length < 2; i++) {
+        if ((await pg.locator(`[data-testid=outing-town-open-${i}]`).getAttribute('aria-expanded')) === 'true') continue;
+        await pg.click(`[data-testid=outing-town-open-${i}]`);
+        const looking = await pg.waitForSelector(`[data-testid=outing-town-looking-${i}]`, { timeout: 1500 }).then(() => true, () => false);
+        if (!looking) {
+          await pg.click(`[data-testid=outing-town-open-${i}]`);
+          continue;
+        }
+        if (failed.length === 1) {
+          await pg.click(`[data-testid=outing-take-${i}]`);
+          await pg.waitForSelector('[data-testid=outing-yours-failed]', { timeout: 20000 }).catch(() => {});
+        } else await pg.waitForSelector(`[data-testid=outing-town-failed-${i}]`, { timeout: 20000 }).catch(() => {});
+        failed.push(i);
+      }
+      if (failed.length === 2) {
+        const [free, taken] = failed;
+        check.todo((await count(`[data-testid=outing-town-failed-${free}]`)) === 1 && (await count(`[data-testid=outing-town-retry-${free}]`)) === 1 && (await count(`[data-testid=outing-take-${free}]`)) === 0, `JP57, journey-pick ui 22: a row whose read failed says so and leads with Try again; no "Take this town along" beside it`);
+        const foot = await txt('[data-testid=outing-towns-footer]');
+        check.todo(foot.startsWith("Couldn't read the map there.") && (await count('[data-testid=outing-yours-retry]')) === 1 && (await count('[data-testid=outing-start]')) === 0, `JP57, journey-pick ui 22: a taken town whose read failed makes the footer say so, with its own Try again (${foot})`);
+        await shot(pg, '41-taken-read-failed');
+        await shot320(pg, '41-taken-read-failed');
+        mode = 'ok';
+        await pg.click('[data-testid=outing-yours-retry]');
+        await pg.waitForSelector('[data-testid=outing-start]', { timeout: 60000 }).catch(() => {});
+        check.todo((await count('[data-testid=outing-start]')) === 1 && (await count(`[data-testid=outing-town-failed-${free}]`)) === 1, `JP48, journey-pick audit 15: the footer's Try again asks the taken town and no other row: the other failed row is still failed`);
+      } else check.todo(false, `JP57: two rows whose reads fail were found (${failed.length})`);
+      mode = 'ok';
+      await pg.unroute(/\.pbf(\?|$)/);
+      for (let k = h.errors.length - 1; k >= errs0; k--) if (/Failed to load resource/.test(h.errors[k])) h.errors.splice(k, 1);
+    }
+    await pg.click('[data-testid=outing-width-0]');
+    await pg.waitForTimeout(400);
+    await pg.click('[data-testid=outing-towns-back]');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
+  }
   await pg.click('[data-testid=outing-see]');
   await pg.waitForSelector('[data-testid=outing-chapter-0]', { timeout: 15000 }).catch(() => {});
   {
