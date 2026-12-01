@@ -1,6 +1,7 @@
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { chipWord } from '../../lib/outing/chips';
-import { awayLine, BACK_LABEL, FOLLOW_LABEL, LATER_LABEL, laterLine, LOOKING_LINE, NEW_TOWN_LINE, nothingLine, NO_STOP_LINE, READ_FAILED_LINE, RETRY_LABEL, startLine, TAKE_HINT_LINE, takeLabel, takeSpoken, THROUGH_LINE, TOWNS_ENTRY_LABEL, townLine, WHERE_IT_ENDS_LINE, WIDTH_LINE } from '../../lib/outing/journeyWords';
+import { awayLine, BACK_LABEL, FOLLOW_LABEL, LOOKING_LINE, NEW_TOWN_LINE, nothingLine, NO_STOP_LINE, READ_FAILED_LINE, RETRY_LABEL, startLine, TAKE_HINT_LINE, takeLabel, takeSpoken, THROUGH_LINE, TOWNS_ENTRY_LABEL, townLine, WHERE_IT_ENDS_LINE, WIDTH_LINE } from '../../lib/outing/journeyWords';
 import type { useJourney, TownRowView } from '../../lib/outing/useJourney';
 import { START_LABEL } from '../../lib/outing/words';
 import { Icon } from '../icons';
@@ -24,6 +25,12 @@ export function TownsOnTheWay(props: {
   const { j } = props;
   const journey = j.journey;
   const first = journey?.chapters[0] ?? null;
+  // JP20: a press on the map opens a row; the list brings it into sight.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const ys = useRef<Record<string, number>>({});
+  useEffect(() => {
+    if (j.focusKey) scroll.current?.scrollTo({ y: Math.max(0, (ys.current[j.focusKey] ?? 0) - 8), animated: true });
+  }, [j.focusKey]);
   return (
     <>
       <View style={styles.bar}>
@@ -33,7 +40,7 @@ export function TownsOnTheWay(props: {
         </Pressable>
         <Text style={styles.title} accessibilityRole="header" testID="outing-towns-title">{TOWNS_ENTRY_LABEL}</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled" testID="outing-towns">
+      <ScrollView ref={scroll} contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled" testID="outing-towns">
         <Text style={styles.label}>{WIDTH_LINE}</Text>
         <View style={styles.segment} accessibilityRole="radiogroup" testID="outing-width">
           {j.bandSteps.map((s) => {
@@ -45,9 +52,11 @@ export function TownsOnTheWay(props: {
             );
           })}
         </View>
-        <View testID="outing-town-rows">
+        <View testID="outing-town-rows" onLayout={(e) => { ys.current.base = e.nativeEvent.layout.y; }}>
           {j.townRows.map((r, i) => (
-            <Row key={r.key} r={r} i={i} j={j} />
+            <View key={r.key} onLayout={(e) => { ys.current[r.key] = (ys.current.base ?? 0) + e.nativeEvent.layout.y + 60; }}>
+              <Row r={r} i={i} j={j} />
+            </View>
           ))}
         </View>
       </ScrollView>
@@ -55,10 +64,9 @@ export function TownsOnTheWay(props: {
         {journey ? (
           <>
             {props.summary ? <Text style={styles.line} testID="outing-yours-summary">{props.summary}</Text> : null}
-            {first?.area.name && j.startChoice !== 'later' && !j.walkId ? <Text style={styles.muted} testID="outing-start-line">{startLine(first.area.name)}</Text> : null}
-            {first?.area.name && j.startChoice !== 'start' && journey.chapters.length > 1 ? <Text style={styles.muted} testID="outing-later-line">{laterLine(first.area.name)}</Text> : null}
-            {j.startChoice !== 'later' ? <Button testID="outing-start" label={j.walkId ? FOLLOW_LABEL : START_LABEL} disabled={props.busy || props.starting} onPress={() => props.onGo(false)} /> : null}
-            {j.startChoice !== 'start' ? <Button testID="outing-later" label={LATER_LABEL} variant={j.startChoice === 'later' ? 'primary' : 'secondary'} disabled={props.busy || props.starting} onPress={() => props.onGo(true)} /> : null}
+            {first?.area.name && !j.walkId ? <Text style={styles.muted} testID="outing-start-line">{startLine(first.area.name)}</Text> : null}
+            {/* As drawn: Start alone, with its line. The far-start question is the outing page's own (decision 0274 changes it there). */}
+            <Button testID="outing-start" label={j.walkId ? FOLLOW_LABEL : START_LABEL} disabled={props.busy || props.starting} onPress={() => props.onGo(false)} />
           </>
         ) : j.yoursReasons.length ? (
           <Text style={styles.line} testID="outing-yours-nothing">{nothingLine(props.place)}</Text>
@@ -78,7 +86,7 @@ function Row(props: { r: TownRowView; i: number; j: ReturnType<typeof useJourney
   const said = [offers, r.isNew ? NEW_TOWN_LINE : ''].filter(Boolean).join(' ');
   return (
     <View style={styles.row} testID={`outing-town-${i}`}>
-      <Pressable testID={`outing-town-open-${i}`} accessibilityRole="button" accessibilityLabel={`${r.name}. ${away}`} accessibilityState={{ expanded: r.opened }} onPress={() => j.toggleRow(r.key)} style={styles.main}>
+      <Pressable testID={`outing-town-open-${i}`} accessibilityRole="button" accessibilityLabel={`${r.name}. ${away}`} accessibilityState={{ expanded: r.opened }} {...({ 'aria-expanded': r.opened } as object)} onPress={() => j.toggleRow(r.key)} style={styles.main}>
         <View style={styles.text}>
           <Text style={styles.name}>{r.name}</Text>
           <Text style={styles.away}>{away}</Text>

@@ -22,7 +22,7 @@ import { outingPrefs, outingService, walkedTowns } from './app';
 import { areaKey, areasAround, areasToward, bandSteps, bandWidthM, lineLenM, newTowns, townsAlong, withoutAreas, type Area, type TownRow } from './areas';
 import { journeyPlan, type JourneyPlan } from './journeyPlan';
 import type { Want } from './candidates';
-import { noStopHere, openRow, picksAfter, takenAreas, toggleTaken, townRows as rowsOfLine, townsOffered, wayPoints, YOURS, type ClosedRow, type ReadState } from './journeyPick';
+import { canAnother, noStopHere, openRow, picksAfter, takenAreas, toggleTaken, townNear, townRows as rowsOfLine, townsOffered, wayPoints, YOURS, type ClosedRow, type ReadState } from './journeyPick';
 import { townsFit, townsLayer } from './map';
 import { wantedReads } from './readQueue';
 import { CHIPS, defaultChips } from './chips';
@@ -106,6 +106,8 @@ export function useJourney(you: LngLat | null) {
   const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
   const [bandStep, setBandStep] = useState(0);
   const [openRows, setOpenRows] = useState<ReadonlySet<string>>(new Set());
+  // JP20: the row a press on the map asked for, so the view brings it into sight.
+  const [focusKey, setFocusKey] = useState<string | null>(null);
   // RE1: the way by road of each journey asked for, by its points; held by the page alone.
   const [ways, setWays] = useState<Record<string, RoadAnswer>>({});
   // Audit 1: what was asked of one set of journeys (other places, a swap) does not carry to the next set.
@@ -368,6 +370,17 @@ export function useJourney(you: LngLat | null) {
     },
     /** JP9: opens or closes a row; an opened row asks for its town to be read. */
     toggleRow: (key: string) => setOpenRows((o) => (o.has(key) ? new Set([...o].filter((k) => k !== key)) : new Set([...o, key]))),
+    focusKey,
+    /** JP20: a press on the map: the nearest town within reach opens its row and is brought into view; nothing is taken along. */
+    pressTown: (at: LngLat, radiusM: number): string | null => {
+      if (!townsOpen) return null;
+      const key = townNear(lineRows, at, radiusM);
+      if (key) {
+        setOpenRows((o) => (o.has(key) ? o : new Set([...o, key])));
+        setFocusKey(key);
+      }
+      return key;
+    },
     /** JP12: takes the town along or leaves it out; the destination's town is always in. */
     takeTown: (key: string) => setTaken((t) => toggleTaken(t, key, destKey)),
     /** JP11: Your way's reasons when towns are taken and nothing can be planned (OJ22). */
@@ -404,7 +417,7 @@ export function useJourney(you: LngLat | null) {
     /** OJ45: the journey in view planned again from other places; with none it says so and stays as it is. */
     another() {
       // JP17: Your way is the person's own and has no other like it.
-      if (!journey || journey.leaning === YOURS) return;
+      if (!journey || !canAnother(journey)) return;
       const next = { ...salts, [journey.leaning]: (salts[journey.leaning] ?? 0) + 1 };
       const found = outingService.journeys({ ...request, salts: next }).journeys.some((j) => j.leaning === journey.leaning);
       if (found) setSalts(next);

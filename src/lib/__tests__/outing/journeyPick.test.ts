@@ -214,3 +214,44 @@ test('JP30: without a keep, planJourneys gives what it gave; an empty keep chang
   const input = { areas: all, origin: FROM, picked: CHIPS.filter((c) => ['antiques', 'books'].includes(c.id)), leanings: LEANINGS, mixed: MIXED, ceilingM: 3000, toward: true };
   assert.deepEqual(planJourneys({ ...input, keep: new Set<string>() }), planJourneys(input));
 });
+
+test('JP39: at a town that is gone through the bar has nothing to say: the town ahead is always a chapter', async () => {
+  const { planYours } = await import('../../outing/journeyPick');
+  const { journeyPlan, emptyState, stepPlan } = await import('../../outing/journeyPlan');
+  const { areaKey } = await import('../../outing/areas');
+  const { A, B, D, all } = await areas();
+  const r = planYours({ areas: all, taken: new Set([areaKey(A.area), areaKey(B.area)]), destKey: areaKey(D.area), origin: FROM, picked: await antiques(), ceilingM: 3000, name: 'Yours' });
+  const plan = journeyPlan(r.journey!);
+  // Standing at B, a town the way goes through: it is not in the plan, so no line names it and no way on foot is offered for it.
+  const step = stepPlan(plan, emptyState(plan), B.area.at);
+  assert.ok(step.ahead, 'something is ahead');
+  assert.notEqual(step.ahead!.town, 'B');
+  assert.deepEqual(plan.chapters.map((c) => c.town), ['A', 'D']);
+});
+
+test('JP17: Swap works in a chapter of Your way as in a proposal; "Another like this" is offered on the proposals only', async () => {
+  const { planYours, canAnother, YOURS } = await import('../../outing/journeyPick');
+  const { areaKey } = await import('../../outing/areas');
+  const { createOutingService } = await import('../../outing/service');
+  const { memoryStores } = await import('../../outing/storesRead');
+  const { WANTS } = await import('../../outing/wants');
+  const stores = [
+    { id: 's_1', name: 'One', at: at(360, 120), facets: { what: ['books'] }, src: 'osm' as const },
+    { id: 's_2', name: 'Two', at: at(600, 360), facets: { what: ['books'] }, src: 'osm' as const },
+    { id: 's_3', name: 'Three', at: at(240, 480), facets: { what: ['books'] }, src: 'osm' as const },
+    { id: 's_4', name: 'Four', at: at(840, 120), facets: { what: ['books'] }, src: 'osm' as const },
+  ];
+  const service = createOutingService({ read: async () => ({ shops: [], segments: segs }), stores: { read: (p, rad) => memoryStores(stores).read(p, rad) } });
+  const books = WANTS.filter((w) => w.id === 'books');
+  const session = (await service.open(FROM, books))!;
+  const A = { name: 'A', at: at(5000, 0) };
+  const D = { name: 'D', at: at(20000, 0) };
+  const r = service.yours({ reads: [{ area: A, session }, { area: D, session }], taken: new Set([areaKey(A)]), destKey: areaKey(D), origin: FROM, picked: books, ceilingM: 3000, chains: true, name: 'Yours' });
+  assert.equal(r.journey?.leaning, YOURS);
+  const chapter = r.journey!.chapters[0];
+  assert.ok(chapter.outing.stops.length >= 2, 'a walk with stops to swap');
+  const swapped = service.swap({ session, picked: books, mode: chapter.outing.loop ? 'loop' : 'oneway', ceilingM: 3000, chains: true, outing: chapter.outing, cands: service.candidates(session, true), index: 0, offered: new Set<string>() });
+  assert.ok(swapped.outing, 'Swap gives another stop in Your way\'s chapter');
+  assert.equal(canAnother(r.journey!), false, 'Your way has no other like it');
+  assert.equal(canAnother({ leaning: 'shops' }), true);
+});
