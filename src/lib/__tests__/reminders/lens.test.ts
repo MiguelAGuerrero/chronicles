@@ -74,14 +74,14 @@ test('RA14: a moment whose place is unread is listed with no place claim', async
   assert.equal(rows[0].place, null);
 });
 
-test('reminders audit 2: When I get there is offered with no walk open and the keeper knowing, and for nothing else', { todo: 'test first' }, async () => {
+test('reminders audit 2: When I get there is offered with no walk open and the keeper knowing, and for nothing else', async () => {
   const { walkAllowsLater } = await lens();
   assert.equal(walkAllowsLater({ walkOpen: false, walkKnown: true }), true);
   assert.equal(walkAllowsLater({ walkOpen: true, walkKnown: true }), false, 'a walk open: its destination is the walk\'s');
   assert.equal(walkAllowsLater({ walkOpen: false, walkKnown: false }), false, 'until the keeper knows whether a walk is open');
 });
 
-test('reminders audit 2: the place is named by its read place or "Your reminder", and there is none with a walk open, an unknown walk or no fix', { todo: 'test first' }, async () => {
+test('reminders audit 2: the place is named by its read place or "Your reminder", and there is none with a walk open, an unknown walk or no fix', async () => {
   const { laterTarget } = await lens();
   const here: [number, number] = [-71.4, 41.812];
   const done = (place: string | null) => ({ state: 'done', line: 'x', place, into: null });
@@ -94,7 +94,7 @@ test('reminders audit 2: the place is named by its read place or "Your reminder"
   assert.equal(laterTarget({ walkOpen: false, walkKnown: true, at: null }), null);
 });
 
-test('reminders ui 1 (RA5b): a placed moment\'s row claims no place it did not read; a moment with no fix keeps "No place kept"', { todo: 'test first' }, async () => {
+test('reminders ui 1 (RA5b): a placed moment\'s row claims no place it did not read; a moment with no fix keeps "No place kept"', async () => {
   const { placedContext } = await lens();
   const none = { state: 'done', line: 'No place kept · In October, late night · On its own', place: null, into: null };
   assert.equal(placedContext(none, true).line, 'In October, late night · On its own');

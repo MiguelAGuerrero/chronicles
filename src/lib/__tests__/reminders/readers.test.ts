@@ -15,7 +15,7 @@ const ALLOWED = new Set([
   'components/reminders/RemindersScreen.tsx',
   'components/chronicle/MemoriesScreen.tsx', 'components/chronicle/MemoriesMenu.tsx',
 ]);
-const WORDS = /\b(reminderMoments|createReminders|RemindersScreen|REMINDER_LINES|canGoLater)\b|lib\/reminders|components\/reminders|\.\/reminders\//;
+const WORDS = /\b(reminderMoments|createReminders|RemindersScreen|REMINDER_LINES|walkAllowsLater|laterTarget|placedContext)\b|lib\/reminders|components\/reminders|\.\/reminders\//;
 const files = (dir: string): string[] =>
   existsSync(dir)
     ? readdirSync(dir).flatMap((n) => {
@@ -96,20 +96,28 @@ function readsInEffects(src: string, names: string[]): Hit[] {
   return hits;
 }
 /** Words the screen sets itself: JSX text and string-literal labels, which belong in lib/reminders/lines. */
-function literalsIn(src: string): Hit[] {
+function literalsIn(src: string, testID?: string): Hit[] {
   const sf = ts.createSourceFile('x.tsx', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const hits: Hit[] = [];
   const labels = new Set(['accessibilityLabel', 'accessibilityHint', 'aria-label', 'placeholder', 'title']);
-  const walk = (n: ts.Node) => {
+  const hasId = (n: ts.Node) =>
+    ts.isJsxElement(n) &&
+    n.openingElement.attributes.properties.some((p) => ts.isJsxAttribute(p) && p.name.getText() === 'testID' && !!p.initializer && ts.isStringLiteral(p.initializer) && p.initializer.text === testID);
+  const scan = (n: ts.Node) => {
     if (ts.isJsxText(n) && n.text.trim()) hits.push(`text "${n.text.trim()}"`);
     if (ts.isJsxAttribute(n) && labels.has(n.name.getText()) && n.initializer && ts.isStringLiteral(n.initializer)) hits.push(`${n.name.getText()} "${n.initializer.text}"`);
-    ts.forEachChild(n, walk);
+    ts.forEachChild(n, scan);
   };
-  walk(sf);
+  const find = (n: ts.Node) => {
+    if (hasId(n)) scan(n);
+    else ts.forEachChild(n, find);
+  };
+  if (testID) find(sf);
+  else scan(sf);
   return hits;
 }
 
-test('reminders audit 3b: the reminders are read only when the list is put in front, never in an effect or a subscription (RA22)', { todo: 'test first' }, () => {
+test('reminders audit 3b: the reminders are read only when the list is put in front, never in an effect or a subscription (RA22)', () => {
   const bad = "useFocusEffect(useCallback(() => { readReminders(); }, []));";
   assert.deepEqual(readsInEffects(bad, ['readReminders']), ['readReminders inside useFocusEffect'], 'the scan fails on a read in a focus effect');
   assert.deepEqual(readsInEffects("onRecallsChanged(() => { reminders.read(); });", ['read']), ['read inside onRecallsChanged']);
@@ -121,26 +129,25 @@ test('reminders audit 3b: the reminders are read only when the list is put in fr
   }
 });
 
-test('reminders audit 6: the screen sets no label or text outside lib/reminders/lines', { todo: 'test first' }, () => {
+test('reminders audit 6: the screen sets no label or text outside lib/reminders/lines', () => {
   assert.deepEqual(literalsIn('<Text>Journal</Text>'), ['text "Journal"'], 'the scan fails on a literal');
   assert.deepEqual(literalsIn('<Pressable accessibilityLabel="Back to Memories" />'), ['accessibilityLabel "Back to Memories"']);
   assert.deepEqual(literalsIn('<Text>{BACK_WORD}</Text>'), []);
   assert.deepEqual(literalsIn(read('components/reminders/RemindersScreen.tsx')), []);
-  const menu = read('components/chronicle/MemoriesMenu.tsx');
-  const row = menu.slice(menu.indexOf('menu-reminders'), menu.indexOf('menu-hidden'));
-  assert.deepEqual(literalsIn(`<>${row.slice(row.indexOf('>') + 1, row.lastIndexOf('<Pressable'))}</>`), []);
+  assert.deepEqual(literalsIn('<><Pressable testID="menu-reminders"><Text>Reminders</Text></Pressable></>', 'menu-reminders'), ['text "Reminders"'], 'scoped to the row');
+  assert.deepEqual(literalsIn(read('components/chronicle/MemoriesMenu.tsx'), 'menu-reminders'), [], 'the contents row\'s words come from lines');
   const screen = read('components/chronicle/MemoriesScreen.tsx');
   assert.ok(/accessibilityLabel=\{CONTENTS_LABEL\}/.test(screen), 'the contents button\'s label comes from lines');
 });
 
-test('reminders ui 4: landing brings a row into view and marks nothing (RA23b)', { todo: 'test first' }, () => {
+test('reminders ui 4: landing brings a row into view and marks nothing (RA23b)', () => {
   const src = read('components/reminders/RemindersScreen.tsx');
   assert.ok(!/\b(autoFocus|\.focus\(|focusOn|accessibilityLiveRegion|announceForAccessibility|aria-live|accessibilityState)\b/.test(src), 'no focus, live region or announcement');
   assert.ok(!/style=\{[^}]*landOn/.test(src), 'no style depends on the landing row');
   assert.ok((src.match(/landOn/g) ?? []).length <= 5, 'landOn only decides a scroll');
 });
 
-test('reminders ui 3: a list\'s row menu shows Show less and Not this one only when it is given them (RA18b)', { todo: 'test first' }, () => {
+test('reminders ui 3: a list\'s row menu shows Show less and Not this one only when it is given them (RA18b)', () => {
   const menu = read('components/chronicle/MemoryMenu.tsx');
   assert.ok(/props\.onLess\s*&&/.test(menu) && /props\.onHide\s*&&/.test(menu), 'MemoryMenu offers each only when its handler is given');
   const screen = read('components/chronicle/MemoriesScreen.tsx');

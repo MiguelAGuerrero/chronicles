@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BACK_LABEL, REMINDERS, REMINDERS_EMPTY, REMINDERS_FAILED, TRY_AGAIN } from '../../lib/reminders/lines';
+import { placedContext } from '../../lib/reminders/lens';
+import { BACK_LABEL, BACK_WORD, REMINDERS, REMINDERS_EMPTY, REMINDERS_FAILED, TRY_AGAIN } from '../../lib/reminders/lines';
 import type { ContextEntry } from '../../lib/resurface/shell';
 import type { MomentView } from '../../lib/resurface/types';
 import type { Walk } from '../../lib/types';
@@ -40,7 +41,7 @@ export function RemindersScreen(props: {
     <View style={styles.wrap} testID="reminders-screen">
       <Pressable testID="reminders-back" accessibilityRole="button" accessibilityLabel={BACK_LABEL} onPress={props.onBack} style={styles.back}>
         <Icon name="chevron-back" size={20} color={theme.ink} />
-        <Text style={styles.backText}>Journal</Text>
+        <Text style={styles.backText}>{BACK_WORD}</Text>
       </Pressable>
       <Text style={styles.title} accessibilityRole="header" testID="reminders-title">{REMINDERS}</Text>
       {props.failed ? (
@@ -65,7 +66,7 @@ export function RemindersScreen(props: {
             <MomentCard
               moment={m}
               walk={m.walkId ? props.walks[m.walkId] : undefined}
-              context={props.context[m.id]}
+              context={placedContext(props.context[m.id], m.capture.lat != null)}
               now={props.now}
               onOpen={() => props.onOpen(m)}
               onWalk={props.onWalk}

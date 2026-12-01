@@ -138,7 +138,7 @@ async function run(h) {
   // reminders ui 1 (RA5b): the moments are placed (a reminder needs a fix), so no row, seen or spoken, says "No place kept".
   const noPlaceKept = words.filter((w) => /No place kept/.test(w)).length;
   const spokenNoPlace = await rowsOf().locator('[data-testid=moment-open]').evaluateAll((es) => es.filter((e) => /No place kept/.test(e.getAttribute('aria-label') || '')).length);
-  check.todo(words.length === 3 && noPlaceKept === 0 && spokenNoPlace === 0, `reminders ui 1 (RA5b): a placed moment's row never says "No place kept" (${JSON.stringify({ noPlaceKept, spokenNoPlace })})`);
+  check(words.length === 3 && noPlaceKept === 0 && spokenNoPlace === 0, `reminders ui 1 (RA5b): a placed moment's row never says "No place kept" (${JSON.stringify({ noPlaceKept, spokenNoPlace })})`);
 
   // RA6, RA7, RA21, RA23: the screen's own words hold no digit, count, history, remainder or to-do word.
   const own = await pg.evaluate(() => {
@@ -217,7 +217,7 @@ async function run(h) {
   await visible('[aria-label="Next moment"]').last().click({ timeout: 3000 }).catch(() => {});
   await pg.waitForTimeout(600);
   const stepped = await visible('text=Stack first piece').count();
-  check.todo(behind === 3 && stepped > 0, `reminders audit 3: stopping inside the viewer changes nothing behind it, and the viewer steps to its neighbour (${JSON.stringify({ behind, stepped })})`);
+  check(behind === 3 && stepped > 0, `reminders audit 3: stopping inside the viewer changes nothing behind it, and the viewer steps to its neighbour (${JSON.stringify({ behind, stepped })})`);
   await closeViewer();
   await pg.waitForTimeout(1200);
   const after = await rowWords();
@@ -230,7 +230,7 @@ async function run(h) {
     const a = document.activeElement;
     return { alike: new Set(looks).size <= 1, focusIn: !!a && !!a.closest && !!a.closest('[data-testid=moment-card]') && a.matches(':focus-visible') };
   });
-  check.todo(marks.alike && !marks.focusIn, `reminders ui 4 (RA23b): the row Back lands on is brought into view and marked in no way (${JSON.stringify(marks)})`);
+  check(marks.alike && !marks.focusIn, `reminders ui 4 (RA23b): the row Back lands on is brought into view and marked in no way (${JSON.stringify(marks)})`);
   check(stillThere > 0 && shownOld > 0, `RA11: the first row opens its moment, and stopping inside the viewer leaves the viewer as it was (${JSON.stringify({ opened0, shownOld, stillThere })})`);
   check(after.length === 2 && after[0].includes('market') && after[1].includes('bench') && toast === 0 && landed,
     `RA11, RA22: after Back the stopped moment is gone, with nothing said, and its neighbour is in view (${JSON.stringify({ after, toast, landed })})`);
@@ -257,7 +257,7 @@ async function run(h) {
   const walks1 = await walksIn(pg);
   await shot(pg, 'reminders-06-navigate');
   check(dest && /^To /.test(destText) && walks1 === walks0, `RA12, RA13: When I get there opens Navigate with the place and starts no walk (${JSON.stringify({ dest, destText, walks0, walks1 })})`);
-  check.todo(/^To Your reminder · /.test(destText), `RA12: Navigate's bar names the place "Your reminder" when its name was not read ("${destText}")`);
+  check(/^To Your reminder · /.test(destText), `RA12: Navigate's bar names the place "Your reminder" when its name was not read ("${destText}")`);
   await pg.goto(url);
   await there('[data-testid=open-line]', 20000);
   await openList();
@@ -265,17 +265,17 @@ async function run(h) {
   await there('[data-testid=viewer-more]');
   await visible('[data-testid=viewer-more]').first().click().catch(() => {});
   const goSaved = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/^[^A-Za-z]+/, '').replace(/\s+/g, ' ').trim();
-  const goBox = await visible('[data-testid=viewer-go]').first().evaluate((e) => { const r = e.getBoundingClientRect(); return { lines: e.innerText.split('\n').map((x) => x.trim()).filter(Boolean), inside: r.left >= 0 && r.right <= window.innerWidth + 1, noClip: e.scrollWidth <= e.clientWidth + 1 }; }).catch(() => null);
+  const goBox = await visible('[data-testid=viewer-go]').first().evaluate((e) => { const r = e.getBoundingClientRect(); return { lines: e.innerText.split('\n').map((x) => x.trim()).filter((x) => /[A-Za-z]/.test(x)), inside: r.left >= 0 && r.right <= window.innerWidth + 1, noClip: e.scrollWidth <= e.clientWidth + 1 }; }).catch(() => null);
   await pg.waitForTimeout(800);
   await shot(pg, 'reminders-09-replaces-menu');
-  check.todo(!!goBox && goBox.lines.length === 2 && goBox.lines[0] === 'When I get there' && goBox.lines[1] === 'Replaces the place you saved' && goBox.inside && goBox.noClip,
+  check(!!goBox && goBox.lines.length === 2 && goBox.lines[0] === 'When I get there' && goBox.lines[1] === 'Replaces the place you saved' && goBox.inside && goBox.noClip,
     `reminders ui 2 (RA25): with a destination saved the item says When I get there with "Replaces the place you saved" beneath, and nothing is cut at 390 (${JSON.stringify(goBox)})`);
   const vp25 = pg.viewportSize();
   await pg.setViewportSize({ width: 320, height: 720 });
   await pg.waitForTimeout(700);
-  const goBox320 = await visible('[data-testid=viewer-go]').first().evaluate((e) => { const r = e.getBoundingClientRect(); return { lines: e.innerText.split('\n').map((x) => x.trim()).filter(Boolean).length, inside: r.left >= 0 && r.right <= window.innerWidth + 1, noClip: e.scrollWidth <= e.clientWidth + 1 }; }).catch(() => null);
+  const goBox320 = await visible('[data-testid=viewer-go]').first().evaluate((e) => { const r = e.getBoundingClientRect(); return { lines: e.innerText.split('\n').map((x) => x.trim()).filter((x) => /[A-Za-z]/.test(x)).length, inside: r.left >= 0 && r.right <= window.innerWidth + 1, noClip: e.scrollWidth <= e.clientWidth + 1 }; }).catch(() => null);
   await shot(pg, 'reminders-10-replaces-menu-320');
-  check.todo(!!goBox320 && goBox320.inside && goBox320.noClip, `reminders ui 2 (RA25): nothing is cut at 320 (${JSON.stringify(goBox320)})`);
+  check(!!goBox320 && goBox320.inside && goBox320.noClip, `reminders ui 2 (RA25): nothing is cut at 320 (${JSON.stringify(goBox320)})`);
   await pg.mouse.click(30, 600);
   await pg.waitForTimeout(800);
   await shot(pg, 'reminders-11-viewer-320');
@@ -292,7 +292,7 @@ async function run(h) {
   const menuIds = await pg.locator('[data-testid=memory-menu] [data-testid^=menu-]').evaluateAll((es) => es.map((e) => e.getAttribute('data-testid'))).catch(() => []);
   await pg.waitForTimeout(800);
   await shot(pg, 'reminders-12-row-menu');
-  check.todo(menuIds.includes('menu-map') && menuIds.includes('menu-open') && !menuIds.some((i) => /^menu-(less|hide|reaction)$/.test(i)),
+  check(menuIds.includes('menu-map') && menuIds.includes('menu-open') && !menuIds.some((i) => /^menu-(less|hide|reaction)$/.test(i)),
     `reminders ui 3 (RA18b): a row's menu is Open and Show on the map and nothing else (${JSON.stringify(menuIds)})`);
   await pg.click('[data-testid=menu-map]').catch(() => {});
   const onMap = await there('[data-testid=section-map][aria-selected=true]', 6000);
@@ -316,7 +316,7 @@ async function run(h) {
   await pg.waitForTimeout(1500);
   const stale = await pg.locator('[data-testid=reminders-screen]').count();
   const journalBack = await there('[data-testid=journal-page]', 6000);
-  check.todo(stale === 0 && journalBack, `reminders audit 5: coming back to Memories shows the journal, not the list (${JSON.stringify({ stale, journalBack })})`);
+  check(stale === 0 && journalBack, `reminders audit 5: coming back to Memories shows the journal, not the list (${JSON.stringify({ stale, journalBack })})`);
 
   // reminders audit 2 (RA14): with a walk open the viewer's menu has no When I get there; its other items stay.
   await pg.evaluate(() => new Promise((resolve) => {
@@ -330,6 +330,11 @@ async function run(h) {
   await pg.reload();
   await there('[data-testid=open-line]', 20000);
   await pg.waitForTimeout(2500);
+  // An open walk puts the app on its walk screen: minimize it to reach Chronicle with the walk still open.
+  await pg.click('[data-testid=walk-minimize]', { timeout: 8000 }).catch(() => {});
+  await pg.waitForTimeout(1500);
+  await pg.click('[data-testid=tab-chronicle]').catch(() => {});
+  await there('[data-testid=memories-menu]', 10000);
   await openList();
   await pg.waitForTimeout(1000);
   await rowsOf().nth(0).locator('[data-testid=moment-open]').click({ timeout: 5000 }).catch(() => {});
@@ -337,7 +342,7 @@ async function run(h) {
   await visible('[data-testid=viewer-more]').first().click().catch(() => {});
   await pg.waitForTimeout(600);
   const withWalk = { go: await visible('[data-testid=viewer-go]').count(), remind: await visible('[data-testid=viewer-remind]').count() };
-  check.todo(withWalk.remind > 0 && withWalk.go === 0, `reminders audit 2: with a walk open the viewer offers no When I get there and keeps its other items (${JSON.stringify(withWalk)})`);
+  check(withWalk.remind > 0 && withWalk.go === 0, `reminders audit 2: with a walk open the viewer offers no When I get there and keeps its other items (${JSON.stringify(withWalk)})`);
   await closeViewer();
   await pg.evaluate(() => new Promise((resolve) => {
     const req = indexedDB.open('chronicles');

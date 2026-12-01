@@ -10,10 +10,9 @@ import { AddToThread } from '../threads/AddToThread';
 import { ReactionsScreen } from '../reactions/ReactionsScreen';
 import { LensScreen } from '../reactions/LensScreen';
 import { reminders } from '../../lib/reminders';
-import { canGoLater, landing, reminderMoments } from '../../lib/reminders/lens';
-import { FLAGGED_MOMENT, goLabel } from '../../lib/reminders/lines';
+import { landing, laterTarget, reminderMoments, walkAllowsLater } from '../../lib/reminders/lens';
+import { CONTENTS_LABEL, KEEP_FAILED, WHEN_I_GET_THERE, goNote } from '../../lib/reminders/lines';
 import { RemindersScreen } from '../reminders/RemindersScreen';
-import { useStartWalk } from '../../lib/useStartWalk';
 import type { Faced } from '../../lib/moment';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
@@ -178,7 +177,8 @@ export function MemoriesScreen() {
   const remindShown = useRef<string | null>(null);
   const remindScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollRemind = useCallback((y: number) => remindScroll.current?.scrollTo({ y, animated: false }), []);
-  const walkStart = useStartWalk();
+  // One line for the viewer's info line when the place could not be kept (reminders audit 1).
+  const [remindNote, setRemindNote] = useState<string | null>(null);
   const readLens = useCallback((id: ReactionId) => {
     void reactions.lens(id, deletedIds).then((ms) => setLensViews(ms.map((m) => viewOf(faced(m)))), () => setLensViews([]));
   }, [deletedIds]);
@@ -274,18 +274,44 @@ export function MemoriesScreen() {
   useEffect(() => {
     if (remindContext.length) void resurface.contextFor(remindContext, deletedIds);
   }, [remindContext, deletedIds, state.version]);
-  // When I get there is offered for a moment with a fix and no walk open (RA12, RA14); the viewer itself skips one with no fix.
-  const goLaterOk = canGoLater({ walkOpen: !!openInfo.walk, walkKnown: openInfo.known, hasFix: true });
+  // When I get there is offered with no walk open (RA12, RA14); the viewer itself skips a moment with no fix. What it keeps, and
+  // what the place is called, is one pure decision (`laterTarget`, reminders audit 2). The viewer stays up until the write
+  // answers, and says so when it fails (reminders audit 1).
+  const goLaterOk = walkAllowsLater({ walkOpen: !!openInfo.walk, walkKnown: openInfo.known });
   const goLater = (c: Faced) => {
-    if (c.lat == null || c.lon == null) return;
-    const e = state.context[c.id];
-    const label = e?.state === 'done' && e.place ? e.place : FLAGGED_MOMENT;
-    setRemindAt(null);
-    setRemindSnap(null);
+    const target = laterTarget({
+      walkOpen: !!openInfo.walk,
+      walkKnown: openInfo.known,
+      at: c.lat != null && c.lon != null ? [c.lon, c.lat] : null,
+      context: state.context[c.id],
+    });
+    if (!target) return;
+    setRemindNote(null);
     // The place is kept as Navigate's destination and nothing starts: only Start begins a walk (0121, DW3).
-    void walkStart.later({ at: [c.lon, c.lat], label, kind: 'capture' });
+    void reminders.keepPlace({ at: target.at, label: target.label, kind: 'capture' }).then((ok) => {
+      if (!ok) {
+        setRemindNote(KEEP_FAILED);
+        return;
+      }
+      setRemindAt(null);
+      setRemindSnap(null);
+      showWalk();
+    });
   };
-  const pick =feed.order.length ? feed.order[index % feed.order.length] : null;
+  // The reminders list is put away when Memories loses focus (another tab, Navigate after When I get there): coming back
+  // shows the journal, never a stale list (RA22, RA26, reminders audit 5).
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setRemindersOpen(false);
+        setRemindAt(null);
+        setRemindSnap(null);
+        setRemindNote(null);
+      },
+      [],
+    ),
+  );
+  const pick = feed.order.length ? feed.order[index % feed.order.length] : null;
   const heroId = pick?.moment.id ?? null;
   // The top card showed this moment: kept, so the next open starts elsewhere (RM8).
   useEffect(() => {
@@ -438,6 +464,8 @@ export function MemoriesScreen() {
         </View>
   ) : null;
   const menuMoment = menuFor ? inThreadById.get(menuFor) ?? null : null;
+  // A reminders row's menu is Open and Show on the map, nothing more (RA18b, reminders ui 3): no Reaction, Show less or Not this one.
+  const remindMenu = remindersOpen && !!menuFor;
   // The moment's reactions: what Reaction in More shows and sets (RX10).
   const menuSet = useReactions(menuMoment?.id);
   const reactionsLoaded = useStore(reactions.store, selectLoaded);
@@ -668,7 +696,8 @@ export function MemoriesScreen() {
             // The viewer steps through the list as it is now, and never changes under the walker (RA11).
             setRemindSnap(remindIds ?? [m.id]);
             remindShown.current = m.id;
-            void reminders.savedDestination().then(setSavedDest, () => setSavedDest(false));
+            setSavedDest(false);
+            setRemindNote(null);
             setRemindAt(m.id);
           }}
           onWalk={(id) => router.push(`/replay/${id}?ceremony=0`)}
@@ -714,7 +743,7 @@ export function MemoriesScreen() {
     <View style={styles.screen} testID="memories">
       {ready && !subScreen && (
         <View style={styles.bar}>
-          <Pressable testID="memories-menu" accessibilityRole="button" accessibilityLabel="Contents: threads, reactions, reminders, hidden, bring moments back and your data" onPress={() => setMenuOpen(true)} style={styles.menuBtn}>
+          <Pressable testID="memories-menu" accessibilityRole="button" accessibilityLabel={CONTENTS_LABEL} onPress={() => setMenuOpen(true)} style={styles.menuBtn}>
             <Text style={styles.menuText}>Contents</Text>
           </Pressable>
         </View>
@@ -776,9 +805,9 @@ export function MemoriesScreen() {
         open={!!menuMoment}
         onlyType={typeOnly}
         // The slip stays quiet: its More offers no Reaction (reactions audit 17).
-        reaction={menuMoment && !menuFromSlip ? { set: menuSet, moment: menuMoment.id, onPick: (id) => void reactions.choose(menuMoment.id, id).catch(() => {}) } : undefined}
+        reaction={menuMoment && !menuFromSlip && !remindMenu ? { set: menuSet, moment: menuMoment.id, onPick: (id) => void reactions.choose(menuMoment.id, id).catch(() => {}) } : undefined}
         onClose={() => setMenuFor(null)}
-        onLess={() => {
+        onLess={remindMenu ? undefined : () => {
           const id = menuFor;
           setMenuFor(null);
           if (id) {
@@ -788,7 +817,7 @@ export function MemoriesScreen() {
             });
           }
         }}
-        onHide={() => {
+        onHide={remindMenu ? undefined : () => {
           const id = menuFor;
           setMenuFor(null);
           if (id) void resurface.hide(id).then((change) => say(HIDDEN_TOAST, change));
@@ -896,9 +925,13 @@ export function MemoriesScreen() {
         captures={!memoOn && remindAt && remindViews ? remindViews.map((v) => v.capture) : null}
         startAt={remindAt ? { id: remindAt } : null}
         position={false}
-        onShown={(id) => { remindShown.current = id; }}
+        onShown={(id) => { remindShown.current = id; setRemindNote(null); }}
         onGoHere={goLaterOk ? goLater : undefined}
-        goLabel={goLabel(savedDest)}
+        goLabel={WHEN_I_GET_THERE}
+        goNote={goNote(savedDest)}
+        // Read when the menu opens, and a read that fails says nothing (RA25, reminders audit 8).
+        onMenu={() => void reminders.savedDestination().then(setSavedDest, () => setSavedDest(false))}
+        status={remindNote}
         onClose={() => {
           const viewed = remindShown.current;
           setRemindAt(null);

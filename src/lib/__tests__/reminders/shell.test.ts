@@ -59,7 +59,7 @@ test('RA25: a saved destination is known only when the drawer holds one, not whe
   assert.equal(await r.savedDestination(), false);
 });
 
-test('reminders audit 1: a failed save of the place says so and writes nothing; a good one writes only the destination', { todo: 'test first' }, async () => {
+test('reminders audit 1: a failed save of the place says so and writes nothing; a good one writes only the destination', async () => {
   const { createReminders } = await shell();
   const p = fakePorts();
   const r = createReminders(p);

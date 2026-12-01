@@ -6,7 +6,10 @@
  */
 import type { Recall } from '../discovery/types';
 import { liveRecalls } from '../discovery/recall';
+import { NO_PLACE } from '../resurface/copy';
 import type { MomentView } from '../resurface/types';
+import type { LngLat } from '../types';
+import { YOUR_REMINDER } from './lines';
 
 /**
  * Every kept moment whose reminder is live, oldest first by when the moment was kept, ties by id (RA3, RA4). A reminder
@@ -38,9 +41,34 @@ export function landing(before: readonly string[], after: readonly string[], vie
 }
 
 /**
- * Whether the viewer offers When I get there (RA12, RA14): for a moment with a fix, with no walk open (a walk's
- * destination is the walk's, NV23) and only once the keeper knows whether one is.
+ * Whether the viewer offers When I get there at all (RA12, RA14): with no walk open (a walk's destination is the walk's,
+ * NV23) and only once the keeper knows whether one is. A moment without a fix is the viewer's own guard.
  */
-export function canGoLater(o: { walkOpen: boolean; walkKnown: boolean; hasFix: boolean }): boolean {
-  return o.walkKnown && !o.walkOpen && o.hasFix;
+export function walkAllowsLater(o: { walkOpen: boolean; walkKnown: boolean }): boolean {
+  return o.walkKnown && !o.walkOpen;
+}
+
+/** The one thing the app writes about a moment's reading context that this list needs (the shape of `ContextEntry`). */
+export type ContextLike = { state: 'pending' } | { state: 'failed' } | { state: 'done'; line: string; place: string | null; into: string | null };
+
+/**
+ * What When I get there keeps (RA12, reminders audit 2): the moment's fix and a name for it, its read place or "Your
+ * reminder" when the place was not read or failed; null when a walk is open or not yet known, or the moment has no fix.
+ */
+export function laterTarget(o: { walkOpen: boolean; walkKnown: boolean; at: LngLat | null; context?: ContextLike }): { at: LngLat; label: string } | null {
+  if (!walkAllowsLater(o) || !o.at) return null;
+  const place = o.context?.state === 'done' ? o.context.place : null;
+  return { at: o.at, label: place || YOUR_REMINDER };
+}
+
+/**
+ * A row's context line without a place it did not read (RA5b, reminders ui 1): a moment with a fix and no read street or
+ * town shows its time and walk only, as a placed note's page does, never "No place kept", which is for a moment with no
+ * fix. Said aloud as shown, since the card's spoken label is built from the same entry. Returns undefined when nothing
+ * is left, so the card falls back to its time.
+ */
+export function placedContext<C extends ContextLike>(context: C | undefined, hasFix: boolean): C | undefined {
+  if (!context || context.state !== 'done' || !hasFix || context.place) return context;
+  const line = context.line === NO_PLACE ? '' : context.line.startsWith(`${NO_PLACE} · `) ? context.line.slice(NO_PLACE.length + 3) : context.line;
+  return line ? { ...context, line } : undefined;
 }

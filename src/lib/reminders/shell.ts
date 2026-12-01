@@ -6,6 +6,7 @@
  */
 import type { Recall } from '../discovery/types';
 import { createNavStore } from '../nav/store/shell';
+import type { Waypoint } from '../nav/types';
 import type { Ports } from '../ports/types';
 
 export function createReminders(p: Pick<Ports, 'db'>) {
@@ -20,6 +21,18 @@ export function createReminders(p: Pick<Ports, 'db'>) {
       const mine = ++seq;
       const all = await p.db.listRecalls();
       return mine === seq ? all : null;
+    },
+    /**
+     * When I get there (RA12, reminders audit 1): keeps the place as Navigate's destination, and nothing else. False
+     * when the write fails, so the viewer can say so and stay up instead of leaving with nothing kept.
+     */
+    async keepPlace(dest: Waypoint): Promise<boolean> {
+      try {
+        await nav.saveForLater(dest);
+        return true;
+      } catch {
+        return false;
+      }
     },
     /** Whether the drawer already holds a destination, which When I get there would replace (RA25). */
     async savedDestination(): Promise<boolean> {

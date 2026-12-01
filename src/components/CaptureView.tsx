@@ -427,6 +427,12 @@ export function CaptureViewer(props: {
   onGoHere?: (c: Faced) => void;
   /** The words of that menu line, where it is not "Route here" (the reminders list: "When I get there", RA12, RA25). */
   goLabel?: string;
+  /** A second, muted line under that menu line (the reminders list: "Replaces the place you saved", reminders ui 2). */
+  goNote?: string | null;
+  /** Told when the More menu opens, so a caller can read what the menu says at that moment (the saved destination, RA25). */
+  onMenu?: () => void;
+  /** One line a caller has for the moment shown, said in its info line (the reminders list: "Couldn't keep the place."). */
+  status?: string | null;
   /** Open in Maps (NH6): hands the capture's place to the phone's maps app, from the More menu. */
   onOpenInMaps?: (c: Faced) => void;
   /** Offers "Remind me here" (v1, R1); the viewer reads and writes the flags itself. */
@@ -776,6 +782,7 @@ export function CaptureViewer(props: {
               // A piece made later than its moment says when, never where (stack-with-previous audit 10).
               moment && pieces[pi] ? pieceWhen(moment, pieces[pi]) : null,
               statusOf.get(current.id),
+              props.status,
             ]}
             pieces={stacked ? { onPrev: pi > 0 ? () => stepPiece(-1) : undefined, onNext: pi < pieces.length - 1 ? () => stepPiece(1) : undefined } : undefined}
             onOpenRef={(v) => setOpenedStack((st) => [...st, v.capture])}
@@ -854,7 +861,10 @@ export function CaptureViewer(props: {
               accessibilityRole="button"
               accessibilityLabel="More"
               accessibilityState={{ expanded: menu }}
-              onPress={() => setMenu((m) => !m)}
+              onPress={() => {
+                if (!menu) props.onMenu?.();
+                setMenu((m) => !m);
+              }}
               style={styles.roundBtn}
               hitSlop={4}
             >
@@ -1067,13 +1077,17 @@ export function CaptureViewer(props: {
                   onPress={() => {
                     const c = current;
                     setMenu(false);
-                    setIndex(0);
+                    // The reminders list keeps its viewer as it was until its save answers (reminders audit 1).
+                    if (props.goLabel == null) setIndex(0);
                     props.onGoHere?.(c);
                   }}
                   style={({ pressed }) => [styles.menuItem, pressed && styles.dim]}
                 >
                   <Icon name="navigate" size={22} color={theme.ink} />
-                  <Text style={styles.menuText}>{props.goLabel ?? 'Route here'}</Text>
+                  <View style={styles.menuTexts}>
+                    <Text style={styles.menuText}>{props.goLabel ?? 'Route here'}</Text>
+                    {props.goNote ? <Text style={styles.menuNote}>{props.goNote}</Text> : null}
+                  </View>
                 </Pressable>
               )}
               {(current.kind === 'photo' || current.kind === 'video') && current.file_path && (
@@ -1282,6 +1296,8 @@ const styles = StyleSheet.create({
   menu: { position: 'absolute', right: 12, maxWidth: 320, flexGrow: 0, backgroundColor: theme.surface, borderRadius: theme.radius, paddingVertical: 6, minWidth: 220, elevation: 8, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 16 },
   menuText: { fontSize: 16, fontWeight: '600', color: theme.ink },
+  menuTexts: { flexShrink: 1 },
+  menuNote: { fontSize: 13, color: theme.muted },
   roundBtn: { flexShrink: 0, width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: 0.35 },
 });
