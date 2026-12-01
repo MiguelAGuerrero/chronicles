@@ -19,7 +19,7 @@ import { useUnits } from '../useUnits';
 import { openWalkId } from '../walkPlanner/app';
 import { ceilingFor } from '../walkPlanner/settings';
 import { outingPrefs, outingService, walkedTowns } from './app';
-import { areaKey, areasAround, areasToward, bandSteps, bandWidthM, lineLenM, newTowns, townsAlong, withoutAreas, type Area, type TownRow } from './areas';
+import { areaKey, areasAround, areasToward, bandStepAt, bandSteps, bandWidthM, lineLenM, newTowns, townsAlong, withoutAreas, type Area, type TownRow } from './areas';
 import { journeyPlan, type JourneyPlan } from './journeyPlan';
 import type { Want } from './candidates';
 import { canAnother, noStopHere, openRow, picksAfter, takenAreas, toggleTaken, townNear, townRows as rowsOfLine, townsOffered, wayPoints, YOURS, type ClosedRow, type ReadState } from './journeyPick';
@@ -139,21 +139,19 @@ export function useJourney(you: LngLat | null) {
     };
   }, [needTowns, rows, townsFailed]);
   const picked = useMemo(() => CHIPS.filter((c) => (pickedIds ?? []).includes(c.id)), [pickedIds]);
-  const stepsM = bandSteps(units);
-  const stepM = stepsM[bandStep] ?? 0;
+  const stepM = bandStepAt(units, bandStep);
   const areas: Area[] = useMemo(() => {
     const all: Area[] = dest
       ? origin && rows ? areasToward(rows.towns, origin, dest, rows.walked ?? [], stepM) : [{ name: dest.name, at: dest.at }]
       : !origin ? [] : reachM > 0 && rows ? areasAround(rows.towns, origin, reachM, rows.walked ?? []) : [{ name: null, at: origin }];
     return withoutAreas(all, left, dest ? areaKey(dest) : null);
   }, [dest, origin, reachM, rows, left, stepM]);
-  const areasKey = areas.map(areaKey).join(';');
   const fresher = useMemo(() => newTowns(areas, rows ? (rows.walked ? rows.walked.length : null) : null), [areas, rows]);
   const hasPicks = picked.length > 0;
   // JP1: every town in the band, in the line's order, from the same function the proposals' areas are spread from; JP6: from the towns' list alone.
-  const destRow: TownRow | null = dest ? { name: dest.name, at: dest.at } : null;
-  const along = useMemo(() => (destRow && origin && rows ? townsAlong(rows.towns, origin, destRow, rows.walked ?? [], stepM) : []), [rows, origin, dest, stepM]);
-  const lineRows = useMemo(() => (destRow && origin ? rowsOfLine(along, destRow, origin) : []), [along, origin, dest]);
+  const destRow: TownRow | null = useMemo(() => (dest ? { name: dest.name, at: dest.at } : null), [dest]);
+  const along = useMemo(() => (destRow && origin && rows ? townsAlong(rows.towns, origin, destRow, rows.walked ?? [], stepM) : []), [rows, origin, destRow, stepM]);
+  const lineRows = useMemo(() => (destRow && origin ? rowsOfLine(along, destRow, origin) : []), [along, origin, destRow]);
   const destKey = dest ? areaKey({ at: dest.at }) : null;
   const lineAreas: Area[] = useMemo(() => (dest ? [...along.map((t) => ({ name: t.name, at: t.at, isNew: t.isNew })), { name: dest.name, at: dest.at }] : []), [along, dest]);
   // JP9: only what was asked for is read: the proposals', then the taken, then the opened; never a row nobody opened.
@@ -359,7 +357,7 @@ export function useJourney(you: LngLat | null) {
     closeTowns: () => setTownsOpen(false),
     townRows: rowViews,
     /** JP5: the steps of the band's width, named by distance; the first is today's rule at this way's length. */
-    bandSteps: stepsM.map((m, i) => ({ i, label: bandStepLabel(m, lineLen, units) })),
+    bandSteps: bandSteps(units).map((m, i) => ({ i, label: bandStepLabel(m, lineLen, units) })),
     bandStep,
     setBand: (i: number) => {
       setBandStep(i);

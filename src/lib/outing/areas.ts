@@ -89,6 +89,9 @@ const MI_M = 1609.344;
 /** JP5: the steps of the band's width in the units setting: 0 (today's rule), then two distances. Numbers only; their words are the screen's. */
 export const bandSteps = (units: Units): number[] => (units === 'mi' ? [0, ...[10, 25].map((x) => Math.round(x * MI_M))] : [0, 15000, 40000]);
 
+/** JP5: the width of the step chosen (an index into `bandSteps`), in metres; 0 is today's rule. */
+export const bandStepAt = (units: Units, i: number): number => bandSteps(units)[i] ?? 0;
+
 /** The length of the straight line from here to a place, in metres, as the band measures it. */
 export function lineLenM(from: LngLat, to: LngLat): number {
   const [tx, ty] = projector(from)(to);
