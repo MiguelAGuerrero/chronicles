@@ -16,7 +16,8 @@ and refuses a line that leaves a count out.
   place of lines, the reason kept in the line; decision 0250).
 - A sweep's `state.to` is the script's, computed with the run's own line and written to the ledger, and a given one
   that differs is refused (leave it out).
-- `review` is the review's findings (`accepted`, `rejected`, `deferred`, a filed low counted deferred).
+- `review` is the review's findings (`accepted`, `rejected`, `deferred`, a filed low counted deferred), and, each
+  optional, `docs` and `differential`: the findings answered only in the docs or only by a differential, counted apart.
 - `e2e` is the journeys run, or `"full"` for the full pass.
 
 A full pass made on its own logs mode `e2e` with the line `npm run e2e:all` prints (`"e2e":"full"`, the base it ran

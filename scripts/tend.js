@@ -32,8 +32,11 @@
 //                                                       real test and its source, and none touches what
 //                                                       the loop may not (exit 1 otherwise); CI runs
 //                                                       it with --loop-only on every push to main: these
-//                                                       limits on loop commits, and the record gate
-//                                                       (scripts/records.js) on loop and agent commits
+//                                                       limits on loop commits, the forbidden files on
+//                                                       every other agent commit too unless its Lease:
+//                                                       trailer names a live lease holding the file, and
+//                                                       the record gate (scripts/records.js) on loop and
+//                                                       agent commits
 //   node scripts/tend.js next-decision | next-audit | files | landed | review-paths | items
 //                                                       the bookkeeping commands (decision 0174), run
 //                                                       by scripts/bookkeeping.js, whose header says each
@@ -400,10 +403,12 @@ function logProblems(given, opts = {}) {
   // A build is what the range built (a T entry's commit, or a slice's criteria), not a yes it was given (decision 0236).
   const builds = (g.built ?? []).length > 0 || (g.grew ?? []).length > 0;
   const held = g.lens === LENS && (g.mode === 'sweep' || builds);
-  // A build with nothing a person sees (every grown slice's spec reads no surface, decision 0250) may log, in place of
-  // lines, "none: <why>": the reason required and kept in the line. A sweep, or any other build, logs its lines.
+  // A build with nothing a person sees (every grown slice's spec reads no surface, decision 0250), or whose code is all in
+  // another repository (`"repo": "other"`: it grows no slice here, decisions 0236, 0250), may log, in place of lines,
+  // "none: <why>": the reason required and kept in the line. A sweep, or any other build, logs its lines.
+  if (g.repo !== undefined && g.repo !== 'other') p.push('repo is "other", for a build whose code is all in another repository, or left out');
   if (typeof g.expectations === 'string') {
-    if (!noSurface || g.mode === 'sweep') p.push('expectations "none: <why>" is only for a build whose grown slices\' specs all read no surface (decision 0250); log the lines');
+    if (!(noSurface || g.repo === 'other') || g.mode === 'sweep') p.push('expectations "none: <why>" is only for a build whose grown slices\' specs all read no surface (decision 0250) or whose code is all in another repository (repo: "other"); log the lines');
     else if (!/^none: \S/.test(g.expectations)) p.push('expectations "none: <why>" says why there are no lines');
   } else if (g.expectations !== undefined) p.push(...expectationProblems(g.expectations));
   else if (held) p.push('a sweep or a build logs its expectations (decision 0236)');
@@ -416,6 +421,9 @@ function logProblems(given, opts = {}) {
   if (g.answerLog === ANSWER_LOG) for (const a of g.answers ?? []) p.push(...answerProblems(a));
   if (g.review && ![g.review.accepted, g.review.rejected, g.review.deferred].every(count)) p.push('review counts the auditor\'s findings: accepted, rejected, deferred');
   if (g.review && g.review.high !== undefined && !count(g.review.high)) p.push('review.high counts the highs the review graded (decision 0269)');
+  // Findings answered only in the docs, or only by a differential, have a count of their own (not part of accepted).
+  if (g.review && g.review.docs !== undefined && !count(g.review.docs)) p.push('review.docs counts the findings answered only in the docs');
+  if (g.review && g.review.differential !== undefined && !count(g.review.differential)) p.push('review.differential counts the findings only a differential found');
   if (g.state && ![g.state.from, g.state.to].every((x) => x === null || STATES.includes(x))) p.push(`state moves between ${STATES.join(', ')}`);
   const names = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && /^[a-z][a-z0-9-]*$/.test(x));
   if (g.e2e !== undefined && g.e2e !== 'full' && !names(g.e2e)) p.push('e2e is the journeys run, or "full" for every journey');
@@ -535,9 +543,10 @@ function compassText(r) {
  * builds of an answered entry, which were reverted) with what only the run knows. Facts, never a
  * verdict on the run: reading them is `/tend reflect`'s job and the owner's (decision 0139).
  */
-function runLine({ date, subjects, given }) {
-  const found = subjects.map(findingsOf);
-  const all = (key) => found.flatMap((f) => f[key]);
+function runLine({ date, subjects, bodies = [], given }) {
+  const found = subjects.map((s, i) => findingsOf(s, bodies[i] ?? ''));
+  // A finding is counted once however many commits name it: its fix, then a rule line for the same number (P3b).
+  const all = (key) => [...new Set(found.flatMap((f) => f[key]))];
   return {
     ...given,
     date,
@@ -556,13 +565,26 @@ function runLine({ date, subjects, given }) {
 const FINDING = String.raw`(?:audit \d+(?:-\d+)?|\d+(?:-\d+)?|T\d+)`;
 const FINDINGS = new RegExp(`^tend \\S+ (${FINDING}(?:, ${FINDING})*)(?![\\w-])`);
 
+// A review fix named beyond the subject's start (P3a): `Audit: 8`, `Audit: 8, 10-12`, one line each, in a `tend` commit's body.
+const AUDIT_TRAILER = /^Audit:[ \t]*(\d+(?:-\d+)?(?:,[ \t]*\d+(?:-\d+)?)*)[ \t]*$/gim;
+
 /**
  * The findings a loop commit's subject names, every one: a clause per finding or a list ("tend tabs
  * 12: …; tend tabs 13: …", "tend map 17, 18: …", "tend explore audit 42, audit 43: …", "tend tabs
  * audit 26-28: …"). A number after "audit" in a list is an audit fix too; a number in the words is none.
+ * A `tend` commit's `Audit: <N>` trailer (`body`) names review fixes too, for a subject that says "audit N" in its
+ * words ("tend map 17: …(audit 8)"); a number the subject and the trailer both name counts once.
  */
-function findingsOf(subject) {
+function findingsOf(subject, body = '') {
   const out = { shipped: [], audit: [], built: [] };
+  if (/^tend \S+/.test(subject.trim())) {
+    for (const m of String(body).matchAll(AUDIT_TRAILER)) {
+      for (const token of m[1].split(/,[ \t]*/)) {
+        const [a, b = a] = token.split('-').map(Number);
+        for (let n = a; n <= b && n - a < 100; n++) out.audit.push(n);
+      }
+    }
+  }
   for (const clause of subject.split(/;\s+(?=tend \S+ )/)) {
     const m = FINDINGS.exec(clause.trim());
     if (!m) continue;
@@ -577,6 +599,7 @@ function findingsOf(subject) {
       for (let n = a; n <= b && n - a < 100; n++) (audit ? out.audit : out.shipped).push(n);
     }
   }
+  out.audit = [...new Set(out.audit)];
   return out;
 }
 
@@ -1156,8 +1179,12 @@ function appendLog(argv) {
     console.error(`tend log: ${owned.join(', ')} ${owned.length > 1 ? 'are' : 'is'} the script's to write, not the run's: leave ${owned.length > 1 ? 'them' : 'it'} out`);
     process.exit(1);
   }
-  const subjects = range ? git('log', '--no-merges', '--reverse', '--format=%s', range).split('\n').filter(Boolean) : [];
-  const line = runLine({ date: new Date().toISOString().slice(0, 10), subjects, given });
+  const commitsOf = range ? git('log', '--no-merges', '--reverse', '--format=%x00%s%x01%b', range).split('\0').filter(Boolean).map((chunk) => {
+    const [subject, body = ''] = chunk.split('\x01');
+    return { subject: subject.trim(), body };
+  }).filter((c) => c.subject) : [];
+  const subjects = commitsOf.map((c) => c.subject);
+  const line = runLine({ date: new Date().toISOString().slice(0, 10), subjects, bodies: commitsOf.map((c) => c.body), given });
   // LB3: each answer's class, as the run's base held the entry (the script's: a run's class is replaced).
   const atBase = (rel) => {
     try {
@@ -1563,6 +1590,23 @@ function commits(argv) {
       console.error(`${sha.slice(0, 7)} ${message.split('\n')[0].trim()}\n  ${p}`);
     }
   }
+  // P9 (decision 0156, amended): what the loop never edits (FORBIDDEN) binds every agent commit, whatever its subject, and
+  // not only `tend …`: `--loop-only` reads no other commit's files above, and without it a non-loop commit is refused as
+  // one. The exception is the lease's: a commit carrying `Lease: <id>` that names a live row of the parent's "In flight"
+  // holding the file (the rows LB6 reads, above). The owner's own commits are never read.
+  if (loopOnly) {
+    for (const sha of all) {
+      const message = git('show', '-s', '--format=%B', sha);
+      if (/^tend /.test(message) || !require('./records').isAgent(message)) continue;
+      const files = nameStatus(sha);
+      if (!files.some((f) => [f.path, f.from].some((x) => x && FORBIDDEN.some((re) => re.test(x))))) continue;
+      const problems = agentForbiddenProblems({ files, date: git('show', '-s', '--format=%cI', sha).trim(), lease: leaseOf(message), rows: leaseRows(at(`${sha}^`, 'docs/STATUS.md')) });
+      for (const p of problems) {
+        bad += 1;
+        console.error(`${sha.slice(0, 7)} ${message.split('\n')[0].trim()}\n  ${p}`);
+      }
+    }
+  }
   if (bad) process.exit(1);
   console.log(`check:tend: ${shas.length} commits read, clean.`);
 }
@@ -1597,8 +1641,11 @@ function revertedIn(commits) {
   return gone;
 }
 
-// What a T build's commit must change to ship an item (loop-budget audit 15): more than tests, journeys, rules and docs.
+// What a T build's commit must change to ship an item (loop-budget audit 15): more than tests, journeys, rules and docs;
+// or a journey (added or changed): a build whose only change is a journey is one item (decision 0269, P36).
 const notAnItem = (p) => TEST_FILE.test(p) || /^\.claude\/rules\//.test(p) || /^docs\//.test(p);
+const JOURNEY = /^scripts\/e2e\/journeys\/.+\.js$/;
+const shipsItem = (file) => !notAnItem(file.path) || (JOURNEY.test(file.path) && file.status !== 'D');
 
 /**
  * The review fixes a high exempts (decision 0269, loop-budget audit 16): a review fix whose message says `Severity:
@@ -1608,7 +1655,7 @@ function highClaims(commits) {
   const gone = revertedIn(commits);
   return [...new Set(commits
     .filter((c) => /^tend /.test(c.subject) && !gone.has(c.sha) && /^\s*Severity:\s*high\b/im.test(String(c.body)))
-    .map((c) => findingsOf(c.subject).audit)
+    .map((c) => findingsOf(c.subject, c.body).audit)
     .filter((a) => a.length === 1)
     .map((a) => a[0]))].sort((x, y) => x - y);
 }
@@ -1627,13 +1674,13 @@ function highProblems(commits, logged) {
 function regressionClaims(commits, resolve = () => null) {
   const out = [];
   for (const c of commits.filter((x) => /^tend /.test(x.subject))) {
-    const audits = findingsOf(c.subject).audit;
+    const audits = findingsOf(c.subject, c.body).audit;
     if (!audits.length) continue;
     const mine = new Set((c.files ?? []).map((f) => f.path));
     for (const m of String(c.body).matchAll(/^\s*Regression:\s*([0-9a-f]{7,40})[ \t]+(\S[^\n]*)$/gm)) {
       // Beyond the push, a commit of the run's own range (loop-budget audit 25), resolved by the caller.
       const target = commitNamed(commits, m[1]) ?? resolve(m[1]);
-      if (!target || target.sha === c.sha || loopArea(target.subject) !== loopArea(c.subject) || findingsOf(target.subject).audit.length) continue;
+      if (!target || target.sha === c.sha || loopArea(target.subject) !== loopArea(c.subject) || findingsOf(target.subject, target.body).audit.length) continue;
       // The regression is of what the fix changed: the two share a file (loop-budget audit 16).
       if (!(target.files ?? []).some((f) => mine.has(f.path))) continue;
       for (const n of audits) out.push({ audit: n, sha: target.sha });
@@ -1657,18 +1704,18 @@ function reviewBudget(commits, { resolve } = {}) {
   };
   const highs = new Set(highClaims(commits));
   for (const c of commits.filter((x) => /^tend /.test(x.subject) && !gone.has(x.sha))) {
-    const f = findingsOf(c.subject);
+    const f = findingsOf(c.subject, c.body);
     if (!f.shipped.length && !f.built.length && !f.audit.length) continue;
     const x = of(loopArea(c.subject));
     for (const n of f.shipped) x.fixes.add(n);
-    if ((c.files ?? []).some((file) => !notAnItem(file.path))) for (const t of f.built) x.items.add(t);
+    if ((c.files ?? []).some(shipsItem)) for (const t of f.built) x.items.add(t);
     for (const n of f.audit) {
       x.audits.add(n);
       if (highs.has(n)) x.exempt.add(n);
     }
   }
   for (const r of regressionClaims(commits.filter((c) => !gone.has(c.sha)), resolve)) {
-    const c = commits.find((x) => findingsOf(x.subject).audit.includes(r.audit) && /^tend /.test(x.subject));
+    const c = commits.find((x) => findingsOf(x.subject, x.body).audit.includes(r.audit) && /^tend /.test(x.subject));
     if (c) of(loopArea(c.subject)).exempt.add(r.audit);
   }
   const problems = [];
@@ -1978,6 +2025,22 @@ const until = (row) => new Date(Date.parse(row.from) + LEASE_MS).toISOString().s
 /** The lease id a commit carries: its `Lease: <id>` trailer line. */
 const leaseOf = (message) => /^Lease:[ \t]*([a-z0-9][a-z0-9._-]*)[ \t]*$/im.exec(String(message))?.[1] ?? null;
 
+/**
+ * P9 (decision 0156, amended): the files an agent commit changes (both paths of a rename) that the loop never edits
+ * (FORBIDDEN) and that no live lease of the commit's own id holds: `lease` is the id its `Lease:` trailer names, `rows`
+ * the parent's leases, `date` the commit's. A lease holds process files only (`leaseRows`), so a forbidden file that is no
+ * process file is never held.
+ */
+function agentForbiddenProblems({ files, date, lease, rows }) {
+  const p = [];
+  for (const x of [...new Set(files.flatMap((f) => [f.path, f.from]).filter(Boolean))]) {
+    if (!FORBIDDEN.some((re) => re.test(x))) continue;
+    if (lease && rows.some((r) => r.id === lease && live(r, date) && r.files.includes(x))) continue;
+    p.push(`touches ${x}, which the loop never edits and no live lease of this commit holds: an agent commit under any subject is held to the loop's forbidden files unless its \`Lease: <id>\` trailer names a live "In flight" lease holding the file (decision 0156, amended)`);
+  }
+  return p;
+}
+
 /** LB6: an agent commit's changes to files another lease holds while live (the holder's commits carry its id). */
 function leaseProblems({ files, date, lease, rows }) {
   const p = [];
@@ -2049,4 +2112,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { highClaims, highProblems, proxyBaseProblems, wordsProblems, logLineProblems, leaseAddProblems, leaseRemoved, reviewBudget, regressionClaims, addedLoopItems, filedProblems, lastWasRotation, rotationArea, nextPick, answerProblems, confirmProblems, classOf, answerTakeUp, balanceJson, inboxAge, leaseRows, leaseProblems, leaseRemovalProblems, isProcess, ROUGH_SHARE, areaState, deferredItems, beforeItems, readInbox, evolveDue, historyProblems, baseWarning, givenStateProblems, noSurfaceBuild, report, severityOf, areasNamed, compassReading, compassText, FORBIDDEN, LIMITS, STATES, classify, criteriaPrefixes, tally, readStatus, reading, nextArea, isLoops, dropBoundary, testName, tendCommitProblems, citedOwnEdits, rewritesBaseLines, mainOrHere, findingsOf, logProblems, runLine, fullPassDue, controlsIn, isRoute, resetsArea, readPatches };
+module.exports = { highClaims, highProblems, proxyBaseProblems, wordsProblems, logLineProblems, leaseAddProblems, leaseRemoved, reviewBudget, regressionClaims, addedLoopItems, filedProblems, lastWasRotation, rotationArea, nextPick, answerProblems, confirmProblems, classOf, answerTakeUp, balanceJson, inboxAge, leaseRows, leaseProblems, leaseRemovalProblems, agentForbiddenProblems, isProcess, ROUGH_SHARE, areaState, deferredItems, beforeItems, readInbox, evolveDue, historyProblems, baseWarning, givenStateProblems, noSurfaceBuild, report, severityOf, areasNamed, compassReading, compassText, FORBIDDEN, LIMITS, STATES, classify, criteriaPrefixes, tally, readStatus, reading, nextArea, isLoops, dropBoundary, testName, tendCommitProblems, citedOwnEdits, rewritesBaseLines, mainOrHere, findingsOf, logProblems, runLine, fullPassDue, controlsIn, isRoute, resetsArea, readPatches };
