@@ -38,7 +38,7 @@ const boom = new Error('boom');
 const failing = () => Promise.reject(boom);
 
 /** Stop's world: the walk, the voice memo's end, the holder's settle, the end both Stops share, the way out. */
-function stopWorld(over: Partial<{ finishVoice: () => Promise<unknown>; stopEnd: () => Promise<unknown>; setNotice: (n: unknown) => void; stopping: boolean; walk: unknown }> = {}) {
+function stopWorld(over: Partial<{ finishVoice: () => Promise<unknown>; stopEnd: (...a: any[]) => Promise<unknown>; setNotice: (n: unknown) => void; stopping: boolean; walk: unknown }> = {}) {
   const log: string[] = [];
   const say = (what: string) => () => void log.push(what);
   const fakes = {
@@ -65,6 +65,8 @@ function stopWorld(over: Partial<{ finishVoice: () => Promise<unknown>; stopEnd:
     feedback: (k: string) => log.push(`feedback ${k}`),
     exitPlan: () => ({ kind: 'back' }),
     router: { canGoBack: () => true, back: say('back'), replace: (to: string) => log.push(`replace ${to}`) },
+    // tend walk-screen 18: the quiet ask's setter, and what Stop passed `stopEnd` as the walker's answer.
+    setQuiet: (q: { at: number }) => log.push(`quiet ${q.at}`),
   };
   return { log, fakes };
 }
@@ -201,4 +203,19 @@ test('tend walk-screen audit 20: Stop lets go a photo\'s editor that waited on t
   const w = stopWorld({ finishVoice: async () => { w.log.push(`editor closed ${(w.fakes.editAfter as { closed: number }).closed}`); return 'saved'; } });
   await load('stop', w.fakes)();
   assert.equal(w.log[1], 'editor closed 1');
+});
+
+test('tend walk-screen 18: a walk gone quiet is asked about, nothing ends, and the answer goes back to the same Stop', async () => {
+  // `stopEnd` answers `{ quiet }` when the walk went quiet 30 minutes or more back (QE3): the card asks, the screen does not
+  // leave, and `stopping` is cleared once, last, as on every other way out.
+  const w = stopWorld({ stopEnd: async () => ({ quiet: 1234 }) });
+  await load('stop', w.fakes)();
+  assert.deepEqual(w.log, ['stopping true', 'settled', 'quiet 1234', 'stopping false']);
+  assert.ok(!w.log.some((x) => x.startsWith('replace') || x === 'back'), 'no way out of the screen');
+  // The walker's answer (End it, or Keep it all) is what the next Stop hands `stopEnd` as `quiet`.
+  let got: unknown = 'unset';
+  const asked = stopWorld({ stopEnd: async (_id: unknown, o: { quiet?: unknown }) => { got = o.quiet; return { dropped: false }; } } as never);
+  const answer = { at: 99, now: 100 };
+  await load('stop', asked.fakes)(answer);
+  assert.deepEqual(got, answer);
 });
