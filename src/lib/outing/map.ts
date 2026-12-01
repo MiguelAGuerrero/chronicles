@@ -1,5 +1,5 @@
 // @layer core
-import { boundsOf, type Bounds } from '../geo';
+import { boundsOf, projector, type Bounds } from '../geo';
 import type { LngLat } from '../types';
 import type { Outing } from './plan';
 
@@ -61,4 +61,40 @@ export function outingHeld(
 export function outingFrameBounds(o: { fit: Bounds | null; you: LngLat | null }): Bounds | null {
   if (o.fit) return o.fit;
   return o.you ? boundsOf([o.you], 250) : null;
+}
+
+/** JP19, JP41: what the Towns view adds to the map: one position per town and the band's rings. Positions only: no name, kind, count or state. */
+export interface TownsLayer {
+  towns: LngLat[];
+  band: LngLat[][] | null;
+}
+
+const NO_TOWNS: TownsLayer = { towns: [], band: null };
+
+/**
+ * JP19, JP41: the band along the straight line from you to the destination, a ring of the given width either side, and the towns as
+ * plain positions, only while the Towns view is open (`open`): closed, or with no position or destination, nothing is drawn.
+ */
+export function townsLayer(o: { open: boolean; from: LngLat | null; to: LngLat | null; towns: readonly LngLat[]; widthM: number }): TownsLayer {
+  const from = o.from;
+  if (!o.open || !from || !o.to) return NO_TOWNS;
+  const proj = projector(from);
+  const kx = proj([from[0] + 1, from[1]])[0];
+  const ky = proj([from[0], from[1] + 1])[1];
+  const [tx, ty] = proj(o.to);
+  const len = Math.hypot(tx, ty) || 1;
+  const nx = (-ty / len) * o.widthM;
+  const ny = (tx / len) * o.widthM;
+  const at = (x: number, y: number): LngLat => [from[0] + x / kx, from[1] + y / ky];
+  const band: LngLat[] = [at(nx, ny), at(tx + nx, ty + ny), at(tx - nx, ty - ny), at(-nx, -ny)];
+  return { towns: o.towns.map((t) => [t[0], t[1]] as LngLat), band: [band] };
+}
+
+/**
+ * JP21: what the map frames while the Towns view is open: you, the taken towns and the destination, never the whole list because a
+ * town was listed. With none taken, you and the destination.
+ */
+export function townsFit(o: { you: LngLat | null; dest: LngLat | null; taken: readonly LngLat[] }): Bounds | null {
+  const pts = [o.you, ...o.taken, o.dest].filter((p): p is LngLat => !!p);
+  return pts.length >= 2 ? boundsOf(pts, 60) : null;
 }

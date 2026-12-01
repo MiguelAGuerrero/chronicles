@@ -2,6 +2,7 @@
 import { formatDistance, formatDistanceNear } from '../format';
 import { byRoadLine } from '../roads/words';
 import type { Units } from '../units';
+import { bandWidthM } from './areas';
 
 /*
  * What the journey page says (OJ1, OJ2, OJ7, OJ9, OJ21, OJ22, OJ25, OJ27): in words; a distance is the only figure, never a time, a
@@ -106,3 +107,34 @@ export const START_NOW_LABEL = 'Start now';
 export const START_FAR_HINT = 'Records from here, the drive included, with the place ahead.';
 /** DO7 (drive-in-the-outing audit 2): the same thing on the card's face, where it can be read before the tap. */
 export const startFarLine = (place: string): string => `Start now records from here, toward ${place}.`;
+
+/*
+ * The Towns view (specs/journey-pick; the owner approved these words as drawn, 2026-12-01): a row under the journeys opens it; a closed row
+ * is a name and a distance, an opened one says what the town reads and has the one control. No count, ordinal, tick or time.
+ */
+export const TOWNS_ENTRY_LABEL = 'Towns on the way';
+export const WIDTH_LINE = 'How wide to look';
+/** The one control of an opened row: its label follows the action, and the spoken name is the label with the town (JP36). */
+export const TAKE_LABEL = 'Take this town along';
+export const THROUGH_LINE = 'Your way goes through here.';
+export const LOOKING_LINE = 'Looking.';
+export const NO_STOP_LINE = 'No stop is planned here.';
+export const WHERE_IT_ENDS_LINE = 'Where it ends.';
+export const TAKE_HINT_LINE = 'Open a town to take it along.';
+/** The name of Your way: the one journey the person made, kept in the Towns view and never among the proposals (JP13, JP37). */
+export const YOURS_NAME = 'Your way';
+
+/** JP36: the control's visible label; it flips with the action. */
+export const takeLabel = (taken: boolean): string => (taken ? LEAVE_OUT_LABEL : TAKE_LABEL);
+/** JP36, JP28: the control's spoken name: its label, then the town (the visible label is inside it, WCAG 2.5.3). */
+export const takeSpoken = (taken: boolean, town: string): string => `${takeLabel(taken)}: ${town}`;
+
+/**
+ * JP5: a step of the band's width, named by distance. Step 0 is OJ20's rule at this way's length (a fifth of it, between 3 and 10 km), in
+ * whole units; the others are their own distance.
+ */
+export function bandStepLabel(stepM: number, lenM: number, units: Units): string {
+  if (stepM > 0) return reachLabel(stepM, units);
+  const unit = units === 'mi' ? MI_M : 1000;
+  return reachLabel(Math.max(1, Math.round(bandWidthM(lenM) / unit)) * unit, units);
+}

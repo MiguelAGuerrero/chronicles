@@ -6,7 +6,7 @@ import { chipWord } from '../../lib/outing/chips';
 import { distanceM } from '../../lib/geo';
 import type { Waypoint } from '../../lib/nav/types';
 import type { JourneyPlan } from '../../lib/outing/journeyPlan';
-import { ANOTHER_LABEL, BACK_LABEL, CHANGE_LABEL, CHIPS_LINE, DISMISS_LABEL, FOLLOW_LABEL, FURTHER_LABEL, HERE_LABEL, LATER_LABEL, LEAVE_OUT_LABEL, NEW_TOWN_LINE, MAPS_FAILED_LINE, NOWHERE_LABEL, RETRY_LABEL, STRAIGHT_LINE, TOWNS_FAILED_LINE, PEEK_LABEL, READ_FAILED_LINE, REACH_LINE, SEE_LABEL, TOO_FAR_LINE, TOWNS_LINE, UNDO_LABEL, UNFOUND_LINE, UNPEEK_LABEL, WHERE_LABEL, awayLine, cardSummary, chapterLine, laterLine, lookedLine, startLine, nextMoveLine, nothingLine, reachLabel, townLine } from '../../lib/outing/journeyWords';
+import { ANOTHER_LABEL, BACK_LABEL, CHANGE_LABEL, CHIPS_LINE, DISMISS_LABEL, FOLLOW_LABEL, FURTHER_LABEL, HERE_LABEL, LATER_LABEL, LEAVE_OUT_LABEL, NEW_TOWN_LINE, MAPS_FAILED_LINE, NOWHERE_LABEL, RETRY_LABEL, STRAIGHT_LINE, TOWNS_FAILED_LINE, PEEK_LABEL, READ_FAILED_LINE, REACH_LINE, SEE_LABEL, TOO_FAR_LINE, TOWNS_LINE, UNDO_LABEL, UNFOUND_LINE, UNPEEK_LABEL, WHERE_LABEL, awayLine, cardSummary, chapterLine, laterLine, lookedLine, startLine, nextMoveLine, nothingLine, reachLabel, townLine, TOWNS_ENTRY_LABEL } from '../../lib/outing/journeyWords';
 import { outingFrame, outingFrameBounds, outingHeld } from '../../lib/outing/map';
 import { useJourney } from '../../lib/outing/useJourney';
 import { OPEN_SETTINGS_LABEL, positionAction, positionAt, positionLine, RETRY_LABEL as FIND_AGAIN_LABEL } from '../../lib/locate/pagePosition';
@@ -21,6 +21,7 @@ import { byRoadLine, LIMITS_LINE, MAPS_ROAD_LINE, roadLine } from '../../lib/roa
 import { WalkMap } from '../map/WalkMap';
 import { PlannerCapture } from '../planner/PlannerCapture';
 import { Button, theme } from '../ui';
+import { TownsOnTheWay } from './TownsOnTheWay';
 
 const NONE: never[] = [];
 const GAP = 10;
@@ -77,6 +78,7 @@ export function OutingPage(props: {
   useEffect(() => {
     onBack.current = () => {
       if (searching) setSearching(false);
+      else if (j.townsOpen) j.closeTowns();
       else if (j.opened) j.setOpened(false);
       else props.onClose();
       return true;
@@ -94,7 +96,7 @@ export function OutingPage(props: {
   }, []);
   // What the map frames: the journey's fit, or with no journey and no destination, where you stand (tend map audit 52).
   const youKey = you ? you.map((v) => v.toFixed(4)).join(',') : '';
-  const content = `${j.map.pins.length}|${(j.journey?.footM ?? 0) | 0}|${j.map.pins[0]?.join(',') ?? ''}|${j.dest?.at.join(',') ?? ''}|${j.journey?.leaning ?? ''}|${j.map.fit ? '' : youKey}`;
+  const content = `${j.map.pins.length}|${(j.journey?.footM ?? 0) | 0}|${j.map.pins[0]?.join(',') ?? ''}|${j.dest?.at.join(',') ?? ''}|${j.journey?.leaning ?? ''}|${j.map.fit ? '' : youKey}|${j.townsKey}`;
   const frameBounds = useMemo(() => outingFrameBounds({ fit: j.map.fit, you }), [j.map.fit, you]);
   // A map the person moved by hand keeps their move: a change of the sheet's height frames again only while the map is
   // still where its last fit left it (tend map audit 49). `hand` is the content and the frame they moved it over.
@@ -205,7 +207,7 @@ export function OutingPage(props: {
       {platform === 'web' ? <Text testID="outing-position-said" accessibilityLiveRegion="polite" style={styles.said}>{page.said.n % 2 ? `${page.said.text}\u200B` : page.said.text}</Text> : null}
       {/* The points of the line handed to the map, for the e2e: a road has more than the towns it joins (RE1). */}
       <View style={StyleSheet.absoluteFill} testID="outing-map" {...({ dataSet: { linkPoints: j.map.link[0]?.length ?? 0 } } as object)}>
-        <WalkMap trace={NONE} walked={NONE} fog={NONE} captures={NONE} walker={you} walkerMuted={pos.state === 'earlier'} route={j.map.route} alternates={j.map.link} routeGrades={NONE} foundPins={j.map.pins} fitBounds={frameBounds} fitKey={fitN} fitPadding={frame.padding} scaleInset={scaleInset} onUserMove={byHand} onFitSettled={fitSettled} onCameraChange={cameraMoved} hideLabels />
+        <WalkMap trace={NONE} walked={NONE} fog={NONE} captures={NONE} walker={you} walkerMuted={pos.state === 'earlier'} route={j.map.route} alternates={j.map.link} routeGrades={NONE} foundPins={j.map.pins} townDots={j.map.towns} townBand={j.map.band} fitBounds={frameBounds} fitKey={fitN} fitPadding={frame.padding} scaleInset={scaleInset} onUserMove={byHand} onFitSettled={fitSettled} onCameraChange={cameraMoved} hideLabels />
       </View>
       <View style={[styles.top, { top: insets.top + 8 }]}>
         <View style={styles.field}>
@@ -225,7 +227,7 @@ export function OutingPage(props: {
           <Icon name="close" size={22} color={theme.ink} />
         </Pressable>
       </View>
-      <View style={[styles.sheet, { maxHeight: Math.round(height * (j.opened ? 0.76 : 0.62)), paddingBottom: insets.bottom + 12 }, capturing && styles.beside]} testID="outing-sheet" ref={sheetRef} onLayout={(e) => sheetSize(e.nativeEvent.layout.height)}>
+      <View style={[styles.sheet, { maxHeight: Math.round(height * (j.opened || j.townsOpen ? 0.76 : 0.62)), paddingBottom: insets.bottom + 12 }, capturing && styles.beside]} testID="outing-sheet" ref={sheetRef} onLayout={(e) => sheetSize(e.nativeEvent.layout.height)}>
         <Pressable testID="outing-peek" accessibilityRole="button" accessibilityLabel={peek ? UNPEEK_LABEL : PEEK_LABEL} accessibilityState={{ expanded: !peek }} onPress={() => setPeek(!peek)} style={styles.peek}>
           <Icon name={peek ? 'chevron-up' : 'chevron-down'} size={20} color={theme.ink} />
           <Text style={styles.swapText}>{peek ? UNPEEK_LABEL : PEEK_LABEL}</Text>
@@ -238,6 +240,8 @@ export function OutingPage(props: {
             {posBlock}
             <Button testID="outing-search" label={WHERE_LABEL} onPress={() => setSearching(true)} />
           </View>
+        ) : j.townsOpen ? (
+          <TownsOnTheWay j={j} summary={j.journey ? summary(j.journey) : null} place={place} busy={busy} starting={props.starting} onGo={go} />
         ) : !j.opened ? (
           <>
           <ScrollView contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled">
@@ -296,6 +300,13 @@ export function OutingPage(props: {
                 {r === 'few' && !j.dest && j.further != null ? <Button testID="outing-further" label={FURTHER_LABEL} variant="secondary" onPress={() => j.setReach(j.further!)} /> : null}
               </View>
             ))}
+            {/* JP29: with a destination and a town besides the destination's on the way, a row under the journeys opens the Towns view. */}
+            {j.townsOffered ? (
+              <Pressable testID="outing-towns-entry" accessibilityRole="button" accessibilityLabel={TOWNS_ENTRY_LABEL} onPress={j.openTowns} style={styles.enter}>
+                <Text style={styles.enterText}>{TOWNS_ENTRY_LABEL}</Text>
+                <Icon name="chevron-forward" size={18} color={theme.ink} />
+              </Pressable>
+            ) : null}
           </ScrollView>
           {/* ui 5: the way on stays on screen under the list, as Start does. */}
           {j.journey ? (
@@ -465,6 +476,8 @@ const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, alignSelf: 'flex-start' },
   footer: { paddingHorizontal: 16, paddingTop: 10, gap: 8, borderTopWidth: 1, borderColor: theme.line },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  enter: { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: theme.edge, backgroundColor: theme.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 },
+  enterText: { fontSize: 16, fontWeight: '600', color: theme.ink },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: theme.edge, backgroundColor: theme.surface, flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: theme.ink, borderColor: theme.ink },
   chipText: { fontSize: 15, fontWeight: '600', color: theme.ink },
