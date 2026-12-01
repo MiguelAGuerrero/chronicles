@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Capture from Chronicle and the journal (HC1-HC15, decision 0112; JN1-JN24, decision 0155)"
+      ],
+      "body": "- [ ] **Do:** on an iPhone (a small one too) and an Android phone, open Memories' composer, type or paste about 1,500 characters of plain text, tap the face with a plus, then tap Like, and scroll the words with a finger; then dismiss the keyboard and open the reactions again, and add a few more words. **Expect:** with the reactions open the words stop above the Feeling row and scroll inside their own area, nothing of them is drawn under the reactions, the camera, the mic and the page button stay above the keyboard, and the caret stays in the field after a tap on a reaction and follows what is typed (fix reaction-panel-ground; only a desktop browser has seen it, at 390 x 844, 320 x 720 and 390 x 520 for a raised keyboard; the iOS keyboard, the Home Screen web app and native are unchecked).\n"
+    }
+  ]
+}

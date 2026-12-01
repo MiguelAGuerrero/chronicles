@@ -218,6 +218,40 @@ async function run(h) {
   const kept8 = idOf ? await reactionsOf(pg, idOf) : null;
   check(kept8?.thought === 'idea' && kept8?.feeling === 'neutral', `RX8: what was chosen while writing is on the moment after Done and a reload (${JSON.stringify(kept8)})`);
 
+  // fix reaction-panel-ground: a long entry in the composer, the reactions open: the field stops above the panel and
+  // scrolls inside its own area, nothing of it is drawn under the reactions or the tools, and the caret stays in it.
+  // Plain repeated sentences, the longest the screen meets (about 1,500 characters), at 390 and 320 px.
+  const longText = 'The market square was quiet and the light came in low over the fountain, so I sat a while on the bench. '.repeat(15);
+  // 390 x 520 is 390 x 844 with the keyboard up: the sheet is what is left above it.
+  for (const [w, hgt] of [[390, 844], [320, 720], [390, 520]]) {
+    await pg.setViewportSize({ width: w, height: hgt });
+    await pg.waitForTimeout(500);
+    await pg.click('[data-testid=bar-compose]', { timeout: 8000 }).catch(() => {});
+    await pg.waitForTimeout(600);
+    await pg.click('[data-testid=line-input]', { timeout: 8000 }).catch(() => {});
+    await pg.keyboard.insertText(longText);
+    await pg.waitForTimeout(1300);
+    await pg.click('[data-testid=reaction-slot]', { timeout: 3000 }).catch(() => {});
+    await pg.waitForTimeout(600);
+    await pg.click('[data-testid=reaction-pick-like]', { timeout: 3000 }).catch(() => {});
+    await pg.waitForTimeout(600);
+    const long = await pg.evaluate(() => {
+      const box = (id) => { const b = document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect(); return b ? { t: Math.round(b.top), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) } : null; };
+      const input = document.querySelector('[data-testid=line-input]');
+      const panel = box('reaction-panel');
+      const top = document.elementFromPoint(window.innerWidth / 2, panel ? panel.t + 6 : 0);
+      return { input: box('line-input'), panel, tools: ['band-photo', 'band-voice', 'line-page'].map(box), sheet: box('composer-sheet'), vh: window.innerHeight, scrolls: !!input && input.scrollHeight > input.clientHeight + 1, caret: document.activeElement === input, wordsOnPanel: !!top && input ? input.contains(top) : null };
+    });
+    await shot(pg, `reactions-11-long-entry-${w}x${hgt}`);
+    check(long.input && long.panel && long.input.b <= long.panel.t + 1 && long.tools.every((t) => t && t.b <= long.vh && t.t >= long.panel.b - 1) && long.sheet.b <= long.vh + 1 && long.scrolls && long.caret && long.wordsOnPanel === false,
+      `fix reaction-panel-ground: at ${w} x ${hgt} a long entry stops above the open reactions and scrolls inside its own area, the tools stay in sight, the caret stays in the field (${JSON.stringify(long)})`);
+    await pg.click('[data-testid=reaction-pick-like]', { timeout: 3000 }).catch(() => {});
+    await pg.click('[data-testid=line-done]').catch(() => {});
+    await pg.waitForTimeout(1200);
+  }
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(500);
+
   // RX34, RX36: at 320 px every reaction shows its name, nothing cut, 44 px targets, ink only, spoken with its family.
   await pg.setViewportSize({ width: 320, height: 720 });
   await pg.waitForTimeout(500);

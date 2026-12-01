@@ -28,3 +28,24 @@ test("chronicle-journal audit 63: the room kept for an iPhone's keyboard row cou
   assert.equal(footRoom({ barH: 61, aboveH: 0, under: 56, lift: 300 }), 61 + 56 + 300);
   assert.equal(footRoom({ barH: 61, aboveH: 0, under: 0, lift: 0 }), 61);
 });
+
+// fix reaction-panel-ground: in the composer's sheet a long entry's field was as tall as its words and ran down under the
+// reactions and the tools; it is now no taller than the room the sheet's body leaves it, and scrolls inside.
+test('fix reaction-panel-ground: the composer\'s field is no taller than the room the sheet leaves it', async () => {
+  const { fieldHeight } = await bar();
+  const sheet = { inBar: false, min: 44, max: 132 };
+  assert.equal(fieldHeight({ ...sheet, chars: 1400, grown: 876, room: 462 }), 462, 'a long entry stops at the room');
+  assert.equal(fieldHeight({ ...sheet, chars: 1400, grown: 876, room: 150 }), 150, 'and at less room, with the reactions open');
+  assert.equal(fieldHeight({ ...sheet, chars: 120, grown: 226, room: 462 }), 226, 'a short one is as tall as its words');
+  assert.equal(fieldHeight({ ...sheet, chars: 1400, grown: 876, room: 0 }), 876, 'room not yet measured: its words');
+  assert.equal(fieldHeight({ ...sheet, chars: 1400, grown: 876, room: 20 }), 44, 'never under one line');
+  assert.equal(fieldHeight({ ...sheet, chars: 0, grown: 44, room: 462 }), 44, 'empty: one line');
+});
+
+test('fix reaction-panel-ground: the toolbar\'s field keeps its own cap and ignores the sheet\'s room', async () => {
+  const { fieldHeight } = await bar();
+  const row = { inBar: true, min: 44, max: 132 };
+  assert.equal(fieldHeight({ ...row, chars: 1400, grown: 876, room: 462 }), 132);
+  assert.equal(fieldHeight({ ...row, chars: 40, grown: 60, room: 0 }), 60);
+  assert.equal(fieldHeight({ ...row, chars: 0, grown: 60, room: 0 }), 44);
+});

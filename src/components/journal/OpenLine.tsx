@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type ForwardedRef, type ReactNode } from 'react';
 import { AccessibilityInfo, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { footRoom } from '../../lib/journal/bar';
+import { fieldHeight, footRoom } from '../../lib/journal/bar';
 import { accessoryRoom, floatsAccessory, lineLift } from '../../lib/journal/keyboard';
 import { useKeyboardHeight } from '../../lib/threads/useKeyboardHeight';
 import { deleteNoteNow } from '../../lib/deletion';
@@ -56,6 +56,11 @@ const TOAST_MS = 4000;
 export const LINE_REST_H = 61;
 const FIELD_MIN = 44;
 const FIELD_MAX = 132;
+/** The composer body's own top padding (`styles.sheetBody`): the field gets the rest of its height. */
+const SHEET_BODY_PAD = 8;
+/** The body's least height: with the reactions open it gives way to about three lines, so the tools stay above the keyboard. */
+const SHEET_BODY_MIN = 220;
+const SHEET_BODY_MIN_ASKING = 96;
 
 /** What the page asks of the line: a tap on the empty page gives the field the keyboard (JN32). */
 /** `react`: the reactions open above the bar for the entry being written (RX6); asked again, they close. */
@@ -213,6 +218,8 @@ function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | n
   }, []);
   // The field is one line at rest and grows with what is written, to five lines.
   const [fieldH, setFieldH] = useState(FIELD_MIN);
+  // The room the composer's body leaves the field (0 until measured): a long entry scrolls inside it, never under the reactions or the tools.
+  const [bodyH, setBodyH] = useState(0);
 
   useEffect(() => {
     const write = (save: Extract<PenEffect, { k: 'save' }>) => {
@@ -646,7 +653,7 @@ function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | n
             if (blurTimer.current) clearTimeout(blurTimer.current);
             blurTimer.current = setTimeout(() => setTyping(false), BLUR_HOLD_MS);
           }}
-          style={[styles.field, inBar && styles.fieldInBarText, { height: text.length ? (inBar ? Math.min(FIELD_MAX, fieldH) : fieldH) : FIELD_MIN }]}
+          style={[styles.field, inBar && styles.fieldInBarText, { height: fieldHeight({ chars: text.length, grown: fieldH, inBar, room: bodyH > SHEET_BODY_PAD ? bodyH - SHEET_BODY_PAD : 0, min: FIELD_MIN, max: FIELD_MAX }) }]}
         />
       </View>
     </View>
@@ -784,7 +791,7 @@ function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | n
                 <Text style={styles.doneText}>Done</Text>
               </Pressable>
             </View>
-            <Pressable style={styles.sheetBody} onPress={() => input.current?.focus()} accessible={false}>
+            <Pressable style={[styles.sheetBody, asking && { minHeight: SHEET_BODY_MIN_ASKING }]} onPress={() => input.current?.focus()} onLayout={(e) => setBodyH(Math.floor(e.nativeEvent.layout.height))} accessible={false}>
               {fieldEl}
             </Pressable>
             {typeRow}
@@ -922,7 +929,7 @@ const styles = StyleSheet.create({
   sheetStatus: { flex: 1, color: theme.muted, fontSize: 13, textAlign: 'right' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, borderBottomWidth: 1, borderBottomColor: theme.line },
   sheetTitle: { color: theme.muted, fontSize: 15, fontWeight: '600' },
-  sheetBody: { flex: 1, minHeight: 220, paddingTop: 8 },
+  sheetBody: { flex: 1, minHeight: SHEET_BODY_MIN, paddingTop: SHEET_BODY_PAD },
   sheetTools: { flexDirection: 'row', alignItems: 'center', gap: 12, marginLeft: -10, borderTopWidth: 1, borderTopColor: theme.line, paddingTop: 4 },
   compose: { flex: 1, minHeight: 44, borderRadius: 22, backgroundColor: theme.line, justifyContent: 'center', paddingHorizontal: 12, marginRight: 2 },
   composeText: { color: theme.muted, fontSize: 15 },
