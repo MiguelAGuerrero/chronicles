@@ -54,6 +54,12 @@ export interface JourneysInput {
   salts?: Readonly<Record<string, number>>;
   /** JP14: the keys (`areaKey`) of areas a person chose: one that holds nothing of the chips is returned as `through`, never as a chapter. */
   keep?: ReadonlySet<string>;
+  /**
+   * JP50: how a chapter is planned. Handed in so the shell can keep a chapter's plan for its town, the chips, the ceiling, the chains and
+   * the salt: planning is the dearest thing a page does (a route on real streets is 40 to 80 ms, a chapter asks for a dozen or more). The
+   * default is `planChapter`.
+   */
+  plan?: (data: AreaData, wants: readonly Want[], ceilingM: number, salt: number) => Chapter | null;
 }
 
 /** How many places a chapter is fitted from, and so how far each "Another like this" moves on. */
@@ -170,7 +176,8 @@ export function planJourneys(input: JourneysInput): { journeys: Journey[]; reaso
     const salt = input.salts?.[r.id] ?? 0;
     // OJ45: past the last other places of every area there is no other journey to offer.
     if (salt > 0 && salt >= Math.max(0, ...input.areas.map((a) => chapterWindows(a, r.wants, input.ceilingM)))) continue;
-    const chapters = input.areas.map((a) => planChapter(a, r.wants, input.ceilingM, salt)).filter((c): c is Chapter => !!c);
+    const plan = input.plan ?? planChapter;
+    const chapters = input.areas.map((a) => plan(a, r.wants, input.ceilingM, salt)).filter((c): c is Chapter => !!c);
     if (!chapters.length) continue;
     // A mixed journey whose stops all came from one leaning is that leaning's journey, and is left to it.
     if (r.id === input.mixed.id && leaningsOf(chapters).size < 2) continue;

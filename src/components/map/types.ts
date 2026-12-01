@@ -204,6 +204,8 @@ export interface WalkMapProps {
   route?: LngLat[] | null;
   /** The other routes of a preview, drawn faint under the route (scenic routes, SR2). */
   alternates?: LngLat[][] | null;
+  /** JP46: the faint line is drawn at line weight, with no white edge, in the route's colour: the Towns view's line, not a preview's ribbon. */
+  alternatesThin?: boolean;
   /** Plan an outing's Towns view (specs/journey-pick JP19, JP41): one plain dot per town on the way, all one size and ink, position only. */
   townDots?: LngLat[] | null;
   /** The band along the way, drawn faint, no darker where there is more (JP19): rings of longitude and latitude. */
@@ -316,8 +318,11 @@ export interface WalkMapProps {
    * plain point and nothing near it says what is there). Street, water and place-name labels stay.
    */
   hideLabels?: boolean;
-  /** A press on the map, with how far around it counts as "here" at the current zoom. */
-  onPress?: (lngLat: LngLat, radiusM: number) => void;
+  /**
+   * A press on the map, with how far around it counts as "here" at the current zoom, and the metres a pixel is there (JP43: a press on a
+   * drawn mark reaches it by the mark's size on screen; `radiusM` is clamped to 150 m and loses that at a wide view).
+   */
+  onPress?: (lngLat: LngLat, radiusM: number, metersPerPx?: number) => void;
   /** A long press on the map (about half a second), with the same reach as onPress. */
   onLongPress?: (lngLat: LngLat, radiusM: number) => void;
   /**
@@ -633,6 +638,13 @@ export function townBandGeoJSON(rings: LngLat[][] | null | undefined): GeoJSON.F
     type: 'FeatureCollection',
     features: (rings ?? []).filter((r) => r.length >= 3).map((r) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[...r, r[0]]] } })),
   };
+}
+
+/** The faint routes' paint: a ribbon with a white edge for a preview's (SR2), a line at line weight in the same colour for the Towns view (JP46). */
+export function alternatesPaint(thin: boolean): { edge: Record<string, string | number>; line: Record<string, string | number> } {
+  return thin
+    ? { edge: { 'line-color': '#ffffff', 'line-width': 0, 'line-opacity': 0 }, line: { 'line-color': COLORS.route, 'line-width': 3, 'line-opacity': 0.6 } }
+    : { edge: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.8 }, line: { 'line-color': COLORS.route, 'line-width': 6, 'line-opacity': 0.4 } };
 }
 
 /** A preview's other routes as faint lines (SR2). */

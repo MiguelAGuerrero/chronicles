@@ -25,6 +25,10 @@ import { TownsOnTheWay } from './TownsOnTheWay';
 
 const NONE: never[] = [];
 const GAP = 10;
+/** JP55: the Towns view's sheet is this share of the screen, whatever is open in it, so the map is not framed again for a row. */
+const TOWNS_SHEET = 0.6;
+/** JP47: from this width the "Towns on the way" row is pinned under the journey card; narrower, it is in the scroll under the chips. */
+const PIN_ENTRY_W = 360;
 
 /**
  * Plan an outing (OJ1-OJ46, decisions 0209-0199): the map is the page, and one machine plans every outing. It opens proposing around
@@ -52,7 +56,9 @@ export function OutingPage(props: {
   const platform = Platform.OS === 'web' ? 'web' : 'native';
   const posLine = positionLine(pos, platform);
   const posAction = positionAction(pos, platform);
-  const j = useJourney(you);
+  // JP46, JP55: the Towns view's sheet is one height, so the map is framed in what is left above it; the dots are kept apart for that frame.
+  const townsSheetH = Math.round(height * TOWNS_SHEET);
+  const j = useJourney(you, Math.max(120, width - 2 * 24), Math.max(120, height - (insets.top + 64) - townsSheetH - 64));
   const [searching, setSearching] = useState(false);
   const [peek, setPeek] = useState(false);
   // The sheet's height as drawn, so the map's scale bar, its credits and the journey's frame sit above it (QL5, QL8;
@@ -196,6 +202,14 @@ export function OutingPage(props: {
   // RE2: by road where the road is known, "away" where it is not.
   const away = j.awayRoadM != null ? byRoadLine(j.awayRoadM, j.units) : j.awayM != null ? awayLine(j.awayM, j.units) : null;
   const capturing = !!j.walkId;
+  // JP29, JP47: with a destination and a town besides the destination's on the way, a row opens the Towns view.
+  const pinEntry = width >= PIN_ENTRY_W;
+  const entry = j.townsOffered ? (
+    <Pressable testID="outing-towns-entry" accessibilityRole="button" accessibilityLabel={TOWNS_ENTRY_LABEL} onPress={j.openTowns} style={styles.enter}>
+      <Text style={styles.enterText}>{TOWNS_ENTRY_LABEL}</Text>
+      <Icon name="chevron-forward" size={18} color={theme.ink} />
+    </Pressable>
+  ) : null;
   // OJ21: a summary names only the chips its stops came from, never one that found nothing.
   const summary = (x: NonNullable<typeof j.journey>) => {
     const labels = x.wants.filter((w) => x.chapters.some((c) => c.outing.stops.some((s) => matches(w.match, s)))).map(chipWord);
@@ -207,7 +221,7 @@ export function OutingPage(props: {
       {platform === 'web' ? <Text testID="outing-position-said" accessibilityLiveRegion="polite" style={styles.said}>{page.said.n % 2 ? `${page.said.text}\u200B` : page.said.text}</Text> : null}
       {/* The points of the line handed to the map, for the e2e: a road has more than the towns it joins (RE1). */}
       <View style={StyleSheet.absoluteFill} testID="outing-map" {...({ dataSet: { linkPoints: j.map.link[0]?.length ?? 0, townDots: j.map.towns.length, townBand: j.map.band?.length ?? 0, townAt: j.map.towns[0]?.join(',') ?? '' } } as object)}>
-        <WalkMap trace={NONE} walked={NONE} fog={NONE} captures={NONE} walker={you} walkerMuted={pos.state === 'earlier'} route={j.map.route} alternates={j.map.link} routeGrades={NONE} onPress={(at, radiusM) => { j.pressTown(at, Math.max(radiusM, 300)); }} foundPins={j.map.pins} townDots={j.map.towns} townBand={j.map.band} fitBounds={frameBounds} fitKey={fitN} fitPadding={frame.padding} scaleInset={scaleInset} onUserMove={byHand} onFitSettled={fitSettled} onCameraChange={cameraMoved} hideLabels />
+        <WalkMap trace={NONE} walked={NONE} fog={NONE} captures={NONE} walker={you} walkerMuted={pos.state === 'earlier'} route={j.map.route} alternates={j.map.link} alternatesThin={j.townsOpen} routeGrades={NONE} onPress={(at, radiusM, mPerPx) => { j.pressTown(at, mPerPx ?? radiusM / 44); }} foundPins={j.map.pins} townDots={j.map.towns} townBand={j.map.band} fitBounds={frameBounds} fitKey={fitN} fitPadding={frame.padding} scaleInset={scaleInset} onUserMove={byHand} onFitSettled={fitSettled} onCameraChange={cameraMoved} hideLabels />
       </View>
       <View style={[styles.top, { top: insets.top + 8 }]}>
         <View style={styles.field}>
@@ -227,7 +241,7 @@ export function OutingPage(props: {
           <Icon name="close" size={22} color={theme.ink} />
         </Pressable>
       </View>
-      <View style={[styles.sheet, { maxHeight: Math.round(height * (j.opened || j.townsOpen ? 0.76 : 0.62)), paddingBottom: insets.bottom + 12 }, capturing && styles.beside]} testID="outing-sheet" ref={sheetRef} onLayout={(e) => sheetSize(e.nativeEvent.layout.height)}>
+      <View style={[styles.sheet, j.townsOpen && !peek && j.hasOrigin ? { height: townsSheetH } : { maxHeight: Math.round(height * (j.opened ? 0.76 : 0.62)) }, { paddingBottom: insets.bottom + 12 }, capturing && styles.beside]} testID="outing-sheet" ref={sheetRef} onLayout={(e) => sheetSize(e.nativeEvent.layout.height)}>
         <Pressable testID="outing-peek" accessibilityRole="button" accessibilityLabel={peek ? UNPEEK_LABEL : PEEK_LABEL} accessibilityState={{ expanded: !peek }} onPress={() => setPeek(!peek)} style={styles.peek}>
           <Icon name={peek ? 'chevron-up' : 'chevron-down'} size={20} color={theme.ink} />
           <Text style={styles.swapText}>{peek ? UNPEEK_LABEL : PEEK_LABEL}</Text>
@@ -241,7 +255,7 @@ export function OutingPage(props: {
             <Button testID="outing-search" label={WHERE_LABEL} onPress={() => setSearching(true)} />
           </View>
         ) : j.townsOpen ? (
-          <TownsOnTheWay j={j} summary={j.journey ? summary(j.journey) : null} place={place} busy={busy} starting={props.starting} onGo={go} />
+          <TownsOnTheWay j={j} summary={j.journey ? summary(j.journey) : null} busy={busy} starting={props.starting} onGo={go} />
         ) : !j.opened ? (
           <>
           <ScrollView contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled">
@@ -300,13 +314,8 @@ export function OutingPage(props: {
                 {r === 'few' && !j.dest && j.further != null ? <Button testID="outing-further" label={FURTHER_LABEL} variant="secondary" onPress={() => j.setReach(j.further!)} /> : null}
               </View>
             ))}
-            {/* JP29: with a destination and a town besides the destination's on the way, a row under the journeys opens the Towns view. */}
-            {j.townsOffered ? (
-              <Pressable testID="outing-towns-entry" accessibilityRole="button" accessibilityLabel={TOWNS_ENTRY_LABEL} onPress={j.openTowns} style={styles.enter}>
-                <Text style={styles.enterText}>{TOWNS_ENTRY_LABEL}</Text>
-                <Icon name="chevron-forward" size={18} color={theme.ink} />
-              </Pressable>
-            ) : null}
+            {/* JP29, JP47: narrow, or with no journey card to go under, the row is in the scroll under the chips (below the first look). */}
+            {!pinEntry || !j.journey ? entry : null}
           </ScrollView>
           {/* ui 5: the way on stays on screen under the list, as Start does. */}
           {j.journey ? (
@@ -326,6 +335,8 @@ export function OutingPage(props: {
                   {j.journeys.map((x, i) => <View key={x.leaning} style={[styles.dot, i === j.cur && styles.dotOn]} />)}
                 </View>
               ) : null}
+              {/* JP47: from 360 px wide the row is here, directly under the card, in sight at first look. */}
+              {pinEntry ? entry : null}
               <Button testID="outing-see" label={SEE_LABEL} onPress={() => j.setOpened(true)} />
             </View>
           ) : null}

@@ -2,8 +2,9 @@
 import { distanceM } from '../geo';
 import type { StreetSegment, LngLat } from '../types';
 import { matchesAny, type Candidate, type Want } from './candidates';
-import type { Area } from './areas';
-import { planJourneys, type Journey } from './journeys';
+import { perfCount } from '../perfCount';
+import { areaKey, type Area } from './areas';
+import { planChapter, planJourneys, type Chapter, type Journey, type JourneysInput } from './journeys';
 import { planYours } from './journeyPick';
 import { LEANINGS, MIXED } from './leanings';
 import { outingCandidates, type TileShop } from './storesMerge';
@@ -75,6 +76,28 @@ export function createOutingService(deps: OutingDeps) {
     if (!leg) legs.set(s, (leg = legOver(s.segments)));
     return leg;
   };
+  // JP50: a chapter's plan is kept for its read, town, chips, ceiling, chains and salt, so taking a town plans only that town and a read
+  // that lands elsewhere replans no proposal. The street graph is the read's own (`legFor`), so a read made again has a new one.
+  const plans = new WeakMap<Leg, Map<string, Chapter | null>>();
+  const stats = { planned: 0, reused: 0 };
+  const planKept =
+    (chains: boolean): NonNullable<JourneysInput['plan']> =>
+    (data, wants, ceilingM, salt) => {
+      let held = plans.get(data.leg);
+      if (!held) plans.set(data.leg, (held = new Map()));
+      const key = `${areaKey(data.area)}|${wants.map((w) => w.id).join(',')}|${ceilingM}|${chains ? 1 : 0}|${salt}`;
+      if (held.has(key)) {
+        stats.reused++;
+        perfCount('plan:reused');
+        const c = held.get(key) ?? null;
+        return c ? { ...c, area: data.area } : null;
+      }
+      const c = planChapter(data, wants, ceilingM, salt);
+      held.set(key, c);
+      stats.planned++;
+      perfCount('plan:planned');
+      return c;
+    };
   // One look's reads of the traces (audit 6): asked once each until `forget`.
   let rowsP: ReturnType<NonNullable<OutingDeps['walked']>['rows']> | null = null;
   let rangeP: Promise<number> | null = null;
@@ -93,6 +116,8 @@ export function createOutingService(deps: OutingDeps) {
   }
   return {
     legFor,
+    /** JP50: how many chapters were planned and how many were kept from before, since the service was made; for the tests and the harness. */
+    planStats: (): { planned: number; reused: number } => ({ ...stats }),
     /** A new look (the page opened): the traces are read again when next asked. */
     forget() {
       rowsP = null;
@@ -124,7 +149,7 @@ export function createOutingService(deps: OutingDeps) {
      */
     journeys(req: { reads: readonly { area: Area; session: Session }[]; origin: LngLat | null; picked: readonly Want[]; ceilingM: number; chains: boolean; toward: boolean; salts?: Readonly<Record<string, number>> }): { journeys: Journey[]; reasons: OutingReason[] } {
       const areas = req.reads.map((r) => ({ area: r.area, from: r.session.from, cands: candsOf(r.session, req.chains), leg: legFor(r.session) }));
-      return planJourneys({ areas, origin: req.origin, picked: req.picked, leanings: LEANINGS, mixed: MIXED, ceilingM: req.ceilingM, toward: req.toward, salts: req.salts });
+      return planJourneys({ areas, origin: req.origin, picked: req.picked, leanings: LEANINGS, mixed: MIXED, ceilingM: req.ceilingM, toward: req.toward, salts: req.salts, plan: planKept(req.chains) });
     },
 
     /**
@@ -133,7 +158,7 @@ export function createOutingService(deps: OutingDeps) {
      */
     yours(req: { reads: readonly { area: Area; session: Session }[]; taken: ReadonlySet<string>; destKey: string | null; origin: LngLat | null; picked: readonly Want[]; ceilingM: number; chains: boolean; name: string }): { journey: Journey | null; reasons: OutingReason[] } {
       const areas = req.reads.map((r) => ({ area: r.area, from: r.session.from, cands: candsOf(r.session, req.chains), leg: legFor(r.session) }));
-      return planYours({ areas, taken: req.taken, destKey: req.destKey, origin: req.origin, picked: req.picked, ceilingM: req.ceilingM, name: req.name });
+      return planYours({ areas, taken: req.taken, destKey: req.destKey, origin: req.origin, picked: req.picked, ceilingM: req.ceilingM, name: req.name, plan: planKept(req.chains) });
     },
 
     /** The candidates of one read, for a swap in its chapter. */

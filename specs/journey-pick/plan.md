@@ -129,7 +129,7 @@ described the switch).
 
 | User goal | How often, in what situation | Control | Matrix row and precedent |
 |---|---|---|---|
-| See the towns on the way | Once per plan, with a destination named and a town besides it in the band | One row, "Towns on the way", in the pinned footer above the journey card at 390 px (in the scroll under the chips below 360 px), opening the view over the sheet | #11 (a row that opens a related view, pushed with Back); `outing-see` as the page's precedent for a pinned opener; "found before quiet" (0167) |
+| See the towns on the way | Once per plan, with a destination named and a town besides it in the band | One row, "Towns on the way", in the pinned footer directly under the journey card at 390 px (in the scroll under the chips below 360 px), opening the view over the sheet | #11 (a row that opens a related view, pushed with Back); `outing-see` as the page's precedent for a pinned opener; "found before quiet" (0167) |
 | Go back | Each visit | Back in the view's bar, 48 px target with a hit slop | #23; the opened journey's own bar |
 | See what a town holds | Per town, while browsing | The plain row opens in place; its state is `aria-expanded` | #11; `outing-slot-open` |
 | Take a town along, or leave it out | A few times per plan; planning, not walking | One 48 px button in the opened row; its visible label is its spoken name with the town and flips with the action; no pressed state | #14's rule against colour-only state; WCAG 2.5.3; the action-label pattern (Mute/Unmute); not a switch or checkbox on every row (it would put a tick on each) |

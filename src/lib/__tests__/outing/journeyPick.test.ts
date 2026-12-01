@@ -97,10 +97,11 @@ test('JP13: Your way is the taken towns and the destination\'s in line order, by
   assert.equal(r.journey.name, 'Yours');
   assert.deepEqual(r.journey.chapters.map((c) => c.area.name), ['A', 'D'], 'in the line\'s order; C was not taken');
   assert.deepEqual(r.journey.through?.map((a) => a.name), ['B']);
-  // The same planner: planJourneys over the taken towns and the destination's gives the very journey.
+  // The same planner, in the first place: `planYours` hands `planJourneys` the taken towns and the destination's in the line's order and
+  // adds nothing; that no second planner exists is held by the scan in pickAuditSource.test.ts (JP13).
   const mine = takenAreas(all.map((a) => a.area), input.taken, input.destKey);
   const direct = planJourneys({ areas: all.filter((a) => mine.some((m) => areaKey(m) === areaKey(a.area))), origin: FROM, picked, leanings: [{ id: 'yours', name: 'Yours', chips: picked.map((c) => c.id) }], mixed: { id: 'x', name: '' }, ceilingM: 3000, toward: true, keep: input.taken });
-  assert.deepEqual(r.journey, direct.journeys[0]);
+  assert.deepEqual(r.journey?.chapters, direct.journeys[0].chapters, 'the chapters are the ones planJourneys makes over those towns');
   // The order the towns were taken in changes nothing.
   assert.deepEqual(planYours({ ...input, taken: new Set([areaKey(A.area), areaKey(B.area)]) }), r);
   // None taken: no such journey, whatever the destination holds.

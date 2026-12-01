@@ -41,3 +41,12 @@ test('JP5: the band\'s steps are named by distance; the first is today\'s rule a
   assert.match(nb(bandStepLabel(16093, 38000, 'mi')), /^10 mi$/);
   for (const m of [0, 15000, 40000]) assert.doesNotMatch(bandStepLabel(m, 38000, 'km'), /minute|hour|wide|narrow|wider|more/i);
 });
+
+test('JP28: the footer\'s other lines, the failed read and the start line pass the same words grep', async () => {
+  const w = await import('../../outing/journeyWords');
+  const NO_DIGITS = new RegExp(BANNED.source.replace('|\\d', ''), 'i');
+  // Words with no digit in them; a distance is the one figure the page may say, so it is held to the words alone.
+  for (const l of [w.READ_FAILED_LINE, w.RETRY_LABEL, w.nothingLine('Providence'), w.nothingLine(null), w.startLine('Emmaus'), w.awayLine(37000, 'km'), w.awayLine(5000, 'mi'), w.TOWNS_FAILED_LINE]) assert.doesNotMatch(l, NO_DIGITS, l);
+  assert.match('9 minutes away', NO_DIGITS, 'the grep would catch a time');
+  assert.doesNotMatch(w.READ_FAILED_LINE + w.startLine('X'), /\d/, 'and no figure in the lines that carry none');
+});

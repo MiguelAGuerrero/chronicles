@@ -103,7 +103,7 @@ C1 (a taken town is not marked in the closed list; the faint map line says it); 
 
 **The owner's answers of 2026-12-01, after the three reviews of the built view** (verbatim, and decided):
 - The entry row: "Conform to the drawing: directly under the card at 390 px; at 320 as drawn (Recommended)". At 390 px the "Towns on the way"
-  row sits in the pinned footer directly above the journey card, one line of about 48 px; at 320 px as the drawing has it, below the first
+  row sits in the pinned footer directly under the journey card, one line of about 48 px; at 320 px as the drawing has it, below the first
   look; never at the end of the scroll (JP47).
 - The taken state: "Keep C1; draw the faint line only once a town is taken (Recommended)": with nothing taken the Towns view draws the band
   and the dots alone and no line; once a town is taken the line passes through it, a town gone through included (JP45).
@@ -338,9 +338,10 @@ but the best case.
 - **JP46 · (the steward's JP41b) Separate dots, and the destination's own mark.** `OutingMap.towns` leaves out the destination, which is drawn
   as it is today, its own mark. No dot is drawn where it would overlap another on screen; the walker, the destination and the line stay. The
   faint line is at line weight in the page's route colour (OJ51), not a thick white-edged ribbon; the band is lighter.
-- **JP47 · The entry row in sight (ux 1).** At 390 px wide the "Towns on the way" row is in the page's pinned footer directly above the journey
-  card, one line, in view at first look with a destination set and a town besides the destination in the band. Below 360 px it is in the
-  page's scroll directly under the chips, as the drawing has it, below the first look; at no width is it at the end of the scroll.
+- **JP47 · The entry row in sight (ux 1).** At 390 px wide the "Towns on the way" row is in the page's pinned footer directly under the
+  journey card (and its dots), one line of about 48 px, above "See this journey": in view at first look with a destination set and a
+  town besides the destination in the band. Below 360 px it is in the page's scroll under the chips, as the drawing has it, below the first
+  look; at no width is it at the end of a scroll that has more under it.
 - **JP48 · Try again is the row's own (auditor 1, 7).** A failed row's Try again asks that town again and only that town; the row leaves
   "Looking." with its read, and the list of towns has its own Try again.
 - **JP49 · Reads are never discarded for asking (auditor 2).** One read runs at a time; opening or closing another row never discards the

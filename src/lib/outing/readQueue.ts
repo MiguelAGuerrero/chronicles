@@ -1,14 +1,22 @@
 // @layer core
 
 /*
- * Which town's map is read next (specs/journey-pick JP9; OJ37). Only what a person asked for is read: the towns the proposals look at (as
- * today), the towns taken, the rows opened; never a row nobody opened. One at a time, in that order, and a read that is no longer wanted is
- * stopped. A town is a key (`areaKey`). The effect that runs the queue is the hook's; these are its decisions, with no clock and no state.
+ * Which town's map is read next (specs/journey-pick JP9, JP43, JP48, JP49; OJ37). Only what a person asked for is read: the towns the
+ * proposals look at (as today), the towns taken, the rows opened while the Towns view is open; never a row nobody opened. One at a time, in
+ * that order. A read is never discarded for being asked something else: it lands and is kept, and what is no longer wanted is let go of
+ * afterwards, oldest first, past a bound. A town is a key (`areaKey`). The effect that runs the queue is the hook's; these are its
+ * decisions, with no clock and no state.
  */
 
-/** The keys wanted read, each once: the proposals', then the taken, then the opened. A list of towns alone asks for nothing. */
-export function wantedReads(w: { proposals: readonly string[]; taken: readonly string[]; opened: readonly string[] }): string[] {
-  return [...new Set([...w.proposals, ...w.taken, ...w.opened])];
+/** How many reads are kept beyond what is wanted: the proposals' are eight at most (`AREA_RULES.readMax`), the rest are rows opened. */
+export const HELD_MAX = 12;
+
+/**
+ * The keys wanted read, each once: the proposals', then the taken, then the opened. The rows opened are wanted only while the Towns view is
+ * open (`viewOpen`): Back lets them go. A list of towns alone asks for nothing.
+ */
+export function wantedReads(w: { proposals: readonly string[]; taken: readonly string[]; opened: readonly string[]; viewOpen: boolean }): string[] {
+  return [...new Set([...w.proposals, ...w.taken, ...(w.viewOpen ? w.opened : [])])];
 }
 
 export interface ReadsState {
@@ -16,7 +24,7 @@ export interface ReadsState {
   held: ReadonlySet<string>;
   /** Being read now. */
   running: ReadonlySet<string>;
-  /** Tried and failed: not asked again by itself; Try again clears it (the caller removes the key). */
+  /** Tried and failed: not asked again by itself; Try again clears it (`without`). */
   failed: ReadonlySet<string>;
 }
 
@@ -26,8 +34,24 @@ export function nextRead(wanted: readonly string[], s: ReadsState): string | nul
   return wanted.find((k) => !s.held.has(k) && !s.failed.has(k)) ?? null;
 }
 
-/** The reads running that are no longer wanted: the destination, the width or the page changed, so they are stopped. */
-export function staleReads(wanted: readonly string[], running: ReadonlySet<string>): string[] {
-  const keep = new Set(wanted);
-  return [...running].filter((k) => !keep.has(k));
+/**
+ * JP43: the reads to let go of, in the order they were made (`order`): the oldest that are not wanted, only down to `max` held; what is
+ * wanted is never let go, however many.
+ */
+export function pruneHeld(order: readonly string[], keep: ReadonlySet<string>, max: number): string[] {
+  const out: string[] = [];
+  let over = order.length - max;
+  for (const k of order) {
+    if (over <= 0) break;
+    if (!keep.has(k)) {
+      out.push(k);
+      over--;
+    }
+  }
+  return out;
+}
+
+/** JP48: the reads without one key: Try again asks that town again and no other. A new object; the old one is untouched. */
+export function without<T>(reads: Readonly<Record<string, T>>, key: string): Record<string, T> {
+  return Object.fromEntries(Object.entries(reads).filter(([k]) => k !== key));
 }

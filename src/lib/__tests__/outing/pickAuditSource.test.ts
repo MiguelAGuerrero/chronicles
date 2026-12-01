@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
 
@@ -7,7 +7,6 @@ import ts from 'typescript';
 // JP52, JP53): a screen cannot run under `npm test`, so its shape is held by a scan. Each scan is shown to fail on a snippet that does
 // what it forbids, and fails when it finds nothing to check (performance.md, "Testing a cost").
 
-const TODO = { todo: 'test first' };
 const read = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const parse = (text: string) => ts.createSourceFile('x.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const walk = (n: ts.Node, f: (n: ts.Node) => void) => {
@@ -49,7 +48,7 @@ const mentions = (n: ts.Node, word: string): boolean => {
   return hit;
 };
 
-test('JP42: journey-pick audit 1: an opened row is made from the chips that are on, never the whole vocabulary', TODO, () => {
+test('JP42: journey-pick audit 1: an opened row is made from the chips that are on, never the whole vocabulary', () => {
   const call = (text: string) => calls(text, 'openRow');
   const hook = call(read('lib/outing/useJourney.ts'));
   assert.ok(hook.length > 0, 'the hook opens rows');
@@ -57,7 +56,7 @@ test('JP42: journey-pick audit 1: an opened row is made from the chips that are 
   assert.equal(call('openRow(r, { chips: CHIPS, cands, isNew, recorded });').some((c) => mentions(c, 'CHIPS')), true, 'the scan would catch it');
 });
 
-test('JP49: journey-pick audit 2: a read is never discarded for asking; the hook runs the queue with nextRead and has no reading effect that cleans up', TODO, () => {
+test('JP49: journey-pick audit 2: a read is never discarded for asking; the hook runs the queue with nextRead and has no reading effect that cleans up', () => {
   const text = read('lib/outing/useJourney.ts');
   assert.equal(effectsThatReadAndClean(text), 0, 'no effect reads and hands back a cleanup (that is how an in-flight read was dropped)');
   assert.ok(calls(text, 'nextRead').length > 0, 'nextRead decides what is read next: it is wired, not only tested');
@@ -67,7 +66,7 @@ test('JP49: journey-pick audit 2: a read is never discarded for asking; the hook
   assert.doesNotMatch(queue, /export function staleReads/, 'a function nothing calls is not kept to be tested');
 });
 
-test('JP53: journey-pick audit 5: the rows\' views are built in a memo, the row component is memoized, and opening a row counts its render', TODO, () => {
+test('JP53: journey-pick audit 5: the rows\' views are built in a memo, the row component is memoized, and opening a row counts its render', () => {
   const hook = parse(read('lib/outing/useJourney.ts'));
   let memoed = false;
   walk(hook, (n) => {
@@ -79,19 +78,96 @@ test('JP53: journey-pick audit 5: the rows\' views are built in a memo, the row 
   assert.match(screen, /perfCount\('render:town-row'\)/, 'a row counts its render, so the journey can show that opening one re-renders no other');
 });
 
-test('JP46: journey-pick ui 6: the towns the map draws are the line\'s towns without the destination', TODO, () => {
-  const layer = calls(read('lib/outing/useJourney.ts'), 'townsLayer');
+test('JP46: journey-pick ui 6: the towns the map draws are the line\'s towns without the destination, kept apart', () => {
+  const text = read('lib/outing/useJourney.ts');
+  const layer = calls(text, 'townsLayer');
   assert.equal(layer.length, 1);
   const arg = layer[0].arguments[0];
   assert.ok(arg && ts.isObjectLiteralExpression(arg));
   const towns = arg.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === 'towns');
-  assert.ok(towns && /dest/.test(towns.getText()), 'its towns leave out the destination\'s row');
+  assert.ok(towns && mentions(towns, 'dotAts'), 'the layer is given the dots that are drawn');
+  let dots = '';
+  walk(parse(text), (n) => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === 'dotRows' && n.initializer) dots = n.initializer.getText();
+  });
+  assert.match(dots, /!r\.dest/, 'the destination is left out');
+  assert.match(dots, /separateDots/, 'and the dots are kept apart');
 });
 
-test('JP52: journey-pick ui 13: the width steps and Back are 48 high', TODO, () => {
+test('JP52: journey-pick ui 13: the width steps and Back are 48 high', () => {
   const screen = read('components/outing/TownsOnTheWay.tsx');
   const high = (style: string) => Number(new RegExp(`\\b${style}:\\s*\\{[^}]*minHeight:\\s*(\\d+)`).exec(screen)?.[1] ?? 0);
   assert.ok(high('segBtn') >= 48, `a width step (${high('segBtn')})`);
   assert.ok(high('back') >= 48, `Back (${high('back')})`);
   assert.match(screen, /testID="outing-towns-back"[^>]*hitSlop|hitSlop[^>]*testID="outing-towns-back"/, 'Back has a hit slop');
+});
+
+test('JP13: there is no second planner: a chapter is planned by the one planner, kept in the service; Your way is planJourneys again', () => {
+  const dir = new URL('../../../lib/outing/', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.ts'));
+  const callers = files.filter((f) => calls(readFileSync(new URL(f, dir), 'utf8'), 'planChapter').length > 0).sort();
+  assert.deepEqual(callers, ['service.ts'], 'planChapter is called by the service\'s kept plan alone');
+  assert.match(readFileSync(new URL('journeys.ts', dir), 'utf8'), /input\.plan \?\? planChapter/, 'and is the planner\'s default, so the proposals and Your way plan a chapter the one way');
+  const yours = read('lib/outing/journeyPick.ts');
+  assert.ok(calls(yours, 'planJourneys').length === 1 && calls(yours, 'planStops').length === 0 && calls(yours, 'planChapter').length === 0, 'planYours asks planJourneys and nothing else');
+  assert.equal(calls('planChapter(a, b, c, d);', 'planChapter').length, 1, 'the scan would see a second caller');
+});
+
+/** The body text of the property `name` of the object the hook returns. */
+function property(text: string, name: string): string {
+  let body = '';
+  walk(parse(text), (n) => {
+    if ((ts.isPropertyAssignment(n) || ts.isMethodDeclaration(n)) && n.name.getText() === name && !body) body = n.getText();
+  });
+  return body;
+}
+
+test('JP18: each of a new destination, reach and width starts the look again: it drops what was taken through picksAfter', () => {
+  const hook = read('lib/outing/useJourney.ts');
+  for (const [prop, change] of [['setDest', 'dest'], ['setReach', 'reach'], ['setBand', 'width']] as const) {
+    const body = property(hook, prop);
+    assert.ok(body, `${prop} is there`);
+    assert.match(body, new RegExp(`setTaken\\(picksAfter\\('${change}'`), `${prop} drops the taken towns`);
+  }
+  for (const prop of ['toggle', 'setChains']) assert.doesNotMatch(property(hook, prop), /setTaken/, `${prop} keeps them`);
+  assert.equal(property('const x = { setDest: (d) => { setDestState(d); } };', 'setDest').includes('setTaken'), false, 'the scan would see a setDest that forgot');
+});
+
+test('JP36: the take control carries no pressed, checked or selected state: read from its element, however the Button is formatted', () => {
+  const tree = parse(read('components/outing/TownsOnTheWay.tsx'));
+  const found: ts.JsxAttributes[] = [];
+  walk(tree, (n) => {
+    if (ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) {
+      const id = n.attributes.properties.find((p): p is ts.JsxAttribute => ts.isJsxAttribute(p) && p.name.getText() === 'testID');
+      if (id?.initializer && /outing-take-/.test(id.initializer.getText())) found.push(n.attributes);
+    }
+  });
+  assert.equal(found.length, 1, 'one take control');
+  const names = found[0].properties.map((p) => (ts.isJsxAttribute(p) ? p.name.getText() : '...'));
+  assert.ok(names.includes('spokenLabel') && names.includes('label'), 'its label and its spoken name');
+  for (const n of names) assert.doesNotMatch(n, /pressed|checked|selected|accessibilityState/, n);
+  const snippet = parse('<Button\n  testID={`outing-take-${i}`}\n  aria-pressed={x}\n/>');
+  let hit = false;
+  walk(snippet, (n) => {
+    if (ts.isJsxSelfClosingElement(n) && n.attributes.properties.some((p) => ts.isJsxAttribute(p) && /pressed/.test(p.name.getText()))) hit = true;
+  });
+  assert.equal(hit, true, 'the scan sees an attribute on a reformatted element');
+});
+
+test('JP32: the test hooks that hold a count of towns (data-town-*) are on the map\'s own view and never in an accessible name', () => {
+  const screen = read('components/outing/TownsOnTheWay.tsx');
+  assert.doesNotMatch(screen, /dataSet|data-town/, 'the Towns screen has none');
+  let withName = 0;
+  let withData = 0;
+  walk(parse(read('components/outing/OutingPage.tsx')), (n) => {
+    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
+      const names = n.attributes.properties.map((p) => (ts.isJsxAttribute(p) ? p.name.getText() : p.getText()));
+      if (names.some((x) => /dataSet|townDots/.test(x))) {
+        withData++;
+        if (names.some((x) => /accessibilityLabel|aria-label|accessibilityHint/.test(x))) withName++;
+      }
+    }
+  });
+  assert.ok(withData > 0, 'the page carries the hooks, so the scan has something to check');
+  assert.equal(withName, 0, 'and they are on an element with no accessible name');
 });

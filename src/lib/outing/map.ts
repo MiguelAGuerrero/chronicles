@@ -1,5 +1,5 @@
 // @layer core
-import { boundsOf, projector, type Bounds } from '../geo';
+import { boundsOf, distanceM, projector, type Bounds } from '../geo';
 import type { LngLat } from '../types';
 import type { Outing } from './plan';
 
@@ -88,6 +88,42 @@ export function townsLayer(o: { open: boolean; from: LngLat | null; to: LngLat |
   const at = (x: number, y: number): LngLat => [from[0] + x / kx, from[1] + y / ky];
   const band: LngLat[] = [at(nx, ny), at(tx + nx, ty + ny), at(tx - nx, ty - ny), at(-nx, -ny)];
   return { towns: o.towns.map((t) => [t[0], t[1]] as LngLat), band: [band] };
+}
+
+/** JP46: how far apart two dots are drawn, in pixels: a dot is 10 px across with its edge, so nearer than this they overlap. */
+export const DOT_APART_PX = 14;
+
+/**
+ * JP46: which of the dots are drawn so that none overlaps another: the first of a crowd stays, in the order given (the line's), and
+ * the rest of it is left to the list. `minM` is the distance apart in metres at the zoom the map is framed at. Never none while there is
+ * one.
+ */
+export function separateDots(points: readonly LngLat[], minM: number): number[] {
+  const kept: number[] = [];
+  for (let i = 0; i < points.length; i++) {
+    if (kept.every((k) => distanceM(points[k], points[i]) >= minM)) kept.push(i);
+  }
+  return kept;
+}
+
+/**
+ * JP46: the metres a pixel of the map as the Towns view frames it: the straight way from you to the destination fills the view, so its
+ * longer side over the view's size. Always positive. The map frames the way, and a person can zoom after: the dots are kept apart for the
+ * framing the view is made for.
+ */
+export function townsMetersPerPixel(o: { from: LngLat | null; to: LngLat | null; viewW: number; viewH: number }): number {
+  if (!o.from || !o.to) return 1;
+  const dx = distanceM(o.from, [o.to[0], o.from[1]]);
+  const dy = distanceM(o.from, [o.from[0], o.to[1]]);
+  return Math.max(1, dx / Math.max(1, o.viewW), dy / Math.max(1, o.viewH));
+}
+
+/**
+ * JP45, OJ51: the faint line of the Towns view: none until a town is taken, then the one through the taken towns (`through`, you first and
+ * the destination last), a town gone through included. With no position or no destination there is none.
+ */
+export function townsLine(o: { from: LngLat | null; to: LngLat | null; taken: boolean; through: readonly LngLat[] }): LngLat[][] {
+  return o.from && o.to && o.taken ? [[...o.through]] : [];
 }
 
 /**

@@ -1,5 +1,5 @@
 // @layer view
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KINDS } from '../explore/explore';
 import { loadSettings } from '../explore/settings';
 import { indexOf } from '../gazetteer/loader';
@@ -22,9 +22,10 @@ import { outingPrefs, outingService, walkedTowns } from './app';
 import { areaKey, areasAround, areasToward, bandStepAt, bandSteps, bandWidthM, lineLenM, newTowns, townsAlong, withoutAreas, type Area, type TownRow } from './areas';
 import { journeyPlan, type JourneyPlan } from './journeyPlan';
 import type { Want } from './candidates';
-import { canAnother, noStopHere, openRow, picksAfter, takenAreas, toggleTaken, townNear, townRows as rowsOfLine, townsOffered, wayPoints, YOURS, type ClosedRow, type ReadState } from './journeyPick';
-import { townsFit, townsLayer } from './map';
-import { wantedReads } from './readQueue';
+import { canAnother, dotReachM, noStopHere, openRow, picksAfter, pruneTaken, takenAreas, toggleTaken, townNear, townRows as rowsOfLine, townsOffered, wayPoints, YOURS, yoursState, type ClosedRow, type ReadState } from './journeyPick';
+import { DOT_APART_PX, separateDots, townsFit, townsLayer, townsLine, townsMetersPerPixel } from './map';
+import { HELD_MAX, nextRead, pruneHeld, wantedReads, without } from './readQueue';
+import { perfCount } from '../perfCount';
 import { CHIPS, defaultChips } from './chips';
 import { outingDest } from './dest';
 import type { Chapter, Journey } from './journeys';
@@ -76,8 +77,9 @@ const ROAD_POINTS = 400;
  * look at (where you stand, the towns within the reach, or the towns toward a place) are each read once and planned as chapters; the
  * journeys are recomputed as each read lands and when the chips or "Include chains" change. The page proposes as it opens, around
  * where you stood then; towns are read only when the reach or a destination asks. Nothing here is stored.
+ * `viewW` and `viewH` are the size the map frames the Towns view in (JP46: dots are kept apart for it).
  */
-export function useJourney(you: LngLat | null) {
+export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
   const prefs = useKindWalkPrefs();
   const units = useUnits();
   const ceilingM = ceilingFor(prefs.budgetM, units);
@@ -106,8 +108,9 @@ export function useJourney(you: LngLat | null) {
   const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
   const [bandStep, setBandStep] = useState(0);
   const [openRows, setOpenRows] = useState<ReadonlySet<string>>(new Set());
-  // JP20: the row a press on the map asked for, so the view brings it into sight.
-  const [focusKey, setFocusKey] = useState<string | null>(null);
+  // JP20, JP54: the row a press on the map asked for, so the view brings it into sight; `n` counts the presses, so the same dot pressed
+  // again scrolls again.
+  const [focus, setFocus] = useState<{ key: string; n: number } | null>(null);
   // RE1: the way by road of each journey asked for, by its points; held by the page alone.
   const [ways, setWays] = useState<Record<string, RoadAnswer>>({});
   // Audit 1: what was asked of one set of journeys (other places, a swap) does not carry to the next set.
@@ -154,33 +157,55 @@ export function useJourney(you: LngLat | null) {
   const lineRows = useMemo(() => (destRow && origin ? rowsOfLine(along, destRow, origin) : []), [along, origin, destRow]);
   const destKey = dest ? areaKey({ at: dest.at }) : null;
   const lineAreas: Area[] = useMemo(() => (dest ? [...along.map((t) => ({ name: t.name, at: t.at, isNew: t.isNew })), { name: dest.name, at: dest.at }] : []), [along, dest]);
-  // JP9: only what was asked for is read: the proposals', then the taken, then the opened; never a row nobody opened.
-  const wanted = useMemo(() => wantedReads({ proposals: areas.map(areaKey), taken: [...taken], opened: [...openRows] }), [areas, taken, openRows]);
+  // JP51: a taken town whose row the list no longer has (a new position, a new list) is dropped, so it is not in the footer, the line or
+  // the road; it is derived, so nothing is written for it.
+  const takenNow = useMemo(() => pruneTaken(taken, lineRows.map((r) => r.key)), [taken, lineRows]);
+  // JP9, JP43: only what was asked for is read: the proposals', then the taken, then the opened rows while the Towns view is open.
+  const wanted = useMemo(() => wantedReads({ proposals: areas.map(areaKey), taken: [...takenNow], opened: [...openRows], viewOpen: townsOpen }), [areas, takenNow, openRows, townsOpen]);
   const readAreas = useMemo(() => {
     const byKey = new Map([...areas, ...lineAreas].map((a) => [areaKey(a), a] as const));
     return wanted.flatMap((k) => (byKey.has(k) ? [byKey.get(k)!] : []));
   }, [wanted, areas, lineAreas]);
-  const readKey = readAreas.map(areaKey).join(';');
   const waiting = readAreas.filter((a) => !(areaKey(a) in reads));
   const reading = hasPicks && waiting.length > 0;
-  // OJ35, OJ37: each area is read once, one after another, and a change of the areas stops the reads that no longer matter.
+  // JP49: the next read is the first wanted that is neither held nor failed. One runs at a time and it is never discarded for asking
+  // something else: it lands and is kept; the queue goes on from what has landed (`reads` is a dependency).
+  const nextKey = hasPicks
+    ? nextRead(readAreas.map(areaKey), { held: new Set(Object.keys(reads)), running: new Set<string>(), failed: new Set<string>() })
+    : null;
+  const nextArea = nextKey ? readAreas.find((a) => areaKey(a) === nextKey) ?? null : null;
+  const inflight = useRef<string | null>(null);
+  const alive = useRef(true);
   useEffect(() => {
-    let live = true;
-    if (!hasPicks || !waiting.length) return;
-    void (async () => {
-      for (const a of waiting) {
-        if (!live) return;
-        const s = await outingService.open(a.at, picked).catch(() => null);
-        if (!live) return;
-        setReads((r) => ({ ...r, [areaKey(a)]: s }));
-      }
-    })();
+    alive.current = true;
     return () => {
-      live = false;
+      alive.current = false;
     };
-    // The areas are read through their key; the chips only gate the first read.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readKey, hasPicks]);
+  }, []);
+  // What is wanted, for the bound on what is held when a read lands.
+  const keep = useRef<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    keep.current = new Set(wanted);
+  }, [wanted]);
+  useEffect(() => {
+    if (!nextArea || inflight.current) return;
+    const key = areaKey(nextArea);
+    inflight.current = key;
+    perfCount('outing:read');
+    void outingService
+      .open(nextArea.at, picked)
+      .catch(() => null)
+      .then((s) => {
+        inflight.current = null;
+        if (!alive.current) return;
+        // JP43: what is held is bounded: past it, the oldest that is not wanted goes.
+        setReads((r) => {
+          const next = { ...r, [key]: s };
+          const drop = new Set(pruneHeld(Object.keys(next), keep.current, HELD_MAX));
+          return drop.size ? Object.fromEntries(Object.entries(next).filter(([k]) => !drop.has(k))) : next;
+        });
+      });
+  }, [nextArea, reads, picked]);
   const ready = useMemo(() => areas.flatMap((a) => (reads[areaKey(a)] ? [{ area: a, session: reads[areaKey(a)]! }] : [])), [areas, reads]);
   const request = useMemo(() => ({ reads: ready, origin: origin ?? dest?.at ?? null, picked, ceilingM, chains, toward: !!dest }), [ready, origin, dest, picked, ceilingM, chains]);
   const answer = useMemo(() => (ready.length && hasPicks ? outingService.journeys({ ...request, salts }) : null), [ready.length, hasPicks, request, salts]);
@@ -189,10 +214,12 @@ export function useJourney(you: LngLat | null) {
   const cur = proposalBase ? planned.indexOf(proposalBase) : 0;
   // JP13, JP14: Your way, planned by the same machine over the taken towns and the destination's; only once a town is taken and read.
   const yoursAnswer = useMemo(() => {
-    if (!townsOpen || !dest || !hasPicks || !taken.size) return null;
-    const mine = lineAreas.flatMap((a) => (reads[areaKey(a)] && (taken.has(areaKey(a)) || areaKey(a) === destKey) ? [{ area: a, session: reads[areaKey(a)]! }] : []));
-    return outingService.yours({ reads: mine, taken, destKey, origin: origin ?? dest.at, picked, ceilingM, chains, name: YOURS_NAME });
-  }, [townsOpen, dest, hasPicks, taken, lineAreas, reads, destKey, origin, picked, ceilingM, chains]);
+    if (!townsOpen || !dest || !hasPicks || !takenNow.size) return null;
+    const mine = lineAreas.filter((a) => takenNow.has(areaKey(a)) || areaKey(a) === destKey);
+    // JP44: a plan is made only when every taken town and the destination's are read: never one that leaves a taken town out unread.
+    if (mine.some((a) => !reads[areaKey(a)])) return null;
+    return outingService.yours({ reads: mine.map((a) => ({ area: a, session: reads[areaKey(a)]! })), taken: takenNow, destKey, origin: origin ?? dest.at, picked, ceilingM, chains, name: YOURS_NAME });
+  }, [townsOpen, dest, hasPicks, takenNow, lineAreas, reads, destKey, origin, picked, ceilingM, chains]);
   const base: Journey | null = townsOpen ? yoursAnswer?.journey ?? null : proposalBase;
   // A swap made in a chapter stands while that chapter is still the one it was made on.
   const journey: Journey | null = useMemo(() => {
@@ -205,15 +232,15 @@ export function useJourney(you: LngLat | null) {
   }, [base, swaps]);
   const first = journey?.chapters[0] ?? null;
   // RE8: roads are read only for a journey toward a place the person picked; the one in view first, then the other cards'.
-  const yoursPoints = useMemo(() => (origin && dest ? wayPoints(origin, takenAreas(lineAreas, taken, destKey)) : NO_POINTS), [origin, dest, lineAreas, taken, destKey]);
+  const yoursPoints = useMemo(() => (origin && dest ? wayPoints(origin, takenAreas(lineAreas, takenNow, destKey)) : NO_POINTS), [origin, dest, lineAreas, takenNow, destKey]);
   const asks = useMemo(() => {
     // Audit 7: not while the towns are still being read: each read changes the journeys, and a road asked for then is thrown away.
     if (!dest || !origin || reading) return [];
     // JP23: Your way asks for its road by its points: you, every taken town in the line's order, chapter or not, then the destination.
-    if (townsOpen) return taken.size && yoursPoints.length > 1 ? [yoursPoints] : [];
+    if (townsOpen) return takenNow.size && yoursPoints.length > 1 ? [yoursPoints] : [];
     const order = proposalBase ? [proposalBase, ...planned.filter((j) => j !== proposalBase)] : planned;
     return order.map((j) => roadPoints(origin, j)).filter((p) => p.length > 1);
-  }, [dest, origin, planned, proposalBase, reading, townsOpen, taken, yoursPoints]);
+  }, [dest, origin, planned, proposalBase, reading, townsOpen, takenNow, yoursPoints]);
   const asksKey = asks.map(roadKey).join('|');
   // Audit 8: "Try again" asks for a failed road again, whatever else changed.
   const [roadTry, setRoadTry] = useState(0);
@@ -247,11 +274,11 @@ export function useJourney(you: LngLat | null) {
   // OJ51, RE1, RE16: the towns joined by one faint line from where you stand: the road where it is known, else straight.
   const link = useMemo(() => {
     if (road?.state === 'found') return [thinLine(road.way.path, ROAD_POINTS)];
-    // JP19: in the Towns view the line passes through the taken towns, chapters or not; with none taken it is you to the destination.
-    if (townsOpen) return origin && dest ? [taken.size ? yoursPoints : [origin, dest.at]] : [];
+    // JP19, JP45: in the Towns view there is no line until a town is taken; then it passes through the taken towns, chapters or not.
+    if (townsOpen) return townsLine({ from: origin, to: dest?.at ?? null, taken: takenNow.size > 0, through: yoursPoints });
     const pts = journey?.chapters.filter((c) => c.area.name).map((c) => c.area.at) ?? [];
     return origin && pts.length ? [[origin, ...pts]] : [];
-  }, [journey, origin, road, townsOpen, taken, yoursPoints, dest]);
+  }, [journey, origin, road, townsOpen, takenNow, yoursPoints, dest]);
   const pins = useMemo(() => journey?.chapters.flatMap((c) => c.outing.stops.map((s) => s.at)) ?? [], [journey]);
   const route = first && first.outing.path.length > 1 ? first.outing.path : null;
   const fit = useMemo(() => {
@@ -261,22 +288,49 @@ export function useJourney(you: LngLat | null) {
   const steps = reachSteps(units);
   // JP4, JP35, JP8, JP40: each row as the screen reads it.
   const recorded = !!rows?.walked?.length;
-  const wantedSet = new Set(wanted);
-  const pickedIds2 = pickedIds ?? [];
-  // One lookup of which towns are new, not a search per row: a long way lists hundreds.
-  const newByKey = new Map(along.map((t) => [areaKey(t), t.isNew] as const));
-  const rowViews: TownRowView[] = lineRows.map((r) => {
-    const session = reads[r.key] ?? null;
-    const read: ReadState = !hasPicks || !wantedSet.has(r.key) ? 'none' : !(r.key in reads) ? 'reading' : session ? 'read' : 'failed';
-    const isNew = newByKey.get(r.key) ?? (r.dest ? areas.find((a) => areaKey(a) === r.key)?.isNew : undefined) ?? false;
-    const o = openRow(r, { isNew, recorded, cands: session ? outingService.candidates(session, chains) : [], chips: CHIPS });
-    const matched = o.offers.filter((w) => pickedIds2.includes(w.id)).length;
-    const isTaken = taken.has(r.key);
-    return { ...o, opened: openRows.has(r.key), taken: isTaken, read, noStop: isTaken && noStopHere({ read, chipsOn: picked.length, matched }) };
-  });
+  // JP4, JP35, JP8, JP40, JP53: the rows are built only while the Towns view is open, and what a town holds is worked out only for a row
+  // that is opened and read: a long way lists hundreds, and a closed row is a name and a distance.
+  const readOf = useCallback(
+    (key: string): ReadState => (!hasPicks || !wanted.includes(key) ? 'none' : !(key in reads) ? 'reading' : reads[key] ? 'read' : 'failed'),
+    [hasPicks, wanted, reads],
+  );
+  const rowViews: TownRowView[] = useMemo(() => {
+    if (!townsOpen) return [];
+    // One lookup of which towns are new, not a search per row.
+    const newByKey = new Map(along.map((t) => [areaKey(t), t.isNew] as const));
+    return lineRows.map((r) => {
+      const session = reads[r.key] ?? null;
+      const read = readOf(r.key);
+      const opened = openRows.has(r.key);
+      const isNew = newByKey.get(r.key) ?? (r.dest ? areas.find((a) => areaKey(a) === r.key)?.isNew : undefined) ?? false;
+      const o = openRow(r, { isNew, recorded, cands: opened && session ? outingService.candidates(session, chains) : [], chips: picked });
+      const isTaken = takenNow.has(r.key);
+      return { ...o, opened, taken: isTaken, read, noStop: isTaken && noStopHere({ read, chipsOn: picked.length, matched: o.offers.length }) };
+    });
+  }, [townsOpen, lineRows, along, reads, readOf, openRows, areas, recorded, chains, picked, takenNow]);
   const lineLen = origin && dest ? lineLenM(origin, dest.at) : 0;
-  const layer = townsLayer({ open: townsOpen, from: origin, to: dest?.at ?? null, towns: lineRows.map((r) => r.at), widthM: bandWidthM(lineLen, stepM) });
-  const takenAts = takenAreas(lineAreas, taken, destKey).filter((a) => areaKey(a) !== destKey).map((a) => a.at);
+  // JP46: the dots are the line's towns without the destination (its own mark, as today), kept apart for the framing the view is made
+  // for; a press on the map is read against these dots alone.
+  const mPerPx = townsMetersPerPixel({ from: origin, to: dest?.at ?? null, viewW, viewH });
+  const dotRows = useMemo(() => {
+    if (!townsOpen) return [];
+    const towns = lineRows.filter((r) => !r.dest);
+    return separateDots(towns.map((r) => r.at), DOT_APART_PX * mPerPx).map((i) => towns[i]);
+  }, [townsOpen, lineRows, mPerPx]);
+  const dotAts = useMemo(() => dotRows.map((r) => r.at), [dotRows]);
+  const layer = useMemo(
+    () => townsLayer({ open: townsOpen, from: origin, to: dest?.at ?? null, towns: dotAts, widthM: bandWidthM(lineLen, stepM) }),
+    [townsOpen, origin, dest, dotAts, lineLen, stepM],
+  );
+  // JP46: in the Towns view the destination is drawn as it is today, the page's own mark for a place; the dots are the other towns.
+  const destPin = useMemo(() => (dest ? [dest.at] : NO_POINTS), [dest]);
+  const takenAts = takenAreas(lineAreas, takenNow, destKey).filter((a) => areaKey(a) !== destKey).map((a) => a.at);
+  // JP44: what the footer says of Your way.
+  const yoursNow = yoursState({ hasPicks, taken: [...takenNow], destKey, read: readOf, planned: !!yoursAnswer?.journey });
+  // JP53: the controls of a row do not change from one render to the next, so a row that did not change is not drawn again.
+  const toggleRow = useCallback((key: string) => setOpenRows((o) => (o.has(key) ? new Set([...o].filter((k) => k !== key)) : new Set([...o, key]))), []);
+  const takeTown = useCallback((key: string) => setTaken((t) => toggleTaken(t, key, destKey)), [destKey]);
+  const retryRow = useCallback((key: string) => setReads((r) => without(r, key)), []);
   const failedKeys = areas.filter((a) => reads[areaKey(a)] === null).map(areaKey);
   const failed = hasPicks && !reading && failedKeys.length > 0;
   return {
@@ -349,14 +403,19 @@ export function useJourney(you: LngLat | null) {
     journey,
     opened: ui.opened && !!journey,
     setOpened: (on: boolean) => setUi({ leaning: journey?.leaning ?? null, opened: on, open: null, said: null }),
-    map: { route: townsOpen ? null : route, pins: townsOpen ? NO_POINTS : pins, fit: townsOpen ? townsFit({ you: origin, dest: dest?.at ?? null, taken: takenAts }) : fit, link, towns: layer.towns, band: layer.band },
+    map: { route: townsOpen ? null : route, pins: townsOpen ? destPin : pins, fit: townsOpen ? townsFit({ you: origin, dest: dest?.at ?? null, taken: takenAts }) : fit, link, towns: layer.towns, band: layer.band },
     /** A key of what the Towns view frames, so the map frames again when a town is taken or left. */
-    townsKey: townsOpen ? `t${[...taken].join('|')}` : '',
+    townsKey: townsOpen ? `t${[...takenNow].join('|')}` : '',
     /** JP29: the entry row under the journeys: a destination, the list read, and a town besides the destination's in the band. */
     townsOffered: !!dest && !!rows && townsOffered(lineRows, true),
     townsOpen,
     openTowns: () => setTownsOpen(true),
-    closeTowns: () => setTownsOpen(false),
+    // JP43: Back lets go of what was read only for the rows opened there: the proposals' reads and the taken towns' are kept.
+    closeTowns: () => {
+      setTownsOpen(false);
+      const kept = new Set([...areas.map(areaKey), ...takenNow]);
+      setReads((r) => Object.fromEntries(Object.entries(r).filter(([k]) => kept.has(k))));
+    },
     townRows: rowViews,
     /** JP5: the steps of the band's width, named by distance; the first is today's rule at this way's length. */
     bandSteps: bandSteps(units).map((m, i) => ({ i, label: bandStepLabel(m, lineLen, units) })),
@@ -368,23 +427,25 @@ export function useJourney(you: LngLat | null) {
       setLeft(new Set());
       fresh();
     },
-    /** JP9: opens or closes a row; an opened row asks for its town to be read. */
-    toggleRow: (key: string) => setOpenRows((o) => (o.has(key) ? new Set([...o].filter((k) => k !== key)) : new Set([...o, key]))),
-    focusKey,
-    /** JP20: a press on the map: the nearest town within reach opens its row and is brought into view; nothing is taken along. */
-    pressTown: (at: LngLat, radiusM: number): string | null => {
+    /** JP9: opens or closes a row; an opened row asks for its town to be read. A closed row's read is kept, so opening it again asks nothing. */
+    toggleRow,
+    focus,
+    /** JP20, JP43: a press on the map: the nearest dot within its own reach (`mPerPx` is the map's, at the zoom it was pressed at) opens its row and is brought into view; nothing is taken along; no dot near, nothing opens. */
+    pressTown: (at: LngLat, mPerPx: number): string | null => {
       if (!townsOpen) return null;
-      const key = townNear(lineRows, at, radiusM);
+      const key = townNear(dotRows, at, dotReachM(mPerPx));
       if (key) {
         setOpenRows((o) => (o.has(key) ? o : new Set([...o, key])));
-        setFocusKey(key);
+        setFocus((f) => ({ key, n: (f?.n ?? 0) + 1 }));
       }
       return key;
     },
     /** JP12: takes the town along or leaves it out; the destination's town is always in. */
-    takeTown: (key: string) => setTaken((t) => toggleTaken(t, key, destKey)),
-    /** JP11: Your way's reasons when towns are taken and nothing can be planned (OJ22). */
-    yoursReasons: townsOpen ? yoursAnswer?.reasons ?? [] : [],
+    takeTown,
+    /** JP44: what the footer says of Your way: the hint, looking, failed, ready (Start) or nothing planned. */
+    yoursState: yoursNow,
+    /** JP48: Try again on one row's read: that town is asked again and no other. */
+    retryRow,
     /** OJ26: leaves a town out of this look; never the destination's, never where you stand. */
     leaveOut: (a: Area) => {
       // It acts at once and can be taken back (the second audit); it holds across a change of chips, and goes with the place or the reach.

@@ -3,7 +3,7 @@ import { distanceM } from '../geo';
 import type { LngLat } from '../types';
 import { areaKey, type AlongTown, type Area, type TownRow } from './areas';
 import { matches, type Candidate, type Want } from './candidates';
-import { planJourneys, type AreaData, type Journey } from './journeys';
+import { planJourneys, type AreaData, type Journey, type JourneysInput } from './journeys';
 import type { OutingReason } from './plan';
 
 /*
@@ -36,8 +36,9 @@ export function townRows(along: readonly AlongTown[], dest: TownRow, from: LngLa
 }
 
 /**
- * JP8, JP10: which of the chips a town holds, in the chips' own order, found or not (decision 0230 does not govern the outing). The
- * chips only: no place, no name, no count of how many places matched.
+ * JP8, JP10, JP42: which of the chips handed in a town holds, in the chips' own order, found or not (decision 0230 does not govern the
+ * outing). The caller hands in the chips that are ON, never the vocabulary: a town that holds every kind says the same of itself
+ * everywhere and tells nothing. The chips only: no place, no name, no count of how many places matched.
  */
 export function offersOf(cands: readonly Candidate[], chips: readonly Want[]): Want[] {
   return chips.filter((w) => cands.some((c) => matches(w.match, c)));
@@ -63,14 +64,30 @@ export function picksAfter(change: PicksChange, taken: ReadonlySet<string>): Rea
   return change === 'chips' || change === 'chains' ? taken : new Set();
 }
 
+/**
+ * JP51: what is taken after the list changed (a new position, a new list): a town whose row the list no longer has is dropped, so it is
+ * not in the footer, the line or the road. The same set when nothing is gone, so nothing re-renders.
+ */
+export function pruneTaken(taken: ReadonlySet<string>, rowKeys: Iterable<string>): ReadonlySet<string> {
+  const have = new Set(rowKeys);
+  const kept = [...taken].filter((k) => have.has(k));
+  return kept.length === taken.size ? taken : new Set(kept);
+}
+
 /** JP29: the Towns view is offered with a destination and at least one town besides the destination's; else it is a dead view. */
 export function townsOffered(rows: readonly ClosedRow[], hasDest: boolean): boolean {
   return hasDest && rows.some((r) => !r.dest);
 }
 
+/** JP43: how far from a dot's centre a press still means that dot, in pixels: its own size (5 px radius, 2 px edge) and a finger's margin. */
+export const DOT_REACH_PX = 14;
+
+/** JP43: a press reaches a dot by the dot's size on screen, in metres at the zoom it was made at; never a distance in metres of its own. */
+export const dotReachM = (mPerPx: number): number => DOT_REACH_PX * mPerPx;
+
 /**
- * JP20: the town a press on the map means: the nearest within `radiusM` of the press, else none. A press opens that row and takes nothing
- * along. Straight-line distance; the same rows as the list.
+ * JP20, JP43: the town a press on the map means: the nearest dot within `radiusM` of the press, else none. A press opens that row and
+ * takes nothing along. Straight-line distance; the rows handed in are the dots that are drawn.
  */
 export function townNear(rows: readonly ClosedRow[], at: LngLat, radiusM: number): string | null {
   let best: { key: string; d: number } | null = null;
@@ -89,6 +106,22 @@ export type ReadState = 'none' | 'reading' | 'read' | 'failed';
  */
 export function noStopHere(o: { read: ReadState; chipsOn: number; matched: number }): boolean {
   return o.read === 'read' && o.chipsOn > 0 && o.matched === 0;
+}
+
+export type YoursState = 'hint' | 'looking' | 'failed' | 'ready' | 'nothing';
+
+/**
+ * JP44: what the Towns footer says of Your way, from what has been read. With nothing taken, or no chip on, the hint (the page's chips line
+ * is the cue). With a town taken: while a taken town or the destination is unread, "looking", and no Start; after a failed read, "failed"
+ * (Try again); with every read in, "ready" when something is planned, else "nothing" ("No stop is planned here."). Start is offered only
+ * on "ready": never over a plan that leaves a taken town out because it was not read.
+ */
+export function yoursState(i: { hasPicks: boolean; taken: readonly string[]; destKey: string | null; read: (key: string) => ReadState; planned: boolean }): YoursState {
+  if (!i.hasPicks || !i.taken.length) return 'hint';
+  const states = [...i.taken, ...(i.destKey ? [i.destKey] : [])].map(i.read);
+  if (states.includes('failed')) return 'failed';
+  if (states.some((s) => s === 'none' || s === 'reading')) return 'looking';
+  return i.planned ? 'ready' : 'nothing';
 }
 
 /**
@@ -125,6 +158,8 @@ export interface YoursInput {
   picked: readonly Want[];
   ceilingM: number;
   name: string;
+  /** JP50: how a chapter is planned, as `planJourneys` takes it. */
+  plan?: JourneysInput['plan'];
 }
 
 /**
@@ -144,6 +179,7 @@ export function planYours(i: YoursInput): { journey: Journey | null; reasons: Ou
     ceilingM: i.ceilingM,
     toward: true,
     keep: i.taken,
+    plan: i.plan,
   });
   return { journey: r.journeys[0] ?? null, reasons: r.reasons };
 }

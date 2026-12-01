@@ -37,7 +37,7 @@ import { useReducedMotion } from '../../lib/motion';
 import { useUnits } from '../../lib/useUnits';
 import { MOTION, REPLAY_ENGINE } from '../../lib/motionTokens';
 import {
-  alternatesGeoJSON, townBandGeoJSON, PAST_STYLE, type PastView, TRACE_EDGE_OPACITY, storefrontLayerOrder, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, WALK_BELOW, COLORS, coneGeoJSON, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, POI_SOURCE_LAYER,
+  alternatesGeoJSON, alternatesPaint, townBandGeoJSON, PAST_STYLE, type PastView, TRACE_EDGE_OPACITY, storefrontLayerOrder, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, WALK_BELOW, COLORS, coneGeoJSON, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, POI_SOURCE_LAYER,
   LINE_SOURCE, type CollectedFeatures, type WalkMapHandle, type WalkMapProps, FLAT_NORTH_UP, resendKey, type ReplayMapFrame, FIT_MAX_ZOOM, FIT_PADDING,
 } from './types';
 
@@ -495,7 +495,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
         logo={false}
         onPress={(e) => {
           const at = e.nativeEvent.lngLat;
-          props.onPress?.(at, pressRadiusM(view?.zoom ?? 16, at[1]));
+          props.onPress?.(at, pressRadiusM(view?.zoom ?? 16, at[1]), metersPerPixel(view?.zoom ?? 16, at[1]));
         }}
         onLongPress={(e) => {
           swiper.held();
@@ -576,7 +576,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
         <WalkedSource walked={props.walked} lit={lit} />
         <TownBandSource data={townBand} />
         {/* A preview's other routes, faint, under the one highlighted (SR2). */}
-        <AlternatesSource data={alternates} />
+        <AlternatesSource data={alternates} thin={!!props.alternatesThin} />
         <TownDotsSource data={townDots} />
         {/* The walk planner's graded stretches: a band under the route, wider where the kind is denser (WP16). */}
         <RouteGradesSource data={routeGrades} />
@@ -864,11 +864,12 @@ const WalkedSource = memo(function WalkedSource({ walked, lit }: { walked: WalkM
   );
 });
 
-const AlternatesSource = memo(function AlternatesSource({ data }: { data: FC }) {
+const AlternatesSource = memo(function AlternatesSource({ data, thin }: { data: FC; thin: boolean }) {
+  const paint = alternatesPaint(thin);
   return (
     <GeoJSONSource id="alternates" data={data} {...LINE_SOURCE}>
-      <Layer id="alternates-edge" type="line" layout={ROUND} paint={{ 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.8 }} />
-      <Layer id="alternates" type="line" layout={ROUND} paint={{ 'line-color': COLORS.route, 'line-width': 6, 'line-opacity': 0.4 }} />
+      <Layer id="alternates-edge" type="line" layout={ROUND} paint={paint.edge} />
+      <Layer id="alternates" type="line" layout={ROUND} paint={paint.line} />
     </GeoJSONSource>
   );
 });
@@ -876,7 +877,7 @@ const AlternatesSource = memo(function AlternatesSource({ data }: { data: FC }) 
 const TownBandSource = memo(function TownBandSource({ data }: { data: FC }) {
   return (
     <GeoJSONSource id="town-band" data={data}>
-      <Layer id="town-band" type="fill" paint={{ 'fill-color': '#1d2430', 'fill-opacity': 0.075 }} />
+      <Layer id="town-band" type="fill" paint={{ 'fill-color': '#1d2430', 'fill-opacity': 0.05 }} />
     </GeoJSONSource>
   );
 });

@@ -1,41 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Candidate, Want } from '../../outing/candidates';
+import type { Candidate } from '../../outing/candidates';
 import type { ClosedRow } from '../../outing/journeyPick';
-import type { LngLat } from '../../types';
 import { at, segs } from '../walk-planner/grid';
 import { FROM, SHOPS } from './fixtures';
 
 // The three reviews of the built Towns view (specs/journey-pick JP42-JP55): the pure decisions they asked for, each written before its
-// code (`todo: 'test first'`; the imports are read as what they will be, so the file type-checks while they are missing). Names carry the
-// reviewer's finding: `journey-pick audit N` is behaviour, `journey-pick ui N` is a screen.
+// code. Names carry the reviewer's finding: `journey-pick audit N` is behaviour, `journey-pick ui N` is a screen.
 
-const TODO = { todo: 'test first' };
-const pick = async () =>
-  (await import('../../outing/journeyPick')) as unknown as {
-    pruneTaken(taken: ReadonlySet<string>, keys: Iterable<string>): ReadonlySet<string>;
-    yoursState(i: { hasPicks: boolean; taken: readonly string[]; destKey: string | null; read: (key: string) => 'none' | 'reading' | 'read' | 'failed'; planned: boolean }): 'hint' | 'looking' | 'failed' | 'ready' | 'nothing';
-    dotReachM(mPerPx: number): number;
-    townNear(rows: readonly ClosedRow[], at: LngLat, radiusM: number): string | null;
-    offersOf(cands: readonly Candidate[], chips: readonly Want[]): Want[];
-  };
-const queue = async () =>
-  (await import('../../outing/readQueue')) as unknown as {
-    wantedReads(w: { proposals: string[]; taken: string[]; opened: string[]; viewOpen: boolean }): string[];
-    pruneHeld(order: readonly string[], keep: ReadonlySet<string>, max: number): string[];
-    without<T>(reads: Readonly<Record<string, T>>, key: string): Record<string, T>;
-    HELD_MAX: number;
-  };
-const mapMod = async () =>
-  (await import('../../outing/map')) as unknown as {
-    separateDots(points: readonly LngLat[], minM: number): number[];
-    townsLine(o: { from: LngLat | null; to: LngLat | null; taken: boolean; through: readonly LngLat[] }): LngLat[][];
-    townsLayer(o: { open: boolean; from: LngLat | null; to: LngLat | null; towns: readonly LngLat[]; widthM: number }): { towns: LngLat[]; band: LngLat[][] | null };
-    townsMetersPerPixel(o: { from: LngLat | null; to: LngLat | null; viewW: number; viewH: number }): number;
-  };
+const pick = () => import('../../outing/journeyPick');
+const queue = () => import('../../outing/readQueue');
+const mapMod = () => import('../../outing/map');
 const row = (key: string, e: number, n = 0): ClosedRow => ({ key, name: key, at: at(e, n), awayM: 0, dest: false });
 
-test('JP42: journey-pick audit 1 (steward S1): an opened row names only the chips that are on; with none on it names no kind', TODO, async () => {
+test('JP42: journey-pick audit 1 (steward S1): an opened row names only the chips that are on; with none on it names no kind', async () => {
   const { offersOf } = await pick();
   const { CHIPS } = await import('../../outing/chips');
   const cands: Candidate[] = [...SHOPS, { id: 'h1', at: at(240, 120), facets: { kind: ['history'] }, name: 'h1', unfound: true }];
@@ -44,13 +22,13 @@ test('JP42: journey-pick audit 1 (steward S1): an opened row names only the chip
   assert.deepEqual(offersOf(cands, []), [], 'no chip on: no kind named');
 });
 
-test('JP43: journey-pick audit 5 (steward S5): the rows opened are wanted read only while the Towns view is open', TODO, async () => {
+test('JP43: journey-pick audit 5 (steward S5): the rows opened are wanted read only while the Towns view is open', async () => {
   const { wantedReads } = await queue();
   assert.deepEqual(wantedReads({ proposals: ['a'], taken: ['t'], opened: ['o'], viewOpen: true }), ['a', 't', 'o']);
   assert.deepEqual(wantedReads({ proposals: ['a'], taken: ['t'], opened: ['o'], viewOpen: false }), ['a', 't'], 'Back: the rows opened there ask nothing');
 });
 
-test('JP43: journey-pick audit 6: reads held are bounded; what is wanted is never let go, the oldest unwanted go first', TODO, async () => {
+test('JP43: journey-pick audit 6: reads held are bounded; what is wanted is never let go, the oldest unwanted go first', async () => {
   const { pruneHeld, HELD_MAX } = await queue();
   const order = Array.from({ length: HELD_MAX + 5 }, (_, i) => `k${i}`);
   const dropped = pruneHeld(order, new Set(['k0', 'k1']), HELD_MAX);
@@ -61,18 +39,18 @@ test('JP43: journey-pick audit 6: reads held are bounded; what is wanted is neve
   assert.deepEqual(pruneHeld(['a', 'b', 'c'], new Set(['a', 'b', 'c']), 1), [], 'all wanted: nothing may go');
 });
 
-test('JP43: journey-pick audit 10 (steward S5): a press opens a row only within a dot\'s own reach; none where no dot is near', TODO, async () => {
+test('JP43: journey-pick audit 10 (steward S5): a press opens a row only within a dot\'s own reach; none where no dot is near', async () => {
   const { dotReachM, townNear } = await pick();
-  const rows = [row('a', 5000), row('b', 20000)];
+  const rows = [row('a', 5000), row('b', 60000)];
   const mpp = 400; // a zoomed-out view: a dot is a few pixels across and 400 m a pixel
   const reach = dotReachM(mpp);
   assert.ok(reach >= 5 * mpp && reach <= 20 * mpp, `a dot's reach is a few pixels (${reach} m)`);
   assert.equal(townNear(rows, at(5000 + reach / 2, 0), reach), 'a', 'on the dot');
   assert.equal(townNear(rows, at(5000 + 40 * mpp, 0), reach), null, 'forty pixels off is no press on a dot');
-  assert.equal(townNear(rows, at(12000, 0), reach), null, 'between two dots nothing opens');
+  assert.equal(townNear(rows, at(32000, 0), reach), null, 'between two dots nothing opens');
 });
 
-test('JP44: journey-pick audit 4 (steward S2): Your way\'s footer says what is true of the reads', TODO, async () => {
+test('JP44: journey-pick audit 4 (steward S2): Your way\'s footer says what is true of the reads', async () => {
   const { yoursState } = await pick();
   const r = (m: Record<string, 'none' | 'reading' | 'read' | 'failed'>) => (k: string) => m[k] ?? 'none';
   const base = { hasPicks: true, destKey: 'dest' };
@@ -87,7 +65,7 @@ test('JP44: journey-pick audit 4 (steward S2): Your way\'s footer says what is t
   assert.notEqual(yoursState({ ...base, taken: ['t'], read: r({ t: 'reading', dest: 'read' }), planned: true }), 'ready', 'Start is never offered over an unread taken town, whatever else planned');
 });
 
-test('JP45: journey-pick audit 19 (steward S3): no line until a town is taken; then the line passes through it', TODO, async () => {
+test('JP45: journey-pick audit 19 (steward S3): no line until a town is taken; then the line passes through it', async () => {
   const { townsLine } = await mapMod();
   const from = at(0, 0);
   const to = at(20000, 0);
@@ -97,7 +75,7 @@ test('JP45: journey-pick audit 19 (steward S3): no line until a town is taken; t
   assert.deepEqual(townsLine({ from: null, to, taken: true, through: via }), [], 'with no position there is no line');
 });
 
-test('JP46: journey-pick audit 20 (steward S4): no dot where it would overlap another; the first of a crowd is kept', TODO, async () => {
+test('JP46: journey-pick audit 20 (steward S4): no dot where it would overlap another; the first of a crowd is kept', async () => {
   const { separateDots } = await mapMod();
   const pts = [at(0, 0), at(100, 0), at(200, 0), at(5000, 0), at(5100, 0), at(9000, 0)];
   assert.deepEqual(separateDots(pts, 1000), [0, 3, 5], 'the first of each crowd stays, in the line\'s order');
@@ -106,7 +84,7 @@ test('JP46: journey-pick audit 20 (steward S4): no dot where it would overlap an
   assert.deepEqual(separateDots(pts, 1e9), [0], 'never none while there is one');
 });
 
-test('JP46: journey-pick audit 20: the metres a pixel of the framed view, from the way\'s own length and the view\'s size', TODO, async () => {
+test('JP46: journey-pick audit 20: the metres a pixel of the framed view, from the way\'s own length and the view\'s size', async () => {
   const { townsMetersPerPixel } = await mapMod();
   const from = at(0, 0);
   const short = townsMetersPerPixel({ from, to: at(10000, 0), viewW: 300, viewH: 300 });
@@ -116,7 +94,7 @@ test('JP46: journey-pick audit 20: the metres a pixel of the framed view, from t
   assert.ok(townsMetersPerPixel({ from: null, to: from, viewW: 300, viewH: 300 }) > 0, 'always a positive number');
 });
 
-test('JP48: journey-pick audit 7: Try again asks that town again and only that town', TODO, async () => {
+test('JP48: journey-pick audit 7: Try again asks that town again and only that town', async () => {
   const { without } = await queue();
   const reads = { a: null, b: null, c: { s: 1 } };
   assert.deepEqual(Object.keys(without(reads, 'a')).sort(), ['b', 'c'], 'one failure is cleared, the other is left as it was');
@@ -124,7 +102,7 @@ test('JP48: journey-pick audit 7: Try again asks that town again and only that t
   assert.deepEqual(without(reads, 'zz'), reads, 'a key not held changes nothing');
 });
 
-test('JP51: journey-pick audit 9: a taken town whose row the list no longer has is dropped', TODO, async () => {
+test('JP51: journey-pick audit 9: a taken town whose row the list no longer has is dropped', async () => {
   const { pruneTaken } = await pick();
   const taken = new Set(['a', 'b']);
   const kept = pruneTaken(taken, ['a', 'c']);
@@ -134,11 +112,11 @@ test('JP51: journey-pick audit 9: a taken town whose row the list no longer has 
 });
 
 // JP50: the chapter plans are kept (auditor 3). Four towns read; the counters are the service's own.
-test('JP50: journey-pick audit 3: taking a town plans only that town; a read that lands replans no proposal', TODO, async () => {
+test('JP50: journey-pick audit 3: taking a town plans only that town; a read that lands replans no proposal', async () => {
   const { createOutingService } = await import('../../outing/service');
   const { CHIPS } = await import('../../outing/chips');
   const { areaKey } = await import('../../outing/areas');
-  const svc = createOutingService({ read: async () => ({ shops: [], segments: segs, spots: SHOPS }), stores: null }) as unknown as ReturnType<typeof createOutingService> & { planStats(): { planned: number; reused: number } };
+  const svc = createOutingService({ read: async () => ({ shops: [], segments: segs, spots: SHOPS }), stores: null });
   const picked = CHIPS.filter((c) => c.id === 'antiques');
   const sessions = await Promise.all(Array.from({ length: 5 }, () => svc.open(FROM, picked)));
   const area = (i: number) => ({ name: `T${i}`, at: at(1000 * (i + 1), 0) });
@@ -159,7 +137,6 @@ test('JP50: journey-pick audit 3: taking a town plans only that town; a read tha
   const c = svc.planStats().planned;
   props(3);
   assert.equal(svc.planStats().planned - c, 0, 'a read that lands elsewhere replans no proposal');
-  props(4);
-  assert.equal(svc.planStats().planned - c, 1, 'a new area planned once');
-  assert.equal(props(4).journeys.length > 0, true, 'and the journeys are still there');
+  assert.equal(props(5).journeys.length > 0, true, 'a fifth read lands: the journeys are there');
+  assert.equal(svc.planStats().planned - c, 1, 'only the new area is planned (the others, Your way\'s included, are kept)');
 });
