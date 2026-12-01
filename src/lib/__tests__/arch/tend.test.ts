@@ -1853,3 +1853,128 @@ test('walk-notes audit 24: only a sweep a walk note picked, its line saying walk
   assert.match(wn.logProblems({ mode: 'inbox', deploy: 'main', base: 'abc1234', walk: '2026-11-14' }).join(), /walk/);
   assert.match(wn.logProblems({ ...sweepLine('replay', '2026-11-15'), deploy: 'main', base: 'abc1234', walk: 'yesterday' }).join(), /walk/);
 });
+
+// ---- The run log and the commit gates, six fixes (the Nov 28 insights file's P3a-d, P9, P36; decisions 0156, 0235, 0236, 0250, 0269) ----
+const fx = createRequire(__filename)(join(ROOT, 'scripts', 'tend.js')) as {
+  findingsOf(subject: string, body?: string): { shipped: number[]; audit: number[]; built: string[] };
+  runLine(r: { date: string; subjects: string[]; bodies?: string[]; given: Record<string, unknown> }): Record<string, unknown> & { shipped: number[]; auditFixes: number[]; built: string[] };
+  logProblems(given: unknown, opts?: { noSurface?: boolean }): string[];
+  reviewBudget(commits: Change[]): string[];
+  agentForbiddenProblems(o: { files: File[]; date: string; lease: string | null; rows: { files: string[]; from: string; id: string; branch: string }[] }): string[];
+};
+const buildLine = { mode: 'inbox', deploy: 'main', base: 'abc1234', lens: '0236', grew: ['ZZ'], built: [], compass: { shipped: 0, filedLow: 0, lensG: [] }, filed: { T: [], G: [] } };
+
+test('tend fix P3a: an Audit: <N> trailer names a review fix the subject\'s parentheses hid; the subject form still works', () => {
+  assert.deepEqual(fx.findingsOf('tend map 17: the pin reads its handler (audit 8)').audit, [], 'the parentheses alone name nothing');
+  const trailer = fx.findingsOf('tend map 17: the pin reads its handler (audit 8)', 'Source: x\n\nAudit: 8\n');
+  assert.deepEqual(trailer.audit, [8]);
+  assert.deepEqual(trailer.shipped, [17], 'the subject\'s own finding stays');
+  assert.deepEqual(fx.findingsOf('tend map: the pin (audits 8-10)', 'Audit: 9, 11-12\nAudit: 20').audit.sort((a, b) => a - b), [9, 11, 12, 20], 'a list, a range, several lines');
+  assert.deepEqual(fx.findingsOf('tend map audit 8: the pin', '').audit, [8], 'the subject form without a trailer');
+  assert.deepEqual(fx.findingsOf('tend map audit 8: the pin', 'Audit: 8').audit, [8], 'both name one number once');
+  assert.deepEqual(fx.findingsOf('Town fixtures: the review (town-fixtures audit 1)', 'Audit: 1').audit, [], 'a G slice\'s review is outside the loop\'s count');
+  const line = fx.runLine({ date: '2026-12-01', subjects: ['tend map 17: the pin (audit 8)'], bodies: ['Audit: 8'], given: { mode: 'inbox' } });
+  assert.deepEqual(line.auditFixes, [8], 'the run log reads the trailer');
+  assert.deepEqual(line.shipped, [17]);
+  const fix = ch(1, 'tend explore 12: the card reads its name');
+  const a1 = ch(2, 'tend explore 12: the name wraps (audit 1)', 'Audit: 1');
+  const a2 = ch(3, 'tend explore 12: the name is spoken (audit 2)', 'Audit: 2');
+  assert.deepEqual(fx.reviewBudget([fix, a1]), []);
+  assert.equal(fx.reviewBudget([fix, a1, a2]).length, 1, 'check:tend counts a trailer\'s review fixes against the budget too');
+});
+
+test('tend fix P3b: a finding two commits of a run name (a fix, then its rule line) counts once in the run log', () => {
+  const line = fx.runLine({
+    date: '2026-12-01',
+    subjects: ['tend map audit 8: the pin reads its handler', 'tend map audit 8: its rule line', 'tend map 12: x', 'tend map 12: its rule line', 'tend map T3: a build', 'tend map T3: its journey'],
+    given: { mode: 'inbox' },
+  });
+  assert.deepEqual(line.auditFixes, [8]);
+  assert.deepEqual(line.shipped, [12]);
+  assert.deepEqual(line.built, ['T3']);
+  const viaTrailer = fx.runLine({ date: '2026-12-01', subjects: ['tend map audit 8: a', 'tend map: its rule line (audit 8)'], bodies: ['', 'Audit: 8'], given: { mode: 'inbox' } });
+  assert.deepEqual(viaTrailer.auditFixes, [8]);
+});
+
+test('tend fix P3c: a build whose code is in another repository logs expectations "none: <why>", with repo: "other"', () => {
+  const none = { ...buildLine, expectations: 'none: the code is in chronicles-data, its tests there' };
+  assert.match(fx.logProblems(none, { noSurface: false }).join(), /no surface/, 'without the field, as before');
+  assert.deepEqual(fx.logProblems({ ...none, repo: 'other' }, { noSurface: false }), []);
+  assert.deepEqual(fx.logProblems({ ...none, repo: 'other', built: ['T9'] }), [], 'a T build too');
+  assert.match(fx.logProblems({ ...none, repo: 'other', expectations: 'none:' }).join(), /why/, 'the reason is still required');
+  assert.match(fx.logProblems({ ...none, repo: 'elsewhere' }).join(), /repo/, 'repo is "other" or left out');
+  assert.match(fx.logProblems({ ...none, repo: 'other', mode: 'sweep', area: 'map', found: { loop: { high: 0, medium: 0, low: 0 }, owner: 0, arch: 0, phone: 0, out: 0 }, lenses: { whole: true, skipped: [] } }).join(), /no surface/, 'a sweep is never exempt');
+  assert.match(fx.logProblems(buildLine).join(), /expectations/, 'a build with neither still logs its lines');
+});
+
+test('tend fix P3d: the review object takes docs and differential counts beside accepted, rejected, deferred and high', () => {
+  const base = { mode: 'inbox', deploy: 'main', base: 'abc1234' };
+  const review = { accepted: 1, rejected: 0, deferred: 0 };
+  assert.deepEqual(fx.logProblems({ ...base, review: { ...review, docs: 2, differential: 1 } }), []);
+  assert.deepEqual(fx.logProblems({ ...base, review }), [], 'both stay optional');
+  assert.match(fx.logProblems({ ...base, review: { ...review, docs: -1 } }).join(), /review\.docs/);
+  assert.match(fx.logProblems({ ...base, review: { ...review, differential: 'one' } }).join(), /review\.differential/);
+  assert.match(read('.claude/skills/tend/runlog.md'), /`docs`[\s\S]*`differential`/, 'runlog.md\'s field list says them');
+});
+
+const P9_ROW = (from: string, id = 'skill-proposals-x', files = '`scripts/tend.js`, `.claude/skills/tend/runlog.md`') => LEASE(from, id, files, 'skill/x');
+const hoursAgo = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString().slice(0, 16) + 'Z';
+
+test('tend fix P9: an agent commit that is no loop commit is held to the loop\'s forbidden list, but for the lease\'s own files', () => {
+  const rows = lb2.leaseRows(LEASES(P9_ROW('2026-12-01T06:00Z')));
+  const at = '2026-12-01T10:00:00Z';
+  const skill = [M('.claude/skills/tend/traps.md')];
+  assert.match(fx.agentForbiddenProblems({ files: skill, date: at, lease: null, rows }).join(), /traps\.md/, 'no lease');
+  assert.deepEqual(fx.agentForbiddenProblems({ files: [M('docs/PRODUCT.md'), M('scripts/e2e/journeys/x.js'), M('src/lib/a.ts')], date: at, lease: null, rows }), [], 'what the loop may touch');
+  assert.deepEqual(fx.agentForbiddenProblems({ files: [M('scripts/tend.js'), M('.claude/skills/tend/runlog.md')], date: at, lease: 'skill-proposals-x', rows }), [], 'the lease\'s files, by its holder');
+  assert.equal(fx.agentForbiddenProblems({ files: [M('scripts/tend.js')], date: at, lease: 'skill-proposals-y', rows }).length, 1, 'another id');
+  assert.equal(fx.agentForbiddenProblems({ files: [M('scripts/tend.js')], date: '2026-12-02T07:00:00Z', lease: 'skill-proposals-x', rows }).length, 1, 'a lapsed lease');
+  assert.equal(fx.agentForbiddenProblems({ files: [M('scripts/tend.js'), M('scripts/check-docs.js')], date: at, lease: 'skill-proposals-x', rows }).length, 1, 'a forbidden file the lease does not hold');
+  assert.equal(fx.agentForbiddenProblems({ files: [{ status: 'R', path: 'docs/a.md', from: 'docs/VISION.md' }], date: at, lease: null, rows }).length, 1, 'a rename out of a forbidden path');
+});
+
+test('tend fix P9: check:tend --loop-only refuses an agent commit under any subject that edits what the loop never edits, in a scratch repository', () => {
+  const r = repo();
+  mkdirSync(join(r.root, 'docs'), { recursive: true });
+  mkdirSync(join(r.root, '.claude/skills/x'), { recursive: true });
+  r.commit({ 'docs/STATUS.md': LEASES(P9_ROW(hoursAgo(1))), 'docs/VISION.md': 'v\n' }, 'The owner takes a lease, by hand');
+  const base = r.git('rev-parse', 'HEAD');
+  const range = () => `${base}..HEAD`;
+  const check = () => r.tendJs('commits', '--loop-only', range());
+  r.commit({ 'scripts/e2e/journeys/memories.js': "check(ok, 'x');\n", 'docs/PRODUCT.md': 'p\n' }, `A fix: a journey and a doc (XX1)${AGENT}`);
+  assert.equal(check().status, 0, check().stderr);
+  r.commit({ '.claude/skills/x/SKILL.md': 'a skill\n' }, `Skills: reword a step${AGENT}`);
+  const skill = check();
+  assert.equal(skill.status, 1);
+  assert.match(skill.stderr, /Skills: reword a step/);
+  assert.match(skill.stderr, /\.claude\/skills\/x\/SKILL\.md, which the loop never edits/);
+  r.git('reset', '-q', '--hard', 'HEAD~1');
+  r.commit({ 'docs/VISION.md': 'changed\n' }, `Vision: a sentence${AGENT}`);
+  assert.match(check().stderr, /docs\/VISION\.md/);
+  r.git('reset', '-q', '--hard', 'HEAD~1');
+  r.commit({ 'docs/VISION.md': 'by the owner\n' }, 'Vision: a sentence, by hand');
+  assert.equal(check().status, 0, 'the owner\'s own commit is never read');
+  r.git('reset', '-q', '--hard', 'HEAD~1');
+  r.commit({ 'scripts/tend.js': '// the holder\n' }, `Skills: the holder's edit${AGENT}\nLease: skill-proposals-x`);
+  assert.equal(check().status, 0, check().stderr);
+  r.git('reset', '-q', '--hard', 'HEAD~1');
+  r.commit({ 'scripts/tend.js': '// no trailer\n' }, `Skills: an edit with no trailer${AGENT}`);
+  assert.equal(check().status, 1, 'the lease row is no grant without the trailer');
+  r.git('reset', '-q', '--hard', 'HEAD~1');
+  r.commit({ 'scripts/check-docs.js': '// not held\n' }, `Skills: the holder edits what its lease does not hold${AGENT}\nLease: skill-proposals-x`);
+  assert.match(check().stderr, /scripts\/check-docs\.js/);
+});
+
+test('tend fix P36: a T build whose only changed files are journeys (and tests, docs, rules) counts as one item; a records-only run counts none', () => {
+  const journey = ch(4, 'tend explore T64: the journey reads the chip', '', [M('scripts/e2e/journeys/outing.js')]);
+  const audit = (n: number) => ch(10 + n, `tend explore audit ${n}: x`);
+  assert.deepEqual(fx.reviewBudget([journey, audit(50)]), [], 'one item, one review fix');
+  assert.equal(fx.reviewBudget([journey, audit(50), audit(51)]).length, 1, 'two against one');
+  const withTests = ch(5, 'tend explore T64: its tests and notes', '', [M('src/lib/__tests__/explore/chips.test.ts'), M('docs/PRODUCT.md'), M('.claude/rules/outing.md'), A('scripts/e2e/journeys/chips.js')]);
+  assert.deepEqual(fx.reviewBudget([withTests, audit(50)]), []);
+  assert.equal(fx.reviewBudget([ch(6, 'tend explore T64: tests only', '', [M('src/lib/__tests__/explore/chips.test.ts')]), audit(50)]).length, 1, 'a test alone ships nothing');
+  assert.equal(fx.reviewBudget([ch(7, 'tend explore T64: docs only', '', [M('docs/PRODUCT.md')]), audit(50)]).length, 1, 'a records-only run counts none');
+  assert.equal(fx.reviewBudget([ch(8, 'tend explore T64: a rule only', '', [M('.claude/rules/outing.md')]), audit(50)]).length, 1);
+  assert.equal(fx.reviewBudget([ch(9, 'tend explore T64: a journey removed', '', [{ status: 'D', path: 'scripts/e2e/journeys/outing.js' }]), audit(50)]).length, 1, 'a removal is no build');
+  assert.equal(fx.reviewBudget([journey, journey, audit(50), audit(51)]).length, 1, 'the same entry named twice is still one');
+});
