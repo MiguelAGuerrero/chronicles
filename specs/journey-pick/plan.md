@@ -62,7 +62,7 @@ stored. No kind, theme or preset is added.
 | `src/components/map/WalkMap.tsx`, `.web.tsx`, `.native.tsx`, `types.ts` | view | A small layer for the dots and the band, beside the outing's faint link (`link`, OJ51); shown only while Towns is the view. Native: MapLibre RN. |
 | `scripts/features.js` | map | `journey-pick` in the `outing` feature's `specs` and in `IN_PROGRESS` (done). |
 | `.claude/rules/outing.md`, `docs/PRODUCT.md`, `docs/NATIVE_UNVERIFIED.md`, `docs/DEFERRED.md` | docs | At build: the rule's new lines (taken is page memory and `fresh()` leaves it; a kept town with nothing is `through`, never a chapter; the list reads nothing; attraction kinds follow Places), the product text, the native items, the deferred ones, through `npm run records`. |
-| `docs/decisions/0277-*` | record | Written when the owner approves this plan: the answers to D1-D13 and the new row for 0213's table. |
+| `docs/decisions/<next number>-*` | record | Written when the owner approves this plan: the answers to D1-D13 and the new row for 0213's table. Numbered at the time with `npm run book:next-decision -- --check <NNNN> <file>` after a fetch and rebase (0277 is taken on main). |
 
 No other module changes. `service.ts`, `plan.ts`, `candidates.ts`, `pick.ts`, `swap.ts` and the road engine are used as they are.
 
