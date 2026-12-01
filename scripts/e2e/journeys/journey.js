@@ -339,6 +339,8 @@ async function run(h) {
       await pg.click(`[data-testid=outing-town-open-${last}]`);
       await pg.waitForSelector(`[data-testid=outing-town-ends-${last}]`, { timeout: 20000 }).catch(() => {});
       check((await txt(`[data-testid=outing-town-ends-${last}]`)) === 'Where it ends.' && (await count(`[data-testid=outing-take-${last}]`)) === 0, 'JP12, JP7: the destination\'s row says where it ends and has no control');
+      await pg.locator(`[data-testid=outing-town-${last}]`).scrollIntoViewIfNeeded().catch(() => {});
+      await pg.waitForTimeout(500);
       await shot(pg, '36-destination-opened');
       await shot320(pg, '36-destination-opened');
       await pg.click(`[data-testid=outing-town-open-${last}]`);
