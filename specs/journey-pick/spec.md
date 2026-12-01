@@ -62,8 +62,9 @@ Touches:
   - Local only (0005), no read before the page opens and reads bounded and stoppable (OJ35, OJ37).
 Verdict: aligned if reshaped
 Shape:
-  - With a destination named, and at least one town besides the destination's in the band, the sheet offers a two-way switch,
-    "Journeys | Towns". Journeys is the page as it is today.
+  - With a destination named, and at least one town besides the destination's in the band, the page offers a row under the journeys,
+    "Towns on the way", that opens the Towns view over the sheet with Back, as an opened journey does (the owner's call, 2026-12-01,
+    candidate B). The page is otherwise as it is today.
   - Towns lists every town whose point lies near the straight line from you to the destination, in the order of the line, the
     destination's town last. A closed row is a plain line: the town's name and how far away it is. Nothing else, and no control.
   - Opening a row reads that town and says what it holds, in the chips' own words, shops and attraction kinds alike, found or not, and
@@ -97,6 +98,9 @@ The owner's calls already made (they are the starting point; nothing below overr
 - **No cap on towns** (decision 0210, the owner, Nov 17: "Whichever selection of towns produces the greatest variety ... Though that
   could be a setting"): it bounds the proposals' reads (OJ37), never what a journey may hold.
 
+**The owner's calls of 2026-12-01, on the drawing (`## Mock-up`):** candidate B (a "Towns on the way" row that opens its own view);
+C1 (a taken town is not marked in the closed list; the faint map line says it); the proposed words as drawn.
+
 The owner's rulings of Nov 28 (this session): **decision 0230 does not govern the outing page** (D10), and **the recommended defaults stand
 for every other open decision** below, D1-D9 and D11-D13. They were recommendations; they are now the working calls, the owner's to overrule:
 
@@ -121,8 +125,9 @@ for every other open decision** below, D1-D9 and D11-D13. They were recommendati
   owner wants it, it must show the seeded towns as taken, in words, and the owner rules whether that still reads as their own choice.
 - **Call D8: The map.** *Recommended:* one plain dot per town in the Towns view only, the band as a faint strip, the faint line through the
   taken towns; a mark per kind and town outlines on the page's map stay owed (decision 0211 listed them), as a slice of their own.
-- **Call D9: The way in.** *Recommended:* a two-way switch under the chips, "Journeys | Towns", shown with a destination only when at least one
-  town besides the destination's lies in the band (S12a). The mock-up decides the look; this is the flow it should draw.
+- **Call D9: The way in.** **The owner chose B, 2026-12-01:** a "Towns on the way" row under the journeys, shown with a destination only
+  when at least one town besides the destination's lies in the band (S12a), opens the Towns view over the sheet with Back. (The
+  recommended switch inside the sheet, candidate A, was not chosen.)
 - **Call D10: Does decision 0230 govern the outing?** (S1) **Ruled by the owner, Nov 28: no.** The outing may name the kinds a town's map read
   shows, found or not, in OJ23's words: no place names, no counts, no quantity words. The steward's gate on Explore's Places layer
   (the old JP8b) is dropped; a row says what a chapter line says.
@@ -135,50 +140,37 @@ for every other open decision** below, D1-D9 and D11-D13. They were recommendati
 
 ## Mock-up
 
-Needed (decision 0259: a new sheet view, a new flow and a new kind of row). **Drawn 2026-12-01, awaiting the owner's approval.** Only the
-owner approves a drawing; no `Approved:` line is written here, and no UI code or test, no screen copy (`journeyWords.ts`'s new labels) and
-no `OutingMap.towns` is built until there is one (S13).
+Needed (decision 0259: a new sheet view, a new flow and a new kind of row). **Approved by the owner, 2026-12-01: candidate B, choice C1,
+and the words as drawn.** The screen is built to the drawing and departs from it only by redrawing and asking again.
 
-Drawing: docs/mockups/journey-pick/ (`candidate-a.html` and `candidate-b.html`, each self-contained, with a PNG of each at 390 and 320 px:
-`candidate-a-390.png`, `candidate-a-320.png`, `candidate-b-390.png`, `candidate-b-320.png`)
+Drawing: docs/mockups/journey-pick/ (`candidate-b.html`, with a PNG at 390 and 320 px: `candidate-b-390.png`, `candidate-b-320.png`;
+candidate A, `candidate-a.html` and its PNGs, was drawn beside it and not chosen)
+Approved: "B: a “Towns on the way” row that opens its own view (Recommended); C1: plain, as the spec says; the faint map line says it (Recommended); Accept the words as drawn (Recommended)" (the owner, 2026-12-01)
 
-**What the owner picks:**
+The owner's answers were three: (1) B, (2) C1, (3) "Accept the words as drawn (Recommended)". The straight double quotes inside the first
+answer are written as curly quotes only because the gate's pattern forbids a straight one inside an approval; the words are the owner's.
 
-1. **Candidate A or B** (a real choice of where Towns lives; both draw the same rows, words and map).
-   - **A, a switch inside the existing sheet:** "Journeys | Towns" under the chips. Chips, proposals and list stay one swipe apart. Cost: the
-     chips, switch and width setting scroll with the list, so at first look at 320 px at most one row shows, cut off (boards 1 and 2), and deep in a long
-     list the switch is out of sight (board 6).
-   - **B, Towns as a view you open, with Back:** a "Towns on the way" row under the journeys opens a view over the sheet, as an opened
-     journey does today (the bar with Back, the scroll, the pinned footer). The list gets the sheet and the width setting stays pinned, so
-     four or five rows show at first look at 320 px (boards 2 and 3). Cost: a step in and a step out, the chips and proposals out of sight while browsing,
-     and the entry row sits below the chips and the cards (below the first look at 320 px, board 1).
-2. **Choice C, a taken town in the closed list:** C1 plain, as the spec says (the list never says which towns are in; open a row, or read
-   the map's line and Your way's summary), or C2 a muted line of words, "Your way goes through here.", under a taken town (no glyph, no
-   fill; longer rows).
-3. **The proposed words,** all new, none reworded from live copy: "Journeys", "Towns", "Towns on the way" (B), "How wide to look" with
-   steps named by distance ("8 km", "15 km", "40 km": the first is today's rule, drawn at this way's length), "Take this town along" and
-   "Leave this town out" (the live label of OJ26, now one label that follows the action), "Your way goes through here.", "Looking.",
-   "No stop is planned here.", "Where it ends." (the destination's opened row), and the footer's one line with none taken, "Open a town
-   to take it along.". The town line and "New to you." are the live words (`townLine`, OJ50).
+**What the approved drawing is (candidate B):** under the journeys, a row "Towns on the way" opens a view over the sheet: the bar with Back
+and the title, "How wide to look" (a segment of three steps named by distance: "8 km", "15 km", "40 km"; the first is today's rule drawn at
+this way's length), the list of closed rows (a name and "<distance> away", a chevron, no control), and the pinned footer. An opened row
+says what the town reads, "New to you." there only, and has the one control, "Take this town along" / "Leave this town out"; a taken
+town is said in words on its opened row, "Your way goes through here." The destination's row opens to "Where it ends." The footer says
+"Open a town to take it along." until a town is taken, then Your way's summary, the line "Start records from here, toward <town>." and
+Start. "Looking." while a town reads; "No stop is planned here." as JP40 says. The map, while the view is open, draws one plain dot per
+town, the faint band and the line through the taken towns; with it closed, none of them.
 
-**Worst cases drawn at 390 and 320 px, each beside its best case:** a destination about 38 km away; a list of sixty rows scrolled into the
-longest names (a 41-character stress string, not a real town) with the longest offers line opened; the Your way footer at its tallest
-(summary, "Start records from here, toward Emmaus." and Start, left of the capture stack), which at 320 px takes a quarter of the sheet in
-both candidates and is a finding for either (a shorter footer summary is not drawn); "Looking."; "No stop is planned here."; and no town
-besides the destination, where the switch (A) or the entry row (B) is not offered. The capture stack is on every board but the best-case
-ones (A 1, B 2).
+**The proposed words, accepted:** "Towns on the way", "How wide to look" with steps named by distance, "Take this town along" and "Leave
+this town out" (one label that follows the action), "Your way goes through here.", "Looking.", "No stop is planned here.", "Where it
+ends." and "Open a town to take it along.". The town line and "New to you." are the live words (`townLine`, OJ50). "Leave this town out"
+is OJ26's live label.
 
-**Not drawn, and why:** "before" pictures of today's build (the e2e needs a web export; the shapes of today's page are the live styles in
-`OutingPage.tsx`, which the drawing uses); a published Design canvas (not asked for; the HTML and PNGs open as they are); the dot field
-and band's exact colours on native tiles.
+**What the drawing assumes of the data:** a row has a name and a straight-line distance, and no region line (`ClosedRow` holds none; "its
+place" in JP4 is the town's position). The towns, distances and the walker's place in the drawing are illustrative.
 
-**What the drawing assumes of the data:** a row has a name and a straight-line distance, and no region line (the core's `ClosedRow` holds
-none; "its place" in JP4 is the town's position). A region under the name, if wanted, is new data and not drawn. The towns, distances and
-the walker's place are illustrative, not computed.
-
-**Precedent, by search summary or memory (`docs/research/adjacent-apps.md`; unverified for layout):** Roadtrippers lists stops in an
-itinerary beside the map with a detour radius drawn as a shaded area along the route; Google Maps lists stops under the destination and
-adds them from a search along the route. Both support "a list of stops beside the route"; neither verifies A's switch or B's second view.
+**Worst cases drawn at 390 and 320 px, each beside its best case:** a destination about 38 km away; sixty rows scrolled into the longest
+names (a 41-character stress string) with the longest offers line opened; the tallest Your way footer, which at 320 px takes a quarter of
+the sheet; "Looking."; "No stop is planned here."; no town besides the destination (no entry row); the capture stack on every board
+but the best case.
 
 ## Acceptance criteria
 
@@ -242,7 +234,7 @@ adds them from a search along the route. Both support "a list of stops beside th
   every chip that is on, over the taken towns and the destination's, in the line's order). It is not named better, ranked or compared.
   With none taken the footer says in one line how to take a town and offers no Start. With towns taken and no stop to plan in any (OJ22),
   it says why in one line and offers no Start.
-- **JP37 · (the steward's JP13b) Never among the proposals.** Your way is never a card in the Journeys view's swipe row, and the row is the same whether or
+- **JP37 · (the steward's JP13b) Never among the proposals.** Your way is never a card in the journeys' swipe row, and the row is the same whether or
   not Your way would equal one of its journeys; no proposal is dropped or renamed because of Your way.
 - **JP38 · (the steward's JP13c) The outing spec's rules hold as written.** OJ17 ("at most three journeys are offered") and OJ18 ("named for its leaning")
   stand unamended, because Your way is not a proposal; OJ44 stands. No edit of the owner's doc is needed for them.
@@ -304,12 +296,13 @@ adds them from a search along the route. Both support "a list of stops beside th
   (OJ39, `styles.beside`) at 320 px wide, and the camera, mic and note buttons stay where they were, one tap each.
 - **JP28 · Words.** Every new line is in words, passes the banned-word grep and carries no digit but a distance and its unit; every
   control has a spoken name that carries the town's name.
-- **JP29 · The switch.** The "Journeys | Towns" switch is shown only with a destination and at least one town besides the destination's
-  in the band; with none the page is as it is today. Switching keeps the taken towns and the opened row, and takes nothing back.
+- **JP29 · The entry row.** The "Towns on the way" row under the journeys is shown only with a destination and at least one town besides
+  the destination's in the band; with none the page is as it is today. Opening the view and coming Back keep the taken towns and the
+  opened row, and take nothing back.
 - **JP30 · Nothing changes for a page with no destination.** Around here and a reach (OJ41-OJ46) behave exactly as before: no new
   control, line or read, and the existing unit tests and the `outing`, `journey` and `startfar` journeys are unchanged by this slice.
 - **JP31 · Which setting shows where.** "How far to look" (the reach) shows only with no destination, as today; "How wide to look" shows
-  only with a destination, in the Towns view; the Journeys view gets neither new control.
+  only with a destination, in the Towns view; the page, apart from the entry row (JP29), gets neither new control.
 - **JP32 · No count read aloud.** The Towns list has no accessibility role that announces a number of items ("list, 14 items"); each
   row's name carries the town. (A point for the ux-reviewer on the web and on a phone.)
 - **JP33 · Nothing here reads Explore's Places layer.** The rows, the dots, the band and an opened row's kinds are the same with the layer
