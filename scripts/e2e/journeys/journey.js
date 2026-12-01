@@ -252,6 +252,150 @@ async function run(h) {
     await shot(pg, '15-towns-closed-again');
     await shot320(pg, '15-towns-closed-again');
   }
+  // ---- After the three reviews (specs/journey-pick JP42-JP55): written before the fixes, so each `check.todo` shows `not ok` on the old build ----
+  {
+    const txt = async (sel) => ((await pg.locator(sel).innerText().catch(() => '')) ?? '').replace(/[-]/g, '').replace(/\s+/g, ' ').trim();
+    const count = (sel) => pg.locator(sel).count();
+    const box = (sel) => pg.locator(sel).first().boundingBox().catch(() => null);
+    const vp = pg.viewportSize() ?? { width: 390, height: 844 };
+    // JP47 (ux 1): the entry row is in sight at first look, directly above the journey card, one line.
+    {
+      const e = await box('[data-testid=outing-towns-entry]');
+      const j = await box('[data-testid=outing-journeys]');
+      const inView = !!e && e.y >= 0 && e.y + e.height <= vp.height && e.x >= 0 && e.x + e.width <= vp.width;
+      check.todo(inView && !!j && e.y + e.height <= j.y + 2 && e.height <= 56, `JP47, journey-pick ui 1: at ${vp.width} x ${vp.height} the entry row is in view at first look, directly above the journey card, one line (${JSON.stringify(e)} / ${JSON.stringify(j)})`);
+    }
+    await pg.click('[data-testid=outing-towns-entry]');
+    await pg.waitForSelector('[data-testid=outing-towns-title]', { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(1200);
+    const rows = await pg.locator('[data-testid^=outing-town-open-]').count();
+    const dots = Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots'));
+    const links = () => pg.locator('[data-testid=outing-map]').getAttribute('data-link-points').then(Number);
+    // JP45 (steward S3), JP46 (ux 5/6): no line with none taken; the destination is not a town dot.
+    check.todo((await links()) === 0, `JP45, journey-pick audit 19: with none taken the Towns view draws no line (${await links()} points)`);
+    check.todo(dots >= 1 && dots <= rows - 1, `JP46, journey-pick ui 6: the destination is not a town dot (${dots} dots for ${rows} rows)`);
+    // JP55 (ux 15) and JP52 (ux 13): the sheet holds its height when a row opens; the controls are 48 high.
+    const names = await pg.locator('[data-testid^=outing-town-open-]').evaluateAll((els) => els.map((e) => (e.innerText ?? '').split('\n').map((x) => x.replace(/[-]/g, '').trim()).filter(Boolean)[0]));
+    const ns = names.indexOf(TOWN);
+    const sheetBefore = await box('[data-testid=outing-sheet]');
+    await pg.click(`[data-testid=outing-town-open-${ns}]`);
+    await pg.waitForSelector(`[data-testid=outing-take-${ns}]`, { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(800);
+    const sheetAfter = await box('[data-testid=outing-sheet]');
+    check.todo(!!sheetBefore && !!sheetAfter && Math.abs(sheetBefore.height - sheetAfter.height) < 1, `JP55, journey-pick ui 15: opening a row does not change the sheet's height, so the map is not framed again (${sheetBefore?.height} then ${sheetAfter?.height})`);
+    {
+      const take = await box(`[data-testid=outing-take-${ns}]`);
+      const wid = await box('[data-testid=outing-width-0]');
+      const back = await box('[data-testid=outing-towns-back]');
+      check.todo(!!take && !!wid && !!back && take.height >= 48 && wid.height >= 48 && back.height >= 48, `JP52, journey-pick ui 13: the take control, a width step and Back are 48 high (${take?.height}, ${wid?.height}, ${back?.height})`);
+    }
+    // JP42 (steward S1): with only Books on, the opened row names that and no other kind.
+    {
+      const said = await txt(`[data-testid=outing-town-said-${ns}]`);
+      check.todo(said === 'Books here.', `JP42, journey-pick audit 1: with only Books on, an opened row names only what is on (${said})`);
+    }
+    // JP45: taking a town: the line passes through it. JP53: opening another row re-renders no other row.
+    await pg.click(`[data-testid=outing-take-${ns}]`);
+    await pg.waitForTimeout(700);
+    check.todo((await links()) >= 3, `JP45: once a town is taken the line passes through it (${await links()} points)`);
+    {
+      const other = names.findIndex((n, i) => i !== ns && n !== END);
+      const before = await pg.evaluate(() => window.__perf['render:town-row'] ?? -1);
+      await pg.click(`[data-testid=outing-town-open-${other}]`);
+      await pg.waitForTimeout(600);
+      const after = await pg.evaluate(() => window.__perf['render:town-row'] ?? -1);
+      check.todo(before >= 0 && after - before <= 2, `JP53, journey-pick audit 5: opening a row re-renders no other row (${after - before} row renders; ${rows} rows)`);
+      await pg.click(`[data-testid=outing-town-open-${other}]`);
+    }
+    // JP44 (auditor 4): a taken town still being read: Start is not offered and the footer does not say "Open a town".
+    await pg.click('[data-testid=outing-width-2]');
+    await pg.waitForTimeout(1200);
+    {
+      const total = await pg.locator('[data-testid^=outing-town-open-]').count();
+      let unread = -1;
+      for (let i = total - 1; i >= 0 && unread < 0; i--) {
+        await pg.click(`[data-testid=outing-town-open-${i}]`);
+        if (await pg.waitForSelector(`[data-testid=outing-town-looking-${i}]`, { timeout: 1200 }).then(() => true, () => false)) unread = i;
+        else await pg.click(`[data-testid=outing-town-open-${i}]`);
+      }
+      if (unread >= 0) {
+        await pg.click(`[data-testid=outing-take-${unread}]`);
+        await pg.waitForTimeout(150);
+        const foot = await txt('[data-testid=outing-towns-footer]');
+        check.todo((await count('[data-testid=outing-start]')) === 0 && !/Open a town to take it along|Little of that/.test(foot), `JP44, journey-pick audit 4: a taken town not yet read: no Start, and the footer does not say "Open a town to take it along." (${foot})`);
+        await pg.waitForFunction((k) => !document.querySelector(`[data-testid=outing-town-looking-${k}]`), unread, { timeout: 60000 }).catch(() => {});
+      } else check.todo(false, 'JP44: a town was found whose read could be watched');
+    }
+    // JP48 (auditor 1, 7): a failed read leaves "Looking." with Try again, and Try again asks that town alone.
+    {
+      await pg.click('[data-testid=outing-width-0]');
+      await pg.waitForTimeout(500);
+      await pg.click('[data-testid=outing-width-2]');
+      await pg.waitForTimeout(1000);
+      let aborted = true;
+      await pg.route(/\.pbf(\?|$)/, (r) => (aborted ? r.abort('failed') : r.fallback()));
+      const total = await pg.locator('[data-testid^=outing-town-open-]').count();
+      let failedAt = -1;
+      for (let i = total - 1; i >= 0 && failedAt < 0; i--) {
+        const open = (await pg.locator(`[data-testid=outing-town-open-${i}]`).getAttribute('aria-expanded')) === 'true';
+        if (!open) await pg.click(`[data-testid=outing-town-open-${i}]`);
+        if (await pg.waitForSelector(`[data-testid=outing-town-failed-${i}]`, { timeout: 2500 }).then(() => true, () => false)) failedAt = i;
+        else if (!open) await pg.click(`[data-testid=outing-town-open-${i}]`);
+      }
+      aborted = false;
+      const reqs0 = tileReqs.length;
+      if (failedAt >= 0) {
+        await pg.click(`[data-testid=outing-town-retry-${failedAt}]`);
+        await pg.waitForFunction((k) => !document.querySelector(`[data-testid=outing-town-looking-${k}]`) && !document.querySelector(`[data-testid=outing-town-failed-${k}]`), failedAt, { timeout: 30000 }).catch(() => {});
+        check.todo((await count(`[data-testid=outing-town-looking-${failedAt}]`)) === 0 && (await count(`[data-testid=outing-town-failed-${failedAt}]`)) === 0 && (await count(`[data-testid=outing-take-${failedAt}]`)) === 1, `JP48, journey-pick audit 1: Try again on a failed row leaves "Looking." with the row read (${tileReqs.length - reqs0} tiles asked)`);
+      } else check.todo(false, 'JP48, journey-pick audit 1: a row whose read failed was found (tiles aborted)');
+      await pg.unroute(/\.pbf(\?|$)/);
+    }
+    // JP49 (auditor 2): opening rows one after another never discards a read in flight: each town is read once.
+    {
+      await pg.click('[data-testid=outing-width-0]');
+      await pg.waitForTimeout(400);
+      await pg.click('[data-testid=outing-width-2]');
+      await pg.waitForTimeout(1000);
+      const total = await pg.locator('[data-testid^=outing-town-open-]').count();
+      const startsBefore = await pg.evaluate(() => window.__perf['outing:read'] ?? -1);
+      const opened = [];
+      for (let i = total - 1; i >= 0 && opened.length < 3; i--) {
+        if ((await pg.locator(`[data-testid=outing-town-open-${i}]`).getAttribute('aria-expanded')) !== 'true') {
+          await pg.click(`[data-testid=outing-town-open-${i}]`);
+          opened.push(i);
+          await pg.waitForTimeout(120);
+        }
+      }
+      await pg.waitForFunction(() => !document.querySelector('[data-testid^=outing-town-looking-]'), null, { timeout: 90000 }).catch(() => {});
+      const started = (await pg.evaluate(() => window.__perf['outing:read'] ?? -1)) - startsBefore;
+      check.todo(startsBefore >= 0 && started <= opened.length, `JP49, journey-pick audit 2: ${opened.length} rows opened in turn start at most ${opened.length} reads (${started} started)`);
+      for (const i of opened) await pg.click(`[data-testid=outing-town-open-${i}]`);
+    }
+    // JP54 (auditor 10): a press on the same dot again brings its row into view again.
+    {
+      await pg.click('[data-testid=outing-width-0]');
+      await pg.waitForTimeout(700);
+      const at0 = (await pg.locator('[data-testid=outing-map]').getAttribute('data-town-at')) ?? '';
+      const [lng0, lat0] = at0.split(',').map(Number);
+      const xy = await pg.evaluate(([a, b]) => (window.__project ? window.__project([a, b]) : null), [lng0, lat0]);
+      if (xy) {
+        await pg.mouse.click(xy[0], xy[1]);
+        await pg.waitForTimeout(700);
+        await pg.locator('[data-testid=outing-towns]').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+        await pg.waitForTimeout(300);
+        await pg.mouse.click(xy[0], xy[1]);
+        await pg.waitForTimeout(900);
+        const sc = await box('[data-testid=outing-towns]');
+        const r0 = await box('[data-testid=outing-town-open-0]');
+        check.todo(!!sc && !!r0 && r0.y >= sc.y - 1 && r0.y + r0.height <= sc.y + sc.height + 1, `JP54, journey-pick audit 10: pressing the same dot again scrolls its row into view again (${JSON.stringify(r0)} in ${JSON.stringify(sc)})`);
+      } else check.todo(false, 'JP54: the map\'s project() is there for the press');
+    }
+    await pg.click('[data-testid=outing-width-0]');
+    await pg.waitForTimeout(400);
+    await pg.click('[data-testid=outing-towns-back]');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
+  }
   await pg.click('[data-testid=outing-see]');
   await pg.waitForSelector('[data-testid=outing-chapter-0]', { timeout: 15000 }).catch(() => {});
   {

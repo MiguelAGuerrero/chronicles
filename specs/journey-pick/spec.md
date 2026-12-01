@@ -352,7 +352,10 @@ but the best case.
 - **JP52 · Targets (ux 13).** The opened row's control and the width steps are 48 px high and Back has a 48 px target.
 - **JP53 · Rows are memoized (auditor 5).** Opening a row re-renders no other row; the rows' views are not built while the view is closed,
   and offers are worked out only for rows opened and read.
-- **JP54 · A repeated press scrolls again (auditor 10).** A press on the same dot again brings its row into view again.
+- **JP54 · A repeated press scrolls again (auditor 10).** A press on the same dot again brings its row into view again. A press reaches a dot by its own size on screen, never by a distance in metres; where no dot is near, it
+  opens nothing.
+- **JP55 · The sheet holds its height (ux 15).** In the Towns view the sheet has one height, so opening a row never changes it and the map is
+  not framed again; the towns' list scrolls inside it.
 
 ## How adjacent apps do it
 
