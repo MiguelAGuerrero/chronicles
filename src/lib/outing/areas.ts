@@ -90,7 +90,7 @@ const MI_M = 1609.344;
 export const bandSteps = (units: Units): number[] => (units === 'mi' ? [0, ...[10, 25].map((x) => Math.round(x * MI_M))] : [0, 15000, 40000]);
 
 /** The length of the straight line from here to a place, in metres, as the band measures it. */
-function lineLenM(from: LngLat, to: LngLat): number {
+export function lineLenM(from: LngLat, to: LngLat): number {
   const [tx, ty] = projector(from)(to);
   return Math.hypot(tx, ty) || 1;
 }

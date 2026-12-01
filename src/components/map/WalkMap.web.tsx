@@ -37,7 +37,7 @@ import { MOTION, REPLAY_ENGINE } from '../../lib/motionTokens';
 import { fitBearing, followMoves } from '../../lib/compass';
 import { groundGeoJSON, groundStyle } from '../../lib/areas/groundDraw';
 import {
-  alternatesGeoJSON, TRACE_EDGE_OPACITY, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, roomCells, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, borderMoves, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, WALK_ROOM, walkRoomGeoJSON, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, COLORS, coneGeoJSON, OVERTURE_CREDIT, GAZETTEER_CREDIT, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, poiLabelLayers,
+  alternatesGeoJSON, townBandGeoJSON, TRACE_EDGE_OPACITY, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, roomCells, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, borderMoves, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, WALK_ROOM, walkRoomGeoJSON, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, COLORS, coneGeoJSON, OVERTURE_CREDIT, GAZETTEER_CREDIT, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, poiLabelLayers,
   FIT_MAX_ZOOM, FIT_PADDING, FLAT_NORTH_UP, LINE_SOURCE, LINE_SOURCE_IDS, PAST_STYLE, REPLAY_LINES, resendKey, revealGradient, revealStop, type CollectedFeatures, mapWorkerUrl, type ReplayMapFrame, type WalkMapHandle, type WalkMapProps,
 } from './types';
 import { nextSend, type Sent } from './sent';
@@ -120,7 +120,7 @@ function addOverlay(map: MapLibreMap): string | undefined {
   // Lines are simplified a little more than the default and keep a smaller tile buffer (`LINE_SOURCE`, NF5).
   const lineSource = { type: 'geojson' as const, data: empty, ...LINE_SOURCE };
   for (const id of LINE_SOURCE_IDS) map.addSource(id, lineSource);
-  for (const id of ['pockets', 'strips', 'cone', 'marks', 'points', 'ring', 'ends-loop', 'ends', 'found-pins', 'waiting-dots', 'complexes', 'ground']) map.addSource(id, { type: 'geojson', data: empty });
+  for (const id of ['pockets', 'strips', 'cone', 'marks', 'points', 'ring', 'ends-loop', 'ends', 'found-pins', 'waiting-dots', 'complexes', 'ground', 'town-band', 'town-dots']) map.addSource(id, { type: 'geojson', data: empty });
   const lineLayout = { 'line-cap': 'round', 'line-join': 'round' } as const;
   // Hotspots under the streets: pockets shaded, strips bold, in the one green no other layer uses (L9).
   // Stale areas (an older map or rules) are dimmed until looked at again (L11).
@@ -136,9 +136,13 @@ function addOverlay(map: MapLibreMap): string | undefined {
     paint: { 'line-color': COLORS.past, 'line-opacity': PAST_STYLE.opacity, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, PAST_STYLE.width * 0.7, 17, PAST_STYLE.width] } }, firstSymbol);
   map.addLayer({ id: 'walked', type: 'line', source: 'walked', layout: lineLayout,
     paint: { 'line-color': COLORS.walked, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3, 17, 8] } }, firstSymbol);
+  // The outing's Towns view (JP19, JP41): the band along the way, faint, under the line through the taken towns.
+  map.addLayer({ id: 'town-band', type: 'fill', source: 'town-band', paint: { 'fill-color': '#1d2430', 'fill-opacity': 0.075 } });
   // A preview's other routes, faint, under the one highlighted (SR2).
   map.addLayer({ id: 'alternates-edge', type: 'line', source: 'alternates', layout: lineLayout, paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.8 } });
   map.addLayer({ id: 'alternates', type: 'line', source: 'alternates', layout: lineLayout, paint: { 'line-color': COLORS.route, 'line-width': 6, 'line-opacity': 0.4 } });
+  // JP41: one plain dot per town, one size and one ink, nothing marking which is taken (the line through it says that).
+  map.addLayer({ id: 'town-dots', type: 'circle', source: 'town-dots', paint: { 'circle-color': '#1d2430', 'circle-radius': 5, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
   // The walk planner's graded stretches: a band under the route, wider where the kind is denser (WP16).
   map.addLayer({ id: 'route-grades', type: 'line', source: 'route-grades', layout: lineLayout, paint: { 'line-color': HOTSPOT, 'line-width': ['get', 'width'], 'line-opacity': 0.45 } });
   // The route under the trace and walker, so where you walked stays on top (N6).
@@ -1086,6 +1090,8 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
   }, [ready, props.carRoute]);
   useEffect(() => { if (ready) setData('route-grades', routeGradesGeoJSON(props.routeGrades)); }, [ready, props.routeGrades]);
   useEffect(() => { if (ready) setData('found-pins', pinsGeoJSON(props.foundPins)); }, [ready, props.foundPins]);
+  useEffect(() => { if (ready) setData('town-band', townBandGeoJSON(props.townBand)); }, [ready, props.townBand]);
+  useEffect(() => { if (ready) setData('town-dots', pinsGeoJSON(props.townDots)); }, [ready, props.townDots]);
   const hasLanding = !!props.landing;
   useEffect(() => {
     if (!ready) return;

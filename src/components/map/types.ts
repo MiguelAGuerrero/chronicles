@@ -204,6 +204,10 @@ export interface WalkMapProps {
   route?: LngLat[] | null;
   /** The other routes of a preview, drawn faint under the route (scenic routes, SR2). */
   alternates?: LngLat[][] | null;
+  /** Plan an outing's Towns view (specs/journey-pick JP19, JP41): one plain dot per town on the way, all one size and ink, position only. */
+  townDots?: LngLat[] | null;
+  /** The band along the way, drawn faint, no darker where there is more (JP19): rings of longitude and latitude. */
+  townBand?: LngLat[][] | null;
   /** The walk planner's highlighted route cut into runs of one grade (0 to 3), drawn as a band under the route, wider where the kind is denser (WP16). */
   routeGrades?: { path: LngLat[]; grade: number }[] | null;
   /** Places already found, as small pins on the walk planner's map (WP16); never a place not yet found. */
@@ -621,6 +625,14 @@ export function routeGradesGeoJSON(pieces: { path: LngLat[]; grade: number }[] |
 /** The planner's found-place pins as points (WP16). */
 export function pinsGeoJSON(pins: LngLat[] | null | undefined): GeoJSON.FeatureCollection {
   return { type: 'FeatureCollection', features: (pins ?? []).map((c) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c } })) };
+}
+
+/** JP19: the band as faint polygons; a ring with fewer than three points draws nothing. */
+export function townBandGeoJSON(rings: LngLat[][] | null | undefined): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: (rings ?? []).filter((r) => r.length >= 3).map((r) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[...r, r[0]]] } })),
+  };
 }
 
 /** A preview's other routes as faint lines (SR2). */

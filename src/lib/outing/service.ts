@@ -4,6 +4,7 @@ import type { StreetSegment, LngLat } from '../types';
 import { matchesAny, type Candidate, type Want } from './candidates';
 import type { Area } from './areas';
 import { planJourneys, type Journey } from './journeys';
+import { planYours } from './journeyPick';
 import { LEANINGS, MIXED } from './leanings';
 import { outingCandidates, type TileShop } from './storesMerge';
 import { readStores, type StoresSource } from './storesRead';
@@ -124,6 +125,15 @@ export function createOutingService(deps: OutingDeps) {
     journeys(req: { reads: readonly { area: Area; session: Session }[]; origin: LngLat | null; picked: readonly Want[]; ceilingM: number; chains: boolean; toward: boolean; salts?: Readonly<Record<string, number>> }): { journeys: Journey[]; reasons: OutingReason[] } {
       const areas = req.reads.map((r) => ({ area: r.area, from: r.session.from, cands: candsOf(r.session, req.chains), leg: legFor(r.session) }));
       return planJourneys({ areas, origin: req.origin, picked: req.picked, leanings: LEANINGS, mixed: MIXED, ceilingM: req.ceilingM, toward: req.toward, salts: req.salts });
+    },
+
+    /**
+     * JP13, JP14: Your way, over the towns the person took and the destination's (each already read), by the same planner. A taken town
+     * that holds nothing of the chips comes back as `through`, never a chapter.
+     */
+    yours(req: { reads: readonly { area: Area; session: Session }[]; taken: ReadonlySet<string>; destKey: string | null; origin: LngLat | null; picked: readonly Want[]; ceilingM: number; chains: boolean; name: string }): { journey: Journey | null; reasons: OutingReason[] } {
+      const areas = req.reads.map((r) => ({ area: r.area, from: r.session.from, cands: candsOf(r.session, req.chains), leg: legFor(r.session) }));
+      return planYours({ areas, taken: req.taken, destKey: req.destKey, origin: req.origin, picked: req.picked, ceilingM: req.ceilingM, name: req.name });
     },
 
     /** The candidates of one read, for a swap in its chapter. */
