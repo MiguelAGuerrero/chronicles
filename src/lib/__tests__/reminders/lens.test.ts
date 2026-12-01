@@ -74,12 +74,36 @@ test('RA14: a moment whose place is unread is listed with no place claim', async
   assert.equal(rows[0].place, null);
 });
 
-test('RA14: When I get there is offered for a moment with a fix and no walk open, and for nothing else', async () => {
-  const { canGoLater } = await lens();
-  assert.equal(canGoLater({ walkOpen: false, walkKnown: true, hasFix: true }), true);
-  assert.equal(canGoLater({ walkOpen: true, walkKnown: true, hasFix: true }), false);
-  assert.equal(canGoLater({ walkOpen: false, walkKnown: false, hasFix: true }), false, 'until the keeper knows whether a walk is open');
-  assert.equal(canGoLater({ walkOpen: false, walkKnown: true, hasFix: false }), false);
+test('reminders audit 2: When I get there is offered with no walk open and the keeper knowing, and for nothing else', { todo: 'test first' }, async () => {
+  const { walkAllowsLater } = await lens();
+  assert.equal(walkAllowsLater({ walkOpen: false, walkKnown: true }), true);
+  assert.equal(walkAllowsLater({ walkOpen: true, walkKnown: true }), false, 'a walk open: its destination is the walk\'s');
+  assert.equal(walkAllowsLater({ walkOpen: false, walkKnown: false }), false, 'until the keeper knows whether a walk is open');
+});
+
+test('reminders audit 2: the place is named by its read place or "Your reminder", and there is none with a walk open, an unknown walk or no fix', { todo: 'test first' }, async () => {
+  const { laterTarget } = await lens();
+  const here: [number, number] = [-71.4, 41.812];
+  const done = (place: string | null) => ({ state: 'done', line: 'x', place, into: null });
+  assert.deepEqual(laterTarget({ walkOpen: false, walkKnown: true, at: here, context: done('Fox Point') }), { at: here, label: 'Fox Point' });
+  assert.deepEqual(laterTarget({ walkOpen: false, walkKnown: true, at: here, context: done(null) }), { at: here, label: 'Your reminder' }, 'an unread place name');
+  assert.deepEqual(laterTarget({ walkOpen: false, walkKnown: true, at: here, context: { state: 'failed' } }), { at: here, label: 'Your reminder' });
+  assert.deepEqual(laterTarget({ walkOpen: false, walkKnown: true, at: here }), { at: here, label: 'Your reminder' });
+  assert.equal(laterTarget({ walkOpen: true, walkKnown: true, at: here, context: done('Fox Point') }), null);
+  assert.equal(laterTarget({ walkOpen: false, walkKnown: false, at: here }), null);
+  assert.equal(laterTarget({ walkOpen: false, walkKnown: true, at: null }), null);
+});
+
+test('reminders ui 1 (RA5b): a placed moment\'s row claims no place it did not read; a moment with no fix keeps "No place kept"', { todo: 'test first' }, async () => {
+  const { placedContext } = await lens();
+  const none = { state: 'done', line: 'No place kept · In October, late night · On its own', place: null, into: null };
+  assert.equal(placedContext(none, true).line, 'In October, late night · On its own');
+  assert.equal(placedContext(none, false), none, 'no fix: it stays');
+  const read = { state: 'done', line: 'Fox Point · Monday evening · On its own', place: 'Fox Point', into: null };
+  assert.equal(placedContext(read, true), read);
+  assert.equal(placedContext(undefined, true), undefined);
+  assert.deepEqual(placedContext({ state: 'pending' }, true), { state: 'pending' });
+  assert.equal(placedContext({ state: 'done', line: 'No place kept', place: null, into: null }, true), undefined, 'nothing left to say: the card falls back to its time');
 });
 
 test('RA11: after Back the walker lands on the row beside one that left: the next, the previous when it was last, none when it was the only one', async () => {

@@ -58,3 +58,16 @@ test('RA25: a saved destination is known only when the drawer holds one, not whe
   await (p.db as unknown as Db).setMeta('nav', '');
   assert.equal(await r.savedDestination(), false);
 });
+
+test('reminders audit 1: a failed save of the place says so and writes nothing; a good one writes only the destination', { todo: 'test first' }, async () => {
+  const { createReminders } = await shell();
+  const p = fakePorts();
+  const r = createReminders(p);
+  (p.db as unknown as Db).failNext('setMeta');
+  assert.equal(await r.keepPlace(dest), false);
+  assert.equal(await r.savedDestination(), false, 'nothing was kept');
+  p.log.clear();
+  assert.equal(await r.keepPlace(dest), true);
+  assert.deepEqual(p.log.effects(), ['db.setMeta']);
+  assert.equal(await r.savedDestination(), true);
+});

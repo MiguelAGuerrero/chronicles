@@ -32,16 +32,26 @@ test('RA10: the failed line, and the way to try again', async () => {
   assert.equal(TRY_AGAIN, 'Try again');
 });
 
-test('RA12: the destination\'s fallback name and the menu\'s words', async () => {
+test('RA12: the destination\'s fallback name is the owner\'s "Your reminder", and the menu\'s words', { todo: 'test first' }, async () => {
   const L = await lines();
   assert.equal(L.WHEN_I_GET_THERE, 'When I get there');
-  assert.equal(L.FLAGGED_MOMENT, 'Your flagged moment');
+  assert.equal(L.YOUR_REMINDER, 'Your reminder');
+  assert.equal(L.KEEP_FAILED, 'Couldn’t keep the place.');
 });
 
-test('RA25: the menu says a saved destination is replaced, in words, only when one is saved', async () => {
-  const { goLabel } = await lines();
-  assert.equal(goLabel(false), 'When I get there');
-  assert.equal(goLabel(true), 'When I get there: replaces the place you saved');
+test('reminders ui 2: the saved destination is said in a second muted line, with no colon', { todo: 'test first' }, async () => {
+  const L = await lines();
+  assert.equal(L.REPLACES_NOTE, 'Replaces the place you saved');
+  assert.ok(!/:/.test(L.REPLACES_NOTE));
+  assert.equal(L.goNote(true), 'Replaces the place you saved');
+  assert.equal(L.goNote(false), null, 'none saved, or not known: nothing is said');
+});
+
+test('reminders audit 6: every label the screen sets is listed, so a test can read each', { todo: 'test first' }, async () => {
+  const L = await lines();
+  assert.equal(L.BACK_WORD, 'Journal');
+  assert.equal(L.CONTENTS_LABEL, 'Contents: threads, reactions, reminders, hidden, bring moments back and your data');
+  for (const l of [L.BACK_WORD, L.CONTENTS_LABEL, L.BACK_LABEL]) assert.ok((L.REMINDER_LABELS as string[]).includes(l), l);
 });
 
 test('RA21: no to-do, remainder or urging word in any line or label', async () => {
