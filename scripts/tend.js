@@ -32,9 +32,10 @@
 //                                                       real test and its source, and none touches what
 //                                                       the loop may not (exit 1 otherwise); CI runs
 //                                                       it with --loop-only on every push to main: these
-//                                                       limits on loop commits, the forbidden files on
-//                                                       every other agent commit too unless its Lease:
-//                                                       trailer names a live lease holding the file, and
+//                                                       limits on loop commits, the process files and the
+//                                                       gate's tests on every other agent commit too unless
+//                                                       its Lease: trailer names a live lease holding the
+//                                                       file, and
 //                                                       the record gate (scripts/records.js) on loop and
 //                                                       agent commits
 //   node scripts/tend.js next-decision | next-audit | files | landed | review-paths | items
@@ -1590,16 +1591,17 @@ function commits(argv) {
       console.error(`${sha.slice(0, 7)} ${message.split('\n')[0].trim()}\n  ${p}`);
     }
   }
-  // P9 (decision 0156, amended): what the loop never edits (FORBIDDEN) binds every agent commit, whatever its subject, and
-  // not only `tend …`: `--loop-only` reads no other commit's files above, and without it a non-loop commit is refused as
-  // one. The exception is the lease's: a commit carrying `Lease: <id>` that names a live row of the parent's "In flight"
-  // holding the file (the rows LB6 reads, above). The owner's own commits are never read.
+  // P9 (decision 0156, amended; the owner's ruling of 2026-12-01): the process files and the gate's tests bind every agent
+  // commit, whatever its subject, and not only `tend …`: `--loop-only` reads no other commit's files above, and without
+  // it a non-loop commit is refused as one. Specs, research, other scripts and walk notes stay free. The exception is the
+  // lease's: a commit carrying `Lease: <id>` that names a live row of the parent's "In flight" holding the file (the rows
+  // LB6 reads, above). The owner's own commits are never read.
   if (loopOnly) {
     for (const sha of all) {
       const message = git('show', '-s', '--format=%B', sha);
       if (/^tend /.test(message) || !require('./records').isAgent(message)) continue;
       const files = nameStatus(sha);
-      if (!files.some((f) => [f.path, f.from].some((x) => x && FORBIDDEN.some((re) => re.test(x))))) continue;
+      if (!files.some((f) => [f.path, f.from].some((x) => x && isProcess(x)))) continue;
       const problems = agentForbiddenProblems({ files, date: git('show', '-s', '--format=%cI', sha).trim(), lease: leaseOf(message), rows: leaseRows(at(`${sha}^`, 'docs/STATUS.md')) });
       for (const p of problems) {
         bad += 1;
@@ -1983,8 +1985,11 @@ function inboxAge(status, today) {
 }
 
 // LB6: what a lease may hold: the skills (the run log and the ledger apart: every run writes them), the hooks, the
-// agents, AGENTS.md and CLAUDE.md, CI, and the loop's own scripts.
+// agents, AGENTS.md and CLAUDE.md, CI, the loop's own scripts, and the tests that encode the loop's gate (P9, the owner's
+// ruling of 2026-12-01; each is in FORBIDDEN by name, which the unit test holds).
+const GATE_TESTS = /^src\/lib\/__tests__\/arch\/(records|tend|expectations|walks)\.test\.ts$/;
 const PROCESS = [
+  GATE_TESTS,
   // The owner's walk notes are no procedure: a note never waits on a lease (specs/walk-notes, J6).
   /^\.claude\/skills\/(?!tend\/(ledger\.json|runs\.jsonl|walks\.jsonl)$)/,
   /^\.claude\/(hooks|agents)\//,
@@ -2026,17 +2031,18 @@ const until = (row) => new Date(Date.parse(row.from) + LEASE_MS).toISOString().s
 const leaseOf = (message) => /^Lease:[ \t]*([a-z0-9][a-z0-9._-]*)[ \t]*$/im.exec(String(message))?.[1] ?? null;
 
 /**
- * P9 (decision 0156, amended): the files an agent commit changes (both paths of a rename) that the loop never edits
- * (FORBIDDEN) and that no live lease of the commit's own id holds: `lease` is the id its `Lease:` trailer names, `rows`
- * the parent's leases, `date` the commit's. A lease holds process files only (`leaseRows`), so a forbidden file that is no
- * process file is never held.
+ * P9 (decision 0156, amended; the owner's ruling of 2026-12-01): the files an agent commit changes (both paths of a
+ * rename) that a lease can hold (`isProcess`: the skills, hooks, agents, AGENTS.md, CI, the loop's scripts and the gate's
+ * tests) and that no live lease of the commit's own id holds: `lease` is the id its `Lease:` trailer names, `rows` the
+ * parent's leases, `date` the commit's. Everything else the loop never edits (specs, research, other scripts) is free for
+ * an agent; the walk notes file is the walk gate's (scripts/walks.js), not read here.
  */
 function agentForbiddenProblems({ files, date, lease, rows }) {
   const p = [];
   for (const x of [...new Set(files.flatMap((f) => [f.path, f.from]).filter(Boolean))]) {
-    if (!FORBIDDEN.some((re) => re.test(x))) continue;
+    if (!isProcess(x) || x === require('./walks').WALKS_REL) continue;
     if (lease && rows.some((r) => r.id === lease && live(r, date) && r.files.includes(x))) continue;
-    p.push(`touches ${x}, which the loop never edits and no live lease of this commit holds: an agent commit under any subject is held to the loop's forbidden files unless its \`Lease: <id>\` trailer names a live "In flight" lease holding the file (decision 0156, amended)`);
+    p.push(`touches ${x}, which the loop never edits and no live lease of this commit holds: an agent commit under any subject is held to the process files and the gate's tests unless its \`Lease: <id>\` trailer names a live "In flight" lease holding the file (decision 0156, amended)`);
   }
   return p;
 }

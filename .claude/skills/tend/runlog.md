@@ -14,6 +14,8 @@ and refuses a line that leaves a count out.
 - `expectations` and `compass` are lens 0's (`expectations.md`), required of a sweep and a build (a build whose grown
   slices' specs all read `Verdict: no surface`, with nothing a person sees, logs `"expectations":"none: <why>"` in
   place of lines, the reason kept in the line; decision 0250).
+- `repo` is `"other"`, on a build whose code is all in another repository: the build grows no slice here, so it may log
+  `"expectations":"none: <why>"` (never a sweep; decisions 0236, 0250). Leave it out otherwise.
 - A sweep's `state.to` is the script's, computed with the run's own line and written to the ledger, and a given one
   that differs is refused (leave it out).
 - `review` is the review's findings (`accepted`, `rejected`, `deferred`, a filed low counted deferred), and, each
