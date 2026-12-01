@@ -1,0 +1,14 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "Lease: the tooling proposals of the Nov 28 insights file",
+        "--reason",
+        "the holder's batch has landed (decision 0277)"
+      ],
+      "target": "sha256:5fe6053ef6c390ca43b33524604ca9a9f3c29c021a9908ff63704ac3fb8df3c7"
+    }
+  ]
+}
