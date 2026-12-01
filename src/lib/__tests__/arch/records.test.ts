@@ -1704,3 +1704,13 @@ test('records fix P8: the scratch repository holds every script of the tree, so 
   assert.deepEqual(want.filter((f) => !have.has(f)), [], 'every top-level entry of scripts/ is there');
   assert.ok(existsSync(join(r.dir, 'scripts', 'expectations.js')), 'tend.js requires it');
 });
+
+test('records fix P24: a numbered line is not a second bullet', () => {
+  const body = '- **T? [owner] Which map?** (2026-11-12)\n1. The street map.\n2. The trail map.';
+  const out = records.apply('status', 'inbox add', STATUS, { body }).text;
+  assert.ok(out.includes('Which map?** (2026-11-12)\n  1. The street map.\n  2. The trail map.\n'), 'flush-left numbered lines nest under the entry, as before');
+  assert.ok(records.apply('status', 'open add', STATUS, { body: 'Questions:\n1. one\n2. two' }).text.includes('- Questions:\n  1. one\n  2. two\n'));
+  assert.throws(() => records.apply('status', 'inbox add', STATUS, { body: '- **T? [owner] a** (2026-11-12)\n- **T? [owner] b** (2026-11-12)' }), /one item per call/, 'a second "- " bullet is still refused');
+  assert.throws(() => records.apply('status', 'open add', STATUS, { body: 'one\n* two' }), /one item per call/);
+  assert.throws(() => records.apply('status', 'open add', STATUS, { body: 'one\n+ two' }), /one item per call/);
+});
