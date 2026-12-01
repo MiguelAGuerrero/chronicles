@@ -62,9 +62,13 @@ test('tend walk-screen 17: a walk still open is ended where the Stop says, or no
   assert.equal(endToWrite(null, undefined, 9_000), 9_000);
 });
 
-test('tend walk-screen 17: a walk already closed keeps the end it has, whatever a retried Stop says', () => {
+test('tend walk-screen 17: a walk already closed keeps the end it has when the retried Stop brings none', () => {
   assert.equal(endToWrite({ open: false, ended_at: 3_000 }, undefined, 9_000), 3_000);
-  assert.equal(endToWrite({ open: false, ended_at: 3_000 }, 8_000, 9_000), 3_000);
+});
+
+test('tend walk-screen audit 37: a retried Stop the walker answers End it moves the end to where they chose, the tap wins', () => {
+  // Keep it all closed the walk at 11:00 and the recorder refused; the retry asks again and the walker taps End it at 8:35.
+  assert.equal(endToWrite({ open: false, ended_at: 11_000 }, 8_350, 12_000), 8_350);
 });
 
 test('tend walk-screen 17: a closed walk with no end (storage from before an end was written) is ended as an open one', () => {
@@ -84,4 +88,9 @@ test('tend walk-screen 17: a Stop retried after the recorder failed to stop does
   const retry = await run({ id: 'w1', open: false, ended_at: 3_100 }, undefined);
   assert.equal(retry.failed, false);
   assert.deepEqual(retry.written, [{ ended_at: 3_100, open: false }], 'the retry writes the end it found, not the time it ran');
+});
+
+test('tend walk-screen audit 37: stopWalk on a walk closed by Keep it all writes the End it the walker taps on the retry', async () => {
+  const { written } = await run({ id: 'w1', open: false, ended_at: 11_000 }, 8_350);
+  assert.deepEqual(written, [{ ended_at: 8_350, open: false }]);
 });
