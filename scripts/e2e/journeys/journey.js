@@ -411,6 +411,8 @@ async function run(h) {
       await pg.click('[data-testid=outing-width-2]');
       await pg.waitForTimeout(1000);
       const total = await pg.locator('[data-testid^=outing-town-open-]').count();
+      // Slow tiles, so each read is still going when the next row is opened.
+      h.tiles.delayMs = 1500;
       const startsBefore = await pg.evaluate(() => window.__perf['outing:read'] ?? -1);
       const opened = [];
       for (let i = total - 1; i >= 0 && opened.length < 3; i--) {
@@ -421,6 +423,7 @@ async function run(h) {
         }
       }
       await pg.waitForFunction(() => !document.querySelector('[data-testid^=outing-town-looking-]'), null, { timeout: 90000 }).catch(() => {});
+      h.tiles.delayMs = 0;
       const started = (await pg.evaluate(() => window.__perf['outing:read'] ?? -1)) - startsBefore;
       check(startsBefore >= 0 && started <= opened.length, `JP49, journey-pick audit 2: ${opened.length} rows opened in turn start at most ${opened.length} reads (${started} started)`);
       for (const i of opened) await pg.click(`[data-testid=outing-town-open-${i}]`);
