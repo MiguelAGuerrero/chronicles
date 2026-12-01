@@ -135,12 +135,50 @@ for every other open decision** below, D1-D9 and D11-D13. They were recommendati
 
 ## Mock-up
 
-Needed (decision 0259: a new sheet view, a new flow and a new kind of row). Not drawn, not approved: the owner approves a drawing before
-any UI code or test, and before the screen copy (`journeyWords.ts`'s new labels) and what a dot may carry (`OutingMap.towns`) are
-fixed (S13). The drawing should show, at 390 and 320 px: the sheet with a destination and the "Journeys | Towns" switch; the Towns list
-with one town and with sixty, closed rows being plain lines with no control; a row opened, with and without the town taken; Your way's
-summary and Start in the Towns footer, and the footer with none taken; the band width step; the map with the dot field with Towns on and
-with Towns off; the sheet folded to "Show the map"; and the recording page, where the rows stay left of the capture stack.
+Needed (decision 0259: a new sheet view, a new flow and a new kind of row). **Drawn 2026-12-01, awaiting the owner's approval.** Only the
+owner approves a drawing; no `Approved:` line is written here, and no UI code or test, no screen copy (`journeyWords.ts`'s new labels) and
+no `OutingMap.towns` is built until there is one (S13).
+
+Drawing: docs/mockups/journey-pick/ (`candidate-a.html` and `candidate-b.html`, each self-contained, with a PNG of each at 390 and 320 px:
+`candidate-a-390.png`, `candidate-a-320.png`, `candidate-b-390.png`, `candidate-b-320.png`)
+
+**What the owner picks:**
+
+1. **Candidate A or B** (a real choice of where Towns lives; both draw the same rows, words and map).
+   - **A, a switch inside the existing sheet:** "Journeys | Towns" under the chips. Chips, proposals and list stay one swipe apart. Cost: the
+     chips, switch and width setting scroll with the list, so at first look at 320 px at most one row shows, cut off (boards 1 and 2), and deep in a long
+     list the switch is out of sight (board 6).
+   - **B, Towns as a view you open, with Back:** a "Towns on the way" row under the journeys opens a view over the sheet, as an opened
+     journey does today (the bar with Back, the scroll, the pinned footer). The list gets the sheet and the width setting stays pinned, so
+     four or five rows show at first look at 320 px (boards 2 and 3). Cost: a step in and a step out, the chips and proposals out of sight while browsing,
+     and the entry row sits below the chips and the cards (below the first look at 320 px, board 1).
+2. **Choice C, a taken town in the closed list:** C1 plain, as the spec says (the list never says which towns are in; open a row, or read
+   the map's line and Your way's summary), or C2 a muted line of words, "Your way goes through here.", under a taken town (no glyph, no
+   fill; longer rows).
+3. **The proposed words,** all new, none reworded from live copy: "Journeys", "Towns", "Towns on the way" (B), "How wide to look" with
+   steps named by distance ("8 km", "15 km", "40 km": the first is today's rule, drawn at this way's length), "Take this town along" and
+   "Leave this town out" (the live label of OJ26, now one label that follows the action), "Your way goes through here.", "Looking.",
+   "No stop is planned here.", "Where it ends." (the destination's opened row), and the footer's one line with none taken, "Open a town
+   to take it along.". The town line and "New to you." are the live words (`townLine`, OJ50).
+
+**Worst cases drawn at 390 and 320 px, each beside its best case:** a destination about 38 km away; a list of sixty rows scrolled into the
+longest names (a 41-character stress string, not a real town) with the longest offers line opened; the Your way footer at its tallest
+(summary, "Start records from here, toward Emmaus." and Start, left of the capture stack), which at 320 px takes a quarter of the sheet in
+both candidates and is a finding for either (a shorter footer summary is not drawn); "Looking."; "No stop is planned here."; and no town
+besides the destination, where the switch (A) or the entry row (B) is not offered. The capture stack is on every board but the best-case
+ones (A 1, B 2).
+
+**Not drawn, and why:** "before" pictures of today's build (the e2e needs a web export; the shapes of today's page are the live styles in
+`OutingPage.tsx`, which the drawing uses); a published Design canvas (not asked for; the HTML and PNGs open as they are); the dot field
+and band's exact colours on native tiles.
+
+**What the drawing assumes of the data:** a row has a name and a straight-line distance, and no region line (the core's `ClosedRow` holds
+none; "its place" in JP4 is the town's position). A region under the name, if wanted, is new data and not drawn. The towns, distances and
+the walker's place are illustrative, not computed.
+
+**Precedent, by search summary or memory (`docs/research/adjacent-apps.md`; unverified for layout):** Roadtrippers lists stops in an
+itinerary beside the map with a detour radius drawn as a shaded area along the route; Google Maps lists stops under the destination and
+adds them from a search along the route. Both support "a list of stops beside the route"; neither verifies A's switch or B's second view.
 
 ## Acceptance criteria
 
