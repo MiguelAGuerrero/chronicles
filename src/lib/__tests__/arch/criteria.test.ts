@@ -129,28 +129,24 @@ test('TG23 a todo is not a test: an id named only by a todo unit test or check.t
   assert.ok(!got.has('XX2') && !got.has('XX4'), [...got].join(' '));
 });
 
+type Call = { name: string; kind: 'todo' | 'real' | 'unknown'; why?: string; line: number };
 type TestFirst = {
-  testFirst(ids: string[], commits: { sha: string; lines: string[] }[], renamed?: Record<string, string>): { id: string; ok: boolean; why: string }[];
-  callLines(raw: string[]): string[];
+  testFirst(ids: string[], commits: ({ sha: string } & ({ lines: string[] } | { calls: Call[] }))[], renamed?: Record<string, string>): { id: string; ok: boolean; why: string }[];
+  callsOf(source: string, fileName?: string): Call[];
 };
 const tf = load(join(ROOT, 'scripts', 'test-first.js')) as TestFirst;
+const kinds = (src: string) => tf.callsOf(src).map((c) => `${c.kind} ${c.name}`);
 
 test('TG24 test-first: an id on the line after its call opens is read with that call', () => {
-  // git grep -n -B1: `11-` the line before, `12:` the match, `--` between groups.
-  const lines = tf.callLines([
-    '11-        check.todo(!!(u && x), ',
-    "12:          'XX1: the pill has Undo and a Close');",
-    '--',
-    "40:  check(ok, 'XX2: on one line');",
-    '--',
-    '70-  const note = 1;',
-    "71:  // XX3 named in a comment, in no call",
-  ]);
-  // Since fix test-first-comments a comment-only line names no test and is dropped (it was kept, unjoined).
-  assert.equal(lines.length, 2);
-  assert.match(lines[0], /check\.todo\(.*XX1/, 'read with its check.todo(');
-  assert.equal(lines[1], "  check(ok, 'XX2: on one line');");
-  const r = tf.testFirst(['XX1'], [{ sha: 'a1', lines: [lines[0]] }, { sha: 'b2', lines: ["check(ok, 'XX1: real')"] }]);
+  // fix P6: the calls are read from the file's syntax, so a call's id may sit on any line of it.
+  const calls = tf.callsOf([
+    'check.todo(!!(u && x), ',
+    "  'XX1: the pill has Undo and a Close');",
+    "check(ok, 'XX2: on one line');",
+    '// XX3 named in a comment, in no call',
+  ].join('\n'));
+  assert.deepEqual(calls.map((c) => `${c.kind} ${c.name.slice(0, 3)}`), ['todo XX1', 'real XX2']);
+  const r = tf.testFirst(['XX1'], [{ sha: 'a1', calls: [calls[0]] }, { sha: 'b2', lines: ["check(ok, 'XX1: real')"] }]);
   assert.equal(r[0].ok, true, r[0].why);
 });
 
@@ -158,71 +154,87 @@ test('TG24 test-first: an id on the line after its call opens is read with that 
 // as a real test of the id, a commit before its code (capture-at-a-place: "// CA2: ..." after `check(fair, ...)` read 3 of
 // 12 criteria as untested-first). A comment is never a call's next line.
 test('fix test-first-comments 1: a comment after a call is not read as that call', () => {
-  const lines = tf.callLines([
-    "369-        check(fair, `a short video is kept (${apartM})`);",
-    '370:        // The video is taken from its card\'s Camera: it finds it (XX2).',
-    '--',
-    "290-        check(ok, 'TC0: before');",
-    '291:        // Capture at a place (XX1-XX3): the card carries the row',
-    '--',
-    "302-        check.todo(ok, 'XX4: a todo',",
-    '303:          /* XX4 */ `the rest of its words`);',
-    '--',
-    "400-        check(ok, 'XX5: a real one');",
-    '401:         * XX5 inside a block comment',
-  ]);
-  // The comments are dropped, never joined to the call before them; the call's own continuation is kept.
-  assert.equal(lines.length, 1, JSON.stringify(lines));
-  assert.match(lines[0], /check\.todo\(.*XX4/, 'a call\'s continuation that only holds a comment inline is still the call');
+  const src = [
+    'check(fair, `a short video is kept (${apartM})`);',
+    "// The video is taken from its card's Camera: it finds it (XX2).",
+    "check(ok, 'TC0: before');",
+    '// Capture at a place (XX1-XX3): the card carries the row',
+    "check.todo(ok, 'XX4: a todo',",
+    '  /* XX4 */ `the rest of its words`);',
+    "check(ok, 'XX5: a real one');",
+    '/*',
+    ' * XX5 inside a block comment',
+    ' */',
+  ].join('\n');
+  // No comment is a call; a call's continuation that only holds a comment inline is still the call.
+  assert.deepEqual(tf.callsOf(src).map((c) => `${c.kind} ${c.name.slice(0, 4)}`), ['real TC0:', 'todo XX4:', 'real XX5:']);
+  const calls = tf.callsOf(src);
   const commits = [
-    { sha: 'a1', lines: [...lines, "check.todo(ok, 'XX1: todo')", "check.todo(ok, 'XX2: todo')"] },
-    { sha: 'b2', lines: ["check(ok, 'XX1: real')", "check(ok, 'XX2: real')"] },
+    { sha: 'a1', calls: [...calls, ...tf.callsOf("check.todo(ok, 'XX1: todo'); check.todo(ok, 'XX2: todo')")] },
+    { sha: 'b2', calls: tf.callsOf("check(ok, 'XX1: real'); check(ok, 'XX2: real')") },
   ];
   const r = tf.testFirst(['XX1', 'XX2'], commits);
   assert.ok(r.every((x) => x.ok), JSON.stringify(r));
 });
 
 test('fix test-first-comments audit 1: a comment naming check( or test( and an id is neither todo nor real', () => {
-  const lines = tf.callLines([
-    "10:  // was check.todo(ok, 'XX9') until the code",
-    '--',
-    "20:  // see test('XX10') in foo",
-    '--',
-    "3://   check(ok, 'XX3: what it proves')",
-  ]);
-  const r = tf.testFirst(['XX9', 'XX10', 'XX3'], [{ sha: 'a1', lines }]);
+  const calls = tf.callsOf([
+    "// was check.todo(ok, 'XX9') until the code",
+    "// see test('XX10') in foo",
+    "//   check(ok, 'XX3: what it proves')",
+    "const s = \"check(ok, 'XX3: in a string')\";",
+  ].join('\n'));
+  assert.deepEqual(calls, []);
+  const r = tf.testFirst(['XX9', 'XX10', 'XX3'], [{ sha: 'a1', calls }]);
   assert.ok(r.every((x) => x.why === 'no test names it'), JSON.stringify(r));
 });
 
 test('fix test-first-comments audit 3: several leading block comments, or a closing */, before the id still join the call', () => {
-  const lines = tf.callLines([
-    '1-  check.todo(ok, /* a */',
-    "2:    /* b */ /* c */ 'XX4: words');",
-    '--',
-    '5-  check.todo(ok, /* why',
-    "6:    */ 'XX5: words');",
-  ]);
-  assert.match(lines[0], /check\.todo\(.*XX4/);
-  assert.match(lines[1], /check\.todo\(.*XX5/);
+  const calls = kinds([
+    'check.todo(ok, /* a */',
+    "  /* b */ /* c */ 'XX4: words');",
+    'check.todo(ok, /* why',
+    "  */ 'XX5: words');",
+  ].join('\n'));
+  assert.deepEqual(calls, ['todo XX4: words', 'todo XX5: words']);
 });
 
 test('fix test-first-comments audit 5: a closing */ followed by a line or block comment is a comment', () => {
-  const lines = tf.callLines([
-    '1- * the doc',
-    "2: */ // was check.todo(ok, 'XX1')",
-    '--',
-    '5-check(ok,',
-    '6: */ /* XX2 note */',
-  ]);
-  assert.deepEqual(lines, []);
+  assert.deepEqual(kinds(["/* the doc", " */ // was check.todo(ok, 'XX1')", 'check(ok,', ' */ /* XX2 note */'].join('\n')), []);
 });
 
 test('fix test-first-comments audit 4: an id only in a todo body\'s comment is not a todo (it must be in the call\'s arguments)', () => {
-  const lines = tf.callLines([
-    "1-test('x', { todo: 'test first' }, () => {",
-    '2:  // XX11: the body names it',
-  ]);
-  assert.equal(tf.testFirst(['XX11'], [{ sha: 'a1', lines }])[0].why, 'no test names it');
+  const calls = tf.callsOf(["test('x', { todo: 'test first' }, () => {", '  // XX11: the body names it', '});'].join('\n'));
+  assert.equal(tf.testFirst(['XX11'], [{ sha: 'a1', calls }])[0].why, 'no test names it');
+});
+
+test('test-first fix P6: callsOf resolves options through constants and spreads, and names what it cannot read', () => {
+  const src = [
+    "const TODO = 'test first';",
+    "const OPTS = { ...{ timeout: 1 }, todo: TODO };",
+    "test('XX1: a', TODO, () => {});",
+    "test('XX2: b', { todo: TODO }, () => {});",
+    "test('XX3: c', OPTS, () => {});",
+    "test('XX4: d', { ...OPTS }, () => {});",
+    "test('XX5: e', { timeout: 1 }, () => {});",
+    "test('XX6: f', () => {});",
+    "test.todo('XX7: g');",
+    "describe('XX8: h', () => { test('XX9: i', { todo }, () => {}); });",
+    "test('XX10: j', opts(), () => {});",
+    "function f(o) { test('XX11: k', o, () => {}); }",
+    "test.skip('XX12: l', () => {});",
+    "check(ok, `XX13: ${n} things`);",
+  ].join('\n');
+  const got = Object.fromEntries(tf.callsOf(src).map((c) => [c.name.split(':')[0], c]));
+  assert.deepEqual(['XX1', 'XX2', 'XX3', 'XX4', 'XX7', 'XX9'].map((k) => got[k].kind), ['todo', 'todo', 'todo', 'todo', 'todo', 'todo']);
+  assert.deepEqual(['XX5', 'XX6', 'XX13'].map((k) => got[k].kind), ['real', 'real', 'real']);
+  assert.equal(got.XX8, undefined, 'a describe is not a test');
+  assert.equal(got.XX12, undefined, 'a skipped test is neither');
+  assert.equal(got.XX10.kind, 'unknown');
+  assert.match(got.XX10.why ?? '', /opts\(\)/);
+  assert.equal(got.XX11.kind, 'unknown');
+  assert.match(got.XX11.why ?? '', /`o` is a parameter/);
+  assert.equal(got.XX11.line, 12);
 });
 
 test('TG24 test-first: each id was a todo test in an earlier commit than the one that made it real', () => {
