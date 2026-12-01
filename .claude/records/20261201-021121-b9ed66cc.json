@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Lease: the tooling proposals of the Nov 28 insights file and the orchestrator's lessons (the owner's yes, 2026-12-01) | `skill/proposals-20261201` | holds `scripts/records.js`, `scripts/tend.js`, `.claude/skills/tend/traps.md`, `.claude/skills/tend/inbox.md`, `.claude/skills/tend/runlog.md`, `.claude/skills/tend-orchestrator/SKILL.md`, `.claude/skills/tend-orchestrator/briefs.md`, `.claude/skills/slice/SKILL.md`, `.claude/skills/README.md` from 2026-12-01T02:11Z, lease skill-proposals-20261201 |\n"
+    }
+  ]
+}
