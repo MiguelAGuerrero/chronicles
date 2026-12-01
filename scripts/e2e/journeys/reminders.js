@@ -381,7 +381,7 @@ async function run(h) {
   await shot(pg, 'reminders-15-keep-failed-320');
   await pg.setViewportSize(vp5);
   await pg.evaluate(() => { window.__failMeta = false; });
-  check.todo(!!fail390 && fail390.text === 'Couldn’t keep the place.' && fail390.live === 'polite' && fail390.bg === 'rgb(29, 36, 48)' && fail390.inside && fail390.viewer && !fail390.ready && !!fail320 && fail320.inside,
+  check(!!fail390 && fail390.text === 'Couldn’t keep the place.' && fail390.live === 'polite' && fail390.bg === 'rgb(29, 36, 48)' && fail390.inside && fail390.viewer && !fail390.ready && !!fail320 && fail320.inside,
     `reminders ui 5 (RA12): a place that could not be kept is said in a polite ink pill, inside the screen at 390 and 320, and nothing opens (${JSON.stringify({ fail390, fail320 })})`);
   await closeViewer();
   await backToJournal();
@@ -440,7 +440,7 @@ async function run(h) {
   await pg.waitForTimeout(700);
   await shot(pg, 'reminders-17-no-fix-and-placed-320');
   await pg.setViewportSize(vp6);
-  check.todo(six.length === 2 && /No place kept/.test(noFixRow) && /Fox Point/.test(placedRow) && !/No place kept/.test(placedRow) && spoken6.some((l) => /No place kept/.test(l)) && spoken6.some((l) => /Fox Point/.test(l)),
+  check(six.length === 2 && /No place kept/.test(noFixRow) && /Fox Point/.test(placedRow) && !/No place kept/.test(placedRow) && spoken6.some((l) => /No place kept/.test(l)) && spoken6.some((l) => /Fox Point/.test(l)),
     `reminders ui 6 (RA5b): a moment with no fix keeps "No place kept" and one with a read place keeps its place (${JSON.stringify({ six, spoken6 })})`);
 
   await c.close();

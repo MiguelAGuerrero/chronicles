@@ -75,7 +75,7 @@ Edited
   the carrying piece (RA24); on Back the row beside a vanished one (RA11); the Contents leaving while it is up (as
   Reactions, reactions audit 4); and `useStartWalk().later` for When I get there, offered for a moment with a fix and no walk
   open (the signal the journal already uses for an open walk).
-- `src/components/CaptureView.tsx`: additive props only: `goLabel` (the menu line's words), `goNote` (a second muted line), `onMenu` (told when the menu opens) and `status` (a line in the info line). **Superseded:** the reminder lookups (`recalls.has(current.id)`) were not edited (spec RA24); the earlier plan said they would be.
+- `src/components/CaptureView.tsx`: additive props only: `goLabel` (the menu line's words), `goNote` (a second muted line), `onMenu` (told when the menu opens) and `status` (a polite ink pill under the top bar, the save failure's own style). **Superseded:** the reminder lookups (`recalls.has(current.id)`) were not edited (spec RA24); the earlier plan said they would be.
 - `docs/PRODUCT.md`, `docs/ARCHITECTURE.md` (the new folder), `docs/STATUS.md` and `docs/NATIVE_UNVERIFIED.md` (the last two
   through `npm run records`), at the end of the build.
 
@@ -237,3 +237,14 @@ Each claim was checked against the code before it was acted on. Tests are named 
 | ux 7 (oldest first primes a to-do reading) | **rejected**: the owner chose it; watch on a phone | none |
 | ux 3 (a card names the first piece, the viewer opens another) | **rejected**: the viewer was not changed, so a row opens it as everywhere and the reminder shows on every piece (RA24) | none |
 | ux 6 (the destination's name) | **put to the owner, answered Dec 1**: "Your reminder" | the journey, unit and lines tests |
+
+## The ux re-check (Dec 1) of the pictures after the review round
+
+| Finding | Decision | Test |
+|---|---|---|
+| ux 1 [major]: the failed When I get there is not pictured and its line sits small and muted far from the control | **accepted**: the failure is drawn as its own polite ink pill under the top bar (the same pill a save's failure uses), not a clause of the info line, so it is white on ink, near the tapped control and never crowded; pictured at 390 and 320 on a stack piece | `reminders ui 5 (RA12)`, scan and journey (a meta write failed on cue) |
+| ux 4: no picture of a moment with no fix or with a read place | **accepted**: the journey seeds one of each and checks the text and the spoken label; pictured at 390 and 320 | `reminders ui 6 (RA5b)`, journey |
+| ux 2 (the viewer's line is four lines and mixes AM and am) | **deferred**, `[loop]` low: existing viewer chrome; one time formatter, "Added later" on its own line | `reminders ui 7` named |
+| ux 3 (Show on the map lands on the empty-map panel) | **deferred**, `[loop]` low: the shared Chronicle map's panel, not this slice's | `reminders ui 8` named |
+| ux 6 (two near-identical arrow pairs) | **deferred**, `[loop]` low: existing chrome | `reminders ui 9` named |
+| ux 5 (list Open the moment before Show on the map in the row sheet) | **rejected**: opinion; the row sheet keeps the Reactions lens's order for parity | none |

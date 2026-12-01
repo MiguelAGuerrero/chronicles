@@ -431,7 +431,7 @@ export function CaptureViewer(props: {
   goNote?: string | null;
   /** Told when the More menu opens, so a caller can read what the menu says at that moment (the saved destination, RA25). */
   onMenu?: () => void;
-  /** One line a caller has for the moment shown, said in its info line (the reminders list: "Couldn't keep the place."). */
+  /** One line a caller has for the moment shown, said in a polite ink pill under the top bar (the reminders list: "Couldn’t keep the place."). */
   status?: string | null;
   /** Open in Maps (NH6): hands the capture's place to the phone's maps app, from the More menu. */
   onOpenInMaps?: (c: Faced) => void;
@@ -782,7 +782,6 @@ export function CaptureViewer(props: {
               // A piece made later than its moment says when, never where (stack-with-previous audit 10).
               moment && pieces[pi] ? pieceWhen(moment, pieces[pi]) : null,
               statusOf.get(current.id),
-              props.status,
             ]}
             pieces={stacked ? { onPrev: pi > 0 ? () => stepPiece(-1) : undefined, onNext: pi < pieces.length - 1 ? () => stepPiece(1) : undefined } : undefined}
             onOpenRef={(v) => setOpenedStack((st) => [...st, v.capture])}
@@ -844,6 +843,13 @@ export function CaptureViewer(props: {
             )}
           </View>
         )}
+        {/* A line a caller has for the moment shown, in the same ink pill under the bar as a save's failure (reminders ui 5): said by the
+            control that was tapped, a polite live region, and never one more clause of the crowded info line. */}
+        {props.status ? (
+          <View style={[styles.saved, { top: insets.top + 64 }]} accessibilityLiveRegion="polite" pointerEvents="box-none" testID="viewer-status">
+            <Text style={styles.savedText}>{props.status}</Text>
+          </View>
+        ) : null}
         {/* Title and buttons share one row, so a long title never runs under them. */}
         {bars && (
         <View style={[styles.viewerTop, { top: insets.top + 8 }]} pointerEvents="box-none">

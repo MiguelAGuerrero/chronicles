@@ -1,0 +1,51 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere** (reminders ui 7, low, the ux re-check of Dec 1): the viewer's bottom line is four lines at 390 on a stack piece and mixes \"AM\" with \"am\" (\"Note · Nov 21, 5:31 AM · Added later 5:35 am\"); existing viewer chrome, not this slice's. Fix: one time formatter for both clauses, and \"Added later\" on its own line. Test if built: `reminders ui 7: the viewer's line writes one time format`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere** (reminders ui 8, low, the ux re-check of Dec 1): Show on the map lands on Chronicle's empty-map panel, not on the moment: the map's own selected-pin state and the moment's preview would show it. The panel is the shared Chronicle map's, not this slice's (RA27 only frames one moment). Test if built: `reminders ui 8: Show on the map selects the moment's pin and shows its preview`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere** (reminders ui 9, low, the ux re-check of Dec 1): a stacked viewer draws two near-identical arrow pairs (a piece's and a moment's), the small pair under 44 pt; existing chrome, not this slice's. Fix: tell the pairs apart by shape or place and size both to 44 pt, with their spoken names kept. Test if built: `reminders ui 9: a stacked viewer's arrow controls are 44 pt and tell apart`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "(reminders ui 5, low): at 320 px"
+      ],
+      "body": "  - Numbering (Dec 1): `reminders ui 5` and `ui 6` are the re-check's tests; if this is built its test is `reminders ui 10`.\n",
+      "target": "sha256:4ae1d90f1e636badb9b379329d7c3252bcbb7ee8173c411428e981204771b11b"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "(reminders ui 6, low): the viewer's bottom line"
+      ],
+      "body": "  - Numbering (Dec 1): `reminders ui 5` and `ui 6` are the re-check's tests; if this is built its test is `reminders ui 11`. The re-check's `ui 7` (the line's format and its four lines on a stack piece) is the same chrome.\n",
+      "target": "sha256:f2b4f28f78de0ca850cef1fec191572e057bc41031c2442d445ff4624e7c3ec8"
+    }
+  ]
+}

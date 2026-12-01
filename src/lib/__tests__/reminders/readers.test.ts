@@ -154,7 +154,7 @@ test('reminders ui 3: a list\'s row menu shows Show less and Not this one only w
   assert.ok(/remindMenu/.test(screen), 'the reminders row menu is told apart');
 });
 
-test('reminders ui 5 (RA12): a place that could not be kept is a polite live region the viewer draws apart from its crowded info line', { todo: 'test first' }, () => {
+test('reminders ui 5 (RA12): a place that could not be kept is a polite live region the viewer draws apart from its crowded info line', () => {
   const src = read('components/CaptureView.tsx');
   assert.ok(/accessibilityLiveRegion="polite"[^\n]*testID="viewer-status"/.test(src), 'the failure is a polite live region');
   assert.ok(!/^\s*props\.status,\s*$/m.test(src), 'and it is not one more part of the info line');
