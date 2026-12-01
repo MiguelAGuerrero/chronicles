@@ -1,8 +1,8 @@
 {
-  "lastT": 80,
+  "lastT": 81,
   "lastG": 19,
   "balance": {
-    "date": "2026-11-28",
+    "date": "2026-12-01",
     "days": 14,
     "slicesGrown": [
       "BC",
@@ -14,47 +14,34 @@
       "CT",
       "DO",
       "EI",
-      "EW",
-      "G",
-      "GE",
-      "GH",
-      "GZ",
       "HK",
-      "JN",
+      "JP",
       "MA",
       "MC",
       "MD",
-      "MP",
-      "NF",
-      "NI",
       "OJ",
-      "OM",
       "PL",
       "PO",
       "PS",
-      "QC",
       "QE",
+      "RA",
       "RC",
       "RE",
-      "RL",
       "RX",
       "RY",
       "SF",
       "SG",
-      "SP",
       "SW",
       "TF",
       "TI",
-      "UN",
       "WB",
       "WI",
-      "XS",
       "YH"
     ],
     "commits": {
-      "growth": 110,
-      "refinement": 634,
-      "other": 593
+      "growth": 84,
+      "refinement": 535,
+      "other": 470
     },
     "areas": {
       "rough": [
@@ -62,6 +49,7 @@
         "chronicle",
         "deletion",
         "explore",
+        "gallery",
         "map",
         "presence",
         "replay",
@@ -78,7 +66,6 @@
       "backup",
       "complexes",
       "fixtures",
-      "gallery",
       "gaps",
       "journal",
       "kind-walk",
@@ -93,6 +80,7 @@
       "places",
       "reactions",
       "recording",
+      "reminders",
       "resurface",
       "rides",
       "roads",
@@ -107,6 +95,7 @@
     "firstSweep": {
       "rough": [
         "deletion",
+        "gallery",
         "replay"
       ],
       "settling": [],
@@ -123,6 +112,7 @@
       "map": "rough: a change since its sweep added a screen or a control (b9fc26b)",
       "captures": "rough: a change since its sweep added a screen or a control (b97de33, 59f432c)",
       "chronicle": "rough: a change since its sweep added a screen or a control (3331723)",
+      "gallery": "rough: one above low open (the latest sweep found three high and three medium, shipped five); waits on the owner: entries T73, T74",
       "deletion": "rough: a change since its sweep added a screen or a control (3331723)"
     },
     "share": {
@@ -131,19 +121,19 @@
       "line": "more than half of the areas swept twice or more, and more than three (ROUGH_SHARE 0.5, LIMITS.rough 3; decision 0250)"
     },
     "open": {
-      "openT": 3,
+      "openT": 8,
       "phoneT": 4,
       "openG": 4,
-      "unansweredT": 3
+      "unansweredT": 8
     },
     "inbox": {
-      "items": 89,
-      "unanswered": 62,
+      "items": 94,
+      "unanswered": 67,
       "phone": 4,
       "bySection": {
         "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")": 3,
         "From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)": 6,
-        "From /tend": 7,
+        "From /tend": 12,
         "From the road engine's audit (2026-11-18)": 3,
         "From the outing journey's second audit (2026-11-18)": 1,
         "From the more-attractions audit (Nov 18)": 1,
@@ -158,6 +148,8 @@
     },
     "unattributed": [
       "The \"Passing a place\" slider moved during a walk with Places off never reaches the walk's own `walk_pass`:",
+      "(medium) No journey checks O6's own state since `tend explore T76`:",
+      "(medium) Explore's refusal by a Locate tap has no journey since `tend explore T76` (`qol`'s Explore branch no longer taps;",
       "The atlas journey stops at `look-cancel` (a 30 s click timeout after \"tend explore audit 22:",
       "The mention picker still runs under the keyboard.",
       "Medium, engineering:"
@@ -186,8 +178,12 @@
         }
       },
       "proxy": {
-        "yeses": 0,
-        "unconfirmed": [],
+        "yeses": 3,
+        "unconfirmed": [
+          "T75",
+          "T76",
+          "T80"
+        ],
         "confirmed": 0
       },
       "unlogged": 70
@@ -220,9 +216,9 @@
     },
     "walk-screen": {
       "state": "rough",
-      "swept": "2026-11-19",
-      "main": "1fcf0f0de931eb39f02c53c24707e0d63d8ae8c0",
-      "note": "A whole, uncapped sweep (lenses 1-7). It found mediums (the empty \"On the map\" heading since the Places layer, the walk's strip of numbers unnamed to a screen reader, Back during Starting, the Add to this moment offer beside an armed place, targets under 44 pt on the web, WalkScreen skipped by the React Compiler, the navigation bar at 320), so the area stays rough by section 8 though seven shipped as tend walk-screen 10-16 and the review's two regressions as audits 12-13. The compiler finding was not shipped: CM2 needs its baseline lines out, which the loop may not do; the owner allowed a one-off non-loop run. The owner's yeses T42-T45 and T48 wait for builds (decision 0233). Carried to the next sweep (the owner, Nov 24, \"Draft it next sweep\", decision 0262): lens 0 drafts an Honour line for T48's Undo, \"a memo discarded by a slip can be brought back until you say otherwise\", for the owner to confirm then."
+      "swept": "2026-12-01",
+      "main": "d9abc9a644777c35cbfdb359d95c91da542bce0d",
+      "note": "A partial sweep (lenses 0, 1, 5, 6 and 7; lens 2 from pictures only, lens 3 by the ux-reviewer, lens 4 not run beyond the journeys' own checks). ready 68, walk 163 and quietend 23 passed. It found a medium (a Stop retried after the recorder failed wrote Date.now() over the end End it chose: shipped as tend walk-screen 17, and its review's regression, an answer on the retried card dropped, as audit 37) and lows: the quiet arm of Stop's cleanup test (18), the Found pill's Undo replaced by a second tie, a pin's label cut by the capture column, the states with no picture, two weak expectation checks, and the review's two lows; fourteen owner findings went to Navigate, ready in DEFERRED as [owner] (the settings drawer over the capture stack, no control to choose a destination, the quiet ask drawn three ways and with no Cancel, Start fading mid-memo, the off-route chip's warning, a photo's footer without its place, and lows). The balance read outgrowing its base, so no G entry was filed and the one T entry is the rule file's split (T81). The five expectation lines are still proposed (E-walk-screen-1 flagged serving none; the steward's rewordings for 1, 3, 4 and 5 wait for the owner's answer). Carried to the next sweep (the owner, Nov 24, decision 0262: Draft it next sweep): lens 0 drafts an Honour line for T48's Undo, \"a memo discarded by a slip can be brought back until you say otherwise\"; this sweep could not, since five proposed lines fill the cap and `draft` refuses a sixth, so it waits for the owner's answer on the five (or a line dropped)."
     },
     "tabs": {
       "state": "rough",
@@ -273,9 +269,9 @@
     "runs": 12,
     "shares": {
       "first": null,
-      "second": null
+      "second": 0.31
     },
     "trend": "none",
-    "verdict": "too few refinement findings to say: 0 and 0 in the halves, 3 each at least"
+    "verdict": "too few refinement findings to say: 0 and 16 in the halves, 3 each at least"
   }
 }

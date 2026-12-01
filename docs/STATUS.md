@@ -267,6 +267,11 @@ Answer with `/tend inbox T3 yes, G2 yes, T4 no: <reason>`.
   Recommended: with no fix and no town, the title says "Explore" with no subtitle; "Around <town>" takes the two lines a look's title already takes, so the town's name is whole at 320 px. /vision: aligned (Earn; upholds YH5 and "Restraint": no words place you where the app did not read you).
   Precedent: Google Maps shows a gray dot at the last location and says it cannot find you (verified, `docs/research/adjacent-apps.md`, "Know where you are when a screen lists or plans from it"); for a title with no position, none found. Mock-up: not needed (words, and an existing two-line title).
   Otherwise: "Near you" kept with no subtitle, or leave it.
+- **T81 [owner] Walk screen: its rule file is past the warning size and wants splitting by topic** (2026-12-01)
+  Area: walk-screen. Seen: `npm run check:docs` warns that `.claude/rules/walk-screen.md` is 21,102 characters, past the 20,000 warning (it fails at 40,000); the loop only adds to a rule file (decision 0135), so it cannot split one, and decision 0173 is the precedent for a split by topic. Rests on: decision 0173 (rule files are focused by topic, each with narrowed `paths:`) and the slice skill's "split it by topic".
+  Recommended: split into three by topic, each keeping its lines as they stand: the ready bar and its drawer (the bar, grip, Done, the settings), the capture stack and the memo (the stack, pills, Add to this moment, the discarded pill), and Stop, the strip and the navigation bar (the strip's actions, the quiet ask, the bar, notices); `scripts/features.js` `walk-screen`'s `rule:` then names each. No wording changes and no new rule. /vision: no surface (engineering a user never sees).
+  Precedent: none found (repository housekeeping; decision 0173 split the Explore file the same way).
+  Otherwise: leave it until it nears 40,000.
 
 ### From the road engine's audit (2026-11-18)
 
@@ -375,11 +380,12 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
 
 ### Last tend
 
-**Nov 28, `/tend inbox T80 yes` `--deploy=main`, no build** (opened from `4b19aec3`; the proxy's yes under 0157, 2026-11-28, the owner having said "Proceed autonomously"; an inbox run: lens 0 ran, lenses 1-7 belong to a sweep and were not run).
-- T80, "Map: qol's loop walk finds no Pause on its replay (tend map audits 25, 26, 34)", closed as a check race, not a regression. `qol` on `main`'s own export (`4b19aec3`), alone and at rest, with `E2E_SOFT`: green 2 runs of 2, 237 ok each, tend map audits 25, 26 and 34 and T50 green at 390 and 320 both times. T76's two reds came from runs that overlapped a second `qol` run (whose own run stopped at the credits block's `waitForURL`). Not red at rest, so no bisect and no app change; the forgotten stop's `untilEnd` is not its cause (the loop walk's fixes all lie before its end, and the trace draws).
-- The replay journey's ceremony reds (RC25, RC26, ui checks) do not share it: they were red in the Nov 24 pass on `d595ae95`, where `qol` was green; not rerun.
-- Filed: one `[loop]` low in DEFERRED's "Map, walk screen and motion polish": the loop walk's waits lapse under load, and the credits block's held Stop is outside any `step()`.
-- Not run: lenses 1-7, the balance (an inbox run), the full pass, the review (records only). Nothing here has run on a phone, and no native code changed.
+- **/tend walk-screen** (2026-12-01, base d9abc9a6, a partial sweep: lenses 0, 1, 5, 6, 7; lens 2 from pictures, lens 3 by the ux-reviewer, lens 4 not run), `--deploy main`.
+  - Commits: `tend walk-screen 17` (a Stop retried after the recorder failed no longer writes the time of the retry over the end End it chose; the unit test runs `stopWalk`'s own source over fakes), `tend walk-screen 18` (Stop's cleanup test runs the quiet arm and the answer's pass-through, shown red on two mutations), `tend walk-screen audit 37` (the review's regression: an answer on the retried card, End it, wins over the stored end).
+  - Journeys: `ready` 68, `walk` 163, `quietend` 23, all ok; 73 pictures read by the ux-reviewer and the steward.
+  - Filed: T81 (the rule file `walk-screen.md`, 21,102 characters, to split by topic) and no G entry (the balance read outgrowing its base: seven of the eight areas swept twice or more are rough; eight T unanswered). Eighteen items to DEFERRED's "Navigate, ready" (thirteen `[owner]`, among them the drawer over the capture stack, no control to choose a destination, the quiet ask's three layouts and no Cancel, Start fading mid-memo, the off-route chip's warning dot; five `[loop]` lows) and one to NATIVE_UNVERIFIED (a Stop retried after the recorder fails to stop).
+  - Expectations: five lines proposed and unanswered, each judged provisionally (four met by their own checks that passed, E-walk-screen-5 by a picture); the steward's notes for the owner (E-walk-screen-1 split in two, E-3's words and E-4's "after the one question on a walk gone quiet", E-5 and the drawer). The line the owner asked for at decision 0262 (T48's Undo) is not drafted: five lines fill the cap; it is carried.
+  - Nothing here has run on a phone.
 
 ### Open before the loop
 
