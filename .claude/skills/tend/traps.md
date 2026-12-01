@@ -80,6 +80,10 @@ run's report as friction, facts only; the loop never edits this file.
   not by tiles served later.
 - **MapLibre evaluates a `fill-pattern` expression at whole zooms only** (`.claude/rules/walkability.md`): a look
   that changes with zoom is pictured between whole levels too.
+- **A full pass that dies says nothing about the journeys it never reached.** A missing log is "not run", never
+  green: the Nov 24 "green" for `nudge` was a pass killed before it had a log.
+- **Two heavy journeys on one machine make reds.** T80's red came entirely from overlapping `qol` runs: run a journey
+  alone before judging a red, and never two runs' journeys at once.
 
 ## Looks, questions and claims
 
@@ -89,6 +93,9 @@ run's report as friction, facts only; the loop never edits this file.
 - **Check a question's premise in the code before it goes to the owner,** and any claim passed on from another run
   in the file it names: the area card's "On foot" section, asked about as drawing the car icon, is words only
   (`AtlasCard.tsx`); two NATIVE_UNVERIFIED lines said to read 44 pt named no size. The owner answers what they are told.
+- **A reshape made mid-build goes back to the owner's words.** Build the approved shape and file the reshape as an
+  entry: T68 ("about once a screen") and gallery 6 (title clipping) drifted from the approved shape and each drew
+  several mediums.
 
 ## Data and second repositories
 

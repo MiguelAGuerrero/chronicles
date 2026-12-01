@@ -216,7 +216,9 @@ paths right.
    run only the journeys you edited, rewrote or added (`npm run check:e2e`
    names them, by file and criterion id, decision 0226): each named journey runs once, at the end, not at every
    checkpoint. A journey already green on these inputs is not run again
-   (`E2E_FORCE=1` overrides, for a reason you can name).
+   (`E2E_FORCE=1` overrides, for a reason you can name). A slice that changes Explore's first front (what it opens on,
+   its position, permission and "Near you" states) also runs the `qol` journey to its end: G17 missed three things
+   there (a stale `qol` check, "Near you" with no position, no Open Settings on a phone).
 2. Keep truth vs cache: never patch derived data, recompute from the trace.
 3. Pass the walk's pauses (and stills) everywhere a trace is read, drawn or
    measured; `tr.walked` for walked-only consumers, `smoothKept(tr)` for the

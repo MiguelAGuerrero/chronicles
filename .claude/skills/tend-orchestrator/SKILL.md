@@ -287,6 +287,9 @@ In a build of an approved entry only:
   words (a time, a count) rather than invent them, and send the new words to the owner.
 - **Keep to the owner's scope**: an answer that named some screens covers those; the others keep
   their behaviour without asking again.
+- **A reshape goes back to the owner's words:** when a build or a review proposes a shape the approved entry did not
+  name, build the approved shape and file the reshape as an entry for the owner (T68 and gallery 6 each drifted from
+  the approved shape and drew several mediums).
 - **Settle by honest wording of the record** (the decision, the rule line the run added) when the
   behaviour is acceptable and no screen's words change; list every record narrowed this way in the
   closing report. New words on a screen go to `/vision`.
@@ -315,7 +318,10 @@ says so); STATUS, DEFERRED and the ledger follow `/tend` section 10.3.
   (`scripts/features.js` owners) and no record section in common (a `docs/DEFERRED.md` or
   `docs/NATIVE_UNVERIFIED.md` section, a "From <skill>" section). The inbox, "Last tend" and the
   ledger are shared; a conflict there resolves with `npm run records -- redo` (`/tend` section
-  10.3). Never two `G` builds, and never a second run late in a usage window.
+  10.3). Never two `G` builds, and never a second run late in a usage window. Their journeys never run
+  at the same time on one machine: two heavy journeys together (the `qol` loops, T80) make reds that are the load's, so a
+  red seen while another run's journeys were going is rerun alone before it is called anything
+  (`.claude/skills/tend/traps.md`, "Journeys and pictures").
 - **A bug the owner reports mid-session** may run as a `/fix` beside the running build when its files are
   disjoint from the build's, by the same test, and the owner says so (recommended: in parallel). It is one of
   the session's runs, briefed with the run brief's `/fix` choices (`.claude/skills/fix/SKILL.md`; its grant is
@@ -326,8 +332,11 @@ says so); STATUS, DEFERRED and the ledger follow `/tend` section 10.3.
   its brief, or the second to publish renumbers at its rebase.
 - **The weekly full pass** is a run's (`/tend` section 10, recorded in the run log as
   `"e2e":"full"`): when `node <main-tools>/scripts/tend.js e2e-due` says it is due (no such line
-  in seven days of `main`'s log), say so in the next code run's brief. The pass is `npm run e2e:all`;
-  made on its own, it logs mode `e2e` with the line the script prints.
+  in seven days of `main`'s log), it is a run of its own (it logs mode `e2e` with the line the script
+  prints), taken after any owner's yes waiting for its build and before a sweep, never inside a code
+  run and never while another run's journeys are going. The pass is `npm run e2e:all`. A pass that dies
+  says nothing about the journeys it never reached: read a missing log as "not run", never as green
+  (`.claude/skills/tend/traps.md`, "Journeys and pictures").
 
 ## 7. When a run completes
 
