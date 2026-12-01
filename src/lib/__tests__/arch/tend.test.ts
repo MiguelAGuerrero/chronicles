@@ -1917,52 +1917,83 @@ test('tend fix P3d: the review object takes docs and differential counts beside 
   assert.match(read('.claude/skills/tend/runlog.md'), /`docs`[\s\S]*`differential`/, 'runlog.md\'s field list says them');
 });
 
-const P9_ROW = (from: string, id = 'skill-proposals-x', files = '`scripts/tend.js`, `.claude/skills/tend/runlog.md`') => LEASE(from, id, files, 'skill/x');
+const GATE_TESTS = ['src/lib/__tests__/arch/records.test.ts', 'src/lib/__tests__/arch/tend.test.ts', 'src/lib/__tests__/arch/expectations.test.ts', 'src/lib/__tests__/arch/walks.test.ts'];
+const P9_ROW = (from: string, id = 'skill-proposals-x', files = '`scripts/tend.js`, `.claude/skills/tend/runlog.md`, `src/lib/__tests__/arch/tend.test.ts`') => LEASE(from, id, files, 'skill/x');
 const hoursAgo = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString().slice(0, 16) + 'Z';
 
-test('tend fix P9: an agent commit that is no loop commit is held to the loop\'s forbidden list, but for the lease\'s own files', () => {
+test('tend fix P9: an agent commit that is no loop commit is held to the process files and the gate tests, but for the lease\'s own files', () => {
   const rows = lb2.leaseRows(LEASES(P9_ROW('2026-12-01T06:00Z')));
   const at = '2026-12-01T10:00:00Z';
-  const skill = [M('.claude/skills/tend/traps.md')];
-  assert.match(fx.agentForbiddenProblems({ files: skill, date: at, lease: null, rows }).join(), /traps\.md/, 'no lease');
-  assert.deepEqual(fx.agentForbiddenProblems({ files: [M('docs/PRODUCT.md'), M('scripts/e2e/journeys/x.js'), M('src/lib/a.ts')], date: at, lease: null, rows }), [], 'what the loop may touch');
-  assert.deepEqual(fx.agentForbiddenProblems({ files: [M('scripts/tend.js'), M('.claude/skills/tend/runlog.md')], date: at, lease: 'skill-proposals-x', rows }), [], 'the lease\'s files, by its holder');
-  assert.equal(fx.agentForbiddenProblems({ files: [M('scripts/tend.js')], date: at, lease: 'skill-proposals-y', rows }).length, 1, 'another id');
-  assert.equal(fx.agentForbiddenProblems({ files: [M('scripts/tend.js')], date: '2026-12-02T07:00:00Z', lease: 'skill-proposals-x', rows }).length, 1, 'a lapsed lease');
-  assert.equal(fx.agentForbiddenProblems({ files: [M('scripts/tend.js'), M('scripts/check-docs.js')], date: at, lease: 'skill-proposals-x', rows }).length, 1, 'a forbidden file the lease does not hold');
-  assert.equal(fx.agentForbiddenProblems({ files: [{ status: 'R', path: 'docs/a.md', from: 'docs/VISION.md' }], date: at, lease: null, rows }).length, 1, 'a rename out of a forbidden path');
+  const check = (files: File[], lease: string | null = null, date = at) => fx.agentForbiddenProblems({ files, date, lease, rows });
+  assert.match(check([M('.claude/skills/tend/traps.md')]).join(), /traps\.md/, 'a skill, no lease');
+  // The owner's scope (Dec 1): what a lease already guards, and the gate's tests; the rest of the loop's list stays free.
+  assert.deepEqual(check([M('specs/x/spec.md'), M('specs/x/plan.md'), M('scripts/features.js'), M('scripts/walk-hatch.ts'), M('scripts/e2e/harness.js'), M('docs/research/x.md'), M('docs/VISION.md'), M('package.json')]), [], 'a G slice\'s spec, the feature map, other scripts, research: free for an agent');
+  assert.deepEqual(check([M('docs/PRODUCT.md'), M('scripts/e2e/journeys/x.js'), M('src/lib/a.ts')]), [], 'what the loop may touch');
+  assert.match(check([M('scripts/tend.js')]).join(), /scripts\/tend\.js/, 'the script, no lease');
+  assert.deepEqual(check([M('scripts/tend.js'), M('.claude/skills/tend/runlog.md')], 'skill-proposals-x'), [], 'the lease\'s files, by its holder');
+  assert.equal(check([M('scripts/tend.js')], 'skill-proposals-y').length, 1, 'another id');
+  assert.equal(check([M('scripts/tend.js')], 'skill-proposals-x', '2026-12-02T07:00:00Z').length, 1, 'a lapsed lease');
+  assert.equal(check([M('scripts/tend.js'), M('scripts/records.js')], 'skill-proposals-x').length, 1, 'a process file the lease does not hold');
+  assert.equal(check([{ status: 'R', path: 'docs/a.md', from: '.claude/skills/tend/SKILL.md' }]).length, 1, 'a rename out of a process path');
+  // The gate's tests: held by a lease like the scripts they test (a lease can hold them).
+  for (const t of GATE_TESTS) assert.equal(check([M(t)]).length, 1, `${t}, no lease`);
+  assert.deepEqual(check([M('src/lib/__tests__/arch/tend.test.ts')], 'skill-proposals-x'), [], 'a gate test the lease holds');
+  assert.equal(check([M('src/lib/__tests__/arch/records.test.ts')], 'skill-proposals-x').length, 1, 'a gate test the lease does not hold');
+  assert.deepEqual(lb2.leaseRows(LEASES(P9_ROW('2026-12-01T06:00Z')))[0].files.filter((f) => /__tests__/.test(f)), ['src/lib/__tests__/arch/tend.test.ts'], 'a lease row can hold a gate test');
+  assert.equal(lb2.leaseRows(LEASES(P9_ROW('2026-12-01T06:00Z', 'skill-proposals-x', '`src/lib/__tests__/arch/bookkeeping.test.ts`, `src/lib/x.test.ts`')))[0].files.length, 0, 'only the gate\'s tests, no other test');
+  // The owner's walk notes have a gate of their own for every agent commit that touches them (decisions 0238, 0270: /walked).
+  assert.deepEqual(check([M('.claude/skills/tend/walks.jsonl')]), [], 'a walk note is the walk gate\'s, not this one\'s');
+  // Every gate test is one the loop's own list forbids: the two lists cannot drift apart.
+  const { FORBIDDEN } = createRequire(__filename)(join(ROOT, 'scripts', 'tend.js')) as { FORBIDDEN: RegExp[] };
+  for (const t of GATE_TESTS) assert.ok(FORBIDDEN.some((re) => re.test(t)), `${t} is in FORBIDDEN`);
 });
 
-test('tend fix P9: check:tend --loop-only refuses an agent commit under any subject that edits what the loop never edits, in a scratch repository', () => {
+test('tend fix P9: check:tend --loop-only refuses an agent commit under any subject that edits a process file or a gate test, in a scratch repository', () => {
   const r = repo();
   mkdirSync(join(r.root, 'docs'), { recursive: true });
+  mkdirSync(join(r.root, 'specs/x'), { recursive: true });
+  mkdirSync(join(r.root, 'src/lib/__tests__/arch'), { recursive: true });
   mkdirSync(join(r.root, '.claude/skills/x'), { recursive: true });
   r.commit({ 'docs/STATUS.md': LEASES(P9_ROW(hoursAgo(1))), 'docs/VISION.md': 'v\n' }, 'The owner takes a lease, by hand');
   const base = r.git('rev-parse', 'HEAD');
-  const range = () => `${base}..HEAD`;
-  const check = () => r.tendJs('commits', '--loop-only', range());
+  const check = () => r.tendJs('commits', '--loop-only', `${base}..HEAD`);
+  const undo = () => r.git('reset', '-q', '--hard', 'HEAD~1');
   r.commit({ 'scripts/e2e/journeys/memories.js': "check(ok, 'x');\n", 'docs/PRODUCT.md': 'p\n' }, `A fix: a journey and a doc (XX1)${AGENT}`);
   assert.equal(check().status, 0, check().stderr);
+  undo();
+  r.commit({ 'specs/x/spec.md': 'a spec\n', 'scripts/features.js': '// the map\n', 'docs/VISION.md': 'changed\n' }, `A slice: the spec and the map (XX1)${AGENT}`);
+  assert.equal(check().status, 0, `a G slice's spec and the feature map are free: ${check().stderr}`);
+  undo();
   r.commit({ '.claude/skills/x/SKILL.md': 'a skill\n' }, `Skills: reword a step${AGENT}`);
   const skill = check();
   assert.equal(skill.status, 1);
   assert.match(skill.stderr, /Skills: reword a step/);
   assert.match(skill.stderr, /\.claude\/skills\/x\/SKILL\.md, which the loop never edits/);
-  r.git('reset', '-q', '--hard', 'HEAD~1');
-  r.commit({ 'docs/VISION.md': 'changed\n' }, `Vision: a sentence${AGENT}`);
-  assert.match(check().stderr, /docs\/VISION\.md/);
-  r.git('reset', '-q', '--hard', 'HEAD~1');
-  r.commit({ 'docs/VISION.md': 'by the owner\n' }, 'Vision: a sentence, by hand');
+  undo();
+  r.commit({ '.claude/skills/x/SKILL.md': 'by the owner\n' }, 'Skills: reword a step, by hand');
   assert.equal(check().status, 0, 'the owner\'s own commit is never read');
-  r.git('reset', '-q', '--hard', 'HEAD~1');
+  undo();
   r.commit({ 'scripts/tend.js': '// the holder\n' }, `Skills: the holder's edit${AGENT}\nLease: skill-proposals-x`);
   assert.equal(check().status, 0, check().stderr);
-  r.git('reset', '-q', '--hard', 'HEAD~1');
+  undo();
   r.commit({ 'scripts/tend.js': '// no trailer\n' }, `Skills: an edit with no trailer${AGENT}`);
   assert.equal(check().status, 1, 'the lease row is no grant without the trailer');
-  r.git('reset', '-q', '--hard', 'HEAD~1');
-  r.commit({ 'scripts/check-docs.js': '// not held\n' }, `Skills: the holder edits what its lease does not hold${AGENT}\nLease: skill-proposals-x`);
-  assert.match(check().stderr, /scripts\/check-docs\.js/);
+  undo();
+  r.commit({ 'src/lib/__tests__/arch/tend.test.ts': '// no lease\n' }, `Tests: a gate test with no trailer${AGENT}`);
+  assert.match(check().stderr, /tend\.test\.ts/);
+  undo();
+  r.commit({ 'src/lib/__tests__/arch/tend.test.ts': '// held\n' }, `Tests: a gate test the lease holds${AGENT}\nLease: skill-proposals-x`);
+  assert.equal(check().status, 0, check().stderr);
+  undo();
+  r.commit({ 'src/lib/__tests__/arch/records.test.ts': '// not held\n' }, `Tests: a gate test the lease does not hold${AGENT}\nLease: skill-proposals-x`);
+  assert.match(check().stderr, /records\.test\.ts/);
+  undo();
+  r.commit({ 'scripts/records.js': '// not held\n' }, `Skills: the holder edits a process file its lease does not hold${AGENT}\nLease: skill-proposals-x`);
+  assert.match(check().stderr, /scripts\/records\.js/);
+  undo();
+  mkdirSync(join(r.root, '.claude/skills/tend'), { recursive: true });
+  r.commit({ '.claude/skills/tend/walks.jsonl': '' }, `walked: a note of 2026-11-27${AGENT}`);
+  assert.doesNotMatch(check().stderr, /never edits/, 'a walk note is the walk gate\'s');
 });
 
 test('tend fix P36: a T build whose only changed files are journeys (and tests, docs, rules) counts as one item; a records-only run counts none', () => {
