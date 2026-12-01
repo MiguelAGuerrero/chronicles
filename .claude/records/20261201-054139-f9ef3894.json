@@ -1,0 +1,87 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)",
+        "--new"
+      ],
+      "body": "- [ ] **Do:** On a phone, plan an outing toward a place a drive away, open \"Towns on the way\", then Back. **Expect:** while the view is open the map shows one plain dark dot for each town and a faint grey band along the straight line, with the line through any town taken; neither shows once Back closes the view, and nothing is labelled. The layers are MapLibre RN `GeoJSONSource`s (`town-band`, `town-dots`), never run on a device. (JP19, JP41)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)"
+      ],
+      "body": "- [ ] **Do:** On a phone, with the Towns view open, tap a town's dot on the map. **Expect:** its row opens in the list and scrolls into view, and nothing is taken along. The press is the map's own `onPress` read for the nearest town within reach (`townNear`); the web is verified by the `journey` journey, a phone's touch target and the scroll never run. (JP20)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)"
+      ],
+      "body": "- [ ] **Do:** On a phone, plan a way of some hundreds of kilometres, choose the widest \"How wide to look\", and scroll the Towns view with a session recording. **Expect:** the list scrolls smoothly with Back, the width setting and the footer in place, no row is cut at its side at 320 px, a long name wraps, and the capture stack stays over none of the rows or the footer. Web only is verified (545 rows at 320 and 390 px). (JP1, JP4, JP27, JP28)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)"
+      ],
+      "body": "- [ ] **Do:** With VoiceOver and with TalkBack on, move through the Towns view and open a row. **Expect:** each row reads its name and distance and whether it is open; the opened row's control reads \"Take this town along: <town>\" or \"Leave this town out: <town>\"; no \"list, N items\" is announced. The rows are plain views with no list role on the web; what a phone announces has never been heard. (JP12, JP32, JP36)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)",
+        "--new"
+      ],
+      "body": "- A mark per kind and the town outlines on the Towns view's map (decision 0211 owed them): the dots are one plain mark by the owner's drawing (specs/journey-pick D8, JP41); kinds on the map are the map component's own slice, on two platforms.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)"
+      ],
+      "body": "- Reordering Your way's towns by hand, \"Start from this\" on a proposal, and a taken town as a plan stop of one point: each against a rule (decision 0213's order is the line's; the proposals' towns would be seeded as the person's own; decision 0121's waypoints). The owner's call if wanted (specs/journey-pick D5, D7, D11, JP15; JP16 is retired).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)"
+      ],
+      "body": "- Your way's chapters and Swap as a control in the Towns view: candidate B (the approved drawing) lists no chapters, so JP17's Swap is the planner's behaviour, tested over the real service, and not a button on screen; \"Another like this\" is not offered for Your way (`canAnother`). The owner asks if a chapter list is wanted there.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Pick your own journey (JP1-JP41)"
+      ],
+      "body": "- A shorter Your way footer at 320 px: with the capture stack the summary, its start line and Start take about a quarter of the sheet (the drawing's own worst case, seen again in the built picture `14-towns-taken-320`); a shorter summary is not drawn and the owner has not asked for one.\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pick your own journey"
+      ],
+      "body": "| Pick your own journey (with a destination named, a \"Towns on the way\" row opens a view of every town on the way as plain lines; an opened line says what the town holds and takes it along into \"Your way\", the view's footer, planned by the same machine as the proposals; a band-width step; one plain dot per town and a faint band on the map while the view is open; nothing stored, no theme or preset coded; JP1-JP41) | `worktree-agent-a9353ee2f06b7fda6` | the screen built 2026-12-01 to the owner's approved drawing (candidate B, choice C1, the words as drawn), test-first by history (40 of 40; JP16 retired): unit tests, the `journey` journey (Towns checks, 545 rows at the widest band, the longest name at 320 px) and the pictures at 390 and 320 px; typecheck clean; waits for the review (steward, ux-reviewer, auditor) and the owner's look; native never run on a device (4 items); the far-start question stays the page's own until G18 (decision 0274) |\n",
+      "target": "sha256:40c91c1abeac380741388f91f97aca4f8183beeef7ee8c6875696b2a6019348d"
+    }
+  ]
+}
