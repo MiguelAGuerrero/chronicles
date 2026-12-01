@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 // Does this journey fail on `main` too? One answer, with evidence, instead of rerunning a flake on the branch.
 //
-//   npm run e2e:baseline -- <journey> [--runs N]     (N defaults to 3)
+//   npm run e2e:baseline -- <journey> [--runs N]     (N defaults to 3; --help prints the usage)
 //
 // Makes a scratch worktree of origin/main under .claude/worktrees/, exports its web build, runs the journey N times there, and
 // removes the worktree. A check that failed on main in some runs but not all is recorded in scripts/e2e/flaky.json with the commit, the date and how
 // often it failed. The record only labels: a journey that fails on a branch still fails (nothing is skipped or quarantined),
 // and a journey that never failed on main records nothing, so its failure on a branch is the branch's until shown otherwise.
 // (scripts/e2e/economy.js, docs/TESTING.md "The e2e's economy".)
+//
+// A loop run (/tend) cannot commit scripts/e2e/flaky.json: scripts/ is on the loop's FORBIDDEN list (scripts/tend.js). The
+// file is written all the same, and the run prints the exact entry and the line that commits it, for the owner or a session
+// that is not the loop. A loop run restores the file (`git checkout -- scripts/e2e/flaky.json`) and names the flake in its report.
 
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
@@ -16,9 +20,32 @@ const economy = require('./e2e/economy');
 const { SCENARIOS } = require('./e2e-scenarios');
 
 const ROOT = path.join(__dirname, '..');
+const FLAKY = 'scripts/e2e/flaky.json';
+
+const HELP = `usage: npm run e2e:baseline -- <journey> [--runs N]
+journeys: ${SCENARIOS.map((s) => s.name).join(', ')}
+
+Runs the journey N times (default 3) on a scratch worktree of origin/main. A check that failed on main in some runs but not
+all is written to ${FLAKY} (a label only: it still fails a run), and the run prints the entry and how to commit it.
+A loop run (/tend) cannot commit ${FLAKY}: scripts/ is on the loop's FORBIDDEN list. Restore it with
+\`git checkout -- ${FLAKY}\` and name the flake in the report; the owner, or a session that is not the loop, commits it.`;
+
+/** What to print after a baseline recorded flakes (pure): the exact registry entry, and who can commit the file and how. */
+function flakyAdvice(journey, entries) {
+  return [
+    `baseline: ${FLAKY} now holds ${entries.length === 1 ? 'this entry' : 'these entries'} (written, not committed):`,
+    JSON.stringify({ [journey]: entries }, null, 2),
+    `baseline: a loop run cannot commit ${FLAKY} (scripts/ is on the loop's FORBIDDEN list): restore it with \`git checkout -- ${FLAKY}\` and name the flake in the report.`,
+    `baseline: the owner, or a session that is not the loop, commits it: \`git add ${FLAKY} && git commit -m "e2e flaky: ${journey}"\``,
+  ].join('\n');
+}
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 function main(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(HELP);
+    return;
+  }
   const journey = argv.find((a) => !a.startsWith('--'));
   const runsAt = argv.indexOf('--runs');
   const runs = runsAt >= 0 ? Number(argv[runsAt + 1]) : 3;
@@ -67,16 +94,22 @@ function main(argv) {
     let registry = economy.readFlaky(ROOT);
     const seen = new Date().toISOString().slice(0, 10);
     let recorded = 0;
+    const entries = [];
     for (const f of s.failed) {
       if (f.always) {
         console.log(`baseline: on main (${base}) "${f.check}" failed every run (${f.fails}). That is not a flake: main is broken there, or this baseline's setup is. Not recorded.`);
         continue;
       }
-      registry = economy.addFlake(registry, journey, { check: f.check, fails: f.fails, base, seen });
+      const entry = { check: f.check, fails: f.fails, base, seen };
+      registry = economy.addFlake(registry, journey, entry);
+      entries.push(entry);
       recorded++;
       console.log(`baseline: on main (${base}) "${f.check}" failed ${f.fails}. Recorded in scripts/e2e/flaky.json (a label only: it still fails a run).`);
     }
-    if (recorded) economy.writeFlaky(ROOT, registry);
+    if (recorded) {
+      economy.writeFlaky(ROOT, registry);
+      console.log(flakyAdvice(journey, entries));
+    }
   } finally {
     spawnSync('git', ['worktree', 'remove', '--force', dir], { cwd: ROOT, stdio: 'ignore' });
     spawnSync('git', ['worktree', 'prune'], { cwd: ROOT, stdio: 'ignore' });
@@ -85,4 +118,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { main };
+module.exports = { main, flakyAdvice, HELP };

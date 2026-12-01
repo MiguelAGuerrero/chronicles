@@ -11,11 +11,15 @@
  *      skills should stay under 500 lines.
  *   2. Every `paths:` glob of a rule file matches at least one file, or the
  *      rule never loads.
- *   3. Every repo path the docs name in backticks exists.
+ *   3. Every repo path the docs name in backticks exists. Two writings are not held to this
+ *      repository (scripts/docpaths.js): `repo:path` (another repository's file, e.g.
+ *      `chronicles-data:src/http.ts`) and a path followed by a space and (new) straight after
+ *      its closing backtick (a file the text promises to create: `src/lib/x.ts` (new)).
  *   4. A criterion prefix belongs to one spec, a decision number to one record
  *      (scripts/collisions.js).
  *   5. Every live criterion is tested, retired, untested with a reason, or in the
- *      legacy baseline (scripts/criteria.js).
+ *      legacy baseline (scripts/criteria.js). A spec in IN_PROGRESS is silent to 7 days,
+ *      warns on days 8-10 (naming the entry and the day it fails), fails from day 11.
  *   6. A spec in IN_PROGRESS, or written after decision 0193, has a "How adjacent
  *      apps do it" section with an entry naming an app and a source (scripts/precedent.js).
  *   7. Every docs/expectations/<feature>.md store reads, names a feature, and each
@@ -28,6 +32,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+
+const { notThisRepo } = require('./docpaths');
 
 const ROOT = path.resolve(__dirname, '..');
 process.chdir(ROOT);
@@ -200,6 +206,7 @@ for (const doc of PATH_CHECKED) {
   const text = fs.readFileSync(doc, 'utf8');
   const seen = new Set();
   for (const m of text.matchAll(/`([^`\s]+)`/g)) {
+    if (notThisRepo(m[1], text.slice(m.index + m[0].length).split('\n')[0])) continue;
     let p = m[1].replace(/[),.;:]+$/, '').replace(/:\d+(-\d+)?$/, '');
     if (/[<>]/.test(p) || seen.has(p)) continue;
     const full = PATH_PREFIX.test(p);
@@ -233,6 +240,8 @@ for (const doc of PATH_CHECKED) {
 
 // 5. Every live criterion has a status: a test, a retirement, a reason, or the legacy baseline (TG20-TG22)
 for (const p of require('./criteria').check(ROOT)) fail(p.message);
+// An entry in IN_PROGRESS past 7 days warns (naming the entry and the day it starts to fail); it fails from the 11th day.
+for (const p of require('./criteria').warnings(ROOT)) warn(p.message);
 // The device acceptance suite: its format, and an item for every device-only criterion (DV1-DV5).
 for (const p of require('./device').check(ROOT)) fail(p.message);
 // 6. A spec in progress, or written after the gate, says how adjacent apps do its job (decision 0193).

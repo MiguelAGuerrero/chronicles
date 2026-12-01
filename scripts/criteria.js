@@ -4,14 +4,17 @@
 //   retired RETIRED in scripts/features.js, with who retired it
 //   untested on purpose: UNTESTED in scripts/features.js, `device: <why>` or `deferred: <why>`
 //   legacy  in scripts/criteria.baseline.json: untested when this gate arrived; only shrinks
-// A spec in IN_PROGRESS (a slice building it) is exempt for 7 days.
+// A spec in IN_PROGRESS (a slice building it) is exempt for 10 days: silent to 7, a warning naming the entry on days
+// 8-10 (check-docs.js prints it), a failure from the 11th day (age > 10), so main never turns red with no commit
+// and no word before (the owner, Dec 1).
 
 const fs = require('fs');
 const path = require('path');
 
 const BASELINE_FILE = 'scripts/criteria.baseline.json';
 const KIND = /^(device|deferred): \S/;
-const MAX_DAYS = 7;
+const QUIET_DAYS = 7; // up to this age an entry in IN_PROGRESS is silent
+const MAX_DAYS = 10; // up to this age it only warns; past it, it fails
 
 const days = (a, b) => (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000;
 
@@ -23,7 +26,7 @@ function criteriaProblems({ specs, named, retired, untested, baseline, inProgres
     const progress = inProgress[slug];
     if (progress) {
       if (days(progress.since, today) > MAX_DAYS) {
-        out.push({ slug, id: '*', message: `specs/${slug} has been in progress since ${progress.since} (${progress.branch}), more than ${MAX_DAYS} days: finish the slice (every criterion named by a test) or take it out of IN_PROGRESS in scripts/features.js.` });
+        out.push({ slug, id: '*', message: `specs/${slug} has been in progress since ${progress.since} (${progress.branch}), more than ${MAX_DAYS} days (it warned from day ${QUIET_DAYS + 1}): finish the slice (every criterion named by a test) or take it out of IN_PROGRESS in scripts/features.js.` });
       }
       continue;
     }
@@ -59,6 +62,21 @@ function criteriaProblems({ specs, named, retired, untested, baseline, inProgres
   return out;
 }
 
+/** The warnings for entries in IN_PROGRESS older than 7 days and not yet failing (pure; check fix P7). */
+function criteriaWarnings({ inProgress, today }) {
+  const out = [];
+  for (const [slug, { branch, since }] of Object.entries(inProgress)) {
+    const age = days(since, today);
+    if (age <= QUIET_DAYS || age > MAX_DAYS) continue;
+    const fails = new Date(Date.parse(`${since}T00:00:00Z`) + (MAX_DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
+    out.push({
+      slug,
+      message: `specs/${slug} (${branch}) has been in IN_PROGRESS since ${since}, ${age} days: it fails the docs check from ${fails} (day ${MAX_DAYS + 1}). Finish the slice, or take it out of IN_PROGRESS in scripts/features.js, or have the owner renew its date.`,
+    });
+  }
+  return out;
+}
+
 /** The repo's problems: its specs, its tests and the lists in scripts/features.js. */
 function check(root = path.join(__dirname, '..'), today = new Date().toISOString().slice(0, 10)) {
   const specsLib = require('./check-specs');
@@ -89,4 +107,9 @@ function check(root = path.join(__dirname, '..'), today = new Date().toISOString
   });
 }
 
-module.exports = { BASELINE_FILE, criteriaProblems, check };
+/** The repo's warnings: what IN_PROGRESS holds that will fail soon. */
+function warnings(root = path.join(__dirname, '..'), today = new Date().toISOString().slice(0, 10)) {
+  return criteriaWarnings({ inProgress: require('./features').IN_PROGRESS, today });
+}
+
+module.exports = { BASELINE_FILE, criteriaProblems, criteriaWarnings, check, warnings };

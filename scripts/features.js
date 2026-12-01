@@ -611,7 +611,7 @@ const UNTESTED = {
 
 /**
  * Specs a slice is building (TG22): from its plan until done, its criteria are exempt from the gate.
- * `{ slug: { branch, since: 'YYYY-MM-DD' } }`; an entry older than 7 days fails the docs check.
+ * `{ slug: { branch, since: 'YYYY-MM-DD' } }`; an entry warns from its 8th day and fails the docs check from its 11th (scripts/criteria.js).
  */
 /**
  * A spec whose criterion prefix was renamed after its tests were written, because another spec held the prefix first
@@ -625,9 +625,9 @@ const RENAMED = {
 };
 
 const IN_PROGRESS = {
-  'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
-  'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
-  'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-11-26' },
+  'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
+  'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
+  'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));

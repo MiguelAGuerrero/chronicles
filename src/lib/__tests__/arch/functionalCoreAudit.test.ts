@@ -239,11 +239,16 @@ test('functional-core audit 12: metaStore.get reads a stored value of the wrong 
   assert.notEqual(await m.get('nav'), null);
 });
 
-/** The package names a source file loads: its imports, and the specifiers its require-style calls name (pure). */
+/**
+ * The package names a source file loads (pure): its imports, its require() and dynamic import() calls, and its
+ * load() calls only where the file binds load to createRequire (a test's own load() of a pack id is no package).
+ */
 function packagesNamed(src: string): string[] {
+  const ownRequire = /\bload\s*=\s*createRequire\(/.test(src);
   const specs = [
     ...src.matchAll(/^\s*(?:import|export)\b[^'\n]*?from\s+'([^'.][^']*)'/gm),
-    ...src.matchAll(/\b(?:require|load)\(\s*'([^'.][^']*)'\s*\)/g),
+    ...src.matchAll(/\b(?:require|import)\(\s*'([^'.][^']*)'\s*\)/g),
+    ...(ownRequire ? src.matchAll(/\bload\(\s*'([^'.][^']*)'\s*\)/g) : []),
   ];
   const names: string[] = [];
   for (const m of specs) {
