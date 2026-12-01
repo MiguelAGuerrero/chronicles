@@ -13,6 +13,16 @@ import type { TracePoint } from '../types';
 
 /** The quiet after the last activity before a Stop asks: the longest break the app fills as a gap (0071, 0272). */
 export const QUIET_MS = 30 * 60_000;
+/**
+ * The end a Stop writes (`stopWalk`): where the walker's tap puts it, else now. A walk already closed keeps the end it
+ * has: a Stop retried after the recorder refused to stop must not move an end "End it" chose, nor push one on by the
+ * retry's own delay (`tend walk-screen 17`; a walk's end is moved only by the walker's tap, QE9).
+ */
+export function endToWrite(walk: { open: boolean; ended_at: number | null } | null, endAt: number | undefined, now: number): number {
+  if (walk && !walk.open && walk.ended_at != null) return walk.ended_at;
+  return endAt ?? now;
+}
+
 /** A gap longer than this between two fixes breaks a run, as the trace's own reading breaks it (`RIDE_RULES.gapMs`). */
 const RUN_GAP_MS = 60_000;
 /** A spot's reach: the walker is still there within this many metres (`holdStill`'s 50 m: indoor drift wanders 40 m)... */

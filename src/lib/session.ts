@@ -7,6 +7,7 @@ import { dropEmpty } from './emptyWalk';
 import { clearNav, clearWayBack } from './nav/store';
 import { journeyPlans } from './outing/plans';
 import { notifier } from './notify';
+import { endToWrite } from './quietEnd/core';
 import { recorder } from './recorder';
 import type { Walk } from './types';
 import { notifyWalkChanged } from './walkEvents';
@@ -61,7 +62,8 @@ export function stopWalk(walkId: string, endAt?: number): Promise<void> {
       const at = Date.now();
       // End it writes where the walk went quiet (QE5, decision 0272); a pause still open ends at the hold, and the time
       // past the end counts nowhere (`pausedMs` clips at the end).
-      await db.updateWalk(walkId, { ended_at: endAt ?? at, open: false });
+      // A walk already closed (a Stop retried after the recorder failed) keeps its end (tend walk-screen 17).
+      await db.updateWalk(walkId, { ended_at: endToWrite(await db.getWalk(walkId), endAt, at), open: false });
       await db.endPause(walkId, at);
       // The plan of a journey it carried goes first (OJ48), so a recorder that fails to stop leaves no town's name behind.
       await journeyPlans.clear().catch(() => {});
