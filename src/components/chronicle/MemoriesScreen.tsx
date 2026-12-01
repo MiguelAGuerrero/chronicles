@@ -9,9 +9,14 @@ import { quickActions, type SlotId } from '../../lib/journal/actions';
 import { AddToThread } from '../threads/AddToThread';
 import { ReactionsScreen } from '../reactions/ReactionsScreen';
 import { LensScreen } from '../reactions/LensScreen';
+import { reminders } from '../../lib/reminders';
+import { canGoLater, landing, reminderMoments } from '../../lib/reminders/lens';
+import { FLAGGED_MOMENT, goLabel } from '../../lib/reminders/lines';
+import { RemindersScreen } from '../reminders/RemindersScreen';
+import { useStartWalk } from '../../lib/useStartWalk';
 import type { Faced } from '../../lib/moment';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { JOURNAL_PAGE, journalMoments, journalPage } from '../../lib/journal/page';
 import type { MomentState } from '../../lib/useCaptures';
@@ -159,6 +164,21 @@ export function MemoriesScreen() {
   // A lens opened from a moment (RL2, RL3) is the whole lens; Back returns to where it was opened from, the Reactions
   // list only when it was opened there.
   const [lensFromList, setLensFromList] = useState(false);
+  // Reminders in the contents (RA1-RA27): the list opened from it, the rows as they were read (by id, RA22), the row open
+  // in the viewer and the order and set the viewer steps through (RA11), the row Back lands on (RA11), and whether a
+  // destination is already saved, which When I get there would replace (RA25).
+  const [remindersOpen, setRemindersOpen] = useState(false);
+  const [remindIds, setRemindIds] = useState<string[] | null>(null);
+  const [remindFailed, setRemindFailed] = useState(false);
+  const [remindAt, setRemindAt] = useState<string | null>(null);
+  const [remindSnap, setRemindSnap] = useState<string[] | null>(null);
+  const [landOn, setLandOn] = useState<string | null>(null);
+  const [savedDest, setSavedDest] = useState(false);
+  const remindPrev = useRef<string[] | null>(null);
+  const remindShown = useRef<string | null>(null);
+  const remindScroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollRemind = useCallback((y: number) => remindScroll.current?.scrollTo({ y, animated: false }), []);
+  const walkStart = useStartWalk();
   const readLens = useCallback((id: ReactionId) => {
     void reactions.lens(id, deletedIds).then((ms) => setLensViews(ms.map((m) => viewOf(faced(m)))), () => setLensViews([]));
   }, [deletedIds]);
@@ -217,7 +237,55 @@ export function MemoriesScreen() {
   // The owner's threads also show a moment of a walk still open (a reply made mid-walk); the feed never does (RM17).
   const inThreadById = useMemo(() => threadPool(state.moments, state.inOpenWalk, deletedIds), [state.moments, state.inOpenWalk, deletedIds]);
   const threadWalks = useMemo(() => closedWalks(state.walks), [state.walks]);
-  const pick = feed.order.length ? feed.order[index % feed.order.length] : null;
+  // The reminders list (RA3, RA22): read when it is put in front of the walker (from the contents, on Try again, on Back
+  // from the viewer) and never while it is in front, so a reminder that changes meanwhile changes nothing until then. What
+  // is kept is the ids; each row is the moment's current view, so a delete's Undo window still takes it out at once (RA3).
+  const viewsRef = useRef(inThreadById);
+  const deletedRef = useRef(deletedIds);
+  useEffect(() => {
+    viewsRef.current = inThreadById;
+    deletedRef.current = deletedIds;
+  });
+  const readReminders = useCallback((viewed?: string | null) => {
+    reminders.read().then(
+      (rs) => {
+        // A newer read overtook this one: it writes nothing (RA10).
+        if (!rs) return;
+        const rows = reminderMoments(rs, [...viewsRef.current.values()], deletedRef.current, Date.now()).map((m) => m.id);
+        const before = remindPrev.current;
+        remindPrev.current = rows;
+        setRemindFailed(false);
+        setRemindIds(rows);
+        if (viewed && before) setLandOn(landing(before, rows, viewed));
+      },
+      () => setRemindFailed(true),
+    );
+  }, []);
+  const remindRows = useMemo(
+    () => (remindIds ? remindIds.map((id) => inThreadById.get(id)).filter((m): m is MomentView => !!m) : null),
+    [remindIds, inThreadById],
+  );
+  // The viewer steps through the order and the set the list had when its row was opened (RA11).
+  const remindViews = useMemo(
+    () => (remindSnap ? remindSnap.map((id) => inThreadById.get(id)).filter((m): m is MomentView => !!m) : null),
+    [remindSnap, inThreadById],
+  );
+  const remindContext = remindIds ?? NO_IDS;
+  useEffect(() => {
+    if (remindContext.length) void resurface.contextFor(remindContext, deletedIds);
+  }, [remindContext, deletedIds, state.version]);
+  // When I get there is offered for a moment with a fix and no walk open (RA12, RA14); the viewer itself skips one with no fix.
+  const goLaterOk = canGoLater({ walkOpen: !!openInfo.walk, walkKnown: openInfo.known, hasFix: true });
+  const goLater = (c: Faced) => {
+    if (c.lat == null || c.lon == null) return;
+    const e = state.context[c.id];
+    const label = e?.state === 'done' && e.place ? e.place : FLAGGED_MOMENT;
+    setRemindAt(null);
+    setRemindSnap(null);
+    // The place is kept as Navigate's destination and nothing starts: only Start begins a walk (0121, DW3).
+    void walkStart.later({ at: [c.lon, c.lat], label, kind: 'capture' });
+  };
+  const pick =feed.order.length ? feed.order[index % feed.order.length] : null;
   const heroId = pick?.moment.id ?? null;
   // The top card showed this moment: kept, so the next open starts elsewhere (RM8).
   useEffect(() => {
@@ -298,7 +366,7 @@ export function MemoriesScreen() {
   const relive = (m: MomentView) => router.push(m.walkId ? `/replay/${m.walkId}?ceremony=0` : `/day/${dayKey(m.t)}`);
   // The capture band (HC6-HC11): in front only while nothing is open over Memories, so opening a moment, a
   // menu, Relive or a replay mid-memo saves the memo first, and nothing plays over a recording.
-  const bandFocused = isFocused && !viewing && !recalled && !lensAt && !menuFor && !ownMenuFor && !menuOpen;
+  const bandFocused = isFocused && !viewing && !recalled && !lensAt && !remindAt && !menuFor && !ownMenuFor && !menuOpen;
   // A viewer opened mid-memo waits until the memo has stopped, so nothing plays over a recording (audit 8).
   const [memoOn, setMemoOn] = useState(false);
   // A moment kept from the band heads Lately at once, and gains its place when its fix comes (HC9).
@@ -337,6 +405,7 @@ export function MemoriesScreen() {
     setThreadsOpen(false);
     setHiddenOpen(false);
     setReactionsOpen(false);
+    setRemindersOpen(false);
     setLens(null);
     pageRef.current?.toFoot();
   }, []);
@@ -575,8 +644,42 @@ export function MemoriesScreen() {
     );
   }
 
-  // Reactions and a lens are sub-screens too: Contents leaves while they are up (reactions audit 4).
-  const subScreen = ready && (reactionsOpen || !!thread || !!own || threadsOpen || hiddenOpen);
+  // The reminders list (RA2): opened from the contents, read when shown; Back is the journal. It starts at its top every
+  // time (RA26: a fresh scroller each time it is opened), and Back from the viewer lands on the row beside one that left.
+  if (remindersOpen && ready) {
+    body = (
+      <ScrollView key="reminders" ref={remindScroll} style={styles.scroll} contentContainerStyle={[styles.pad, clear]}>
+        <RemindersScreen
+          rows={remindRows}
+          failed={remindFailed}
+          walks={threadWalks}
+          context={state.context}
+          now={now}
+          landOn={landOn}
+          scrollTo={scrollRemind}
+          onBack={() => setRemindersOpen(false)}
+          onRetry={() => {
+            setRemindFailed(false);
+            setRemindIds(null);
+            remindPrev.current = null;
+            readReminders();
+          }}
+          onOpen={(m) => {
+            // The viewer steps through the list as it is now, and never changes under the walker (RA11).
+            setRemindSnap(remindIds ?? [m.id]);
+            remindShown.current = m.id;
+            void reminders.savedDestination().then(setSavedDest, () => setSavedDest(false));
+            setRemindAt(m.id);
+          }}
+          onWalk={(id) => router.push(`/replay/${id}?ceremony=0`)}
+          onMore={(m) => { setMenuFromSlip(false); setTypeOnly(false); setMenuFor(m.id); }}
+        />
+      </ScrollView>
+    );
+  }
+
+  // Reactions, reminders and a lens are sub-screens too: Contents leaves while they are up (reactions audit 4).
+  const subScreen = ready && (reactionsOpen || remindersOpen || !!thread || !!own || threadsOpen || hiddenOpen);
   const lineRef = useRef<OpenLineHandle>(null);
   const [typeOpen, setTypeOpen] = useState(false);
   const journal = (line: { field: ReactNode; writing: boolean; entryOpen: boolean }) => (
@@ -611,7 +714,7 @@ export function MemoriesScreen() {
     <View style={styles.screen} testID="memories">
       {ready && !subScreen && (
         <View style={styles.bar}>
-          <Pressable testID="memories-menu" accessibilityRole="button" accessibilityLabel="Contents: threads, reactions, hidden, bring moments back and your data" onPress={() => setMenuOpen(true)} style={styles.menuBtn}>
+          <Pressable testID="memories-menu" accessibilityRole="button" accessibilityLabel="Contents: threads, reactions, reminders, hidden, bring moments back and your data" onPress={() => setMenuOpen(true)} style={styles.menuBtn}>
             <Text style={styles.menuText}>Contents</Text>
           </Pressable>
         </View>
@@ -630,18 +733,34 @@ export function MemoriesScreen() {
         onThreads={() => {
           setMenuOpen(false);
           setReactionsOpen(false);
+          setRemindersOpen(false);
           setThreadsOpen(true);
         }}
         onReactions={() => {
           setMenuOpen(false);
+          setRemindersOpen(false);
           setLens(null);
           setGroups(null);
           setReactionsOpen(true);
           readGroups();
         }}
+        // Reminders (RA1, RA22): read now, as the list is put in front of the walker, and not again while it is there.
+        onReminders={() => {
+          setMenuOpen(false);
+          setReactionsOpen(false);
+          setThreadsOpen(false);
+          setHiddenOpen(false);
+          setRemindFailed(false);
+          setRemindIds(null);
+          setLandOn(null);
+          remindPrev.current = null;
+          setRemindersOpen(true);
+          readReminders();
+        }}
         onHidden={() => {
           setMenuOpen(false);
           setReactionsOpen(false);
+          setRemindersOpen(false);
           setHiddenOpen(true);
         }}
         // The sheet stays up as the switch flips, its thumb and note moving in place as in Layers (tend memories T54).
@@ -763,6 +882,33 @@ export function MemoriesScreen() {
           threads.load().catch(() => {});
         }}
         heads={headsOf(lensViews?.map((v) => v.capture) ?? null)}
+        remind
+        onSaveEdit={async (c, patch) => {
+          await captureEdits.save(c, patch);
+          resurface.patch(c.id, patch, c.piece_id);
+        }}
+        onSaveNote={(c, body) => resurface.saveNote(c, body)}
+      />
+      {/* A reminder's moment (RA11, RA12, RA24): the viewer steps through the list as it was when the row was opened, with no
+          position; Back reads the list again. When I get there is offered here alone, for a moment with a fix and no walk open. */}
+      <CaptureViewer
+        key={`reminders:${remindAt ?? 'none'}`}
+        captures={!memoOn && remindAt && remindViews ? remindViews.map((v) => v.capture) : null}
+        startAt={remindAt ? { id: remindAt } : null}
+        position={false}
+        onShown={(id) => { remindShown.current = id; }}
+        onGoHere={goLaterOk ? goLater : undefined}
+        goLabel={goLabel(savedDest)}
+        onClose={() => {
+          const viewed = remindShown.current;
+          setRemindAt(null);
+          setRemindSnap(null);
+          // What changed in the viewer (a reminder stopped, a moment deleted) shows when the list is next put in front (RA11, RA22).
+          readReminders(viewed);
+          void resurface.refresh();
+          threads.load().catch(() => {});
+        }}
+        heads={headsOf(remindViews?.map((v) => v.capture) ?? null)}
         remind
         onSaveEdit={async (c, patch) => {
           await captureEdits.save(c, patch);

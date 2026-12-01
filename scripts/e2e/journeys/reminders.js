@@ -94,7 +94,7 @@ async function run(h) {
   await pg.reload();
   await there(entries, 20000);
   await pg.waitForTimeout(1500);
-  check.todo(seeded === true, `RA: the profile is seeded (${seeded})`);
+  check(seeded === true, `RA: the profile is seeded (${seeded})`);
 
   // RA1: the contents row sits between Reactions and Hidden, and carries only its word and its hint.
   const reads0 = await pg.evaluate(() => window.__geo.reads);
@@ -103,7 +103,7 @@ async function run(h) {
   const order = await pg.locator('[data-testid=memories-menu-sheet] [data-testid^=menu-]').evaluateAll((es) => es.map((e) => e.getAttribute('data-testid')));
   const row = (await pg.locator('[data-testid=menu-reminders]').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
   await shot(pg, 'reminders-00-contents');
-  check.todo(order.indexOf('menu-reminders') === order.indexOf('menu-reactions') + 1 && order.indexOf('menu-hidden') === order.indexOf('menu-reminders') + 1 && row === 'Reminders Moments you asked to be reminded of',
+  check(order.indexOf('menu-reminders') === order.indexOf('menu-reactions') + 1 && order.indexOf('menu-hidden') === order.indexOf('menu-reminders') + 1 && row === 'Reminders Moments you asked to be reminded of',
     `RA1: the contents has Reminders between Reactions and Hidden, with its hint and nothing else (${JSON.stringify({ order, row })})`);
   await pg.click('[data-testid=menu-reminders]', { timeout: 4000 }).catch(() => {});
 
@@ -116,11 +116,11 @@ async function run(h) {
   const headings = await pg.locator('[data-testid=reminders-screen] [data-testid=day-edge]').count();
   const words = await rowWords();
   const wantOrder = ['river path', 'market', 'bench by the fountain'];
-  check.todo(open2 && title === 'Reminders' && canvas === 0 && headings === 0, `RA2: one titled list, with no map and no headings (${JSON.stringify({ open2, title, canvas, headings })})`);
-  check.todo(words.length === 3 && wantOrder.every((w, i) => words[i]?.includes(w)) && !words.some((w) => /bakery|no reminder/.test(w)),
+  check(open2 && title === 'Reminders' && canvas === 0 && headings === 0, `RA2: one titled list, with no map and no headings (${JSON.stringify({ open2, title, canvas, headings })})`);
+  check(words.length === 3 && wantOrder.every((w, i) => words[i]?.includes(w)) && !words.some((w) => /bakery|no reminder/.test(w)),
     `RA3, RA4, RA9: the live reminders, oldest first, and no ended or plain moment (${JSON.stringify(words)})`);
   const placeClaims = words.filter((w) => /\bnear\b|\bin [A-Z]/.test(w)).length;
-  check.todo(words.length === 3 && placeClaims === 0, `RA5, RA14: each row is a moment's card, and an unread place makes no claim (${placeClaims})`);
+  check(words.length === 3 && placeClaims === 0, `RA5, RA14: each row is a moment's card, and an unread place makes no claim (${placeClaims})`);
 
   // RA6, RA7, RA21, RA23: the screen's own words hold no digit, count, history, remainder or to-do word.
   const own = await pg.evaluate(() => {
@@ -130,7 +130,7 @@ async function run(h) {
     clone.querySelectorAll('[data-testid=moment-card]').forEach((n) => n.remove());
     return clone.textContent.replace(/\s+/g, ' ').trim();
   });
-  check.todo(own != null && !/\d/.test(own) && !/\b(overdue|due|fired|waiting|left|remain|still|yet|next|first|pending|outstanding|unread|all|several)\b/i.test(own),
+  check(own != null && !/\d/.test(own) && !/\b(overdue|due|fired|waiting|left|remain|still|yet|next|first|pending|outstanding|unread|all|several)\b/i.test(own),
     `RA6, RA7, RA21, RA23: the screen's own words say nothing of history, count or remainder ("${own}")`);
 
   // RA20, RA18: no list role, no label with an item count, 44 px targets at 390 and 320, and no triage control.
@@ -142,7 +142,7 @@ async function run(h) {
     const buttons = [...root.querySelectorAll('[role=button]')].map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim());
     return { lists: root.querySelectorAll('[role=list], [role=listitem], ul, ol').length, itemsWord: labels.some((l) => /\bitems?\b|\bof \d+\b/i.test(l)), small, triage: buttons.some((b) => /\b(done|snooze|clear|filter|sort|mark)\b/i.test(b)) };
   });
-  check.todo(!!a11y && a11y.lists === 0 && !a11y.itemsWord && a11y.small.length === 0 && !a11y.triage, `RA18, RA20: no list role, no count in a label, 44 px targets, no triage control (${JSON.stringify(a11y)})`);
+  check(!!a11y && a11y.lists === 0 && !a11y.itemsWord && a11y.small.length === 0 && !a11y.triage, `RA18, RA20: no list role, no count in a label, 44 px targets, no triage control (${JSON.stringify(a11y)})`);
   const vp = pg.viewportSize();
   await pg.setViewportSize({ width: 320, height: vp.height });
   await pg.waitForTimeout(500);
@@ -155,7 +155,7 @@ async function run(h) {
   await shot(pg, 'reminders-02-list-320');
   await pg.setViewportSize(vp);
   await pg.waitForTimeout(300);
-  check.todo(!!narrow && narrow.bad === 0 && !narrow.over, `RA20: at 320 px nothing is cut and every target is 44 px (${JSON.stringify(narrow)})`);
+  check(!!narrow && narrow.bad === 0 && !narrow.over, `RA20: at 320 px nothing is cut and every target is 44 px (${JSON.stringify(narrow)})`);
 
   // RA11, RA24, RA13: a row opens in the viewer; the reminder is set on every piece of a stack; opening reads no location.
   await rowsOf().nth(1).locator('[data-testid=moment-open]').click().catch(() => {});
@@ -166,14 +166,14 @@ async function run(h) {
   await pg.waitForTimeout(400);
   const setOnSecond = await visible('text=Reminder set').count();
   await shot(pg, 'reminders-03-viewer-stack');
-  check.todo(viewer && setOnFirst > 0 && setOnSecond > 0, `RA24: a stack's reminder reads as set on both its pieces (${JSON.stringify({ viewer, setOnFirst, setOnSecond })})`);
+  check(viewer && setOnFirst > 0 && setOnSecond > 0, `RA24: a stack's reminder reads as set on both its pieces (${JSON.stringify({ viewer, setOnFirst, setOnSecond })})`);
   await visible('[data-testid=viewer-more]').first().click().catch(() => {});
   const menuRemind = (await visible('[data-testid=viewer-remind]').first().innerText().catch(() => '')).trim();
-  const menuGo = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  const menuGo = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/^[^A-Za-z]+/, '').replace(/\s+/g, ' ').trim();
   const reads1 = await pg.evaluate(() => window.__geo.reads);
-  check.todo(/Reminder set: change or stop/.test(menuRemind), `RA24: the menu says the reminder is set ("${menuRemind}")`);
-  check.todo(reads1 === reads0, `RA13: opening the list and a moment reads no location (${reads0} -> ${reads1})`);
-  check.todo(menuGo === 'When I get there', `RA12, RA25: with no destination saved the menu says When I get there ("${menuGo}")`);
+  check(/Reminder set: change or stop/.test(menuRemind), `RA24: the menu says the reminder is set ("${menuRemind}")`);
+  check(reads1 === reads0, `RA13: opening the list and a moment reads no location (${reads0} -> ${reads1})`);
+  check(menuGo === 'When I get there', `RA12, RA25: with no destination saved the menu says When I get there ("${menuGo}")`);
   await shot(pg, 'reminders-04-viewer-menu');
   await pg.keyboard.press('Escape');
   await pg.waitForTimeout(300);
@@ -196,20 +196,20 @@ async function run(h) {
   const toast = await pg.locator('[data-testid=memories-toast]').count();
   const landed = await rowsOf().first().evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }).catch(() => false);
   await shot(pg, 'reminders-05-after-stop');
-  check.todo(stillThere > 0, 'RA11: stopping inside the viewer leaves the viewer as it was');
-  check.todo(after.length === 2 && after[0].includes('market') && after[1].includes('bench') && toast === 0 && landed,
+  check(stillThere > 0, 'RA11: stopping inside the viewer leaves the viewer as it was');
+  check(after.length === 2 && after[0].includes('market') && after[1].includes('bench') && toast === 0 && landed,
     `RA11, RA22: after Back the stopped moment is gone, with nothing said, and its neighbour is in view (${JSON.stringify({ after, toast, landed })})`);
 
   // RA22: a reminder changed while the list is up changes nothing until the list is shown again.
   await setRecalls(pg, ['ra-stack']);
   await pg.waitForTimeout(1500);
   const live = await rowWords();
-  check.todo(live.length === 2, `RA22: the list does not change under the walker (${live.length})`);
+  check(live.length === 2, `RA22: the list does not change under the walker (${live.length})`);
   await backToJournal();
   await openList();
   await pg.waitForTimeout(1200);
   const reshown = await rowWords();
-  check.todo(reshown.length === 1 && reshown[0].includes('market'), `RA22: it is read again when it is shown (${JSON.stringify(reshown)})`);
+  check(reshown.length === 1 && reshown[0].includes('market'), `RA22: it is read again when it is shown (${JSON.stringify(reshown)})`);
 
   // RA12, RA13, RA25: When I get there keeps the place as Navigate's destination, starts no walk, and replaces a saved one, said in words.
   const walks0 = await walksIn(pg);
@@ -221,32 +221,34 @@ async function run(h) {
   const destText = (await pg.locator('[data-testid=ready-dest]').innerText().catch(() => '')).trim();
   const walks1 = await walksIn(pg);
   await shot(pg, 'reminders-06-navigate');
-  check.todo(dest && /^To /.test(destText) && walks1 === walks0, `RA12, RA13: When I get there opens Navigate with the place and starts no walk (${JSON.stringify({ dest, destText, walks0, walks1 })})`);
+  check(dest && /^To /.test(destText) && walks1 === walks0, `RA12, RA13: When I get there opens Navigate with the place and starts no walk (${JSON.stringify({ dest, destText, walks0, walks1 })})`);
   await pg.goto(url);
   await there('[data-testid=open-line]', 20000);
   await openList();
   await rowsOf().nth(0).locator('[data-testid=moment-open]').click().catch(() => {});
   await there('[data-testid=viewer-more]');
   await visible('[data-testid=viewer-more]').first().click().catch(() => {});
-  const goSaved = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
-  check.todo(goSaved === 'When I get there: replaces the place you saved', `RA25: with a destination saved the menu says it is replaced ("${goSaved}")`);
+  const goSaved = (await visible('[data-testid=viewer-go]').first().innerText().catch(() => '')).replace(/^[^A-Za-z]+/, '').replace(/\s+/g, ' ').trim();
+  check(goSaved === 'When I get there: replaces the place you saved', `RA25: with a destination saved the menu says it is replaced ("${goSaved}")`);
   await pg.keyboard.press('Escape');
   await pg.locator('[data-testid=viewer-close]').filter({ visible: true }).first().click().catch(() => {});
 
   // RA27: a row's More offers Show on the map: one moment, framed on Chronicle's Map.
+  await pg.waitForSelector('[data-testid=viewer-more]', { state: 'detached', timeout: 6000 }).catch(() => {});
   await there('[data-testid=reminders-screen]');
-  await rowsOf().nth(0).locator('[data-testid=moment-more]').click().catch(() => {});
+  await pg.waitForTimeout(500);
+  const moreHit = await rowsOf().nth(0).locator('[data-testid=moment-more]').click({ timeout: 5000 }).then(() => true, (e) => String(e).slice(0, 160));
   const mapItem = await there('[data-testid=menu-map]', 4000);
   await pg.click('[data-testid=menu-map]').catch(() => {});
   const onMap = await there('[data-testid=section-map][aria-selected=true]', 6000);
-  check.todo(mapItem && onMap, `RA27: a row's More shows its one moment on Chronicle's Map (${JSON.stringify({ mapItem, onMap })})`);
+  check(mapItem && onMap, `RA27: a row's More shows its one moment on Chronicle's Map (${JSON.stringify({ moreHit, mapItem, onMap })})`);
 
   // RA26: the list opens at its top every time.
   await pg.click('[data-testid=section-memories]').catch(() => {});
   await there('[data-testid=memories]');
   await openList();
   const top = await rowsOf().first().evaluate((e) => e.getBoundingClientRect().top).catch(() => -1);
-  check.todo(top >= 0 && top < 400, `RA26: the list opens at its top (${Math.round(top)})`);
+  check(top >= 0 && top < 400, `RA26: the list opens at its top (${Math.round(top)})`);
   await backToJournal();
 
   // RA10: a read that fails says so, shows no list and no empty line, and Try again reads it.
@@ -257,11 +259,11 @@ async function run(h) {
   const failedRows = await rowsOf().count();
   const failedEmpty = await pg.locator('[data-testid=reminders-empty]').count();
   await shot(pg, 'reminders-07-failed');
-  check.todo(failedText === 'Couldn’t read your reminders.' && failedRows === 0 && failedEmpty === 0, `RA10: a failed read says so and shows neither rows nor the empty line (${JSON.stringify({ failedText, failedRows, failedEmpty })})`);
+  check(failedText === 'Couldn’t read your reminders.' && failedRows === 0 && failedEmpty === 0, `RA10: a failed read says so and shows neither rows nor the empty line (${JSON.stringify({ failedText, failedRows, failedEmpty })})`);
   await pg.evaluate(() => { window.__breakRecalls = false; });
   await pg.click('[data-testid=reminders-retry]').catch(() => {});
   await pg.waitForTimeout(1000);
-  check.todo((await rowsOf().count()) === 1, 'RA10: Try again reads again and the list comes back');
+  check((await rowsOf().count()) === 1, 'RA10: Try again reads again and the list comes back');
   await backToJournal();
 
   // RA8: with no reminder the list says so in a statement, and the contents row is still there.
@@ -273,7 +275,7 @@ async function run(h) {
   await backToJournal();
   await pg.click('[data-testid=memories-menu]');
   const rowStays = await pg.locator('[data-testid=menu-reminders]').count();
-  check.todo(empty === 'No moment has a reminder.' && (await pg.locator('[data-testid=reminders-failed]').count()) === 0 && rowStays === 1, `RA8: an empty list is one statement and the contents row stays (${JSON.stringify({ empty, rowStays })})`);
+  check(empty === 'No moment has a reminder.' && (await pg.locator('[data-testid=reminders-failed]').count()) === 0 && rowStays === 1, `RA8: an empty list is one statement and the contents row stays (${JSON.stringify({ empty, rowStays })})`);
 
   await c.close();
 }

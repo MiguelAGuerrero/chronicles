@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FORGET_CONFIRM, HINT_FORGET, HINT_HIDDEN, HINT_OFF, HINT_ON } from '../../lib/resurface/copy';
 import { LENS_LINE } from '../../lib/reactions/lens';
+import { REMINDERS, REMINDERS_HINT } from '../../lib/reminders/lines';
 import { YOUR_DATA, YOUR_DATA_NOTE } from '../../lib/backup/core';
 import { Modal } from '../Modal';
 import { SwitchRow } from '../SwitchRow';
@@ -18,7 +19,7 @@ import { Button, theme } from '../ui';
  * The switch flips in place (tend memories T54, the owner's yes, Nov 21): the sheet stays up, its thumb moves and its
  * note reads Off; Close, the scrim and Escape leave.
  */
-export function MemoriesMenu(props: { open: boolean; off: boolean; onClose: () => void; onThreads: () => void; onReactions: () => void; onHidden: () => void; onToggle: () => void; onForget: () => void }) {
+export function MemoriesMenu(props: { open: boolean; off: boolean; onClose: () => void; onThreads: () => void; onReactions: () => void; onReminders: () => void; onHidden: () => void; onToggle: () => void; onForget: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const close = () => {
     setConfirming(false);
@@ -48,6 +49,11 @@ export function MemoriesMenu(props: { open: boolean; off: boolean; onClose: () =
               <Pressable testID="menu-reactions" accessibilityRole="button" onPress={() => { setConfirming(false); props.onReactions(); }} style={styles.item}>
                 <Text style={styles.label}>Reactions</Text>
                 <Text style={styles.hint}>{LENS_LINE}</Text>
+              </Pressable>
+              {/* Reminders (RA1): always here, a fixed slot between Reactions and Hidden; no badge, dot or count, set or not. */}
+              <Pressable testID="menu-reminders" accessibilityRole="button" onPress={() => { setConfirming(false); props.onReminders(); }} style={styles.item}>
+                <Text style={styles.label}>{REMINDERS}</Text>
+                <Text style={styles.hint}>{REMINDERS_HINT}</Text>
               </Pressable>
               <Pressable testID="menu-hidden" accessibilityRole="button" onPress={() => { setConfirming(false); props.onHidden(); }} style={styles.item}>
                 <Text style={styles.label}>Hidden</Text>

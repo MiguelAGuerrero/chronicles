@@ -416,7 +416,7 @@ const FEATURES = [
     verbs: ['Return'],
     about: 'the reminders list in Memories\' contents: the moments flagged Remind me here, read when shown, reached through When I get there (decision 0032 pulled)',
     rule: 'reminders',
-    source: ['src/lib/reminders/**'],
+    source: ['src/lib/reminders/**', 'src/components/reminders/**'],
     journeys: ['reminders'],
     specs: ['reminders-anywhere'],
   },

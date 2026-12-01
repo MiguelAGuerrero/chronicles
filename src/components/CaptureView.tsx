@@ -425,6 +425,8 @@ export function CaptureViewer(props: {
   onSaveNote?: (c: Faced, body: string) => Promise<void>;
   /** Offers navigating to where the capture was taken (during a walk). */
   onGoHere?: (c: Faced) => void;
+  /** The words of that menu line, where it is not "Route here" (the reminders list: "When I get there", RA12, RA25). */
+  goLabel?: string;
   /** Open in Maps (NH6): hands the capture's place to the phone's maps app, from the More menu. */
   onOpenInMaps?: (c: Faced) => void;
   /** Offers "Remind me here" (v1, R1); the viewer reads and writes the flags itself. */
@@ -1071,7 +1073,7 @@ export function CaptureViewer(props: {
                   style={({ pressed }) => [styles.menuItem, pressed && styles.dim]}
                 >
                   <Icon name="navigate" size={22} color={theme.ink} />
-                  <Text style={styles.menuText}>Route here</Text>
+                  <Text style={styles.menuText}>{props.goLabel ?? 'Route here'}</Text>
                 </Pressable>
               )}
               {(current.kind === 'photo' || current.kind === 'video') && current.file_path && (
