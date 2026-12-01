@@ -639,7 +639,7 @@ reason (`UNTESTED`: `device: ...` or `deferred: ...`), or in the legacy
 baseline `scripts/criteria.baseline.json` (untested when the gate arrived; it
 only shrinks, and a stale entry fails until removed). A spec a slice is
 building is listed in `IN_PROGRESS` (branch, start date) and exempt for 7
-days. `RETIRED`, `UNTESTED` and `IN_PROGRESS` are in `scripts/features.js`.
+days, then with a warning to day 10. `RETIRED`, `UNTESTED` and `IN_PROGRESS` are in `scripts/features.js`.
 
 **Test-first shows in the history** (TG24, TG25): a slice commits its failing
 tests as todos (`test('XX1: ...', { todo: 'test first' }, ...)`, or

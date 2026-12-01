@@ -7,33 +7,33 @@ run's report as friction, facts only; the loop never edits this file.
 
 ## The record operations (`npm run records`)
 
-- **An operation stages its sidecar and nothing else, and `tend:log` stages nothing.** `git add` the document and
-  the ledger an operation wrote, and `runs.jsonl` after `tend:log`, before the commit (run 6: `inflight add` left
-  STATUS unstaged); `npm run check:records -- origin/main..HEAD` after the commit names a document the replay misses.
-- **A `<match>` finds a whole item, its sub-bullets included.** `deferred item set` on a sub-bullet's words replaces
-  the parent item and every sub-bullet with the body (run 1). To change one sub-bullet, `set` the parent with its
-  whole text changed in that one place, or `note` it.
-- **`deferred|native item add --file` adds one item:** a second bullet in the file is nested under the first (run
-  9). One operation per bullet.
-- **`--new` makes its section at the end of the file,** not beside its kin (run 9).
-- **`check:records` reads the repository it sits in** (`records.js verify` does not honour `TEND_ROOT`): run it in
-  the worktree, never from an extracted copy of main's scripts (run 6).
+- **An operation stages what it wrote** (its sidecar, the document and the ledger it bumped), but `tend:log` stages
+  nothing: `git add` `runs.jsonl` after it, before the commit; `npm run check:records -- origin/main..HEAD` after the
+  commit names a document the replay misses.
+- **A `<match>` finds a whole item, its sub-bullets included.** A match that falls only inside a sub-bullet is refused
+  (it would act on the whole parent, run 1): match text from the item's first line. To change one sub-bullet, `set`
+  the parent with its whole text changed in that one place, or `note` it.
+- **`deferred|native item add --file` adds one item:** a body with a second top-level bullet (`- `, `* ` or `+ ` at
+  column 0) is refused (run 9): one operation per bullet. Flush-left numbered lines nest under the item.
+- **`--new` makes its section at the end of the file** unless `--after <section>` names the section it follows.
+- **`check:records` honours `TEND_ROOT`:** it reads the checkout `TEND_ROOT` names, else the one the script sits in.
 
 ## The run log and the commit gates
 
-- **`tend:log` reads audit numbers at a subject's start only** (`tend <area> audit 8: …`, `audit 8, audit 9`,
-  `audit 8-10`): a number in parentheses or later in the words is not counted, and two commits naming the same
-  `audit N` (its fix, then a rule line for it) count it twice (runs 3, 4). One commit per audit number, its rule line
-  inside it.
-- **`"expectations":"none: <why>"` needs a grown slice whose spec reads `Verdict: no surface`,** and is refused for a
-  sweep and for any `T` build. A build whose code is all in another repository grows no slice here and is refused it:
-  log its area's lens 0 lines (run 8).
-- **`review` has no field** for a finding answered only in the docs or only by a differential: count it where it
-  falls (accepted, deferred, rejected) and say which in the report (runs 4, 8).
+- **`tend:log` reads audit numbers from a subject's start or an `Audit: N` trailer** (`tend <area> audit 8: …`,
+  `audit 8, audit 9`, `audit 8-10`; `Audit: 8, 10-12`): a number in parentheses in the subject is not read, so use the
+  trailer (runs 3, 4). Each shipped number, audit number and built `T` entry counts once across a run's commits, so a
+  fix and its rule line no longer count twice.
+- **`"expectations":"none: <why>"` needs a grown slice whose spec reads `Verdict: no surface`,** or the line's
+  `"repo":"other"` on a non-sweep line whose code is all in another repository (run 8); a sweep is never exempt and any
+  other `repo` value is refused.
+- **`review` counts `docs` and `differential`** beside accepted, deferred, rejected and high: a finding answered only
+  in the docs or only by a differential is counted there (runs 4, 8).
 - **`commits --loop-only`, what CI runs, holds the loop's limits (FORBIDDEN, a named test, a `Source:`) to `tend …`
-  subjects only** (`scripts/tend.js`, the `--loop-only` filter): a commit under any other subject that edits the
-  scripts or the skills passes them there (run 5's probe, for the owner). Without `--loop-only` the same command
-  refuses every non-`tend` commit. The record gate and the expectation and walk-note gates read every agent commit
+  subjects, and every other agent commit to the process files and the gate tests** (`records`, `tend`, `expectations`
+  and `walks` `.test.ts` in `src/lib/__tests__/arch/`; decision 0277, the owner's ruling of 2026-12-01, amending 0156):
+  an agent commit that edits one needs a live `Lease: <id>` row that holds it. Specs, research, other scripts and the
+  walk notes file stay free for agents. Without `--loop-only` the same command refuses every non-`tend` commit. The record gate and the expectation and walk-note gates read every agent commit
   either way. A gate passing is no grant: what the loop may touch is section 1's, and a `G` build's process files
   need `ship.md`'s lease ("Open the worktree").
 - **`--loop-only` reads none of a `G` build's slice commits,** and no `tend …` commit until the record commit exists
@@ -41,31 +41,36 @@ run's report as friction, facts only; the loop never edits this file.
 
 ## Tests
 
-- **`check:test-first` reads text, in the history.** A todo is a literal `{ todo:` or `check.todo(` on the line naming
-  the criterion id, or on the line just before it; a shared options constant, or an id further from its call, reads
-  as a real test or none (runs 2, 5). Keep the id on the call's own line. It reads each commit of the branch since
-  `main`: the todos go in a commit before the code's, never the same one.
+- **`check:test-first` reads syntax, in the history.** Each test file at each commit is parsed (the TypeScript API): a
+  todo is a call (`test`, `it`, `step`, `qstep`, `check`, and their `.todo`) whose options resolve to a `todo`
+  property: an object literal, a constant bound in the same file, or a spread of such. Options it cannot resolve (an
+  imported constant, a computed object) are reported for that id and never counted as a real test: keep the constant
+  in the file (runs 2, 5; the pins slice). It reads each commit of the branch since `main`: the todos go in a commit
+  before the code's, never the same one.
 - **A tests-first commit whose test imports a module the code commit adds does not load** under `npm test` at that
   commit (run 1); `check:test-first` still counts it, since it reads the text.
 - **CI's build job clones 50 commits deep** (`.github/workflows/pages.yml`; only the records job reads the whole
   history). A test that runs `tend.js next`, `balance` or anything reading history on the checkout is green here and
   refuses there, by design (AS6): run 5 turned `main` red for 21 minutes. Such a test builds a scratch repository
   (as `tend.test.ts`'s `repo()` does); reproduce CI with `git clone --depth 50 file://<worktree>`.
-- **`main` goes red by the calendar.** A spec in `IN_PROGRESS` (`scripts/features.js`) fails `check:docs` and TG20
-  from its eighth day (`scripts/criteria.js`), with no commit. Red at open with nothing landed: read `IN_PROGRESS`'s
-  `since` dates first. Renewing or retiring an entry is the owner's (they renewed three on Nov 26).
+- **`main` goes red by the calendar, after a warning.** A spec in `IN_PROGRESS` (`scripts/features.js`) is silent to
+  its 7th day, warns on days 8-10 (`check:docs` names it and the date it will fail) and fails `check:docs` and TG20
+  from its 11th (`scripts/criteria.js`), with no commit. Red at open with nothing landed: read `IN_PROGRESS`'s `since`
+  dates first. Renewing or retiring an entry is the owner's (they renewed three on Nov 26, and to 2026-12-10 on Dec 1).
 - **`check:docs` refuses a backticked path that does not exist** in a doc it checks: each skill's `SKILL.md` (not the
   reference files beside it: `scripts/check-docs.js`, `listSkills`), the rules, the agents, DEFERRED and
-  NATIVE_UNVERIFIED. Another repository's file (`chronicles-data`'s `src/…`) and a file not yet written are refused
-  too: name them unquoted, or as `chronicles-data: <path>` in plain words. A reference file's paths are not checked,
-  so check them by hand.
-- **Guards that read names, not meaning:** `functionalCoreAudit` reads a `load('pack')`-style string as a package
-  name; the PS7 guard flags a data pack's vocabulary spelled outside `src/lib/presence/` (run 4 moved the list there).
+  NATIVE_UNVERIFIED. Another repository's file is written `repo:path` (`chronicles-data:src/http.ts`) and a file the
+  text promises to create is marked `` `path` (new) `` (one space, then `(new)`, straight after the closing
+  backtick): both are skipped (`scripts/docpaths.js`); any other missing path fails. A reference file's paths are not
+  checked, so check them by hand.
+- **Guards that read names, not meaning:** `functionalCoreAudit` reads `load(` as a package only in a file that binds
+  `load = createRequire(`; the PS7 guard flags a data pack's vocabulary spelled outside `src/lib/presence/` (run 4
+  moved the list there).
 - **The skills' wording tests** (`src/lib/__tests__/arch/`) pin phrases; some read the text unflattened, so a phrase
   wrapped across two lines fails them, and a skill file that names a record document by its file name must be listed
-  in records audit 14. `records.test.ts` (records, tend, walks) and `bookkeeping.test.ts` (tend, bookkeeping,
-  records, walks) copy a fixed list of `scripts/` files into scratch repositories: a module those newly require is
-  added to the list. (These bind a build that edits process files, as G7 and G8 did; a sweep edits none.)
+  in records audit 14. `records.test.ts` and `bookkeeping.test.ts` copy the whole `scripts/` directory into their
+  scratch repositories, so a new script module needs no list edit. (These bind a build that edits process files, as G7
+  and G8 did; a sweep edits none.)
 
 ## Journeys and pictures
 
@@ -74,7 +79,8 @@ run's report as friction, facts only; the loop never edits this file.
   PO5 is red on `main` itself (filed). Confirm red at rest, k of n, on both ends (section 10, step 2) before calling
   one the run's.
 - **`npm run e2e:baseline` writes `scripts/e2e/flaky.json`,** which a loop commit may not hold (FORBIDDEN: `scripts/`):
-  restore it with `git checkout -- scripts/e2e/flaky.json` before committing, and name the flake in the report.
+  restore it with `git checkout -- scripts/e2e/flaky.json` before committing, and name the flake in the report (the
+  script prints the entry and says who can commit it: the owner, or a session that is not the loop).
 - **The harness's base-map streets are an inline GeoJSON source built at start-up** (`scripts/e2e/harness.js`,
   `style`): a scene's streets reach the base map only by joining that source (as `edgeStyle` does for G5's scene),
   not by tiles served later.

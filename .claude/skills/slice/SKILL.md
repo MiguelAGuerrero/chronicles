@@ -119,7 +119,7 @@ Run `/vision` on the slice, in the owner's words. Its block becomes the spec's
 4. List the spec in `IN_PROGRESS` in `scripts/features.js` (`{ branch, since }`):
    every live criterion must have a test or a recorded reason, or the docs
    check fails (TG20), and the entry exempts the slice's criteria while it is
-   built, for 7 days at most.
+   built, for 7 days quietly and up to 10 with a warning.
 
 ## 3. Plan (the owner reviews it before any code)
 
