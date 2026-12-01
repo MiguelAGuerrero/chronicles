@@ -1,0 +1,50 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reactions (RX1-RX36, decision 0176)"
+      ],
+      "body": "- [owner] **Reactions** (fix reaction-panel-ground, auditor 1 and ux 1; Severity: medium): on a small phone with the keyboard up and the reactions open in the composer, the sheet is shorter than the room its parts need, and the tools row (camera, mic, expand), on an SE-class phone part of the Thought row too, goes behind the keyboard. The sheet needs about 434 pt: 8 pad + 48 head + 96 body floor (`SHEET_BODY_MIN_ASKING`, `OpenLine.tsx`) + 221 panel + about 49-59 tools + 12 foot. An iPhone SE (375 x 667, keyboard 216-260 pt) leaves a sheet of about 363-407 pt, so it is about 37-81 pt over; an iPhone 13 mini is about 18 pt over. The e2e's 390 x 520 stand-in (a 476 pt sheet) never reaches the floor. Done and the reaction sign sit in the head, so the person can close the panel and get the tools back. The two reviewers differ on the shape. Auditor: drop the body's floor to one line while the reactions are open and decide how the panel behaves under about 400 pt (cap and scroll it, or fold the tools into the head; RX7 keeps the keyboard up); a one-line floor of 52 alone buys only 44 pt. UX reviewer: keep 96 (the field's padding makes it about 2.7 lines; the 221 pt panel is the lever), record the limit, and if anything shrink the panel's row spacing at that height, with a journey check at 375 x 407 that the head, the sign, the whole panel and a line of the field stay inside the sheet (tools may be out). What a person sees on a small phone is the owner's. Recommended: keep 96 and treat it as a recorded limit (`[kept]`) unless a phone shows it is hit. Tests that would pin either shape: `reaction-panel-ground audit 1: at 320 x 440 the tools row ends inside the viewport with the reactions open` (auditor), `fix reaction-panel-ground: at 375 x 407 the head, the panel and a line of the field stay inside the sheet` (ux).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reactions (RX1-RX36, decision 0176)"
+      ],
+      "body": "- [loop] **Reactions** (fix reaction-panel-ground, auditor 2; Severity: low): for one or more frames after the composer's body changes height (the panel opens or closes, the keyboard rises, the composer reopens with a stale `bodyH`), the field is the old height, so words can sit under the panel or the tools until the next layout. The fix is one line: `overflow: 'hidden'` on `styles.sheetBody` (`OpenLine.tsx`), after checking on iOS that it does not clip the caret handle or the selection menu. Test: `reaction-panel-ground audit 2: the sheet body clips its field`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reactions (RX1-RX36, decision 0176)"
+      ],
+      "body": "- [loop] **Reactions** (fix reaction-panel-ground, ux 4; Severity: low): `bodyH` is not reset when the composer closes, so a reopened composer with kept words draws one frame with the old room before `onLayout` reports. No layout loop. Fix: `setBodyH(0)` where `setComposing(false)` runs (`OpenLine.tsx`, the sheet's Done, the edge, Back and the page button), so an unmeasured body reads as unbounded until it is measured. Test: a journey check that a reopened composer's first frame has the field inside the sheet.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reactions (RX1-RX36, decision 0176)"
+      ],
+      "body": "- [loop] **Reactions** (fix reaction-panel-ground, auditor 4 and ux 3; Severity: low, web only and mostly before this fix): react-native-web reports a textarea's `scrollHeight`, never less than its box, through `onContentSizeChange`, so after a long entry is cut down to a sentence the field keeps its tall empty box (the iOS read is probably the text's height; Android is not read). Fix, either: a hidden measurer of the same width and font whose height is `fieldH`, or `height: 'auto'` on the web. Test: `fix reaction-panel-ground: after a long entry is replaced by one sentence the field is under 150 pt` (e2e, web). Reopen only if a device shows it.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "note",
+        "fix reaction-panel-ground"
+      ],
+      "body": "  - Added by fix reaction-panel-ground's review: also check (a) the small-phone limit: with the reactions open and the keyboard up, the sheet needs about 434 pt (8 + 48 + 96 + 221 + about 49-59 + 12), so on an iPhone SE or a 13 mini the tools row, and on an SE part of the Thought row, sit behind the keyboard, and Done and the sign still close the panel (a `[owner]` item in `docs/DEFERRED.md`); (b) the caret stays visible when the panel opens over an already-scrolled long entry: the box shrinks and the scroll offset may not follow on UITextView or EditText; (c) what iOS and Android report to `onContentSizeChange` while the field is clipped, the text's height or the box's (the cap reads it as the text's); (d) `onLayout` timing under the Modal's slide: no frame with words under the panel or the tools while the sheet rises; (e) the keyboard rising and dismissing with the panel open; (f) Dynamic Type at a large size with the field's fixed 26 pt line height (a line's height does not follow, so lines may crowd or clip).\n",
+      "target": "sha256:d6d352365792b05f3658338352fe3245f1e96cfaead22f8b6db09790264ebbc0"
+    }
+  ]
+}
