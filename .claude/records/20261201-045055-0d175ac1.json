@@ -1,0 +1,88 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)",
+        "--new"
+      ],
+      "body": "- [ ] **Do:** on a phone with no walk open, flag a moment that has a place with Remind me here; in Chronicle's Memories open Contents, then Reminders, open that moment, and in its More choose When I get there. Then set another destination from Explore, flag a second moment and open its More again. **Expect:** Navigate opens ready with \"To <place> · <distance> away\" (or \"To Your flagged moment\" when its place was not named), no walk is recording and no location prompt came from the list or the viewer; the second time the menu line reads \"When I get there: replaces the place you saved\" before the tap, and the new place replaces the old one. (RA12, RA13, RA25)\n",
+      "intro": "What Reminders from anywhere (`specs/reminders-anywhere`, RA1-RA27) has never run on a phone: the list, its viewer and When I get there are web only so far.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [ ] **Do:** with VoiceOver on an iPhone and TalkBack on an Android phone, open Memories' Contents, then Reminders, with two flagged moments. **Expect:** Back is spoken \"Return to the journal\", the title is read as a heading, each row is read as its moment with \"Open\", and the platform adds no \"list, N items\" announcement (the page sets no list role and no label with a number). (RA20)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [ ] **Do:** with three flagged moments, open Reminders, scroll to the last, open it, stop its reminder in the viewer's More and go back; leave to the journal and open Reminders again. **Expect:** after Back the stopped row is gone with nothing said (no toast, line or count) and the row beside it is in view; opening the list again starts it at its top. (RA11, RA22, RA26)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)",
+        "--new"
+      ],
+      "body": "- [owner] **Reminders from anywhere**: a row that says how far the moment is (\"a short way from here\") and a list ordered by distance; either would read a location when the list opens, which the owner ruled out (RA4, RA13). Only if the owner asks for it.\n",
+      "intro": "What the reminders list left out (`specs/reminders-anywhere`, the owner's calls of Nov 28).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [loop] **Reminders from anywhere**: a very long list is not paged (the Reactions lens does not page either); it is a plain scrolling page of the moments' cards. Page it by time if a library of years holds hundreds of reminders (the performance rule's \"page by time where a list grows with the library\").\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [owner] **Reminders from anywhere**: a reminder's own settings (how often, until) on its row, and Show on the map from the viewer's menu (only the row's \"…\" has it, RA27); both are left out so a row says nothing about its reminder (RA6) and the list stays one list (RA2).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders from anywhere (RA1-RA27, specs/reminders-anywhere)"
+      ],
+      "body": "- [owner] **Reminders from anywhere**: a list that updates while it is open. A reminder that fires, ends or is stopped on a walk with Memories still up changes nothing until the list is next shown (RA22): the owner's call, so a row never leaves under the walker.\n"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| Reminders from anywhere (a list in Memories' contents of the moments flagged Remind me here: read when it is opened, never while it is open, with no location read and nothing pushed; each moment its ordinary card, oldest first by when it was kept; the viewer changes or stops the reminder and offers When I get there, which keeps the place as Navigate's destination, replacing a saved one and saying so, and starts nothing; a row's … shows its one moment on the map; no count, due or fired state; RA1-RA27, decision 0032 pulled) | built; web only | tests first, then the code, 2026-12-01 (`check:test-first` 27 of 27): 28 unit tests and the `reminders` journey (new) green, typecheck and lint clean; the viewer's reminder lookups were checked against the bell and left as they are (RA24); the UI review and an audit are owed; native unverified | `specs/reminders-anywhere/spec.md` | not audited (the owner has not asked) |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "Reminders from anywhere"
+      ],
+      "target": "sha256:15a3bfe23d0f46ea78db07fc29db868349a6473579679160a1602a397b1f1708"
+    }
+  ]
+}

@@ -115,6 +115,7 @@ async function run(h) {
   await there('[data-testid=memories-menu-sheet]');
   const order = await pg.locator('[data-testid=memories-menu-sheet] [data-testid^=menu-]').evaluateAll((es) => es.map((e) => e.getAttribute('data-testid')));
   const row = (await pg.locator('[data-testid=menu-reminders]').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  await pg.waitForTimeout(800);
   await shot(pg, 'reminders-00-contents');
   check(order.indexOf('menu-reminders') === order.indexOf('menu-reactions') + 1 && order.indexOf('menu-hidden') === order.indexOf('menu-reminders') + 1 && row === 'Reminders Moments you asked to be reminded of',
     `RA1: the contents has Reminders between Reactions and Hidden, with its hint and nothing else (${JSON.stringify({ order, row })})`);
@@ -178,6 +179,7 @@ async function run(h) {
   await pg.keyboard.press('ArrowRight');
   await pg.waitForTimeout(400);
   const setOnSecond = await visible('text=Reminder set').count();
+  await pg.waitForTimeout(800);
   await shot(pg, 'reminders-03-viewer-stack');
   check(viewer && setOnFirst > 0 && setOnSecond > 0, `RA24: a stack's reminder reads as set on both its pieces (${JSON.stringify({ viewer, setOnFirst, setOnSecond })})`);
   await visible('[data-testid=viewer-more]').first().click().catch(() => {});
@@ -187,6 +189,7 @@ async function run(h) {
   check(/Reminder set: change or stop/.test(menuRemind), `RA24: the menu says the reminder is set ("${menuRemind}")`);
   check(reads1 === reads0, `RA13: opening the list and a moment reads no location (${reads0} -> ${reads1})`);
   check(menuGo === 'When I get there', `RA12, RA25: with no destination saved the menu says When I get there ("${menuGo}")`);
+  await pg.waitForTimeout(800);
   await shot(pg, 'reminders-04-viewer-menu');
   await closeViewer();
 

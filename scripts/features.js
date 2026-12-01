@@ -637,7 +637,6 @@ const IN_PROGRESS = {
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
-  'reminders-anywhere': { branch: 'worktree-agent-a1d13ba200bd2002c', since: '2026-11-28' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
