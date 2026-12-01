@@ -27,6 +27,8 @@ type Criteria = {
     today: string;
   }): Problem[];
   check(root: string, today?: string): Problem[];
+  criteriaWarnings(o: { inProgress: Record<string, { branch: string; since: string }>; today: string }): { slug: string; message: string }[];
+  warnings(root?: string, today?: string): { slug: string; message: string }[];
   BASELINE_FILE: string;
 };
 const criteria = load(join(ROOT, 'scripts', 'criteria.js')) as Criteria;
@@ -70,12 +72,47 @@ test('TG21 the baseline only shrinks: a stale entry fails until removed, and its
   assert.deepEqual([...baseline].sort(), baseline, 'kept sorted');
 });
 
-test('TG22 a spec in progress is exempt for 7 days, then fails', () => {
+test('TG22 a spec in progress is exempt for 10 days (a warning after the seventh), then fails', () => {
   const building = { ...BASE, named: () => new Set<string>(), retired: {}, untested: {}, baseline: [], inProgress: { rides: { branch: 'claude/rides', since: '2026-11-01' } } };
   assert.deepEqual(criteria.criteriaProblems({ ...building, today: '2026-11-05' }), []);
-  const old = criteria.criteriaProblems({ ...building, today: '2026-11-09' });
+  assert.deepEqual(criteria.criteriaProblems({ ...building, today: '2026-11-09' }), [], 'day 8 only warns (check fix P7)');
+  const old = criteria.criteriaProblems({ ...building, today: '2026-11-12' });
   assert.equal(old.length, 1);
   assert.match(old[0].message, /in progress since 2026-11-01.*claude\/rides/);
+});
+
+test('check fix P7: an entry in IN_PROGRESS is silent to 7 days, warns on days 8-10 and fails from day 11', () => {
+  const entry = { branch: 'claude/rides', since: '2026-11-01' };
+  const specs = { ...BASE, named: () => new Set<string>(), retired: {}, untested: {}, baseline: [], inProgress: { rides: entry } };
+  const at = (today: string) => ({
+    fails: criteria.criteriaProblems({ ...specs, today }).length,
+    warns: criteria.criteriaWarnings({ inProgress: { rides: entry }, today }),
+  });
+  for (const [today, age] of [['2026-11-08', 7], ['2026-11-09', 8], ['2026-11-11', 10], ['2026-11-12', 11]] as const) {
+    const { fails, warns } = at(today);
+    if (age <= 10) assert.equal(fails, 0, `age ${age} does not fail`);
+    else assert.equal(fails, 1, `age ${age} fails`);
+    if (age === 8 || age === 10) {
+      assert.equal(warns.length, 1, `age ${age} warns`);
+      // The warning names the entry, its age and the date it starts to fail (the 11th day).
+      assert.match(warns[0].message, /rides/);
+      assert.match(warns[0].message, new RegExp(`${age} days`));
+      assert.match(warns[0].message, /2026-11-12/);
+    } else assert.deepEqual(warns, [], `age ${age} has no warning`);
+  }
+  assert.deepEqual(at('2026-11-01').warns, [], 'a fresh entry is silent');
+  assert.deepEqual(criteria.criteriaWarnings({ inProgress: { rides: { branch: 'b', since: '2026-12-10' } }, today: '2026-12-01' }), [], 'a date ahead is silent');
+  assert.match(read('scripts/check-docs.js'), /require\('\.\/criteria'\)\.warnings\(/, 'the docs check prints the warnings');
+});
+
+test('check fix P7: the three entries the owner renewed on Dec 1 run to Dec 10, and nothing else changed', () => {
+  const { IN_PROGRESS } = load(join(ROOT, 'scripts', 'features.js')) as { IN_PROGRESS: Record<string, { branch: string; since: string }> };
+  for (const slug of ['drive-in-the-outing', 'shop-facets', 'town-fixtures']) {
+    assert.equal(IN_PROGRESS[slug]?.since, '2026-12-10', slug);
+    assert.equal(IN_PROGRESS[slug].branch, 'claude/determined-wright-yg1fq9', `${slug} keeps its branch`);
+  }
+  assert.deepEqual(criteria.check(ROOT, '2026-12-01').map((p) => `${p.slug}:${p.id}`), [], 'none fails today');
+  assert.deepEqual(criteria.warnings(ROOT, '2026-12-01'), [], 'none warns today');
 });
 
 test('TG23 a todo is not a test: an id named only by a todo unit test or check.todo counts as untested', () => {

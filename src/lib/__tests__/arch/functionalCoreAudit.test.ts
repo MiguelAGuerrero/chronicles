@@ -239,6 +239,21 @@ test('functional-core audit 12: metaStore.get reads a stored value of the wrong 
   assert.notEqual(await m.get('nav'), null);
 });
 
+/** The package names a source file loads: its imports, and the specifiers its require-style calls name (pure). */
+function packagesNamed(src: string): string[] {
+  const specs = [
+    ...src.matchAll(/^\s*(?:import|export)\b[^'\n]*?from\s+'([^'.][^']*)'/gm),
+    ...src.matchAll(/\b(?:require|load)\(\s*'([^'.][^']*)'\s*\)/g),
+  ];
+  const names: string[] = [];
+  for (const m of specs) {
+    const spec = m[1];
+    if (spec.startsWith('node:') || builtinModules.includes(spec)) continue;
+    names.push(spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]);
+  }
+  return names;
+}
+
 test('functional-core audit 14: every package the tests and the layer reader load is a declared dependency', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies: object; devDependencies: object };
   const declared = new Set([...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)]);
@@ -246,18 +261,20 @@ test('functional-core audit 14: every package the tests and the layer reader loa
   const missing = new Set<string>();
   for (const f of files) {
     const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    const specs = [
-      ...src.matchAll(/^\s*(?:import|export)\b[^'\n]*?from\s+'([^'.][^']*)'/gm),
-      ...src.matchAll(/\b(?:require|load)\(\s*'([^'.][^']*)'\s*\)/g),
-    ];
-    for (const m of specs) {
-      const spec = m[1];
-      if (spec.startsWith('node:') || builtinModules.includes(spec)) continue;
-      const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
-      if (!declared.has(name)) missing.add(`${relative(ROOT, f)}: ${name}`);
-    }
+    for (const name of packagesNamed(src)) if (!declared.has(name)) missing.add(`${relative(ROOT, f)}: ${name}`);
   }
   assert.deepEqual([...missing], []);
+});
+
+test('check fix P11: a call of the file\'s own named load is not read as a package; require, import() and a createRequire load still are', () => {
+  // The fixtures are built, not written out: this file is read by the audit above, and a literal call here would be read too.
+  const call = (fn: string, pkg: string) => `${fn}('${pkg}')`;
+  assert.deepEqual(packagesNamed(`const a = ${call('load', 'pack')};`), [], 'an own load() of a pack id is no package');
+  assert.deepEqual(packagesNamed(`const p = ${call('require', 'some-pkg')};`), ['some-pkg'], 'require is read');
+  assert.deepEqual(packagesNamed(`const p = await ${call('import', 'dyn-pkg')};`), ['dyn-pkg'], 'a dynamic import is read');
+  assert.deepEqual(packagesNamed(`import x from 'static-pkg';`), ['static-pkg'], 'a static import is read');
+  assert.deepEqual(packagesNamed(`const load = createRequire(__filename);\nconst e = ${call('load', 'eslint')};`), ['eslint'], 'load bound by createRequire is the file\'s require');
+  assert.deepEqual(packagesNamed(`const load = createRequire(__filename);\nconst e = ${call('load', './local')};`), [], 'a relative path is no package either way');
 });
 
 function listFiles(dir: string): string[] {

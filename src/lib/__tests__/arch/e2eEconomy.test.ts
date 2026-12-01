@@ -1,5 +1,6 @@
 // @tree-wide: the e2e runner's economy (scripts/e2e/economy.js, e2e-web.js, e2e-baseline.js, affected.js's plan) and the procedures that name it
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -119,6 +120,28 @@ test('e2e economy 7: a baseline run that stops before its checks (a timeout, a t
   assert.deepEqual(economy.summarizeBaseline(['ok - a\n'], [0]).failed, [], 'a clean exit with no failure is a pass');
   assert.deepEqual(economy.summarizeBaseline(['ok - a\nFAILED: x\n'], [1]).failed.map((f) => f.check), ['x'], 'a failed check is named by its check, not as a stop');
   assert.match(read('scripts/e2e-baseline.js'), /summarizeBaseline\(outputs, statuses\)/, 'the script hands the exits over');
+});
+
+test('check fix P12: a baseline that records a flake prints the entry and how to commit it, and says a loop run cannot', () => {
+  const { flakyAdvice, HELP } = load(join(ROOT, 'scripts', 'e2e-baseline.js')) as {
+    flakyAdvice(journey: string, entries: { check: string; fails: string; base: string; seen: string }[]): string;
+    HELP: string;
+  };
+  const entry = { check: 'NP9: an empty page keeps nothing', fails: '1/3', base: 'abc1234', seen: '2026-12-01' };
+  const text = flakyAdvice('notepage', [entry]);
+  assert.ok(text.includes(JSON.stringify({ notepage: [entry] }, null, 2)), 'the exact registry entry, as it is written');
+  assert.match(text, /git add scripts\/e2e\/flaky\.json/, 'the line that commits it');
+  assert.match(text, /loop/i);
+  assert.match(text, /cannot commit/, 'a loop run cannot commit it (scripts/ is the loop\'s FORBIDDEN list)');
+  assert.match(text, /git checkout -- scripts\/e2e\/flaky\.json/, 'and what a loop run does instead');
+  assert.match(HELP, /cannot commit/, '--help says it too');
+  assert.match(HELP, /flaky\.json/);
+  const script = read('scripts/e2e-baseline.js');
+  assert.match(script.slice(0, script.indexOf('const { execFileSync')), /cannot commit/, 'the header says it');
+  assert.match(script, /--help/, 'the script answers --help');
+  const help = spawnSync('node', [join(ROOT, 'scripts', 'e2e-baseline.js'), '--help'], { encoding: 'utf8' });
+  assert.equal(help.status, 0, '--help is not an error');
+  assert.match(help.stdout, /cannot commit/);
 });
 
 test('e2e economy 6: a baseline records the checks that failed on main and how often, and nothing when none did', () => {
