@@ -209,6 +209,21 @@ source.
   line. Source: from memory, unverified (support.alltrails.com unreachable from cloud sessions, Nov 17). **Unverified**.
 - **Komoot**: record a tour, then save it with highlights and photos placed on the map. Source: from memory,
   unverified (support.komoot.com unreachable, Nov 17). **Unverified**.
+- **A capture's place against the recorded line** (`/investigate` capture-off-the-walker, Dec 1; the job: a photo, memo
+  or note taken on a recording sits where the walker was, and never off the line):
+  - **AllTrails**: a photo taken with the phone's own camera is placed from its embedded location ("If your phone's
+    camera app saves location data with those photos, their locations can appear on your activity map as red dots");
+    nothing found says it is matched against the recorded line by time. Source: a search summary of
+    support.alltrails.com, "How to take photos while navigating" (the page itself answered 403 to the fetch, Dec 1).
+    **Unverified**.
+  - **Strava**: a photo is placed from its geotag, not its timestamp; users report a photo "from somewhere I wasn't"
+    when the camera's tag is wrong, and ask for timestamp matching. Source: user reports found by search (a cyclechat.net
+    thread, a Reddit thread, dcrainmaker.com), no Strava page read, Dec 1. **Unverified**.
+  - **COROS**, **GPSTuner** and **Lightroom Classic with a GPX file**: place a photo by its timestamp along the
+    recorded track, which is the fix people use for a wrong geotag; COROS also lets a finish-line photo be placed by
+    hand. Source: search summaries (support.coros.com answered 403 to the fetch, Dec 1). **Unverified**.
+  - Neither way is recorded as checking a bad first fix after a gap. The apps that take the photo's own location show
+    the error this job's bug is: the capture keeps a position the recorded line does not.
 - **Organic Maps**: a track recorder kept as a track among bookmarks, offline, without an account. Source: from
   memory, unverified (organicmaps.app unreachable, Nov 17). **Unverified**.
 
