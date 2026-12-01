@@ -68,6 +68,19 @@ export function townsOffered(rows: readonly ClosedRow[], hasDest: boolean): bool
   return hasDest && rows.some((r) => !r.dest);
 }
 
+/**
+ * JP20: the town a press on the map means: the nearest within `radiusM` of the press, else none. A press opens that row and takes nothing
+ * along. Straight-line distance; the same rows as the list.
+ */
+export function townNear(rows: readonly ClosedRow[], at: LngLat, radiusM: number): string | null {
+  let best: { key: string; d: number } | null = null;
+  for (const r of rows) {
+    const d = distanceM(r.at, at);
+    if (d <= radiusM && (!best || d < best.d)) best = { key: r.key, d };
+  }
+  return best?.key ?? null;
+}
+
 export type ReadState = 'none' | 'reading' | 'read' | 'failed';
 
 /**
@@ -94,6 +107,9 @@ export function wayPoints(origin: LngLat, areas: readonly Area[]): LngLat[] {
 
 /** The id of Your way, the one leaning that holds every chip that is on. It is not a proposal and is never offered among them. */
 export const YOURS = 'yours';
+
+/** JP17: "Another like this" is offered on the proposals only: Your way is the person's own and has no other like it. */
+export const canAnother = (journey: { leaning: string }): boolean => journey.leaning !== YOURS;
 
 /** JP13: the one leaning of Your way: every chip that is on, under the name handed in (the words are the screen's). */
 export function yoursLeaning(picked: readonly Want[], name: string): { id: string; name: string; chips: readonly string[] } {

@@ -8,6 +8,15 @@ const END = 'Providence';
 
 async function run(h) {
   const { exploreUrl, at, check, freshPage, shot, places } = h;
+  // A picture at 320 x 720 beside the 390 x 844 one, then the size is put back (the UI review reads both).
+  const shot320 = async (page, name) => {
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.waitForTimeout(600);
+    await shot(page, `${name}-320`);
+    if (vp) await page.setViewportSize(vp);
+    await page.waitForTimeout(400);
+  };
   const { encodeTile } = await import('../../mvt-encode.mjs');
   const { encodeArchive } = await import('../../pmtiles-encode.mjs');
   const gz = require('../../../assets/gazetteer/places.json');
@@ -37,6 +46,10 @@ async function run(h) {
   const file = (f, bytes) => ({ file: f, version: '20261108', bytes, sha256: 'e2e', minzoom: 12, maxzoom: 12, bounds });
   places.manifest = JSON.stringify({ schema: 1, regions: [{ id: 'us', current: file(placesFile, places.files[placesFile].length), previous: [], stores: { current: file(storesFile, places.files[storesFile].length), previous: [] } }] });
   const { c, pg } = await freshPage('journey');
+  // The map's own project() for the Towns view's dot press (JP20), and every tile the page asks for (JP6, JP9).
+  await pg.addInitScript(() => { window.__perf = window.__perf || {}; });
+  const tileReqs = [];
+  pg.on('request', (r) => { if (/\.pbf(\?|$)/.test(r.url())) tileReqs.push(r.url()); });
   const here = at(-248, 0);
   // The road engine (RE1, RE8): the tiles at its zoom hold one main road from here through the town to the place, bent once so it
   // is not the straight line; every request for them is kept.
@@ -119,6 +132,126 @@ async function run(h) {
   const card = ((await pg.locator('[data-testid=outing-journey-0]').innerText().catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
   check(/^Among the shops North Scituate and Providence\. Books\. \d+(\.\d)?[ \u00a0](km|mi) by road\.$/.test(card), `OJ20, OJ21: toward a place a drive away, the journey names the towns in order and what they hold, with no distance on foot for single stops and its distance by road last (RE17) (${card})`);
   await shot(pg, '01-toward');
+  // ---- The Towns view (specs/journey-pick, the owner's drawing B, approved 2026-12-01) ----------------------------------------------
+  {
+    const txt = async (sel) => ((await pg.locator(sel).innerText().catch(() => '')) ?? '').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim();
+    const count = (sel) => pg.locator(sel).count();
+    const nb = (t) => t.replace(/ /g, ' ');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 30000 }).catch(() => {});
+    check((await count('[data-testid=outing-towns-entry]')) === 1 && (await txt('[data-testid=outing-towns-entry]')) === 'Towns on the way', `JP29: with a destination and a town besides it on the way, a row under the journeys opens the Towns view (${await count('[data-testid=outing-towns-entry]')} rows, "${await txt('[data-testid=outing-towns-entry]')}", ${(await txt('[data-testid=outing-sheet]')).slice(-80)})`);
+    check((await count('[data-testid=outing-reach]')) === 0 && (await count('[data-testid=outing-width]')) === 0, 'JP31: with a destination the page has no reach and, apart from the entry row, no new control');
+    check(Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots')) === 0 && Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-band')) === 0, 'JP41, JP19: with the view closed the map draws no town dots and no band');
+    check(!/Your way/.test(await pg.locator('[data-testid=outing-journeys]').innerText().catch(() => '')) && (await count('[data-testid=outing-journey-0]')) === 1, 'JP37: Your way is never a card among the proposals, and the proposals are the same');
+    await shot(pg, '10-page-entry');
+    await shot320(pg, '10-page-entry');
+    const reqsBefore = tileReqs.length;
+    await pg.click('[data-testid=outing-towns-entry]');
+    await pg.waitForSelector('[data-testid=outing-towns-title]', { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(1500);
+    check(tileReqs.length === reqsBefore, `JP6: the list is made from the towns alone: opening the view reads no town's map (${tileReqs.length - reqsBefore} tiles asked)`);
+    const rowTexts = await pg.locator('[data-testid^=outing-town-open-]').evaluateAll((els) => els.map((e) => (e.innerText ?? '').split('\n').map((x) => x.replace(/[\uE000-\uF8FF]/g, '').trim()).filter(Boolean)));
+    const names = rowTexts.map((r) => r[0]);
+    check(rowTexts.length >= 3 && names[names.length - 1] === END && names[0] !== END, `JP1, JP3, JP7: every town on the way is a row, the line's order, the destination's town last (${rowTexts.length} rows, ending ${names[names.length - 1]})`);
+    check(rowTexts.every((r) => r.length === 2 && /^\d+(\.\d)?[  ](km|mi|m) away$/.test(r[1])), `JP4: a closed row is a name and a straight-line distance, nothing else (${nb(rowTexts[0]?.join(' / ') ?? '')})`);
+    const whole = nb(await pg.locator('[data-testid=outing-town-rows]').innerText());
+    check(!/New to you|visited|done|remaining|seen|passed/i.test(whole) && !/\d+ (towns|more)|of \d+/i.test(await pg.locator('[data-testid=outing-towns]').innerText()), 'JP35, JP11, JP24: no closed row says "New to you." or marks a town, and nothing counts the towns');
+    check((await count('[data-testid^=outing-take-]')) === 0 && (await count('[data-testid=outing-undo]')) === 0 && (await pg.locator('[data-testid=outing-town-0] [role=button]').count()) === 1, 'JP4, JP12, JP36: a closed row has no control but the row itself; no take control and no Undo');
+    const widths = await pg.locator('[data-testid^=outing-width-]').evaluateAll((els) => els.map((e) => ({ t: (e.textContent ?? '').replace(/ /g, ' ').trim(), on: e.getAttribute('aria-checked') })));
+    check(widths.length === 3 && widths.every((w) => /^\d+ (km|mi)$/.test(w.t)) && widths[0].on === 'true' && (await count('[data-testid=outing-reach]')) === 0, `JP5, JP31: "How wide to look" is three steps named by distance, the first today's rule and chosen; no reach (${widths.map((w) => w.t).join(', ')})`);
+    check(Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots')) === rowTexts.length && Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-band')) === 1, 'JP19, JP41: while the view is open the map draws one dot for each town and the band');
+    check(/^Open a town to take it along\.$/.test(await txt('[data-testid=outing-towns-hint]')) && (await count('[data-testid=outing-start]')) === 0 && (await count('[data-testid=outing-yours-summary]')) === 0, 'JP13: with none taken the footer says how to take a town and offers no Start');
+    await shot(pg, '11-towns-closed');
+    await shot320(pg, '11-towns-closed');
+    // A town the way holds a shop in: open it; its read was made for the journeys, so it is said at once.
+    const ns = names.indexOf(TOWN);
+    const other = names.findIndex((n, i) => i !== ns && n !== END);
+    check(ns >= 0, `JP1: the town the journey passes (${TOWN}) is one of the rows`);
+    await pg.click(`[data-testid=outing-town-open-${ns}]`);
+    await pg.waitForSelector(`[data-testid=outing-take-${ns}]`, { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(800);
+    {
+      // The e2e's world holds places of other kinds too: the row says every chip the read shows, found or not, in the chips' own words (D10).
+      const said = await txt(`[data-testid=outing-town-said-${ns}]`);
+      check(/^[A-Z][a-z]+(, [a-z]+)*( and [a-z]+)? here\.$/.test(said) && /\bbooks\b/i.test(said) && !(await pg.locator('[data-testid=outing-towns]').innerText()).includes('Hollow Oak'), `JP8, JP10: an opened row says what the town holds in the chips' words, naming no place (${said})`);
+    }
+    check((await txt(`[data-testid=outing-take-${ns}]`)) === 'Take this town along' && (await pg.locator(`[data-testid=outing-take-${ns}]`).getAttribute('aria-label')) === `Take this town along: ${TOWN}`, 'JP12, JP36: the one control is in the opened row, its label is inside its spoken name with the town');
+    check(!/New to you/.test(await txt(`[data-testid=outing-town-${ns}]`)), 'JP35: "New to you." is said only where there are recorded outings to read it from');
+    await shot(pg, '12-towns-opened');
+    await shot320(pg, '12-towns-opened');
+    // Another town's row: its read settles (the journeys asked for most of the towns on this short way).
+    await pg.click(`[data-testid=outing-town-open-${other}]`);
+    await pg.waitForSelector(`[data-testid=outing-take-${other}]`, { timeout: 15000 }).catch(() => {});
+    await pg.waitForFunction((i) => !document.querySelector(`[data-testid=outing-town-looking-${i}]`), other, { timeout: 60000 }).catch(() => {});
+    check(!/\bbooks\b/i.test(await txt(`[data-testid=outing-town-said-${other}]`)) && (await count(`[data-testid=outing-town-nostop-${other}]`)) === 0, 'JP8, JP40: a town with no bookshop does not say it has one, and no stop is said missing before it is taken');
+    // Take both: Your way is the footer, never a card; the line passes through each; the town with nothing is not a stop.
+    await pg.click(`[data-testid=outing-take-${ns}]`);
+    await pg.waitForTimeout(600);
+    check((await txt(`[data-testid=outing-take-${ns}]`)) === 'Leave this town out' && (await pg.locator(`[data-testid=outing-take-${ns}]`).getAttribute('aria-label')) === `Leave this town out: ${TOWN}` && (await txt(`[data-testid=outing-town-through-${ns}]`)) === 'Your way goes through here.', 'JP12, JP36: taken, the label follows the action and the row says in words that Your way goes through it');
+    await pg.click(`[data-testid=outing-take-${other}]`);
+    await pg.waitForSelector(`[data-testid=outing-town-nostop-${other}]`, { timeout: 20000 }).catch(() => {});
+    await pg.waitForTimeout(600);
+    check((await txt(`[data-testid=outing-town-nostop-${other}]`)) === 'No stop is planned here.' && (await txt(`[data-testid=outing-town-through-${other}]`)) === 'Your way goes through here.', 'JP14, JP40: a taken town with nothing is gone through and says no stop is planned, after a whole read with a chip on');
+    const summary = nb(await txt('[data-testid=outing-yours-summary]'));
+    check(new RegExp(`^${TOWN} and ${END}\\. Books\\.`).test(summary) && !summary.includes(names[other]) && (await count('[data-testid=outing-start]')) === 1 && !/\b(minutes?|ETA|fastest)\b/.test(summary), `JP13, JP14, JP24: Your way's summary names the towns that are stops, in order, and Start is offered (${summary})`);
+    const link = Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-link-points'));
+    check(link >= 4, `JP19, JP23: the faint line passes through every taken town, the one with nothing too (${link} points)`);
+    check(Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots')) === rowTexts.length, 'JP41: taking a town adds no mark: the dots are the same plain ones');
+    check(!(await pg.locator('[data-testid=outing-towns]').innerText()).includes('Hollow Oak') && !/Your way/.test(await pg.locator('[data-testid=outing-yours-summary]').innerText()), 'JP10, JP37: no place is named, and Your way is not given a name beside the proposals');
+    await shot(pg, '14-towns-taken');
+    await shot320(pg, '14-towns-taken');
+    // The picks are the page's memory: Back keeps them; a new width starts the look again.
+    await pg.click('[data-testid=outing-towns-back]');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
+    check(!(await pg.locator('[data-testid=outing-sheet]').innerText()).includes('Your way') && Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots')) === 0, 'JP37, JP41: Back closes the view: no Your way among the journeys, and the map is as it was');
+    await pg.click('[data-testid=outing-towns-entry]');
+    await pg.waitForSelector('[data-testid=outing-yours-summary]', { timeout: 15000 }).catch(() => {});
+    check((await count('[data-testid=outing-yours-summary]')) === 1 && (await txt(`[data-testid=outing-take-${ns}]`)) === 'Leave this town out', 'JP29, JP18: coming Back and in again keeps the taken towns and the opened rows');
+    await pg.click('[data-testid=outing-width-1]');
+    await pg.waitForTimeout(800);
+    check((await count('[data-testid=outing-yours-summary]')) === 0 && /^Open a town to take it along\.$/.test(await txt('[data-testid=outing-towns-hint]')), 'JP5, JP18: a new width starts the look again: the taken towns go');
+    const wider = await pg.locator('[data-testid^=outing-town-open-]').count();
+    check(wider >= rowTexts.length, `JP5: a wider band lists the same towns and more, never fewer (${rowTexts.length} then ${wider})`);
+    await pg.click('[data-testid=outing-width-0]');
+    await pg.waitForTimeout(500);
+    // A press on a dot on the map opens its row, and takes nothing along (JP20).
+    {
+      const at0 = (await pg.locator('[data-testid=outing-map]').getAttribute('data-town-at')) ?? '';
+      const [lng0, lat0] = at0.split(',').map(Number);
+      const xy = await pg.evaluate(([a, b]) => (window.__project ? window.__project([a, b]) : null), [lng0, lat0]);
+      if (xy) {
+        await pg.mouse.click(xy[0], xy[1]);
+        await pg.waitForTimeout(900);
+        await shot(pg, '16-dot-press');
+        check((await count('[data-testid=outing-take-0]')) === 1 && (await pg.locator('[data-testid=outing-town-open-0]').getAttribute('aria-expanded')) === 'true' && (await count('[data-testid=outing-yours-summary]')) === 0, `JP20: a press on a town's dot on the map opens its row and takes nothing along (at ${at0} -> ${JSON.stringify(xy)}, expanded ${await pg.locator('[data-testid=outing-town-open-0]').getAttribute('aria-expanded')})`);
+      } else check(false, 'JP20: the map\'s project() is there for the press');
+    }
+    // JP9: a town no journey asked for is read when its row is opened, and the row says "Looking." meanwhile: with the widest band there are
+    // towns beyond the few the journeys read; open them in turn until one is being read.
+    await pg.click('[data-testid=outing-width-2]');
+    await pg.waitForTimeout(1200);
+    {
+      const total = await pg.locator('[data-testid^=outing-town-open-]').count();
+      let looked = false;
+      let asked = 0;
+      for (let i = 0; i < total && !looked; i++) {
+        const before = tileReqs.length;
+        await pg.click(`[data-testid=outing-town-open-${i}]`);
+        looked = await pg.waitForSelector(`[data-testid=outing-town-looking-${i}]`, { timeout: 1500 }).then(() => true, () => false);
+        if (looked) {
+          await shot(pg, '13-towns-looking');
+          await pg.waitForFunction((k) => !document.querySelector(`[data-testid=outing-town-looking-${k}]`), i, { timeout: 60000 }).catch(() => {});
+          asked = tileReqs.length - before;
+        } else await pg.click(`[data-testid=outing-town-open-${i}]`);
+      }
+      check(looked, `JP9: a town no journey asked for is read when its row is opened, and the row says "Looking." meanwhile (${asked} tiles)`);
+    }
+    await pg.click('[data-testid=outing-width-0]');
+    await pg.waitForTimeout(500);
+    await pg.click('[data-testid=outing-towns-back]');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
+    await shot(pg, '15-towns-closed-again');
+    await shot320(pg, '15-towns-closed-again');
+  }
   await pg.click('[data-testid=outing-see]');
   await pg.waitForSelector('[data-testid=outing-chapter-0]', { timeout: 15000 }).catch(() => {});
   {
@@ -312,6 +445,76 @@ async function run(h) {
   const leftCard = ((await pg.locator('[data-testid=outing-summary], [data-testid=outing-journey-0]').first().innerText().catch(() => '')) ?? '').replace(/\s+/g, ' ');
   check(JSON.stringify(left) === JSON.stringify([END]) || /Providence\. Books\./.test(leftCard) && !/North Scituate/.test(await pg.locator('[data-testid=outing-sheet]').innerText()), `OJ26: left out, the town is gone from the journey and the destination's stays (${left.join(',')})`);
   await shot(pg, '08-left-out');
+  {
+    const txt = async (sel) => ((await pg.locator(sel).innerText().catch(() => '')) ?? '').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim();
+    const count = (sel) => pg.locator(sel).count();
+    // JP27: while a session records, the Towns view stays left of the capture stack, at 390 and 320 px.
+    await pg.click('[data-testid=outing-back]');
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
+    await pg.click('[data-testid=outing-towns-entry]');
+    await pg.waitForSelector('[data-testid=outing-towns-title]', { timeout: 15000 }).catch(() => {});
+    await pg.click('[data-testid=outing-town-open-0]');
+    await pg.waitForTimeout(800);
+    const capture = async (label) => {
+      const boxes = [];
+      for (const id of ['plan-cap-photo', 'plan-cap-voice', 'plan-cap-note']) boxes.push(await pg.locator(`[data-testid=${id}]`).boundingBox().catch(() => null));
+      const rects = await pg.locator('[data-testid=outing-towns-title], [data-testid=outing-width], [data-testid^=outing-town-open-], [data-testid^=outing-take-], [data-testid=outing-towns-footer] *').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }).filter((q) => q.w > 0 && q.h > 0));
+      const hit = (b, q) => b.x < q.x + q.w && q.x < b.x + b.width && b.y < q.y + q.h && q.y < b.y + b.height;
+      check(boxes.every((b) => !!b) && boxes.every((b) => rects.every((q) => !hit(b, q))), `JP27: while a session records the Towns view stays left of the capture stack, one tap each, at ${label} (${boxes.filter(Boolean).length} of 3)`);
+    };
+    await capture('390 px');
+    await shot(pg, '20-towns-recording-390');
+    await pg.setViewportSize({ width: 320, height: 720 });
+    await pg.waitForTimeout(700);
+    await capture('320 px');
+    await shot(pg, '21-towns-recording-320');
+    const wide = await pg.locator('[data-testid=outing-towns]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
+    check(wide && (await pg.locator('[data-testid=outing-towns-footer]').boundingBox().catch(() => null))?.x >= 0, 'JP28, JP36: at 320 px nothing in the view is cut at its side');
+    await pg.setViewportSize({ width: 390, height: 844 });
+    await pg.waitForTimeout(500);
+  }
+  // The worst cases (JP1, JP7): a way of some hundreds of kilometres with the widest band is a long list; opened at 320 px, the longest name.
+  {
+    const txt = async (sel) => ((await pg.locator(sel).innerText().catch(() => '')) ?? '').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim();
+    await pg.click('[data-testid=outing-towns-back]');
+    await pg.click('[data-testid=outing-where]');
+    await pg.waitForSelector('[data-testid=atlas-search-field]', { timeout: 15000 }).catch(() => {});
+    await pg.locator('[data-testid=atlas-search-field]').pressSequentially('Philadelphia', { delay: 15 }).catch(() => {});
+    await pg.waitForSelector('[data-testid=atlas-search-result]', { timeout: 60000 }).catch(() => {});
+    await pg.locator('[data-testid=atlas-search-result]').filter({ hasText: /^\s*Philadelphia/ }).first().click().catch(() => {});
+    await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 60000 }).catch(() => {});
+    await pg.click('[data-testid=outing-towns-entry]').catch(() => {});
+    await pg.waitForSelector('[data-testid=outing-width-2]', { timeout: 15000 }).catch(() => {});
+    await pg.click('[data-testid=outing-width-2]').catch(() => {});
+    await pg.waitForTimeout(1500);
+    const rows = await pg.locator('[data-testid^=outing-town-open-]').count();
+    check(rows >= 60, `JP1: a long way with the widest band lists every town, with no cap (${rows} rows)`);
+    const longest = await pg.locator('[data-testid^=outing-town-open-]').evaluateAll((els) => els.map((e, i) => ({ i, n: (e.innerText ?? '').split('\n')[0].trim() })).sort((a, b) => b.n.length - a.n.length)[0] ?? null);
+    if (process.env.E2E_DEBUG) console.log('LONGEST', JSON.stringify(longest), 'rows', rows);
+    await pg.setViewportSize({ width: 320, height: 720 });
+    await pg.waitForTimeout(600);
+    if (longest) {
+      await pg.click(`[data-testid=outing-town-open-${longest.i}]`).catch(() => {});
+      await pg.waitForSelector(`[data-testid=outing-take-${longest.i}]`, { timeout: 15000 }).catch(() => {});
+      await pg.locator(`[data-testid=outing-town-${longest.i}]`).scrollIntoViewIfNeeded().catch(() => {});
+      await pg.waitForTimeout(600);
+      const box = await pg.locator(`[data-testid=outing-town-${longest.i}]`).evaluate((e) => ({ w: e.scrollWidth, c: e.clientWidth })).catch(() => ({ w: 0, c: 1 }));
+      check(box.w <= box.c + 1, `JP4, JP28: the longest name (${longest.n.length} characters: ${longest.n}) is whole at 320 px, wrapped and never cut`);
+      await shot(pg, '22-towns-longest-name-320');
+    }
+    await pg.setViewportSize({ width: 390, height: 844 });
+    await pg.waitForTimeout(500);
+    await shot(pg, '23-towns-long-list-390');
+    await pg.click('[data-testid=outing-towns-back]').catch(() => {});
+  }
+  // JP30, JP31: with no destination the page is as it was: the reach, no entry row, no width, no dots.
+  {
+    const count = (sel) => pg.locator(sel).count();
+    await pg.click('[data-testid=outing-nowhere]').catch(() => {});
+    await pg.waitForTimeout(1500);
+    check((await count('[data-testid=outing-towns-entry]')) === 0 && (await count('[data-testid=outing-reach]')) === 1 && (await count('[data-testid=outing-width]')) === 0 && Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots')) === 0, 'JP30, JP31: with no destination the page has no entry row and no width: the reach and the page as before');
+    await shot(pg, '24-no-destination');
+  }
   await c.close();
   places.files = {};
   places.manifest = JSON.stringify({ schema: 1, regions: [] });

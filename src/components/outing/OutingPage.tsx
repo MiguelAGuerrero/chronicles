@@ -206,8 +206,8 @@ export function OutingPage(props: {
       {/* audit 9: the page's one live region on the web, there from the first render, says the position's line once as it settles. */}
       {platform === 'web' ? <Text testID="outing-position-said" accessibilityLiveRegion="polite" style={styles.said}>{page.said.n % 2 ? `${page.said.text}\u200B` : page.said.text}</Text> : null}
       {/* The points of the line handed to the map, for the e2e: a road has more than the towns it joins (RE1). */}
-      <View style={StyleSheet.absoluteFill} testID="outing-map" {...({ dataSet: { linkPoints: j.map.link[0]?.length ?? 0 } } as object)}>
-        <WalkMap trace={NONE} walked={NONE} fog={NONE} captures={NONE} walker={you} walkerMuted={pos.state === 'earlier'} route={j.map.route} alternates={j.map.link} routeGrades={NONE} foundPins={j.map.pins} townDots={j.map.towns} townBand={j.map.band} fitBounds={frameBounds} fitKey={fitN} fitPadding={frame.padding} scaleInset={scaleInset} onUserMove={byHand} onFitSettled={fitSettled} onCameraChange={cameraMoved} hideLabels />
+      <View style={StyleSheet.absoluteFill} testID="outing-map" {...({ dataSet: { linkPoints: j.map.link[0]?.length ?? 0, townDots: j.map.towns.length, townBand: j.map.band?.length ?? 0, townAt: j.map.towns[0]?.join(',') ?? '' } } as object)}>
+        <WalkMap trace={NONE} walked={NONE} fog={NONE} captures={NONE} walker={you} walkerMuted={pos.state === 'earlier'} route={j.map.route} alternates={j.map.link} routeGrades={NONE} onPress={(at, radiusM) => { j.pressTown(at, Math.max(radiusM, 300)); }} foundPins={j.map.pins} townDots={j.map.towns} townBand={j.map.band} fitBounds={frameBounds} fitKey={fitN} fitPadding={frame.padding} scaleInset={scaleInset} onUserMove={byHand} onFitSettled={fitSettled} onCameraChange={cameraMoved} hideLabels />
       </View>
       <View style={[styles.top, { top: insets.top + 8 }]}>
         <View style={styles.field}>
