@@ -124,21 +124,24 @@ New journey checks go in `journey` (`scripts/e2e/journeys/`) when the screen is 
 
 ## Screens: one line per action (goal, how often, control, matrix row)
 
-Matrix rows are `docs/research/ui-references.md` section 2. Revised for S2, S6, S10.
+Matrix rows are `docs/research/ui-references.md` section 2. Rewritten for candidate B as built and the reviews of 2026-12-01 (it still
+described the switch).
 
 | User goal | How often, in what situation | Control | Matrix row and precedent |
 |---|---|---|---|
-| See the towns on the way | Once per plan, with a destination named and a town besides it in the band | A two-way switch under the chips, "Journeys \| Towns" | #13 (two to five related views of the same content; nouns); the page's reach segment (`outing-reach`) |
-| See what a town holds | Per town, while browsing | The plain row opens in place (a disclosure with `expanded`) | #11; precedent `outing-slot-open` |
-| Take a town along, or leave it out | A few times per plan; planning, not walking | One button in the opened row; its visible label is its spoken name and flips with the action; no pressed state | #14's rule against colour-only state; WCAG 2.5.3; the action-label pattern (Mute/Unmute). Not a switch or a checkbox in a list, which would put a tick on every row (S2). No swipe-only gesture (#25) |
-| Widen or narrow where I look | Rarely | "How wide to look", a segment of three steps named by distance, in the Towns view | #13 and #15; the reach's own segment, reused for consistency |
-| Plan my own and begin | Once per plan | Your way's summary and Start in the Towns footer, as the proposals' Start sits in theirs | #22 (primary action, one per screen); the page's existing footer |
-| Find a town's row from the map | Occasionally | A tap on its dot: the same action as opening the row (no gesture-only path) | #25's "the same action reachable without the gesture" |
-| See the map without the sheet | As today | "Show the map" (`outing-peek`), unchanged | existing |
+| See the towns on the way | Once per plan, with a destination named and a town besides it in the band | One row, "Towns on the way", in the pinned footer above the journey card at 390 px (in the scroll under the chips below 360 px), opening the view over the sheet | #11 (a row that opens a related view, pushed with Back); `outing-see` as the page's precedent for a pinned opener; "found before quiet" (0167) |
+| Go back | Each visit | Back in the view's bar, 48 px target with a hit slop | #23; the opened journey's own bar |
+| See what a town holds | Per town, while browsing | The plain row opens in place; its state is `aria-expanded` | #11; `outing-slot-open` |
+| Take a town along, or leave it out | A few times per plan; planning, not walking | One 48 px button in the opened row; its visible label is its spoken name with the town and flips with the action; no pressed state | #14's rule against colour-only state; WCAG 2.5.3; the action-label pattern (Mute/Unmute); not a switch or checkbox on every row (it would put a tick on each) |
+| Widen or narrow where I look | Rarely | "How wide to look", three 48 px steps named by distance, in the Towns view, the step being how far off the line a town may lie each side | #13 and #15; the reach's own segment |
+| Try a failed read again | Rarely | "Try again" in the opened row of that town, and in the footer for a failed taken town | #21 (an inline failure with its remedy) |
+| Plan my own and begin | Once per plan | Your way's summary and Start in the view's footer; no Start until every taken town and the destination are read | #22 (one primary action, one per screen) |
+| Find a town's row from the map | Occasionally | A press on a dot (only where dots are separate): the same action as opening the row | #25's "the same action reachable without the gesture" |
+| See the map without the sheet | As today | "Show the map", unchanged | existing |
 
-Withdrawn: Undo for take and leave (S10: leaving it out is its undo) and "Start from this" (S6, D7). A control the matrix says to avoid:
-none is used. Points for the ux-reviewer: a long list in the sheet with the footer pinned at 320 px; the opened row's control and its
-words on a 60-row list; the switch's place beside the chips; that no row reads as a checklist; a list role that announces a count (JP32).
+Withdrawn: Undo for take and leave (S10) and "Start from this" (S6). A control the matrix says to avoid: none. Rejected, with the reason
+in the spec's Record: C2 (the owner chose C1), a monotone "away", the vision opinion on a long list (the narrowest width is its only
+shortener; no counts), and editing the approved drawing's stack order or caption.
 
 ## Mock-up
 

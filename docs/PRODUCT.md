@@ -149,7 +149,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
 - **Towns on the way** (specs/journey-pick JP1-JP41, the owner's drawing, 2026-12-01; web verified by the `journey` journey, native unverified): with a
   destination named and a town besides it on the way, a row under the journeys, "Towns on the way", opens a view of its own with Back. It lists
   every town near the straight line, in the line's order, each a name and how far away it is; "How wide to look" sets the band in three steps
-  named by distance (the first today's rule at this way's length). A row opens in place to say what the town reads, in the chips' words, with
+  named by distance (the first today's rule at this way's length). A row opens in place to say which of the chips that are on the town holds, in the chips' words (none on, no kind), with
   "New to you." there only; its one control, "Take this town along" or "Leave this town out", takes the town into Your way, said in words on
   the row and by the faint line through it on the map. Your way, planned by the same machine as the proposals, is the view's footer: its
   summary and Start, never a card among the proposals. A taken town with nothing of the chips is gone through, not a stop. While the view is

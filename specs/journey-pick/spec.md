@@ -101,6 +101,16 @@ The owner's calls already made (they are the starting point; nothing below overr
 **The owner's calls of 2026-12-01, on the drawing (`## Mock-up`):** candidate B (a "Towns on the way" row that opens its own view);
 C1 (a taken town is not marked in the closed list; the faint map line says it); the proposed words as drawn.
 
+**The owner's answers of 2026-12-01, after the three reviews of the built view** (verbatim, and decided):
+- The entry row: "Conform to the drawing: directly under the card at 390 px; at 320 as drawn (Recommended)". At 390 px the "Towns on the way"
+  row sits in the pinned footer directly above the journey card, one line of about 48 px; at 320 px as the drawing has it, below the first
+  look; never at the end of the scroll (JP47).
+- The taken state: "Keep C1; draw the faint line only once a town is taken (Recommended)": with nothing taken the Towns view draws the band
+  and the dots alone and no line; once a town is taken the line passes through it, a town gone through included (JP45).
+- Long ways: "No dots where they would overlap; keep you, the destination as today's mark, and the line (Recommended)": no dot is drawn where it
+  would overlap another on screen; the walker, the destination (its own mark, never a town dot) and the line stay; a press on a dot still
+  opens its row where dots are separate, and the list is the way to every town (JP46).
+
 The owner's rulings of Nov 28 (this session): **decision 0230 does not govern the outing page** (D10), and **the recommended defaults stand
 for every other open decision** below, D1-D9 and D11-D13. They were recommendations; they are now the working calls, the owner's to overrule:
 
@@ -194,7 +204,9 @@ but the best case.
   closed row never says it, so the list is never a map of where you have been.
 - **JP5 · How wide to look.** A setting, "How wide to look", chooses the band's width in steps in the units setting (km or miles), the
   first being today's rule. It is in the Towns view; it changes the list and the proposals together, is not remembered, and a change of
-  it starts the look again (the taken towns go, as the reach's change takes the left-out ones, OJ41). Its steps are named by distance.
+  it starts the look again (the taken towns go, as the reach's change takes the left-out ones, OJ41). Its steps are named by distance. A step
+  is how far off the straight line a town may lie, on each side: "5 km" is a band 5 km either side of the way, about 10 km across, and the
+  band drawn on the map is that width. No words on screen say so.
 - **JP6 · The list reads nothing of a town.** To show the list, nothing is read of any town's map, shops or places, and no trace is read
   for it: the rows come from the towns' list, which is read, with the list of the towns of recorded outings that OJ42 and OJ50 already
   read beside it (derived outlines, never a trace), only when a destination or a reach asks (OJ35). A row is there before anything of its
@@ -207,8 +219,9 @@ but the best case.
 ### What a town holds
 
 - **JP8 · An opened row says what the town holds, by kind.** Opening a row reads that town once (the existing read) and says which of the
-  chips the town holds, shop chips and attraction chips alike, found or not, in the chips' own words as OJ23's town line says them
-  ("Books and second-hand here."). It says nothing of how many, how good or how close; a town that holds none says nothing (D10).
+  chips that are on the town holds, shop chips and attraction chips alike, found or not, in the chips' own words as OJ23's town line says
+  them ("Books and second-hand here."). It says nothing of how many, how good or how close; a town that holds none of the chips on says
+  nothing (D10; JP42 narrows it to the chips on, as a chapter's line does).
 - **JP9 · Read when asked, and stoppable.** A town's map is read when its row is opened, when it is taken, and for the towns the
   proposals read; never all rows at once. Reads are one after another and are stopped when the destination, the band's width or the page
   changes (OJ37). While a read runs the row says "Looking." (so an opened row of a town with nothing is never mistaken for one not yet
@@ -230,7 +243,7 @@ but the best case.
   (WCAG 2.5.3), flips with the action, and announces no second pressed or selected state.
 - **JP13 · Your way is the Towns view's own journey.** Once the person has tapped a town themselves, the Towns view's footer carries Your
   way's summary (OJ21's words: the towns that are stops, in order by name, what it includes by kind, the distance on foot, the distance
-  by road where whole) and Start. Your way is planned by the same machine as the proposals (`planJourneys` handed one leaning holding
+  by road where whole; where a taken town lies off the road network the road is not whole and no road distance is said) and Start. Your way is planned by the same machine as the proposals (`planJourneys` handed one leaning holding
   every chip that is on, over the taken towns and the destination's, in the line's order). It is not named better, ranked or compared.
   With none taken the footer says in one line how to take a town and offers no Start. With towns taken and no stop to plan in any (OJ22),
   it says why in one line and offers no Start.
@@ -259,9 +272,9 @@ but the best case.
 ### The map
 
 - **JP19 · The towns and the band on the page's map.** With a destination, while Towns is the view, the map draws the band as a faint
-  strip of its width, no darker where there is more, and the list's towns as dots; the faint line from you passes through the taken
-  towns (OJ51; the road where it is found, RE1). It draws no label, kind or count of its own and no pin for a place (QC24: the map is
-  given no field for a name or a kind).
+  strip of its width, no darker where there is more, and the list's towns as dots; once a town is taken the faint line from you passes
+  through the taken towns (OJ51; the road where it is found, RE1), and with none taken there is no line (JP45). It draws no label, kind or
+  count of its own and no pin for a place (QC24: the map is given no field for a name or a kind).
 - **JP41 · (the steward's JP19b) One mark, no state.** The dots are drawn only while Towns is the view, all one shape, size and ink, unmarked at rest;
   `OutingMap.towns` carries positions and nothing else. A town that is in is shown by the faint line passing through it, never by a second
   dot shape. The destination is drawn as it is today.
@@ -297,8 +310,8 @@ but the best case.
 - **JP28 · Words.** Every new line is in words, passes the banned-word grep and carries no digit but a distance and its unit; every
   control has a spoken name that carries the town's name.
 - **JP29 · The entry row.** The "Towns on the way" row under the journeys is shown only with a destination and at least one town besides
-  the destination's in the band; with none the page is as it is today. Opening the view and coming Back keep the taken towns and the
-  opened row, and take nothing back.
+  the destination's in the band; with none the page is as it is today (JP47 says where it sits). Opening the view and coming Back keep the
+  taken towns and the opened row, and take nothing back.
 - **JP30 · Nothing changes for a page with no destination.** Around here and a reach (OJ41-OJ46) behave exactly as before: no new
   control, line or read, and the existing unit tests and the `outing`, `journey` and `startfar` journeys are unchanged by this slice.
 - **JP31 · Which setting shows where.** "How far to look" (the reach) shows only with no destination, as today; "How wide to look" shows
@@ -307,6 +320,39 @@ but the best case.
   row's name carries the town. (A point for the ux-reviewer on the web and on a phone.)
 - **JP33 · Nothing here reads Explore's Places layer.** The rows, the dots, the band and an opened row's kinds are the same with the layer
   on or off (D10, D12).
+
+- **JP42 · (the steward's JP8b) Only the chips that are on.** An opened row names the chips that are on and the town holds, found or not, in
+  the chips' own words, as a chapter's line does; with no chip on it names no kind; turning a chip off removes its kind from every opened
+  row. A town that holds none of the chips on says nothing of itself. (This narrows JP8 and answers the steward's S1; the owner's ruling
+  that 0230 does not govern the outing stands for the chips the person has on.)
+- **JP43 · (the steward's JP9b) Reads follow the asking.** Closing the Towns view drops the rows opened there from what is wanted read and lets
+  go of the reads held only for them; the reads held are bounded; a press on the map opens a row only within a dot's own radius and none
+  where no dot is drawn.
+- **JP44 · (the steward's JP13b) Your way's footer says what is true.** Start is offered only when every taken town and the destination's have
+  been read. With the taken towns read and nothing to plan, the footer says "No stop is planned here."; while a taken town or the
+  destination is read it says "Looking." in muted ink and offers no Start; after a failed read it says "Couldn't read the map there." with
+  Try again. With no chip on it keeps its hint, and the page's chips line is the cue. It never says "Open a town to take it along." once a
+  town is taken with a chip on, and never a quantity word or the destination's name as a verdict on the picks.
+- **JP45 · (the steward's JP19b) No line until a town is taken.** With none taken the Towns view draws the band and the dots alone and no
+  line; once a town is taken the line passes through it, a town gone through included.
+- **JP46 · (the steward's JP41b) Separate dots, and the destination's own mark.** `OutingMap.towns` leaves out the destination, which is drawn
+  as it is today, its own mark. No dot is drawn where it would overlap another on screen; the walker, the destination and the line stay. The
+  faint line is at line weight in the page's route colour (OJ51), not a thick white-edged ribbon; the band is lighter.
+- **JP47 · The entry row in sight (ux 1).** At 390 px wide the "Towns on the way" row is in the page's pinned footer directly above the journey
+  card, one line, in view at first look with a destination set and a town besides the destination in the band. Below 360 px it is in the
+  page's scroll directly under the chips, as the drawing has it, below the first look; at no width is it at the end of the scroll.
+- **JP48 · Try again is the row's own (auditor 1, 7).** A failed row's Try again asks that town again and only that town; the row leaves
+  "Looking." with its read, and the list of towns has its own Try again.
+- **JP49 · Reads are never discarded for asking (auditor 2).** One read runs at a time; opening or closing another row never discards the
+  read in flight; a town already read is not read again when its row is opened again.
+- **JP50 · Plans are kept (auditor 3).** A chapter's plan is kept for its town, the chips, the ceiling and the chains: taking a town plans
+  only that town, and a read that lands replans no proposal.
+- **JP51 · A taken town gone from the list is dropped (auditor 9).** A town taken whose row the list no longer has (a new position or list)
+  is not in the footer, the line or the road.
+- **JP52 · Targets (ux 13).** The opened row's control and the width steps are 48 px high and Back has a 48 px target.
+- **JP53 · Rows are memoized (auditor 5).** Opening a row re-renders no other row; the rows' views are not built while the view is closed,
+  and offers are worked out only for rows opened and read.
+- **JP54 · A repeated press scrolls again (auditor 10).** A press on the same dot again brings its row into view again.
 
 ## How adjacent apps do it
 
@@ -348,3 +394,14 @@ is the nearest town within 300 m or the map's own press radius; Swap in Your way
 list on screen in B; the empty state (no town besides the destination) is covered by `townsOffered` and `townsAlong` and was not seen in the
 e2e world, where every nearby destination has a town between. Native paths never run on a device are in `docs/NATIVE_UNVERIFIED.md`; what is
 deferred is in `docs/DEFERRED.md`.
+
+**After the three reviews (2026-12-01).** Accepted: the steward's S1-S6, the ux-reviewer's 1-3, 5-8, 13, 15 and 20, the auditor's 1-7, 9
+and 10 (the tests are named `journey-pick audit N` and `journey-pick ui N`; the criteria are JP42-JP54). Deferred, in
+`docs/DEFERRED.md`: the auditor's 8 and its Stop/Follow note, ux 9, 10, 12, 14, 18. Not taken, with the reason:
+- ux 4's C2: the owner chose C1; the cost (a taken town is not marked in the closed list) is now answered by JP45's line and the opened row.
+- ux 11: the "away" distances are not monotone because the rows are in the line's order (D5, JP3), as a walker meets the towns.
+- ux 16 (opinion): the vision guard holds; the narrowest width step is the only shortener of a long list, and no counts are shown.
+- ux 17: the drawing's capture stack order (camera, mic, note) differs from the app's; the build matches the app, and the approved drawing is
+  not edited.
+- ux 10: the approved drawing's caption says the width setting is pinned and its picture shows it scrolling; the build matches the picture.
+- The steward's S7 is noted: `data-town-*` are test hooks and are kept out of any accessible name (JP32's scan checks it).
