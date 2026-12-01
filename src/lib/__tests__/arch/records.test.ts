@@ -1617,3 +1617,89 @@ test('LB5, loop-budget audit 27: the operations inbox age prints run, in commits
   assert.match(deferred, /^- \[arch\] \*\*T10 \[arch\] A dependency\*\*/m, 'an [arch] entry keeps its tag');
   assert.doesNotMatch(r.read('docs/STATUS.md'), /T5 \[owner\]|T10 \[arch\]|T11 \[owner\]/);
 });
+
+// ---------------------------------------------------------------------------------------------------
+// The records tool's four defects found by the Nov 28 insights file (P1, P2, P4, P8, P24).
+
+test('records fix P1: a match that falls only inside a sub-bullet is refused, naming the parent item, never the whole parent replaced', () => {
+  const parent = /sub-bullet of "- A Go here tapped while a re-route runs is dropped\."[\s\S]*first line/;
+  const sub = 'Since then';
+  assert.throws(() => records.apply('deferred', 'item set', DEFERRED, { match: sub, body: 'Rewritten.', reason: 'x' }), parent);
+  assert.throws(() => records.apply('deferred', 'item remove', DEFERRED, { match: sub }), parent);
+  assert.throws(() => records.apply('deferred', 'item note', DEFERRED, { match: sub, body: 'More.' }), parent);
+  assert.throws(() => records.apply('deferred', 'item tag', DEFERRED, { match: sub, tag: 'loop' }), parent);
+  assert.throws(() => records.apply('deferred', 'item split', DEFERRED, { match: sub, body: '- A Go here tapped\n- while a re-route runs is dropped.' }), parent);
+  // The same text on the item's own first line still works, and a note's words are not a sub-bullet.
+  assert.ok(records.apply('deferred', 'item note', DEFERRED, { match: 'A Go here tapped', body: 'More.' }).text.includes('still dropped.\n  More.'));
+  assert.ok(records.apply('deferred', 'item note', DEFERRED, { match: '(round 4)', body: 'More.' }).text.includes('(round 4)\n   More.'), 'a continuation line (not a bullet) still names its item');
+});
+
+test('records fix P2: each operation stages the documents and the ledger it wrote, with its sidecar, so the next commit carries them', () => {
+  const staged = (r: ReturnType<typeof repo>) => r.git('diff', '--cached', '--name-only').stdout.trim().split('\n').filter(Boolean);
+  const unstaged = (r: ReturnType<typeof repo>) => r.git('diff', '--name-only').stdout.trim().split('\n').filter(Boolean);
+  const a = repo('p2-inflight');
+  assert.equal(a.stdin('| Free look (FL1-FL21) | `slice/free-look` | built |\n', 'scripts/records.js', 'inflight', 'add').status, 0);
+  assert.ok(staged(a).includes('docs/STATUS.md'), `the document is staged: ${staged(a)}`);
+  assert.deepEqual(unstaged(a), [], 'nothing the operation wrote is left unstaged');
+  const b = repo('p2-inbox');
+  assert.equal(b.stdin('- **T? [owner] Map: a bare numeral** (2026-11-12)\n', 'scripts/records.js', 'inbox', 'add').status, 0);
+  assert.ok(staged(b).includes('docs/STATUS.md') && staged(b).includes('.claude/skills/tend/ledger.json'), `the document and the ledger it bumped: ${staged(b)}`);
+  assert.deepEqual(unstaged(b), []);
+  const c = repo('p2-deferred');
+  assert.equal(c.stdin('Since Nov 12: two places.\n', 'scripts/records.js', 'deferred', 'item', 'note', 'GPX export').status, 0);
+  assert.ok(staged(c).includes('docs/DEFERRED.md') && !staged(c).includes('docs/STATUS.md'), `only the document it changed: ${staged(c)}`);
+  assert.deepEqual(unstaged(c), []);
+  // redo writes the documents again: staged too.
+  const d = repo('p2-redo');
+  assert.equal(d.stdin('Filed.\n', 'scripts/records.js', 'open', 'add').status, 0);
+  d.git('reset', '-q');
+  d.write('docs/STATUS.md', STATUS);
+  assert.equal(d.node('scripts/records.js', 'redo').status, 0);
+  assert.ok(staged(d).includes('docs/STATUS.md'), `redo stages what it wrote: ${staged(d)}`);
+  assert.deepEqual(unstaged(d).filter((f) => f === 'docs/STATUS.md'), []);
+});
+
+test('records fix P4: verify reads the checkout TEND_ROOT names, as tend.js, bookkeeping.js and walks.js do', () => {
+  const dirty = repo('p4-dirty');
+  dirty.write('docs/STATUS.md', dirty.read('docs/STATUS.md').replace('reword l.68.', 'reworded.'));
+  assert.equal(dirty.node('scripts/records.js', 'verify', 'HEAD').status, 1, 'its own working tree differs from HEAD');
+  const clean = repo('p4-clean');
+  const viaRoot = spawnSync(process.execPath, [join(dirty.dir, 'scripts', 'records.js'), 'verify', 'HEAD'], { cwd: tmp, env: { ...env, TEND_ROOT: clean.dir }, encoding: 'utf8' });
+  assert.equal(viaRoot.status, 0, viaRoot.stderr + viaRoot.stdout);
+  const other = spawnSync(process.execPath, [join(clean.dir, 'scripts', 'records.js'), 'verify', 'HEAD'], { cwd: tmp, env: { ...env, TEND_ROOT: dirty.dir }, encoding: 'utf8' });
+  assert.equal(other.status, 1, 'and the other way: the named checkout is the one read');
+});
+
+test('records fix P24: a --file holding several top-level bullets is refused, one item per call', () => {
+  assert.throws(() => records.apply('deferred', 'item add', DEFERRED, { section: 'Navigation and routes', body: '- [loop] one\n- [loop] two' }), /one item per call/);
+  assert.throws(() => records.apply('native', 'item add', NATIVE, { section: 'Compass (CP1-CP8)', body: '- [ ] **Do:** a. **Expect:** b.\n- [ ] **Do:** c. **Expect:** d.' }), /one item per call/);
+  assert.ok(records.apply('deferred', 'item add', DEFERRED, { section: 'Navigation and routes', body: '- [loop] one\n  - its sub-bullet\n  and a line' }).text.includes('- [loop] one\n  - its sub-bullet\n  and a line\n'), 'an item with its own sub-bullets is one item');
+  const r = repo('p24-file');
+  const f = join(tmp, 'p24-two.md');
+  writeFileSync(f, '- [loop] one\n- [loop] two\n');
+  const refused = r.node('scripts/records.js', 'deferred', 'item', 'add', 'Navigation and routes', '--file', f);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /one item per call/);
+  assert.equal(r.read('docs/DEFERRED.md'), DEFERRED, 'nothing was written');
+});
+
+test('records fix P24: item add --new --after <section> places the new section after that section; the default stays the end', () => {
+  const mid = records.apply('deferred', 'item add', DEFERRED, { section: 'Streets (S1-S4)', create: true, after: 'Navigation and routes', intro: 'What the streets left.', body: '[loop] A street.' }).text;
+  assert.ok(mid.includes('The planner runs on the main thread.\n\n## Streets (S1-S4)\n\nWhat the streets left.\n\n- [loop] A street.\n\n## Quality of life'), mid);
+  const last = records.apply('deferred', 'item add', DEFERRED, { section: 'Streets (S1-S4)', create: true, after: 'Rides', body: '[loop] A street.' }).text;
+  assert.ok(last.endsWith('What the rides left.\n\n## Streets (S1-S4)\n\n- [loop] A street.\n'), 'after the last section: at the end, one blank line between');
+  assert.ok(records.apply('deferred', 'item add', DEFERRED, { section: 'Streets (S1-S4)', create: true, body: 'x' }).text.endsWith('## Streets (S1-S4)\n\n- x\n'), 'no --after: the end');
+  assert.throws(() => records.apply('deferred', 'item add', DEFERRED, { section: 'Streets (S1-S4)', create: true, after: 'No such section', body: 'x' }), /no section "No such section"/);
+  const r = repo('p24-after');
+  assert.equal(r.stdin('[loop] A street.\n', 'scripts/records.js', 'deferred', 'item', 'add', 'Streets (S1-S4)', '--new', '--after', 'Navigation and routes').status, 0);
+  assert.match(r.read('docs/DEFERRED.md'), /main thread\.\n\n## Streets \(S1-S4\)\n\n- \[loop\] A street\.\n\n## Quality of life/);
+  assert.equal(r.node('scripts/records.js', 'verify', 'HEAD').status, 0, 'the gate replays it the same');
+});
+
+test('records fix P8: the scratch repository holds every script of the tree, so a new module needs no list edit', () => {
+  const r = repo('p8');
+  const want = readdirSync(join(ROOT, 'scripts'));
+  const have = new Set(readdirSync(join(r.dir, 'scripts')));
+  assert.deepEqual(want.filter((f) => !have.has(f)), [], 'every top-level entry of scripts/ is there');
+  assert.ok(existsSync(join(r.dir, 'scripts', 'expectations.js')), 'tend.js requires it');
+});

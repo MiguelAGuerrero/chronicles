@@ -1,7 +1,7 @@
 // @tree-wide: scripts/bookkeeping.js run on repositories of its own, scripts/records.js's matching, package.json and the skills that name the commands
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -34,7 +34,7 @@ after(() => rmSync(tmp, { recursive: true, force: true }));
 
 const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
 /** A repository of its own, `origin/main` a remote-tracking ref the test moves by hand. */
-function repo(name: string) {
+function repo(name: string, { scripts = false }: { scripts?: boolean } = {}) {
   const dir = join(tmp, name);
   mkdirSync(dir, { recursive: true });
   const git = (...args: string[]) => {
@@ -698,4 +698,11 @@ test('bookkeeping audit 5: every skill names where its bookkeeping command runs,
   const via = spawnSync(process.execPath, ['scripts/tend.js', 'next-audit', 'zrides'], { cwd: r.dir, env, encoding: 'utf8' });
   assert.equal(via.status, 0, via.stderr);
   assert.equal(via.stdout.split('\n')[0], '5');
+});
+
+test('bookkeeping fix P8: a repository made with `scripts: true` holds every script of the tree, so a new module needs no list edit', () => {
+  const r = repo('p8', { scripts: true });
+  const have = existsSync(join(r.dir, 'scripts')) ? new Set(readdirSync(join(r.dir, 'scripts'))) : new Set<string>();
+  assert.deepEqual(readdirSync(join(ROOT, 'scripts')).filter((f) => !have.has(f)), [], 'every top-level entry of scripts/ is there');
+  assert.ok(existsSync(join(r.dir, 'scripts', 'expectations.js')), 'tend.js requires it');
 });
