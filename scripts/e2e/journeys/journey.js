@@ -449,16 +449,28 @@ async function run(h) {
     await pg.click('[data-testid=outing-towns-entry]');
     await pg.waitForSelector('[data-testid=outing-towns-title]', { timeout: 15000 }).catch(() => {});
     await pg.waitForTimeout(1200);
+    // A wider band, so the list is long enough to scroll.
+    await pg.click('[data-testid=outing-width-2]');
+    await pg.waitForTimeout(1200);
     const names = await rowNames();
     const ns = names.indexOf(TOWN);
-    const other = names.findIndex((n, i) => i !== ns && n !== END);
-    // JP56 (ux U1): at 320 with a town taken (the tallest footer) an opened row comes into view whole, its control above the footer.
+    const other = names.findIndex((n, i) => i > Math.min(names.length - 3, 5) && i !== ns && n !== END);
+    // JP56 (ux U1): at 320 with a town taken (the tallest footer) an opened row near the foot of the list comes into view whole, its control above the footer.
     await pg.click(`[data-testid=outing-town-open-${ns}]`);
     await pg.waitForSelector(`[data-testid=outing-take-${ns}]`, { timeout: 15000 }).catch(() => {});
     await pg.click(`[data-testid=outing-take-${ns}]`);
     await pg.waitForTimeout(500);
     await pg.setViewportSize({ width: 320, height: 720 });
     await pg.waitForTimeout(700);
+    // The row's line is brought to the foot of the list window, where its body would open under the footer.
+    await pg.evaluate((i) => {
+      const c = document.querySelector('[data-testid=outing-towns]');
+      const r = document.querySelector(`[data-testid=outing-town-open-${i}]`);
+      const cb = c.getBoundingClientRect();
+      const rb = r.getBoundingClientRect();
+      c.scrollTop += rb.top - (cb.bottom - 70);
+    }, other);
+    await pg.waitForTimeout(300);
     await pg.click(`[data-testid=outing-town-open-${other}]`);
     await pg.waitForSelector(`[data-testid=outing-take-${other}]`, { timeout: 30000 }).catch(() => {});
     await pg.waitForTimeout(1000);
@@ -466,7 +478,7 @@ async function run(h) {
       const t = await box(`[data-testid=outing-take-${other}]`);
       const f = await box('[data-testid=outing-towns-footer]');
       const l = await box('[data-testid=outing-towns]');
-      check.todo(!!t && !!f && !!l && t.y >= l.y - 1 && t.y + t.height <= f.y + 1, `JP56, journey-pick ui 23: at 320 x 720 with a town taken, an opened row's control is inside the list window, above the footer (${JSON.stringify(t)} / footer ${JSON.stringify(f)})`);
+      check(!!t && !!f && !!l && t.y >= l.y - 1 && t.y + t.height <= f.y + 1, `JP56, journey-pick ui 23: at 320 x 720 with a town taken, an opened row's control is inside the list window, above the footer (${JSON.stringify(t)} / footer ${JSON.stringify(f)})`);
       await shot(pg, '40-opened-row-above-footer-320');
     }
     await pg.click(`[data-testid=outing-town-open-${other}]`);
@@ -475,7 +487,7 @@ async function run(h) {
     // JP45: leaving the last taken town out takes the line away at once.
     await pg.click(`[data-testid=outing-take-${ns}]`);
     await pg.waitForTimeout(600);
-    check.todo((await links()) === 0, `JP45: leaving the last taken town out takes the line away at once (${await links()} points)`);
+    check((await links()) === 0, `JP45: leaving the last taken town out takes the line away at once (${await links()} points)`);
     // JP44 (steward S1): with a town taken and no chip on, the footer says a chip is needed, offers no Start, and says it at 320 too.
     await pg.click(`[data-testid=outing-take-${ns}]`);
     await pg.waitForTimeout(400);
@@ -488,12 +500,12 @@ async function run(h) {
     await pg.waitForTimeout(800);
     {
       const foot = await txt('[data-testid=outing-towns-footer]');
-      check.todo(foot === 'Switch on a chip.' && (await count('[data-testid=outing-start]')) === 0, `JP44, journey-pick audit 21: with a town taken and no chip on the footer says a chip is needed and offers no Start (${foot})`);
+      check(foot === 'Switch on a chip.' && (await count('[data-testid=outing-start]')) === 0, `JP44, journey-pick audit 21: with a town taken and no chip on the footer says a chip is needed and offers no Start (${foot})`);
       await shot(pg, '42-taken-no-chip');
       await pg.setViewportSize({ width: 320, height: 720 });
       await pg.waitForTimeout(700);
       const foot320 = await txt('[data-testid=outing-towns-footer]');
-      check.todo(foot320 === 'Switch on a chip.', `JP44: and says the same at 320 px (${foot320})`);
+      check(foot320 === 'Switch on a chip.', `JP44: and says the same at 320 px (${foot320})`);
       await shot(pg, '42-taken-no-chip-320');
       await pg.setViewportSize(vp);
       await pg.waitForTimeout(400);
@@ -537,16 +549,16 @@ async function run(h) {
       }
       if (failed.length === 2) {
         const [free, taken] = failed;
-        check.todo((await count(`[data-testid=outing-town-failed-${free}]`)) === 1 && (await count(`[data-testid=outing-town-retry-${free}]`)) === 1 && (await count(`[data-testid=outing-take-${free}]`)) === 0, `JP57, journey-pick ui 22: a row whose read failed says so and leads with Try again; no "Take this town along" beside it`);
+        check((await count(`[data-testid=outing-town-failed-${free}]`)) === 1 && (await count(`[data-testid=outing-town-retry-${free}]`)) === 1 && (await count(`[data-testid=outing-take-${free}]`)) === 0, `JP57, journey-pick ui 22: a row whose read failed says so and leads with Try again; no "Take this town along" beside it`);
         const foot = await txt('[data-testid=outing-towns-footer]');
-        check.todo(foot.startsWith("Couldn't read the map there.") && (await count('[data-testid=outing-yours-retry]')) === 1 && (await count('[data-testid=outing-start]')) === 0, `JP57, journey-pick ui 22: a taken town whose read failed makes the footer say so, with its own Try again (${foot})`);
+        check(foot.startsWith("Couldn't read the map there.") && (await count('[data-testid=outing-yours-retry]')) === 1 && (await count('[data-testid=outing-start]')) === 0, `JP57, journey-pick ui 22: a taken town whose read failed makes the footer say so, with its own Try again (${foot})`);
         await shot(pg, '41-taken-read-failed');
         await shot320(pg, '41-taken-read-failed');
         mode = 'ok';
         await pg.click('[data-testid=outing-yours-retry]');
         await pg.waitForSelector('[data-testid=outing-start]', { timeout: 60000 }).catch(() => {});
-        check.todo((await count('[data-testid=outing-start]')) === 1 && (await count(`[data-testid=outing-town-failed-${free}]`)) === 1, `JP48, journey-pick audit 15: the footer's Try again asks the taken town and no other row: the other failed row is still failed`);
-      } else check.todo(false, `JP57: two rows whose reads fail were found (${failed.length})`);
+        check((await count('[data-testid=outing-start]')) === 1 && (await count(`[data-testid=outing-town-failed-${free}]`)) === 1, `JP48, journey-pick audit 15: the footer's Try again asks the taken town and no other row: the other failed row is still failed`);
+      } else check(false, `JP57: two rows whose reads fail were found (${failed.length})`);
       mode = 'ok';
       await pg.unroute(/\.pbf(\?|$)/);
       for (let k = h.errors.length - 1; k >= errs0; k--) if (/Failed to load resource/.test(h.errors[k])) h.errors.splice(k, 1);

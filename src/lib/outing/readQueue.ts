@@ -51,6 +51,21 @@ export function pruneHeld(order: readonly string[], keep: ReadonlySet<string>, m
   return out;
 }
 
+/**
+ * JP49: whether Your way's road (and the proposals' reasons) must still wait: only for the reads they are made from, the proposals', the taken
+ * towns' and the destination's. A row opened and still being read changes none of them, so it never makes the road wait or start again. A
+ * failed read is held (a `null`), so it is not waited for.
+ */
+export function essentialReading(w: { proposals: readonly string[]; taken: readonly string[]; destKey: string | null }, held: Iterable<string>): boolean {
+  const have = new Set(held);
+  return [...w.proposals, ...w.taken, ...(w.destKey ? [w.destKey] : [])].some((k) => !have.has(k));
+}
+
+/** JP48: the keys among `keys` whose read failed (held as `null`): what the footer's Try again asks, and no other row's. */
+export function failedAmong<T>(reads: Readonly<Record<string, T | null>>, keys: readonly string[]): string[] {
+  return keys.filter((k) => k in reads && reads[k] === null);
+}
+
 /** JP48: the reads without one key: Try again asks that town again and no other. A new object; the old one is untouched. */
 export function without<T>(reads: Readonly<Record<string, T>>, key: string): Record<string, T> {
   return Object.fromEntries(Object.entries(reads).filter(([k]) => k !== key));

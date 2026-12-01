@@ -22,9 +22,9 @@ import { outingPrefs, outingService, walkedTowns } from './app';
 import { areaKey, areasAround, areasToward, bandStepAt, bandSteps, bandWidthM, lineLenM, newTowns, townsAlong, withoutAreas, type Area, type TownRow } from './areas';
 import { journeyPlan, type JourneyPlan } from './journeyPlan';
 import type { Want } from './candidates';
-import { canAnother, dotReachM, noStopHere, openRow, picksAfter, pruneTaken, takenAreas, toggleTaken, townNear, townRows as rowsOfLine, townsOffered, wayPoints, YOURS, yoursState, type ClosedRow, type ReadState } from './journeyPick';
+import { canAnother, dotReachM, noStopHere, openRow, picksAfter, settleTaken, takenAreas, toggleTaken, townNear, townRows as rowsOfLine, townsOffered, wayPoints, YOURS, yoursState, type ClosedRow, type ReadState } from './journeyPick';
 import { DOT_APART_PX, separateDots, townsFit, townsLayer, townsLine, townsMetersPerPixel } from './map';
-import { HELD_MAX, nextRead, pruneHeld, wantedReads, without } from './readQueue';
+import { essentialReading, failedAmong, HELD_MAX, nextRead, pruneHeld, wantedReads, without } from './readQueue';
 import { perfCount } from '../perfCount';
 import { CHIPS, defaultChips } from './chips';
 import { outingDest } from './dest';
@@ -157,17 +157,22 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
   const lineRows = useMemo(() => (destRow && origin ? rowsOfLine(along, destRow, origin) : []), [along, origin, destRow]);
   const destKey = dest ? areaKey({ at: dest.at }) : null;
   const lineAreas: Area[] = useMemo(() => (dest ? [...along.map((t) => ({ name: t.name, at: t.at, isNew: t.isNew })), { name: dest.name, at: dest.at }] : []), [along, dest]);
-  // JP51: a taken town whose row the list no longer has (a new position, a new list) is dropped, so it is not in the footer, the line or
-  // the road; it is derived, so nothing is written for it.
-  const takenNow = useMemo(() => pruneTaken(taken, lineRows.map((r) => r.key)), [taken, lineRows]);
+  // JP51: a taken town whose row the list no longer has (a new position, a new list) is dropped for good, so it is not in the footer, the
+  // line or the road, and does not come back taken if the list does. The settled set is written back while rendering (the one conditional
+  // update React allows for a value derived from props and state); with no list for a moment nothing is dropped.
+  const lineKeys = useMemo(() => lineRows.map((r) => r.key), [lineRows]);
+  const settled = useMemo(() => settleTaken(taken, lineKeys), [taken, lineKeys]);
+  if (settled !== taken) setTaken(settled);
+  const takenNow = settled;
   // JP9, JP43: only what was asked for is read: the proposals', then the taken, then the opened rows while the Towns view is open.
   const wanted = useMemo(() => wantedReads({ proposals: areas.map(areaKey), taken: [...takenNow], opened: [...openRows], viewOpen: townsOpen }), [areas, takenNow, openRows, townsOpen]);
   const readAreas = useMemo(() => {
     const byKey = new Map([...areas, ...lineAreas].map((a) => [areaKey(a), a] as const));
     return wanted.flatMap((k) => (byKey.has(k) ? [byKey.get(k)!] : []));
   }, [wanted, areas, lineAreas]);
-  const waiting = readAreas.filter((a) => !(areaKey(a) in reads));
-  const reading = hasPicks && waiting.length > 0;
+  // JP49: the road and the proposals' reasons wait for the essential reads only (the proposals', the taken towns' and the destination's),
+  // never for a row opened: opening one must not cancel or restart Your way's road.
+  const reading = hasPicks && essentialReading({ proposals: areas.map(areaKey), taken: [...takenNow], destKey }, Object.keys(reads));
   // JP49: the next read is the first wanted that is neither held nor failed. One runs at a time and it is never discarded for asking
   // something else: it lands and is kept; the queue goes on from what has landed (`reads` is a dependency).
   const nextKey = hasPicks
@@ -175,6 +180,9 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
     : null;
   const nextArea = nextKey ? readAreas.find((a) => areaKey(a) === nextKey) ?? null : null;
   const inflight = useRef<string | null>(null);
+  // JP49: the keys whose read has landed, kept in a ref: a render between a read landing and its state committing still sees it, so the
+  // read is not started a second time (the Session would be replaced, and every kept plan with it).
+  const landed = useRef<Set<string>>(new Set());
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -188,7 +196,7 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
     keep.current = new Set(wanted);
   }, [wanted]);
   useEffect(() => {
-    if (!nextArea || inflight.current) return;
+    if (!nextArea || inflight.current || landed.current.has(areaKey(nextArea))) return;
     const key = areaKey(nextArea);
     inflight.current = key;
     perfCount('outing:read');
@@ -200,11 +208,10 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
         inflight.current = null;
         if (!alive.current) return;
         // JP43: what is held is bounded: past it, the oldest that is not wanted goes.
-        setReads((r) => {
-          const next = { ...r, [key]: s };
-          const drop = new Set(pruneHeld(Object.keys(next), keep.current, HELD_MAX));
-          return drop.size ? Object.fromEntries(Object.entries(next).filter(([k]) => !drop.has(k))) : next;
-        });
+        landed.current.add(key);
+        const drop = new Set(pruneHeld([...landed.current], keep.current, HELD_MAX));
+        for (const k of drop) landed.current.delete(k);
+        setReads((r) => Object.fromEntries(Object.entries({ ...r, [key]: s }).filter(([k]) => !drop.has(k))));
       });
   }, [nextArea, reads, picked]);
   const ready = useMemo(() => areas.flatMap((a) => (reads[areaKey(a)] ? [{ area: a, session: reads[areaKey(a)]! }] : [])), [areas, reads]);
@@ -329,9 +336,23 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
   // JP44: what the footer says of Your way.
   const yoursNow = yoursState({ hasPicks, taken: [...takenNow], destKey, read: readOf, planned: !!yoursAnswer?.journey });
   // JP53: the controls of a row do not change from one render to the next, so a row that did not change is not drawn again.
-  const toggleRow = useCallback((key: string) => setOpenRows((o) => (o.has(key) ? new Set([...o].filter((k) => k !== key)) : new Set([...o, key]))), []);
-  const takeTown = useCallback((key: string) => setTaken((t) => toggleTaken(t, key, destKey)), [destKey]);
-  const retryRow = useCallback((key: string) => setReads((r) => without(r, key)), []);
+  // JP56: opening a row asks the list to scroll to it, so it is whole above the footer.
+  const toggleRow = useCallback((key: string, open: boolean) => {
+    setOpenRows((o) => (open ? new Set([...o, key]) : new Set([...o].filter((k) => k !== key))));
+    if (open) setFocus((f) => ({ key, n: (f?.n ?? 0) + 1 }));
+  }, []);
+  // JP51: taking a town toggles over the settled set, so a town that left the list is not kept by it.
+  const takeTown = useCallback((key: string) => setTaken((t) => toggleTaken(settleTaken(t, lineKeys), key, destKey)), [destKey, lineKeys]);
+  // JP48: Try again on a row asks that town and no other; the footer's asks the taken towns and the destination.
+  const retryRow = useCallback((key: string) => {
+    landed.current.delete(key);
+    setReads((r) => without(r, key));
+  }, []);
+  const retryYours = useCallback(() => {
+    const keys = failedAmong(reads, [...takenNow, ...(destKey ? [destKey] : [])]);
+    for (const k of keys) landed.current.delete(k);
+    setReads((r) => keys.reduce<Record<string, Session | null>>((acc, k) => without(acc, k), r));
+  }, [reads, takenNow, destKey]);
   const failedKeys = areas.filter((a) => reads[areaKey(a)] === null).map(areaKey);
   const failed = hasPicks && !reading && failedKeys.length > 0;
   return {
@@ -392,6 +413,7 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
       // A road that could not be read is asked for again with the rest.
       setWays((w) => Object.fromEntries(Object.entries(w).filter(([, a]) => a.state !== 'failed')));
       setRoadTry((n) => n + 1);
+      for (const k of failedAmong(reads, Object.keys(reads))) landed.current.delete(k);
       setReads((r) => Object.fromEntries(Object.entries(r).filter(([, s]) => s !== null)));
     },
     /** OJ41 (ui 1): with a wider reach and its reads done, the towns that were looked at, by name; null otherwise. */
@@ -415,6 +437,7 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
     closeTowns: () => {
       setTownsOpen(false);
       const kept = new Set([...areas.map(areaKey), ...takenNow]);
+      for (const k of [...landed.current]) if (!kept.has(k)) landed.current.delete(k);
       setReads((r) => Object.fromEntries(Object.entries(r).filter(([k]) => kept.has(k))));
     },
     townRows: rowViews,
@@ -447,6 +470,8 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
     yoursState: yoursNow,
     /** JP48: Try again on one row's read: that town is asked again and no other. */
     retryRow,
+    /** JP48: the footer's Try again: the failed taken towns and the destination, and no other row. */
+    retryYours,
     /** OJ26: leaves a town out of this look; never the destination's, never where you stand. */
     leaveOut: (a: Area) => {
       // It acts at once and can be taken back (the second audit); it holds across a change of chips, and goes with the place or the reach.

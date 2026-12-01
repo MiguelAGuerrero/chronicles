@@ -121,6 +121,8 @@ export const LOOKING_LINE = 'Looking.';
 export const NO_STOP_LINE = 'No stop is planned here.';
 export const WHERE_IT_ENDS_LINE = 'Where it ends.';
 export const TAKE_HINT_LINE = 'Open a town to take it along.';
+/** JP44: a town is taken and no chip is on: Your way plans stops from the chips, so one is needed. The idiom of OJ22's next-move line. */
+export const CHIP_NEEDED_LINE = 'Switch on a chip.';
 /** The name of Your way: the one journey the person made, kept in the Towns view and never among the proposals (JP13, JP37). */
 export const YOURS_NAME = 'Your way';
 

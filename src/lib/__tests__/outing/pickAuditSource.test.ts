@@ -173,12 +173,11 @@ test('JP32: the test hooks that hold a count of towns (data-town-*) are on the m
 });
 
 // ---- The re-check (JP44-JP51, JP56, JP57): written before the code ---------------------------------------------------------------------
-const TODO = { todo: 'test first' };
 
 /** The names of `names` that `text` does not call: what a hook is meant to be wired to and is not. */
 const unwired = (text: string, names: readonly string[]): string[] => names.filter((n) => calls(text, n).length === 0);
 
-test('JP49: journey-pick audit 12: the read effect starts nothing for a key already held or in flight', TODO, () => {
+test('JP49: journey-pick audit 12: the read effect starts nothing for a key already held or in flight', () => {
   const text = read('lib/outing/useJourney.ts');
   let guarded = false;
   for (const e of calls(text, 'useEffect')) {
@@ -197,7 +196,7 @@ test('JP49: journey-pick audit 12: the read effect starts nothing for a key alre
   assert.equal(snippetGuarded, false, 'the scan would see an effect that forgot');
 });
 
-test('JP49: journey-pick audit 14: Your way\'s road waits for the proposals, the taken towns and the destination, never for a row opened', TODO, () => {
+test('JP49: journey-pick audit 14: Your way\'s road waits for the proposals, the taken towns and the destination, never for a row opened', () => {
   const text = read('lib/outing/useJourney.ts');
   let reading = '';
   walk(parse(text), (n) => {
@@ -207,7 +206,7 @@ test('JP49: journey-pick audit 14: Your way\'s road waits for the proposals, the
   assert.doesNotMatch(reading, /openRows|opened/, 'and not over the rows opened');
 });
 
-test('JP48: journey-pick audit 15: the footer\'s Try again asks the taken towns and the destination, not every failed read', TODO, () => {
+test('JP48: journey-pick audit 15: the footer\'s Try again asks the taken towns and the destination, not every failed read', () => {
   const screen = parse(read('components/outing/TownsOnTheWay.tsx'));
   let onPress = '';
   walk(screen, (n) => {
@@ -220,13 +219,13 @@ test('JP48: journey-pick audit 15: the footer\'s Try again asks the taken towns 
   assert.doesNotMatch(onPress, /j\.retry\b(?!Yours)/);
 });
 
-test('JP51: journey-pick audit 13: a taken town that left the list is dropped for good: the hook writes the settled set back', TODO, () => {
+test('JP51: journey-pick audit 13: a taken town that left the list is dropped for good: the hook writes the settled set back', () => {
   const text = read('lib/outing/useJourney.ts');
   assert.ok(calls(text, 'settleTaken').length > 0, 'the hook settles what is taken against the list');
   assert.ok(calls(text, 'setTaken').some((c) => /settled|settleTaken/.test(c.getText())), 'and writes it back');
 });
 
-test('JP43, JP44, JP48, JP51: journey-pick audit 17: the hook is wired to what the tests prove: nothing is only tested', TODO, () => {
+test('JP43, JP44, JP48, JP51: journey-pick audit 17: the hook is wired to what the tests prove: nothing is only tested', () => {
   const hook = read('lib/outing/useJourney.ts');
   assert.deepEqual(unwired(hook, ['pruneHeld', 'settleTaken', 'without', 'dotReachM', 'yoursState', 'essentialReading', 'failedAmong', 'nextRead', 'separateDots', 'townsLine']), [], 'the hook calls each');
   assert.deepEqual(unwired(read('components/outing/TownsOnTheWay.tsx'), ['rowActions']), [], 'the screen asks rowActions');
@@ -235,7 +234,7 @@ test('JP43, JP44, JP48, JP51: journey-pick audit 17: the hook is wired to what t
   assert.deepEqual(unwired('pruneHeld(a, b, c);', ['pruneHeld', 'settleTaken']), ['settleTaken'], 'and names only what is missing');
 });
 
-test('JP46: journey-pick audit 20: which dots are drawn depends on positions and framing alone, never on what a town holds, "New to you." or taken', TODO, () => {
+test('JP46: journey-pick audit 20: which dots are drawn depends on positions and framing alone, never on what a town holds, "New to you." or taken', () => {
   const text = read('lib/outing/useJourney.ts');
   let dots = '';
   walk(parse(text), (n) => {
@@ -246,7 +245,7 @@ test('JP46: journey-pick audit 20: which dots are drawn depends on positions and
   assert.match('useMemo(() => rows.filter((r) => !taken.has(r.key)), [])', /taken/, 'the grep would catch a dot dropped for being taken');
 });
 
-test('JP56: journey-pick ui 23 (ux U1): opening a row brings it into view whole; the row says whether it is opening', TODO, () => {
+test('JP56: journey-pick ui 23 (ux U1): opening a row brings it into view whole; the row says whether it is opening', () => {
   const hook = read('lib/outing/useJourney.ts');
   let toggle = '';
   walk(parse(hook), (n) => {
@@ -256,11 +255,11 @@ test('JP56: journey-pick ui 23 (ux U1): opening a row brings it into view whole;
   assert.match(read('components/outing/TownsOnTheWay.tsx'), /onToggle\(r\.key, !r\.opened\)/, 'the row says which way it is going');
 });
 
-test('JP43: journey-pick audit 22: a press reaches a dot only by the map\'s metres a pixel: no guess when the map gave none', TODO, () => {
+test('JP43: journey-pick audit 22: a press reaches a dot only by the map\'s metres a pixel: no guess when the map gave none', () => {
   assert.doesNotMatch(read('components/outing/OutingPage.tsx'), /radiusM \/ 44/, 'the guess from the clamped radius is gone');
 });
 
-test('JP57: journey-pick ui 22 (ux U2): the take control is drawn only where rowActions says so, and Try again comes before it', TODO, () => {
+test('JP57: journey-pick ui 22 (ux U2): the take control is drawn only where rowActions says so, and Try again comes before it', () => {
   const screen = read('components/outing/TownsOnTheWay.tsx');
   assert.match(screen, /rowActions\(/);
   assert.ok(screen.indexOf('outing-town-retry-') < screen.indexOf('outing-take-'), 'Try again is above the take control');

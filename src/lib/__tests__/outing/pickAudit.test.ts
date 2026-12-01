@@ -55,7 +55,7 @@ test('JP44: journey-pick audit 4 (steward S2): Your way\'s footer says what is t
   const r = (m: Record<string, 'none' | 'reading' | 'read' | 'failed'>) => (k: string) => m[k] ?? 'none';
   const base = { hasPicks: true, destKey: 'dest' };
   assert.equal(yoursState({ ...base, taken: [], read: r({}), planned: false }), 'hint', 'nothing taken: the hint');
-  assert.equal(yoursState({ ...base, hasPicks: false, taken: ['t'], read: r({ t: 'read', dest: 'read' }), planned: false }), 'hint', 'no chip on: the hint, the chips line is the cue');
+  assert.equal(yoursState({ ...base, hasPicks: false, taken: ['t'], read: r({ t: 'read', dest: 'read' }), planned: false }), 'chip', 'no chip on and a town taken: a chip is needed (JP44, the re-check)');
   assert.equal(yoursState({ ...base, taken: ['t'], read: r({ t: 'reading', dest: 'read' }), planned: false }), 'looking', 'a taken town still read');
   assert.equal(yoursState({ ...base, taken: ['t'], read: r({ t: 'read', dest: 'reading' }), planned: false }), 'looking', 'the destination still read');
   assert.equal(yoursState({ ...base, taken: ['t'], read: r({ t: 'read' }), planned: false }), 'looking', 'the destination not asked yet counts as still read');

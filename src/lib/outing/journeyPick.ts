@@ -74,6 +74,25 @@ export function pruneTaken(taken: ReadonlySet<string>, rowKeys: Iterable<string>
   return kept.length === taken.size ? taken : new Set(kept);
 }
 
+/**
+ * JP51: what is taken once the list is known: a town whose row the list no longer has is dropped for good (a position that moves back does
+ * not take it again, and taking another town does not keep it). With no list (no position for a moment) nothing is dropped. The same set when
+ * nothing is gone, so writing it back changes nothing.
+ */
+export function settleTaken(taken: ReadonlySet<string>, rowKeys: readonly string[]): ReadonlySet<string> {
+  return rowKeys.length ? pruneTaken(taken, rowKeys) : taken;
+}
+
+/**
+ * JP57: what an opened row offers. A failed read leads with Try again and offers no "take" until the town is read (a town already taken keeps
+ * "leave"); the destination's town is always in and has no take; otherwise the one control, whose label follows the action.
+ */
+export function rowActions(r: { read: ReadState; taken: boolean; dest: boolean }): { retry: boolean; take: 'take' | 'leave' | null } {
+  const retry = r.read === 'failed';
+  if (r.dest) return { retry, take: null };
+  return { retry, take: r.taken ? 'leave' : retry ? null : 'take' };
+}
+
 /** JP29: the Towns view is offered with a destination and at least one town besides the destination's; else it is a dead view. */
 export function townsOffered(rows: readonly ClosedRow[], hasDest: boolean): boolean {
   return hasDest && rows.some((r) => !r.dest);
@@ -108,7 +127,7 @@ export function noStopHere(o: { read: ReadState; chipsOn: number; matched: numbe
   return o.read === 'read' && o.chipsOn > 0 && o.matched === 0;
 }
 
-export type YoursState = 'hint' | 'looking' | 'failed' | 'ready' | 'nothing';
+export type YoursState = 'hint' | 'chip' | 'looking' | 'failed' | 'ready' | 'nothing';
 
 /**
  * JP44: what the Towns footer says of Your way, from what has been read. With nothing taken, or no chip on, the hint (the page's chips line
@@ -117,7 +136,9 @@ export type YoursState = 'hint' | 'looking' | 'failed' | 'ready' | 'nothing';
  * on "ready": never over a plan that leaves a taken town out because it was not read.
  */
 export function yoursState(i: { hasPicks: boolean; taken: readonly string[]; destKey: string | null; read: (key: string) => ReadState; planned: boolean }): YoursState {
-  if (!i.hasPicks || !i.taken.length) return 'hint';
+  // JP44: no chip on: with a town taken the footer says a chip is needed (the hint would be untrue of a town just taken); else the hint.
+  if (!i.hasPicks) return i.taken.length ? 'chip' : 'hint';
+  if (!i.taken.length) return 'hint';
   const states = [...i.taken, ...(i.destKey ? [i.destKey] : [])].map(i.read);
   if (states.includes('failed')) return 'failed';
   if (states.some((s) => s === 'none' || s === 'reading')) return 'looking';

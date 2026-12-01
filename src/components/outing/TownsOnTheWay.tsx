@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { chipWord } from '../../lib/outing/chips';
-import { awayLine, BACK_LABEL, FOLLOW_LABEL, LOOKING_LINE, NEW_TOWN_LINE, NO_STOP_LINE, READ_FAILED_LINE, RETRY_LABEL, startLine, TAKE_HINT_LINE, takeLabel, takeSpoken, THROUGH_LINE, TOWNS_ENTRY_LABEL, townLine, WHERE_IT_ENDS_LINE, WIDTH_LINE } from '../../lib/outing/journeyWords';
+import { awayLine, BACK_LABEL, CHIP_NEEDED_LINE, FOLLOW_LABEL, LOOKING_LINE, NEW_TOWN_LINE, NO_STOP_LINE, READ_FAILED_LINE, RETRY_LABEL, startLine, TAKE_HINT_LINE, takeLabel, takeSpoken, THROUGH_LINE, TOWNS_ENTRY_LABEL, townLine, WHERE_IT_ENDS_LINE, WIDTH_LINE } from '../../lib/outing/journeyWords';
+import { rowActions } from '../../lib/outing/journeyPick';
 import { perfCount } from '../../lib/perfCount';
 import type { useJourney, TownRowView } from '../../lib/outing/useJourney';
 import { START_LABEL } from '../../lib/outing/words';
@@ -73,10 +74,14 @@ export function TownsOnTheWay(props: {
         ) : j.yoursState === 'looking' ? (
           // JP44: a taken town or the destination is still being read: no Start until it is.
           <Text style={styles.muted} testID="outing-yours-looking">{LOOKING_LINE}</Text>
+        ) : j.yoursState === 'chip' ? (
+          // JP44: a town is taken and no chip is on: the chips are behind Back, and Your way plans stops from them.
+          <Text style={styles.muted} testID="outing-yours-chip">{CHIP_NEEDED_LINE}</Text>
         ) : j.yoursState === 'failed' ? (
+          // JP57, JP48: a taken town (or the destination) could not be read: said, with Try again for those towns alone.
           <>
             <Text style={styles.line} testID="outing-yours-failed">{READ_FAILED_LINE}</Text>
-            <Button testID="outing-yours-retry" label={RETRY_LABEL} variant="secondary" onPress={j.retry} />
+            <Button testID="outing-yours-retry" label={RETRY_LABEL} variant="secondary" onPress={j.retryYours} />
           </>
         ) : j.yoursState === 'nothing' ? (
           <Text style={styles.line} testID="outing-yours-nothing">{NO_STOP_LINE}</Text>
@@ -95,7 +100,7 @@ type RowProps = {
   r: TownRowView;
   i: number;
   units: Units;
-  onToggle: (key: string) => void;
+  onToggle: (key: string, open: boolean) => void;
   onTake: (key: string) => void;
   onRetry: (key: string) => void;
 };
@@ -125,9 +130,10 @@ const Row = memo(function Row(props: RowProps) {
   const away = awayLine(r.awayM, units);
   const offers = r.offers.length ? townLine(r.offers.map(chipWord)) : '';
   const said = [offers, r.isNew ? NEW_TOWN_LINE : ''].filter(Boolean).join(' ');
+  const actions = rowActions({ read: r.read, taken: r.taken, dest: r.dest });
   return (
     <View style={styles.row} testID={`outing-town-${i}`}>
-      <Pressable testID={`outing-town-open-${i}`} accessibilityRole="button" accessibilityLabel={`${r.name}. ${away}`} accessibilityState={{ expanded: r.opened }} {...({ 'aria-expanded': r.opened } as object)} onPress={() => onToggle(r.key)} style={styles.main}>
+      <Pressable testID={`outing-town-open-${i}`} accessibilityRole="button" accessibilityLabel={`${r.name}. ${away}`} accessibilityState={{ expanded: r.opened }} {...({ 'aria-expanded': r.opened } as object)} onPress={() => onToggle(r.key, !r.opened)} style={styles.main}>
         <View style={styles.text}>
           <Text style={styles.name}>{r.name}</Text>
           <Text style={styles.away}>{away}</Text>
@@ -137,16 +143,13 @@ const Row = memo(function Row(props: RowProps) {
       {r.opened ? (
         <View style={styles.body} accessibilityLiveRegion="polite">
           {r.read === 'reading' ? <Text style={styles.muted} testID={`outing-town-looking-${i}`}>{LOOKING_LINE}</Text> : null}
-          {r.read === 'failed' ? (
-            <>
-              <Text style={styles.line} testID={`outing-town-failed-${i}`}>{READ_FAILED_LINE}</Text>
-              <Button testID={`outing-town-retry-${i}`} label={RETRY_LABEL} variant="secondary" onPress={() => onRetry(r.key)} />
-            </>
-          ) : null}
+          {/* JP57: a failed read leads with Try again; "take" is not offered beside it until the town is read. */}
+          {r.read === 'failed' ? <Text style={styles.line} testID={`outing-town-failed-${i}`}>{READ_FAILED_LINE}</Text> : null}
+          {actions.retry ? <Button testID={`outing-town-retry-${i}`} label={RETRY_LABEL} variant="secondary" onPress={() => onRetry(r.key)} /> : null}
           {said ? <Text style={styles.line} testID={`outing-town-said-${i}`}>{said}</Text> : null}
           {r.taken ? <Text style={styles.line} testID={`outing-town-through-${i}`}>{THROUGH_LINE}</Text> : null}
           {r.noStop ? <Text style={styles.line} testID={`outing-town-nostop-${i}`}>{NO_STOP_LINE}</Text> : null}
-          {r.dest ? <Text style={styles.muted} testID={`outing-town-ends-${i}`}>{WHERE_IT_ENDS_LINE}</Text> : <Button testID={`outing-take-${i}`} label={takeLabel(r.taken)} spokenLabel={takeSpoken(r.taken, r.name)} variant="secondary" onPress={() => onTake(r.key)} />}
+          {r.dest ? <Text style={styles.muted} testID={`outing-town-ends-${i}`}>{WHERE_IT_ENDS_LINE}</Text> : actions.take ? <Button testID={`outing-take-${i}`} label={takeLabel(actions.take === 'leave')} spokenLabel={takeSpoken(actions.take === 'leave', r.name)} variant="secondary" onPress={() => onTake(r.key)} /> : null}
         </View>
       ) : null}
     </View>
