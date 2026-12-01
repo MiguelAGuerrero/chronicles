@@ -1276,6 +1276,7 @@ What the reminders list left out (`specs/reminders-anywhere`, the owner's calls 
 
 ## Pick your own journey (JP1-JP41)
 
+- The Towns view's dots are not framed clear of the search pill (the ux-reviewer's 15, second half): at 320 px with a 40 km band a dot can sit under the field over the map. The sheet now holds one height so the map is not framed again for a row (JP55); keeping the framed dots below the pill is a change to the frame's top padding for this view, not the small one it was asked to be. The test would be `journey-pick ui 15b: no town dot is drawn under the search field at 320 x 720`.
 - Stop or delete while the Towns view is open: the page reads `walkId` once at mount, so after a Stop the footer still says "Follow" (the auditor's note; already so for the page). The test would be `journey-pick audit 11: after Stop the Towns footer offers Start`.
 - After Back nothing on the page says Your way exists (the ux-reviewer's 18): consistent with the page keeping no state a card could show (OJ34), and the taken towns are kept for the next opening. The test would be `journey-pick ui 18`, written only if the owner wants a mark.
 - The contrast of the Towns view's muted lines is not measured (the ux-reviewer's 14): they must reach 4.5:1 on the sheet's ground (WCAG 1.4.3). The test would be `journey-pick ui 14: the muted lines of the Towns view reach 4.5:1`, over the theme's tokens as `theme.test.ts` does.

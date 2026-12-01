@@ -192,6 +192,7 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
     const key = areaKey(nextArea);
     inflight.current = key;
     perfCount('outing:read');
+    perfCount(`outing:read:${key}`);
     void outingService
       .open(nextArea.at, picked)
       .catch(() => null)

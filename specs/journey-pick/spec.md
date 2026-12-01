@@ -400,7 +400,7 @@ e2e world, where every nearby destination has a town between. Native paths never
 deferred is in `docs/DEFERRED.md`.
 
 **After the three reviews (2026-12-01).** Accepted: the steward's S1-S6, the ux-reviewer's 1-3, 5-8, 13, 15 and 20, the auditor's 1-7, 9
-and 10 (the tests are named `journey-pick audit N` and `journey-pick ui N`; the criteria are JP42-JP54). Deferred, in
+and 10 (the tests are named `journey-pick audit N` and `journey-pick ui N`; the criteria are JP42-JP55). Deferred, in
 `docs/DEFERRED.md`: the auditor's 8 and its Stop/Follow note, ux 9, 10, 12, 14, 18. Not taken, with the reason:
 - ux 4's C2: the owner chose C1; the cost (a taken town is not marked in the closed list) is now answered by JP45's line and the opened row.
 - ux 11: the "away" distances are not monotone because the rows are in the line's order (D5, JP3), as a walker meets the towns.
@@ -409,3 +409,12 @@ and 10 (the tests are named `journey-pick audit N` and `journey-pick ui N`; the 
   not edited.
 - ux 10: the approved drawing's caption says the width setting is pinned and its picture shows it scrolling; the build matches the picture.
 - The steward's S7 is noted: `data-town-*` are test hooks and are kept out of any accessible name (JP32's scan checks it).
+
+**What was measured for the reviews (2026-12-01).** Plan cost, on the planner's 12 x 12 grid (a route on real streets is 40 to 80 ms, inferred
+from outing.md): ten takes in a row planned 65 chapters, 845 routes, 230 ms before and 11 chapters, 74 ms after (2 chapters when the
+proposals had planned the same towns first); a read that lands replanned 24 chapters (304 routes, 241 ms) before and none after. The 545-row
+way (Philadelphia, widest band): opening a row draws 2 rows and paints in about 91 ms on desktop Chromium, Playwright's click included, 3,800
+nodes in the list; before the fix every tap rebuilt every row (the counter was added with the fix, so that is inferred, not measured). Not
+virtualized on that evidence; a phone's cost is a native check. Red before green: the journey's checks for JP44, JP45, JP46, JP47, JP48, JP52,
+JP53, JP55 and JP42 were `not ok` on the old build; JP49, JP44, JP47 and JP48 were turned red again by putting each bug back (a read discarded
+when the wanted set changes, a plan over the reads there are, the entry row in the scroll, a Try again that does nothing).

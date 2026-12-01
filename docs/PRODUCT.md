@@ -146,15 +146,17 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   A place too far to walk to no longer offers "When I get there" alone (decision 0218, DO6): Explore's card asks "Start now" or
   "When I get there" at every distance, and Start now begins the outing where you are, the drive included, with the place ahead
   on the session's bar as a journey's town is.
-- **Towns on the way** (specs/journey-pick JP1-JP41, the owner's drawing, 2026-12-01; web verified by the `journey` journey, native unverified): with a
+- **Towns on the way** (specs/journey-pick JP1-JP55, the owner's drawing, 2026-12-01; web verified by the `journey` journey, native unverified): with a
   destination named and a town besides it on the way, a row under the journeys, "Towns on the way", opens a view of its own with Back. It lists
   every town near the straight line, in the line's order, each a name and how far away it is; "How wide to look" sets the band in three steps
   named by distance (the first today's rule at this way's length). A row opens in place to say which of the chips that are on the town holds, in the chips' words (none on, no kind), with
   "New to you." there only; its one control, "Take this town along" or "Leave this town out", takes the town into Your way, said in words on
   the row and by the faint line through it on the map. Your way, planned by the same machine as the proposals, is the view's footer: its
-  summary and Start, never a card among the proposals. A taken town with nothing of the chips is gone through, not a stop. While the view is
-  open the map shows one plain dot for each town and a faint band; a press on a dot opens its row. Nothing is counted, numbered, ticked or
-  kept: the picks are the page's own and go with a new destination or width.
+  summary and Start once every taken town is read ("Looking." until then, "No stop is planned here." when nothing is), never a card among
+  the proposals. A taken town with nothing of the chips is gone through, not a stop. While the view is open the map shows a plain dot for
+  each town but the destination (kept apart, so a long way has fewer dots than rows), a faint band, and, once a town is taken, a faint line
+  through it; a press on a dot opens its row. The row is under the journey card on the page at phone widths. Nothing is counted, numbered,
+  ticked or kept: the picks are the page's own and go with a new destination or width.
 - **Plan an outing** (decision 0196, quick circuit QC1-QC42): one control under Explore's title, "Plan an outing", opens a page of its own over
   Explore. You say what you want to see by picking from a short vocabulary (a search box over chips: Antiques, Books, Thrifting) and the page
   proposes one circuit from where you stand, a loop (the default, not remembered) or one way, within the planner's distance ceiling. Its stops are

@@ -348,10 +348,18 @@ async function run(h) {
     await pg.waitForTimeout(1200);
     {
       // Slow tiles, so the read of an unread town is still going when it is taken (a read of tiles seen a moment ago returns at once).
+      // A town already read is taken first, so Your way could be planned over it and the destination while the next taken town is unread.
+      const names2 = await pg.locator('[data-testid^=outing-town-open-]').evaluateAll((els) => els.map((e) => (e.innerText ?? '').split('\n').map((x) => x.replace(/[\uE000-\uF8FF]/g, '').trim()).filter(Boolean)[0]));
+      const ns2 = names2.indexOf(TOWN);
+      await pg.click(`[data-testid=outing-town-open-${ns2}]`);
+      await pg.waitForSelector(`[data-testid=outing-take-${ns2}]`, { timeout: 30000 }).catch(() => {});
+      await pg.waitForFunction((k) => !document.querySelector(`[data-testid=outing-town-looking-${k}]`), ns2, { timeout: 30000 }).catch(() => {});
+      await pg.click(`[data-testid=outing-take-${ns2}]`);
       h.tiles.delayMs = 4000;
       const total = await pg.locator('[data-testid^=outing-town-open-]').count();
       let unread = -1;
       for (let i = total - 1; i >= 0 && unread < 0; i--) {
+        if (i === ns2) continue;
         await pg.click(`[data-testid=outing-town-open-${i}]`);
         if (await pg.waitForSelector(`[data-testid=outing-town-looking-${i}]`, { timeout: 1200 }).then(() => true, () => false)) unread = i;
         else await pg.click(`[data-testid=outing-town-open-${i}]`);
@@ -403,30 +411,6 @@ async function run(h) {
       } else check(false, 'JP48, journey-pick audit 1: a row whose read failed was found (tiles aborted)');
       await pg.unroute(/\.pbf(\?|$)/);
       for (let k = h.errors.length - 1; k >= errs0; k--) if (/Failed to load resource/.test(h.errors[k])) h.errors.splice(k, 1);
-    }
-    // JP49 (auditor 2): opening rows one after another never discards a read in flight: each town is read once.
-    {
-      await pg.click('[data-testid=outing-width-0]');
-      await pg.waitForTimeout(400);
-      await pg.click('[data-testid=outing-width-2]');
-      await pg.waitForTimeout(1000);
-      const total = await pg.locator('[data-testid^=outing-town-open-]').count();
-      // Slow tiles, so each read is still going when the next row is opened.
-      h.tiles.delayMs = 1500;
-      const startsBefore = await pg.evaluate(() => window.__perf['outing:read'] ?? -1);
-      const opened = [];
-      for (let i = total - 1; i >= 0 && opened.length < 3; i--) {
-        if ((await pg.locator(`[data-testid=outing-town-open-${i}]`).getAttribute('aria-expanded')) !== 'true') {
-          await pg.click(`[data-testid=outing-town-open-${i}]`);
-          opened.push(i);
-          await pg.waitForTimeout(120);
-        }
-      }
-      await pg.waitForFunction(() => !document.querySelector('[data-testid^=outing-town-looking-]'), null, { timeout: 90000 }).catch(() => {});
-      h.tiles.delayMs = 0;
-      const started = (await pg.evaluate(() => window.__perf['outing:read'] ?? -1)) - startsBefore;
-      check(startsBefore >= 0 && started <= opened.length, `JP49, journey-pick audit 2: ${opened.length} rows opened in turn start at most ${opened.length} reads (${started} started)`);
-      for (const i of opened) await pg.click(`[data-testid=outing-town-open-${i}]`);
     }
     // JP54 (auditor 10): a press on the same dot again brings its row into view again.
     {
@@ -686,6 +670,20 @@ async function run(h) {
     await pg.waitForTimeout(1500);
     const rows = await pg.locator('[data-testid^=outing-town-open-]').count();
     check(rows >= 60, `JP1: a long way with the widest band lists every town, with no cap (${rows} rows)`);
+    // JP49 (auditor 2): opening rows one after another never discards a read in flight: no town is read twice. The tiles are slow, so the
+    // read of one is still going when the next row is opened.
+    {
+      h.tiles.delayMs = 1500;
+      for (const i of [8, 9, 10]) {
+        await pg.click(`[data-testid=outing-town-open-${i}]`);
+        await pg.waitForTimeout(150);
+      }
+      await pg.waitForFunction(() => !document.querySelector('[data-testid^=outing-town-looking-]'), null, { timeout: 120000 }).catch(() => {});
+      h.tiles.delayMs = 0;
+      const perKey = await pg.evaluate(() => Object.entries(window.__perf).filter(([k]) => k.startsWith('outing:read:')).map(([, v]) => v));
+      check(perKey.length >= 3 && Math.max(...perKey) === 1, `JP49, journey-pick audit 2: rows opened in turn while a read is going discard none: ${perKey.length} towns read, none twice (most times read ${Math.max(0, ...perKey)})`);
+      for (const i of [8, 9, 10]) await pg.click(`[data-testid=outing-town-open-${i}]`);
+    }
     // JP53 (auditor 5): what a row costs with every town of a long way listed: rows drawn when the list opened, and what one tap draws.
     {
       const rr = () => pg.evaluate(() => window.__perf['render:town-row'] ?? 0);

@@ -202,3 +202,22 @@ own; towns by the gazetteer's points; three width steps, not remembered; reads o
 nothing is not a chapter; "Start from this" withdrawn; the switch only with a town besides the destination's; no one-point chapter and no extra
 dots; rows and dots show with Places off, indeed nothing reads the layer; leaning names are data). They are the owner's to overrule. What remains is
 the mock-up: no drawing exists, none is written here, and the screen waits.
+
+## After the three reviews (2026-12-01): what changed and which test holds it
+
+| Criterion | Change | Test |
+|---|---|---|
+| JP42 | `useJourney` opens rows from the chips that are on | `pickAuditSource` JP42 (scan), `pickAudit` JP42, journey JP42 |
+| JP43 | `wantedReads(viewOpen)`, `pruneHeld`, `closeTowns` drops its reads, `dotReachM`, the map's `onPress` third argument | `pickAudit` JP43 x3, `readQueue` |
+| JP44 | `yoursState`; Your way is planned once every taken town and the destination are read; the footer's states | `pickAudit` JP44, journey JP44 |
+| JP45, JP46 | `townsLine`, `separateDots`, `townsMetersPerPixel`; the destination is not a dot (its pin stays); `alternatesThin`; band 0.05 | `pickAudit` JP45, JP46 x2, `pickAuditSource` JP46, journey JP45, JP46 |
+| JP47, JP55 | the entry row pinned under the card from 360 px; the sheet one height (`TOWNS_SHEET`) | journey JP47, JP55 |
+| JP48, JP49 | the queue in the hook (`nextRead`, no cleanup), `retryRow` | `readQueue` JP49, `pickAudit` JP48, `pickAuditSource` JP49, journey JP48, JP49 |
+| JP50 | `planKept` in the service, `planJourneys`'s `plan` argument | `pickAudit` JP50 |
+| JP51 | `pruneTaken`, derived in the hook | `pickAudit` JP51 |
+| JP52, JP53, JP54 | 48 px targets and Back's hit slop; `memo` rows with stable controls, `rowViews` in a memo; `focus` with a press count | `pickAuditSource` JP52, JP53, journey JP52, JP53, JP54 |
+
+Tests that could not fail were made to: the JP13 equality is now a scan that no second planner exists, JP18 is a scan of `setDest`, `setReach`
+and `setBand`, JP36 reads the take control's element, the theme and words scans cover the page, the words and the service, and the dead
+`staleReads` went. The narrowest width is the only shortener of a long list (the ux-reviewer's opinion on 545 rows is not taken: no count is
+shown and the vision guard holds).
