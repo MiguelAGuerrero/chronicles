@@ -1,7 +1,7 @@
 // @tree-wide: scripts/bookkeeping.js run on repositories of its own, scripts/records.js's matching, package.json and the skills that name the commands
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -54,6 +54,8 @@ function repo(name: string, { scripts = false }: { scripts?: boolean } = {}) {
   const publish = (rev = 'HEAD') => git('update-ref', 'refs/remotes/origin/main', rev);
   const run = (...args: string[]) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, env: { ...env, TEND_ROOT: dir }, encoding: 'utf8' });
   git('init', '-q', '-b', 'main');
+  // The whole directory: a module tend.js starts to require needs no list edit here.
+  if (scripts) cpSync(join(ROOT, 'scripts'), join(dir, 'scripts'), { recursive: true });
   write('README.md', 'a repository\n');
   commit('base');
   publish();
@@ -690,9 +692,7 @@ test('bookkeeping audit 5: every skill names where its bookkeeping command runs,
   // npm's aliases run the script that exists; tend.js passes the commands on, in a repository of its own.
   const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
   for (const c of ['next-decision', 'next-audit', 'files', 'landed', 'review-paths', 'items']) assert.equal(pkg.scripts[`book:${c}`], `node scripts/bookkeeping.js ${c}`, c);
-  const r = repo('via-tend');
-  mkdirSync(join(r.dir, 'scripts'), { recursive: true });
-  for (const f of ['tend.js', 'bookkeeping.js', 'records.js', 'walks.js']) writeFileSync(join(r.dir, 'scripts', f), read(`scripts/${f}`));
+  const r = repo('via-tend', { scripts: true });
   r.commit('zrides audit 4: x');
   r.publish();
   const via = spawnSync(process.execPath, ['scripts/tend.js', 'next-audit', 'zrides'], { cwd: r.dir, env, encoding: 'utf8' });

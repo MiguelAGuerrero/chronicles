@@ -28,8 +28,10 @@
 //   npm run records -- section item add "<section>" [--top | --after <m>]   a bullet of a "From …" section
 //   npm run records -- section item note "<section>" <match> | section item set|remove "<section>" <match> --reason r
 //   npm run records -- section remove "<section>" [--reason r]  a "From …" section with nothing under it
-//   npm run records -- deferred|native item add <section> [--new] [--top | --after <match>]
-//                                                           a bullet (--new: a new section at the end,
+//   npm run records -- deferred|native item add <section> [--top | --after <match>]
+//   npm run records -- deferred|native item add <section> --new [--after <section>]
+//                                                           a bullet (--new: a new section, at the end unless
+//                                                           --after puts it after that existing section;
 //                                                           --intro <file> its one paragraph)
 //   npm run records -- deferred|native item note <match> | item split <match> | item tag <match> <tag>
 //   npm run records -- deferred|native item remove|set <match> --reason r | item retag <match> <tag> --reason r
@@ -50,15 +52,21 @@
 //                                                           replayed; with one rev, the commits since its merge
 //                                                           base with HEAD and the working tree against HEAD
 //
-// Bodies come from --file <path> or stdin, so nothing needs shell quoting. <match> is text that occurs in
-// exactly one entry of the operation's scope; <section>, a "From …" title or text in exactly one of them. An
-// inbox entry the pending operations added is recorded by its
+// Bodies come from --file <path> or stdin, so nothing needs shell quoting. A body is one item: a file or stdin
+// holding several top-level bullets is refused (add one item per call); its sub-bullets are indented lines.
+// <match> is text that occurs in exactly one entry of the operation's scope; a match that falls only inside a
+// sub-bullet is refused, naming the parent item (an operation acts on the whole item: give text from its first
+// line). <section>, a "From …" title or text in exactly one of them. An inbox entry the pending operations
+// added is recorded by its
 // handle (@1 for the first operation's), which redo renumbers with it. Each operation records the entry it
 // acted on, and replay refuses another. A remove, set or retag of an entry the run did not file
 // (filed: added by inbox add, open add or item add earlier in the range) needs --reason, and a commit
 // makes at most two of them per section (one whose --reason names, in four digits, an accepted decision
 // record the range adds, absent from its base, is not counted). A tag moves only toward
 // [owner], [arch] or [kept], or from [loop] to [phone].
+// TEND_ROOT names the checkout to read (default: the one this script is in), as for tend.js, bookkeeping.js, walks.js.
+// Each operation stages what it wrote: its document, the ledger it bumped and its sidecar (redo stages the documents
+// and the ledger it rewrote), so the next `git commit` carries them.
 // Plain Node, no dependencies. CI (scripts/tend.js commits --loop-only) runs the gate on every loop commit and
 // every agent commit (a Claude-Session or Co-Authored-By: Claude trailer, the owner's rule of Nov 13);
 // the owner's own hand edits carry neither and are not gated. A refusal ends with its one-line fix.
@@ -68,7 +76,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
-const ROOT = path.join(__dirname, '..');
+// TEND_ROOT: the checkout to read, as tend.js, bookkeeping.js and walks.js take it (CI runs them as the push's base had them).
+const ROOT = process.env.TEND_ROOT ? path.resolve(process.env.TEND_ROOT) : path.join(__dirname, '..');
 const LEDGER_REL = '.claude/skills/tend/ledger.json';
 const RECORDS_DIR = '.claude/records';
 const DOCS = { 'docs/STATUS.md': 'status', 'docs/DEFERRED.md': 'deferred', 'docs/NATIVE_UNVERIFIED.md': 'native' };
@@ -359,6 +368,9 @@ function asItem(body, { marker = '- ', what = 'entry' } = {}) {
   let lines = bodyLines(body, what);
   if (lines.some((l) => l.trim() === '')) fail(`an ${what} has no blank line inside it (it would end the bullet there); remove the blank lines`);
   checkBody(lines, what);
+  // A second top-level bullet would be indented under the first (P24): one item per call.
+  const second = lines.findIndex((l, k) => k > 0 && ITEM.test(l));
+  if (second > 0) fail(`the ${what} holds more than one top-level bullet (its line ${second + 1}, "${lines[second]}"): add one item per call, each with its own --file; a sub-bullet is indented`);
   if (!ITEM.test(lines[0])) lines[0] = marker + lines[0];
   const indent = ' '.repeat(ITEM.exec(lines[0])[0].length);
   lines = lines.map((l, k) => (k === 0 || /^\s/.test(l) ? l : indent + l));
@@ -391,12 +403,33 @@ function asRow(body, head) {
 // (`step`, for the caps, reasons and tags). `transact` makes it and checks it.
 
 /** One block whose text holds `match`, among `blocks`; refuses none or several. */
-function only(blocks, match, what) {
+function only(blocks, match, what, { sub = false } = {}) {
   if (!match || !String(match).trim()) fail(`say which ${what}: give text that occurs in exactly one`);
   const hits = blocks.filter((b) => b.text.includes(match));
   if (!hits.length) fail(`no ${what} holds "${match}"`);
   if (hits.length > 1) fail(`"${match}" is in ${hits.length} ${what}s; give more of the text:\n${hits.map((b) => `  - ${first(b)}`).join('\n')}`);
+  // A match inside a sub-bullet alone would act on the whole parent: refused (P1), unless only the place is wanted.
+  if (!sub && onlyInSubBullet(hits[0], match)) fail(`"${match}" is inside a sub-bullet of "${first(hits[0])}": an operation on it acts on the whole ${what}, sub-bullets and all; give text from that ${what}'s own first line`);
   return hits[0];
+}
+
+/** Whether `match` occurs in a block's sub-bullet lines (indented bullets) and nowhere else: not on its first line, not in a note. */
+function onlyInSubBullet(b, match) {
+  if (String(match).includes('\n')) return false;
+  const lines = b.text.split('\n');
+  const at = lines.map((l, k) => (l.includes(match) ? k : -1)).filter((k) => k >= 0);
+  return at.length > 0 && at.every((k) => k > 0 && /^\s+([-*+]|\d{1,9}[.)])\s/.test(lines[k]));
+}
+
+/** The H2 an `--after` names: its whole title, or text in exactly one title. */
+function nearSection(doc, name) {
+  const h2s = doc.blocks.filter((b) => b.kind === 'heading' && b.level === 2);
+  const exact = h2s.find((b) => b.title === name);
+  if (exact) return exact;
+  const near = h2s.filter((b) => b.title.includes(name));
+  if (near.length === 1) return near[0];
+  if (near.length > 1) fail(`"${name}" is in ${near.length} section titles; give the whole title:\n${near.map((b) => `  - ${b.title}`).join('\n')}`);
+  fail(`no section "${name}" to put the new one after`);
 }
 
 function section(doc, h2, h3) {
@@ -418,7 +451,7 @@ function endOf(sec) {
 /** Where an added entry goes: the section's end, its top (before its first entry), or after `after`. */
 function place(sec, kind, { top, after } = {}) {
   const entries = sec.inner.filter((b) => b.kind === kind);
-  if (after) return only(entries, after, kind === 'row' ? 'row' : 'entry').end;
+  if (after) return only(entries, after, kind === 'row' ? 'row' : 'entry', { sub: true }).end;
   if (top && entries.length) return entries[0].start;
   if (kind === 'row') {
     const head = sec.inner.find((b) => b.kind === 'tablehead');
@@ -639,15 +672,21 @@ const OPS = {
     const text = lines.join('\n');
     const tag = itemParts(text)?.tag ?? null;
     if (!h) {
-      if (!create) fail(`no section "${name}"; --new makes it, at the end of the file`);
+      if (!create) fail(`no section "${name}"; --new makes it, at the end of the file (or after a section with --after <section>)`);
       if (/\r/.test(name)) fail('a section title holds no carriage return');
       if (/[\n#]/.test(name) || name !== name.trim()) fail('a section title is one line of text');
       const lead = intro !== undefined ? [...introLines(intro), ''] : [];
-      // A new section goes after the document's last block, never between the owner's.
+      // A new section goes after the document's last block, never between the owner's; with --after, right after that section's last block.
       let end = doc.lines.length;
       while (end > 0 && doc.lines[end - 1].trim() === '') end--;
+      let edit = { at: end, remove: doc.lines.length - end, lines: ['', `## ${name}`, '', ...lead, ...lines] };
+      if (after) {
+        const prev = nearSection(doc, after);
+        const sec = section(doc, prev.title);
+        if (sec.next) edit = { at: endOf(sec), remove: 0, lines: edit.lines };
+      }
       return {
-        edit: { at: end, remove: doc.lines.length - end, lines: ['', `## ${name}`, '', ...lead, ...lines] },
+        edit,
         mid: (mid) =>
           mid.length === (intro === undefined ? 2 : 3) &&
           mid[0].kind === 'heading' && mid[0].level === 2 && mid[0].title === name &&
@@ -1605,6 +1644,9 @@ function branchState() {
   return gateRange(`${base.trim()}..HEAD`, { cwd: ROOT }).state;
 }
 
+/** The ledger's path, when the checkout has one (to stage with the operation that bumped it). */
+const ledgerFiles = () => (fs.existsSync(path.join(ROOT, LEDGER_REL)) ? [LEDGER_REL] : []);
+
 /** Writes the ledger's lastT and lastG up to the replay's, touching only those numbers. */
 function bumpLedger(led) {
   const p = path.join(ROOT, LEDGER_REL);
@@ -1666,7 +1708,7 @@ function runOperation(argv) {
   const rel = pend?.rel ?? newSidecarPath();
   fs.mkdirSync(path.join(ROOT, RECORDS_DIR), { recursive: true });
   fs.writeFileSync(path.join(ROOT, rel), sidecarOf([...(pend?.ops ?? []), op]));
-  tryGit(gitIn(ROOT), 'add', '--', rel);
+  tryGit(gitIn(ROOT), 'add', '--', rel, file, ...ledgerFiles());
   console.log(`records: ${name}${step.id ? ` ${step.id}` : ''} in ${file} (recorded in ${rel}; \`npm run records -- trailers\` for the commit)`);
   return 0;
 }
@@ -1697,6 +1739,7 @@ function redo() {
   if (hand.length) fail(`${hand.join(', ')} differ${hand.length === 1 ? 's' : ''} from HEAD and no pending operation touches ${hand.length === 1 ? 'it' : 'them'}: an edit by hand, left as it is; restore it with \`git checkout HEAD -- ${hand.join(' ')}\` and redo`);
   for (const f of touched) fs.writeFileSync(path.join(ROOT, f), r.docs[f]);
   bumpLedger(r.ledger);
+  tryGit(git, 'add', '--', ...touched, ...ledgerFiles());
   for (const [k, st] of r.steps.entries()) if (pend.ops[k].number && st.id && st.id !== pend.ops[k].number) console.log(`records: ${pend.ops[k].number} is ${st.id} now (main gave out ${pend.ops[k].number} meanwhile)`);
   console.log(`records: ${pend.ops.length} pending operation${pend.ops.length === 1 ? '' : 's'} run again on HEAD's documents (${pend.rel})`);
   return 0;

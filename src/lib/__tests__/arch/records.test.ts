@@ -1,7 +1,7 @@
 // @tree-wide: the record documents (docs/STATUS.md, DEFERRED.md, NATIVE_UNVERIFIED.md), scripts/records.js and scripts/tend.js
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -851,7 +851,8 @@ function repo(name: string, { gate = true }: { gate?: boolean } = {}) {
   mkdirSync(join(dir, 'scripts'), { recursive: true });
   mkdirSync(join(dir, 'docs'), { recursive: true });
   mkdirSync(join(dir, '.claude', 'skills', 'tend'), { recursive: true });
-  for (const f of ['records.js', 'tend.js', 'walks.js']) copyFileSync(join(ROOT, 'scripts', f), join(dir, 'scripts', f));
+  // The whole directory: a module tend.js or records.js starts to require needs no list edit here.
+  cpSync(join(ROOT, 'scripts'), join(dir, 'scripts'), { recursive: true });
   if (!gate) writeFileSync(join(dir, 'scripts', 'records.js'), '// the record documents, before the replay gate\n');
   writeFileSync(join(dir, 'docs', 'STATUS.md'), STATUS);
   writeFileSync(join(dir, 'docs', 'DEFERRED.md'), DEFERRED);
