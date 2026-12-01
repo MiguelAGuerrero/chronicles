@@ -446,8 +446,6 @@ async function run(h) {
   check(JSON.stringify(left) === JSON.stringify([END]) || /Providence\. Books\./.test(leftCard) && !/North Scituate/.test(await pg.locator('[data-testid=outing-sheet]').innerText()), `OJ26: left out, the town is gone from the journey and the destination's stays (${left.join(',')})`);
   await shot(pg, '08-left-out');
   {
-    const txt = async (sel) => ((await pg.locator(sel).innerText().catch(() => '')) ?? '').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim();
-    const count = (sel) => pg.locator(sel).count();
     // JP27: while a session records, the Towns view stays left of the capture stack, at 390 and 320 px.
     await pg.click('[data-testid=outing-back]');
     await pg.waitForSelector('[data-testid=outing-towns-entry]', { timeout: 15000 }).catch(() => {});
@@ -475,7 +473,6 @@ async function run(h) {
   }
   // The worst cases (JP1, JP7): a way of some hundreds of kilometres with the widest band is a long list; opened at 320 px, the longest name.
   {
-    const txt = async (sel) => ((await pg.locator(sel).innerText().catch(() => '')) ?? '').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim();
     await pg.click('[data-testid=outing-towns-back]');
     await pg.click('[data-testid=outing-where]');
     await pg.waitForSelector('[data-testid=atlas-search-field]', { timeout: 15000 }).catch(() => {});

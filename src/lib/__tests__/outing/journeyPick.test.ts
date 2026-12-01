@@ -230,7 +230,7 @@ test('JP39: at a town that is gone through the bar has nothing to say: the town 
 });
 
 test('JP17: Swap works in a chapter of Your way as in a proposal; "Another like this" is offered on the proposals only', async () => {
-  const { planYours, canAnother, YOURS } = await import('../../outing/journeyPick');
+  const { canAnother, YOURS } = await import('../../outing/journeyPick');
   const { areaKey } = await import('../../outing/areas');
   const { createOutingService } = await import('../../outing/service');
   const { memoryStores } = await import('../../outing/storesRead');
