@@ -1243,11 +1243,6 @@ export default function Explore() {
               // A Start that did not happen takes its plan back, so no later session finds it (audit 44).
               .then((started) => (started === null && plan ? journeyPlans.withdraw().catch(() => {}) : undefined));
           }}
-          onLater={(dest) => {
-            setOutingOpen(false);
-            setOpen(null);
-            void walkStart.later(dest);
-          }}
         />
       )}
       {card && plan && (

@@ -6,10 +6,11 @@ import { chipWord } from '../../lib/outing/chips';
 import { distanceM } from '../../lib/geo';
 import type { Waypoint } from '../../lib/nav/types';
 import type { JourneyPlan } from '../../lib/outing/journeyPlan';
-import { ANOTHER_LABEL, BACK_LABEL, CHANGE_LABEL, CHIPS_LINE, DISMISS_LABEL, FOLLOW_LABEL, FURTHER_LABEL, HERE_LABEL, LATER_LABEL, LEAVE_OUT_LABEL, NEW_TOWN_LINE, MAPS_FAILED_LINE, NOWHERE_LABEL, RETRY_LABEL, STRAIGHT_LINE, TOWNS_FAILED_LINE, PEEK_LABEL, READ_FAILED_LINE, REACH_LINE, SEE_LABEL, TOO_FAR_LINE, TOWNS_LINE, UNDO_LABEL, UNFOUND_LINE, UNPEEK_LABEL, WHERE_LABEL, awayLine, cardSummary, chapterLine, laterLine, lookedLine, startLine, nextMoveLine, nothingLine, reachLabel, townLine, TOWNS_ENTRY_LABEL } from '../../lib/outing/journeyWords';
+import { ANOTHER_LABEL, BACK_LABEL, CHANGE_LABEL, CHIPS_LINE, DISMISS_LABEL, FOLLOW_LABEL, FURTHER_LABEL, HERE_LABEL, LEAVE_OUT_LABEL, NEW_TOWN_LINE, MAPS_FAILED_LINE, NOWHERE_LABEL, RETRY_LABEL, STRAIGHT_LINE, TOWNS_FAILED_LINE, PEEK_LABEL, READ_FAILED_LINE, REACH_LINE, SEE_LABEL, TOWNS_LINE, UNDO_LABEL, UNFOUND_LINE, UNPEEK_LABEL, WHERE_LABEL, awayLine, cardSummary, chapterLine, lookedLine, startNote, nextMoveLine, nothingLine, reachLabel, townLine, TOWNS_ENTRY_LABEL } from '../../lib/outing/journeyWords';
 import { outingFrame, outingFrameBounds, outingHeld } from '../../lib/outing/map';
 import { useJourney } from '../../lib/outing/useJourney';
 import { OPEN_SETTINGS_LABEL, positionAction, positionAt, positionLine, RETRY_LABEL as FIND_AGAIN_LABEL } from '../../lib/locate/pagePosition';
+import { startReads } from '../../lib/outing/choice';
 import { usePagePosition } from '../../lib/locate/usePagePosition';
 import { CHAINS_LABEL, CLOSE_LABEL, HOURS_LINE, NO_PICK_LINE, READING_LINE, SLOT_HINT, START_LABEL, SWAP_LABEL, TITLE, cardLine, reasonLine, slotLine } from '../../lib/outing/words';
 import { hideTabs, modalsUp } from '../../lib/tabsHidden';
@@ -43,8 +44,6 @@ export function OutingPage(props: {
   onClose: () => void;
   /** Start: the way on foot when the first chapter is around you (else none), and the plan the session carries, if any. */
   onStart: (dest: Waypoint | null, plan: JourneyPlan | null) => void;
-  /** "When I get there" (0121): the chapter kept as Navigate's destination, nothing started. */
-  onLater: (dest: Waypoint) => void;
 }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -171,20 +170,19 @@ export function OutingPage(props: {
     j.setCur(i);
     row.current?.scrollTo({ x: i * (cardW + GAP), animated: true });
   };
-  function go(later: boolean) {
+  function go() {
     if (starting.current) return;
     starting.current = true;
     setBusy(true);
     // No try/finally here (the compiler cannot take one): what is asked is read first, then the guard is let go, then it is handed on.
     void (async () => {
-      const dest = later ? j.later() : null;
-      // Start routes from the page's own fix, read once more when it has aged or a walk records (decision 0273; audit 1). With
-      // none, nothing starts and the page says why.
-      const at = later ? null : await page.startAt(!!j.walkId);
-      const s = at ? j.start(at) : null;
+      // Start routes from the page's own fix, read once more when it has aged or a walk records (decision 0273; audit 1). With the
+      // page's position `none` it reads no more: Start begins at once and the session records from its first fix (OF3). A read that
+      // comes back with none begins a named journey in the same way and starts an outing around here nowhere: the page says why.
+      const at = startReads(pos.state) ? await page.startAt(!!j.walkId) : null;
+      const s = j.start(at);
       starting.current = false;
       setBusy(false);
-      if (dest) props.onLater(dest);
       if (s) props.onStart(s.dest, s.plan);
     })();
   }
@@ -417,14 +415,11 @@ export function OutingPage(props: {
                 </View>
               ))}
               <Text style={styles.line} testID="outing-hours">{HOURS_LINE}</Text>
-              {j.startChoice === 'later' ? <Text style={styles.line} testID="outing-too-far">{TOO_FAR_LINE}</Text> : null}
             </ScrollView>
             <View style={styles.footer}>
-              {/* The second audit: beside Start, where recording begins; beside "When I get there", what it keeps. */}
-              {chapters[0]?.area.name && j.startChoice !== 'later' && !j.walkId ? <Text style={styles.line} testID="outing-start-line">{startLine(chapters[0].area.name)}</Text> : null}
-              {chapters[0]?.area.name && j.startChoice !== 'start' && chapters.length > 1 ? <Text style={styles.line} testID="outing-later-line">{laterLine(chapters[0].area.name)}</Text> : null}
-              {j.startChoice !== 'later' ? <Button testID="outing-start" label={j.walkId ? FOLLOW_LABEL : START_LABEL} disabled={busy || props.starting} onPress={() => go(false)} /> : null}
-              {j.startChoice !== 'start' ? <Button testID="outing-later" label={LATER_LABEL} variant={j.startChoice === 'later' ? 'primary' : 'secondary'} disabled={busy || props.starting} onPress={() => go(true)} /> : null}
+              {/* The second audit, OF1: over Start, where recording begins: from here, toward the town with no position yet, the recorder's own words when location is refused. */}
+              {chapters[0]?.area.name && !j.walkId ? <Text style={styles.line} testID="outing-start-line">{startNote({ town: chapters[0].area.name, position: you ? 'here' : pos.state === 'none' && pos.refused ? 'refused' : 'none', platform })}</Text> : null}
+              <Button testID="outing-start" label={j.walkId ? FOLLOW_LABEL : START_LABEL} disabled={busy || props.starting} onPress={go} />
             </View>
           </>
         )}

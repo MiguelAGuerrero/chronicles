@@ -29,7 +29,7 @@ async function run(h) {
     const ids = await pg.evaluate(() => ['atlas-walk', 'atlas-walk-now', 'atlas-start-far', 'atlas-walk-later'].filter((id) => document.querySelector(`[data-testid=${id}]`)));
     const card = await text(pg, 'atlas-card');
     check(JSON.stringify(ids) === JSON.stringify(['atlas-start-far', 'atlas-walk-later']) && (await text(pg, 'atlas-start-far')) === 'Start now' && (await text(pg, 'atlas-walk-later')) === 'When I get there' && !/Too far to walk|Walk now/.test(card) && !(await openWalk(pg)),
-      `DO5, DO6: past 10 km the card asks "Start now" or "When I get there", and starts nothing by itself (${ids.join(', ')})`);
+      `OF4, DO5, DO6: past 10 km the card asks "Start now" or "When I get there", and starts nothing by itself (${ids.join(', ')})`);
     {
       const a = await pg.locator('[data-testid=atlas-start-far]').boundingBox().catch(() => null);
       const b = await pg.locator('[data-testid=atlas-walk-later]').boundingBox().catch(() => null);

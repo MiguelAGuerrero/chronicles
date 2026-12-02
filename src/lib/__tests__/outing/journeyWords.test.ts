@@ -49,7 +49,7 @@ test('OJ1, OJ2, OJ7, OJ27: the page\'s fixed words', async () => {
   assert.equal(w.WHERE_LABEL, 'Where to?');
   assert.equal(w.CHIPS_LINE, "What you'd like on the way");
   assert.equal(w.NOWHERE_LABEL, 'Nowhere in particular');
-  for (const s of [w.WHERE_LABEL, w.CHIPS_LINE, w.NOWHERE_LABEL, w.SEE_LABEL, w.BACK_LABEL, w.READS_LINE, w.LATER_LABEL, w.UNFOUND_LINE]) assert.doesNotMatch(s, BANNED, s);
+  for (const s of [w.WHERE_LABEL, w.CHIPS_LINE, w.NOWHERE_LABEL, w.SEE_LABEL, w.BACK_LABEL, w.READS_LINE, w.UNFOUND_LINE]) assert.doesNotMatch(s, BANNED, s);
 });
 
 test('outing-journey ui 1, ui 3: what a wider reach looked at is said by name, and a change can be taken back in a word', async () => {

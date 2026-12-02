@@ -1,5 +1,6 @@
 // @layer core
 import { formatDistance, formatDistanceNear } from '../format';
+import { START_OFF } from '../locate/notice';
 import { byRoadLine } from '../roads/words';
 import type { Units } from '../units';
 import { bandWidthM } from './areas';
@@ -15,7 +16,6 @@ export const HERE_LABEL = 'Around here';
 export const SEE_LABEL = 'See this journey';
 export const BACK_LABEL = 'Back';
 export const CHANGE_LABEL = 'Change where to';
-export const LATER_LABEL = 'When I get there';
 export const UNFOUND_LINE = 'Named when you reach it.';
 export const READS_LINE = 'Looking ahead reads the map around that place.';
 export const INTRO_LINE = 'Name a place, or stay around here.';
@@ -61,7 +61,6 @@ export const reachSteps = (units: Units): number[] => (units === 'mi' ? [3, 10, 
 export const nothingLine = (place: string | null): string => (place ? `Little of that toward ${place}.` : 'Little of that close by.');
 
 export const READ_FAILED_LINE = "Couldn't read the map there.";
-export const TOO_FAR_LINE = 'With no position yet, it waits in Navigate until you are there.';
 export const REACH_LINE = 'How far to look';
 export const ANOTHER_LABEL = 'Another like this';
 export const NO_OTHER_LINE = 'No other like it within reach.';
@@ -91,10 +90,14 @@ export const WAY_LABEL = 'Show the way';
 export const PASS_LABEL = 'Pass by';
 export const PASS_HINT = 'Lets this town go';
 export const NO_TOWN_LINE = 'No town ahead.';
-/** Beside Start for a journey that names a town: where recording begins, which is here (audit 47). */
-export const startLine = (town: string): string => `Start records from here, toward ${town}.`;
-/** Beside "When I get there" for a journey of several towns: what it keeps (audit 48). */
-export const laterLine = (town: string): string => `"When I get there" keeps ${town} only.`;
+/**
+ * Over Start for a journey that names a town: where recording begins (audit 47): here, with a position; with none yet it begins at
+ * the first fix, so the line says toward the town and not "from here" (OF1, the steward's 1). The Towns view, which has a position,
+ * calls it with the town alone.
+ */
+export const startLine = (town: string, position: 'here' | 'none' = 'here'): string => (position === 'here' ? `Start records from here, toward ${town}.` : `Start records toward ${town}.`);
+/** The line over Start (OF1): `startLine`; with location refused, the recorder's own words and no new copy (the owner, Dec 2). */
+export const startNote = (o: { town: string; position: 'here' | 'none' | 'refused'; platform: 'web' | 'native' }): string => (o.position === 'refused' ? START_OFF[o.platform] : startLine(o.town, o.position));
 export const leftOutLine = (town: string): string => `Left ${town} out.`;
 export const FOLLOW_LABEL = 'Follow this';
 export const LEAVE_OUT_LABEL = 'Leave this town out';

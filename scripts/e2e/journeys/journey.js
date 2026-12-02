@@ -193,7 +193,7 @@ async function run(h) {
     check((await txt(`[data-testid=outing-town-nostop-${other}]`)) === 'No stop is planned here.' && (await txt(`[data-testid=outing-town-through-${other}]`)) === 'Your way goes through here.', 'JP14, JP40: a taken town with nothing is gone through and says no stop is planned, after a whole read with a chip on');
     const summary = nb(await txt('[data-testid=outing-yours-summary]'));
     check(new RegExp(`^${TOWN} and ${END}\\. Books\\.`).test(summary) && !summary.includes(names[other]) && (await count('[data-testid=outing-start]')) === 1 && !/\b(minutes?|ETA|fastest)\b/.test(summary), `JP13, JP14, JP24: Your way's summary names the towns that are stops, in order, and Start is offered (${summary})`);
-    check.todo((await count('[data-testid=outing-start]')) === 1 && (await count('[data-testid=outing-later]')) === 0 && (await count('[data-testid=outing-later-line]')) === 0, 'OF1: the Towns view\'s footer holds Start alone, with no "When I get there"');
+    check((await count('[data-testid=outing-start]')) === 1 && (await count('[data-testid=outing-later]')) === 0 && (await count('[data-testid=outing-later-line]')) === 0, 'OF1: the Towns view\'s footer holds Start alone, with no "When I get there"');
     const link = Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-link-points'));
     check(link >= 4, `JP19, JP23: the faint line passes through every taken town, the one with nothing too (${link} points)`);
     check(Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots')) === rowTexts.length - 1, 'JP41: taking a town adds no mark: the dots are the same plain ones');
@@ -583,7 +583,7 @@ async function run(h) {
     // OF1, OF4: far from the first town the footer is Start alone, and says where recording begins; nothing of "When I get there" is on the page.
     const gone = async () => (await pg.locator('[data-testid=outing-later], [data-testid=outing-later-line], [data-testid=outing-too-far]').count()) === 0 && !/When I get there|waits in Navigate/.test(await pg.locator('[data-testid=outing]').innerText());
     const footer = ((await pg.locator('[data-testid=outing-start-line]').innerText().catch(() => '')) ?? '').trim();
-    check.todo((await pg.locator('[data-testid=outing-start]').count()) === 1 && (await gone()) && footer === 'Start records from here, toward North Scituate.' && !/\b(min|minutes|ETA|fastest|km\/h|mph)\b/i.test(footer), `OF1, OF4, OJ28: far from the first town, the footer is Start alone with the line that says where recording begins (${footer})`);
+    check((await pg.locator('[data-testid=outing-start]').count()) === 1 && (await gone()) && footer === 'Start records from here, toward North Scituate.' && !/\b(min|minutes|ETA|fastest|km\/h|mph)\b/i.test(footer), `OF1, OF4, OJ28: far from the first town, the footer is Start alone with the line that says where recording begins (${footer})`);
     await shot(pg, '02-far-footer');
     const vp = pg.viewportSize();
     await pg.setViewportSize({ width: 320, height: 720 });
@@ -591,7 +591,7 @@ async function run(h) {
     const sb = await pg.locator('[data-testid=outing-start]').boundingBox().catch(() => null);
     const whole = await pg.locator('[data-testid=outing-start-line]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1).catch(() => false);
     await shot(pg, '02-far-footer-320');
-    check.todo(!!sb && sb.height >= 43.5 && sb.x >= 0 && sb.x + sb.width <= 320 && whole && (await gone()), `OF1: at 320 px the line is whole and Start is whole, 44 pt, with nothing beside it (${sb ? `${Math.round(sb.width)} x ${Math.round(sb.height)}` : 'none'})`);
+    check(!!sb && sb.height >= 43.5 && sb.x >= 0 && sb.x + sb.width <= 320 && whole && (await gone()), `OF1: at 320 px the line is whole and Start is whole, 44 pt, with nothing beside it (${sb ? `${Math.round(sb.width)} x ${Math.round(sb.height)}` : 'none'})`);
     if (vp) await pg.setViewportSize(vp);
     await pg.waitForTimeout(400);
   }
@@ -618,7 +618,7 @@ async function run(h) {
     const navMeta = await h.metaOf(pg, 'nav').catch(() => null);
     let routed = false;
     try { routed = !!JSON.parse(navMeta ?? 'null')?.dest; } catch { routed = !!navMeta; }
-    check.todo(!routed && !/\b(min|minutes|ETA|fastest|km\/h|mph)\b/i.test(bar) && (await pg.locator('[data-testid=nav-bar]').count()) === 0, `OF2: Start begins at once, routes nothing on foot, and the bar carries the town with no minutes, speed or time (${bar})`);
+    check(!routed && !/\b(min|minutes|ETA|fastest|km\/h|mph)\b/i.test(bar) && (await pg.locator('[data-testid=nav-bar]').count()) === 0, `OF2: Start begins at once, routes nothing on foot, and the bar carries the town with no minutes, speed or time (${bar})`);
   }
   check((await pg.locator('[data-testid=journey-maps]').getAttribute('aria-label')) === 'Open in Maps' && (await pg.locator('[data-testid=journey-pass]').getAttribute('aria-label')) === 'Pass by' && ((await pg.locator('[data-testid=journey-pass]').innerText()) ?? '').trim() === 'Pass by' && (await pg.locator('[data-testid=nav-bar]').count()) === 0, 'OJ29-OJ31, outing-journey audit 33: the bar hands the road to Maps and lets the town be passed by, spoken as it is written; no way on foot was started for you');
   // Guiding the drive (RE3, RE19-RE28): "Drive there" on the bar; nothing guides until it is tapped.
@@ -914,7 +914,9 @@ async function run(h) {
       const watch = g.watchPosition.bind(g);
       const clear = g.clearWatch.bind(g);
       const held = [];
+      window.__watches = 0;
       g.watchPosition = (ok, err, o) => {
+        window.__watches++;
         if (!window.__geoHang) return watch(ok, err, o);
         const id = 1e6 + held.length;
         held.push({ id, ok, err, o, real: null, gone: false });
@@ -964,7 +966,7 @@ async function run(h) {
     await fp.click('[data-testid=outing-see]').catch(() => {});
     await fp.waitForSelector('[data-testid=outing-start]', { timeout: 30000 }).catch(() => {});
     const noLine = ((await fp.locator('[data-testid=outing-start-line]').innerText().catch(() => '')) ?? '').trim();
-    check.todo(noLine === 'Start records toward Providence.' && (await fp.locator('[data-testid=outing-start]').count()) === 1 && (await fp.locator('[data-testid=outing-later], [data-testid=outing-later-line], [data-testid=outing-too-far]').count()) === 0, `OF1, OF3: with no position yet the footer is Start alone and its line says recording begins toward the town, never "from here" (${noLine})`);
+    check(noLine === 'Start records toward Providence.' && (await fp.locator('[data-testid=outing-start]').count()) === 1 && (await fp.locator('[data-testid=outing-later], [data-testid=outing-later-line], [data-testid=outing-too-far]').count()) === 0, `OF1, OF3: with no position yet the footer is Start alone and its line says recording begins toward the town, never "from here" (${noLine})`);
     await shot(fp, '02-nofix-footer');
     {
       const vp = fp.viewportSize();
@@ -972,25 +974,36 @@ async function run(h) {
       await fp.waitForTimeout(600);
       const whole = await fp.locator('[data-testid=outing-start-line]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1).catch(() => false);
       await shot(fp, '02-nofix-footer-320');
-      check.todo(whole, 'OF1: at 320 px the no-position line is whole');
+      check(whole, 'OF1: at 320 px the no-position line is whole');
       if (vp) await fp.setViewportSize(vp);
       await fp.waitForTimeout(400);
     }
-    const t0 = Date.now();
+    // The page's own read has timed out by now: its position is none, and Start reads no more (OF3). A read of its own would be a third watch.
+    await fp.waitForFunction(() => /find your position/.test(document.querySelector('[data-testid=outing-position]')?.textContent ?? ''), null, { timeout: 40000 }).catch(() => {});
+    const w0 = await fp.evaluate(() => window.__watches);
     await fp.click('[data-testid=outing-start]');
     await fp.waitForSelector('[data-testid=journey-bar]', { timeout: 90000 }).catch(() => {});
-    const waited = Date.now() - t0;
+    const asked = (await fp.evaluate(() => window.__watches)) - w0;
     const toward = ((await fp.locator('[data-testid=journey-next]').innerText().catch(() => '')) ?? '').trim();
     const said = await fp.locator('body').innerText();
     await shot(fp, '03-nofix-bar');
-    check.todo(toward === 'Toward Providence.' && waited < 8000 && !/Not recording|Location is off/.test(said), `OF3: with no position Start begins the session at once (${waited} ms) and its bar says the town alone, with nothing new about the missing fix (${toward})`);
-    await f.c.setGeolocation({ longitude: here[0], latitude: here[1], accuracy: 6 });
+    check(toward === 'Toward Providence.' && asked <= 2 && !/Not recording|Location is off/.test(said), `OF3: with no position Start begins the session at once, with no read of its own (${asked} watches, the recorder's and the screen's), and its bar says the town alone, with nothing new about the missing fix (${toward})`);
+    // The first fix, late, 2.6 km short of the town (the reach is 2 km): the phone's own watch brings it, and the distance follows it.
+    const first = along(end, here, 2600 / h.distanceM(end, here));
+    await f.c.setGeolocation({ longitude: first[0], latitude: first[1], accuracy: 6 });
     await fp.evaluate(() => window.__geoRelease());
     await fp.waitForFunction(() => /away\.$/.test(document.querySelector('[data-testid=journey-next]')?.textContent ?? ''), null, { timeout: 90000 }).catch(() => {});
     const afar = ((await fp.locator('[data-testid=journey-next]').innerText().catch(() => '')) ?? '').trim();
-    check.todo(/^Toward Providence\. \d+(\.\d)?[  ](km|mi) away\.$/.test(afar), `OF3: the session records from its first fix with the plan carried: the distance follows it (${afar})`);
-    // OF2: a fix inside the town: the bar says so and offers the way; nothing is routed, said, sent or felt until that tap.
-    await f.c.setGeolocation({ longitude: end[0] + 0.0005, latitude: end[1] + 0.0005, accuracy: 6 });
+    check(/^Toward Providence\. \d+(\.\d)?[  ](km|mi) away\.$/.test(afar), `OF3: the session records from its first fix with the plan carried: the distance follows it (${afar})`);
+    // OF2: driven to the town (a fix a second at 12 m/s: a ride), the bar says so and offers the way; nothing is routed, said, sent or felt until that tap.
+    {
+      const goal = along(end, here, 1800 / h.distanceM(end, here));
+      const n = Math.max(1, Math.round(h.distanceM(first, goal) / 12));
+      for (let i = 1; i <= n; i++) {
+        await f.c.setGeolocation({ longitude: first[0] + ((goal[0] - first[0]) * i) / n, latitude: first[1] + ((goal[1] - first[1]) * i) / n, accuracy: 6 });
+        await fp.waitForTimeout(1000);
+      }
+    }
     await fp.waitForFunction(() => /is here\.$/.test(document.querySelector('[data-testid=journey-next]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
     await fp.waitForTimeout(1500);
     const hereText = ((await fp.locator('[data-testid=journey-next]').innerText().catch(() => '')) ?? '').trim();
@@ -1000,7 +1013,7 @@ async function run(h) {
     try { routed2 = !!JSON.parse(navNow ?? 'null')?.dest; } catch { routed2 = !!navNow; }
     const noise = await fp.evaluate(() => window.__noise);
     await shot(fp, '03-nofix-here');
-    check.todo(hereText === 'Providence is here.' && (await way.count()) === 1 && (await way.getAttribute('aria-label')) === 'Show the way' && !routed2 && (await fp.locator('[data-testid=nav-bar]').count()) === 0 && noise.said === 0 && noise.vibes === 0 && noise.notes === 0, `OF2: reaching the town the bar says it is here and offers the way, and nothing is routed, spoken, felt or sent until the tap (${hereText}; ${JSON.stringify(noise)})`);
+    check(hereText === 'Providence is here.' && (await way.count()) === 1 && (await way.getAttribute('aria-label')) === 'Show the way' && !routed2 && (await fp.locator('[data-testid=nav-bar]').count()) === 0 && noise.said === 0 && noise.vibes === 0 && noise.notes === 0, `OF2: reaching the town the bar says it is here and offers the way, and nothing is routed, spoken, felt or sent until the tap (${hereText}; ${JSON.stringify(noise)})`);
     await f.c.close();
   }
   places.files = {};

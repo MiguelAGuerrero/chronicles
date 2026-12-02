@@ -12,7 +12,7 @@ import { roads } from '../roads';
 import type { RoadAnswer } from '../roads/service';
 import { thinLine } from '../roads/thin';
 import { GET_THERE_M } from '../startPlan';
-import { startChoice } from './choice';
+import { startFor } from './choice';
 import type { LngLat } from '../types';
 import { useStore } from '../useStore';
 import { useUnits } from '../useUnits';
@@ -527,24 +527,23 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
       setUndo(null);
       setUi({ ...ui, open: null, said: null });
     },
-    /** How Start is offered (0121): at once when near; with "When I get there" beside it when far; that alone past what can be walked. */
-    startChoice: first ? startChoice({ origin, first: first.area.at, named: !!first.area.name }) : ('start' as const),
     /**
-     * Start (QC22, OJ28): the way on foot for the first chapter when it is around you (routed again from where you are now), none
-     * when it is far; and the plan the session carries when the journey names a town (OJ48). Positions only (QC24).
+     * Start (QC22, OJ28; OF2, OF3): the way on foot for the first chapter when it is around you (routed again from where you are
+     * now), none when it is far or when there is no fix to measure from; and the plan the session carries when the journey names a
+     * town (OJ48). Null when there is nothing to begin from (an outing around here with no fix). Positions only (QC24).
      */
     start(now: LngLat | null): { dest: Waypoint | null; plan: JourneyPlan | null } | null {
       const session = first ? reads[areaKey(first.area)] : null;
       if (!journey || !first || !session) return null;
       const plan = journey.chapters.some((c) => c.area.name) ? journeyPlan(journey) : null;
-      const from = now ?? origin;
-      if (first.area.name && (!from || distanceM(from, first.area.at) > GET_THERE_M)) return { dest: null, plan };
+      // Never routed from the page's own, aged position (WP24): only from the fix Start was given.
+      const how = startFor({ at: now, first: first.area.at, named: !!first.area.name });
+      if (how === 'none') return null;
+      if (how === 'drive') return { dest: null, plan };
       if (first.outing.stops.length < 2) return { dest: outingDest(first.outing), plan };
       const mode = first.outing.loop ? 'loop' : 'oneway';
       const near = now && distanceM(now, session.from) <= GET_THERE_M ? now : session.from;
       return { dest: outingDest(outingService.again({ session, picked: journey.wants, mode, ceilingM, chains, stops: first.outing.stops, from: near }) ?? first.outing), plan };
     },
-    /** "When I get there" (0121): the first chapter kept as Navigate's destination; nothing starts and no plan is carried. */
-    later: (): Waypoint | null => (first ? outingDest(first.outing) : null),
   };
 }

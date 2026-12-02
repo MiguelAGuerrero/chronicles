@@ -78,13 +78,15 @@ test('outing-journey audit 6: a look over several areas reads each outing\'s tra
   assert.deepEqual(log, ['rows', 'trace:w1', 'rows', 'trace:w1']);
 });
 
-test('outing-journey audit 9: with no position a named place offers no Start; far, Start with When I get there beside it', async () => {
-  const { startChoice } = await import('../../outing/choice');
-  assert.equal(startChoice({ origin: null, first: at(500, 0), named: true }), 'later');
-  assert.equal(startChoice({ origin: FROM, first: at(500, 0), named: true }), 'start');
-  assert.equal(startChoice({ origin: FROM, first: at(5000, 0), named: true }), 'ask');
-  assert.equal(startChoice({ origin: FROM, first: at(50000, 0), named: true }), 'ask', 'a session may begin wherever you are (OJ28, decision 0213)');
-  assert.equal(startChoice({ origin: FROM, first: FROM, named: false }), 'start');
+// Amended by decision 0274 (specs/outing-far-start OF2, OF3): there is no "When I get there" on this page and Start begins wherever you are.
+test('outing-journey audit 9 (amended, 0274): a named place within 2 km is walked, farther or with no position the session records with the plan, an outing around here with no fix starts nothing', async () => {
+  const { startFor } = await import('../../outing/choice');
+  assert.equal(startFor({ at: null, first: at(500, 0), named: true }), 'drive');
+  assert.equal(startFor({ at: FROM, first: at(500, 0), named: true }), 'foot');
+  assert.equal(startFor({ at: FROM, first: at(5000, 0), named: true }), 'drive');
+  assert.equal(startFor({ at: FROM, first: at(50000, 0), named: true }), 'drive', 'a session may begin wherever you are (OJ28, decision 0213)');
+  assert.equal(startFor({ at: FROM, first: FROM, named: false }), 'foot');
+  assert.equal(startFor({ at: null, first: FROM, named: false }), 'none');
 });
 
 test('outing-journey audit 10: the line beside Start promises nothing the page does not keep', async () => {
@@ -110,7 +112,6 @@ test('outing-journey audit 17: the words name only what is there, and make walki
   assert.equal(w.nextMoveLine(true), 'Switch on another chip, or look further.');
   assert.equal(w.nextMoveLine(false), 'Switch on another chip.');
   assert.equal(w.nothingLine('Kutztown'), 'Little of that toward Kutztown.');
-  assert.doesNotMatch(w.TOO_FAR_LINE, /walk/i);
   assert.equal(w.townLine(['Antiques', 'Views']), 'Antiques and views here.');
   assert.doesNotMatch(SLOT_HINT, /shop/i);
 });
