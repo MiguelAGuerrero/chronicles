@@ -1,0 +1,29 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T79",
+        "--reason",
+        "the owner's yes, built in tend explore T79; the owner's words, in person, Dec 2 (AskUserQuestion): \"\\\"Explore\\\", two-line town (Recommended)\""
+      ],
+      "target": "sha256:ece92376e7273dd02834c25b588c329996b007c47983fa27c2bf1e5b5e68268e"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [phone] Explore on a phone: the title with no position, at the largest text size** (2026-12-02)\n  Area: explore. Seen: not on a phone: `tend explore T79` makes the title of the page with no position \"Explore\" with no subtitle when no town leads the list, and \"Around <town>\" in two lines (`numberOfLines`, `src/app/(tabs)/explore.tsx`; `exploreHeading`, `src/lib/locate/front.ts`) when one does; pictured on the web at 320 and 390 px (`qol-14-explore-locate-denied-320`, `qol-15-explore-locate-timeout-320`, `yh-refused-title-320`); the largest text size cannot be pictured on web, so whether a long town's name stays whole in two lines at the largest size, and what the title card does beside the search button there, were never seen. Rests on: the owner's yes in person, 2026-12-02 (T79); `.claude/rules/ui-patterns.md`, \"Nothing wraps on a 320 px phone\" (no content lost, WCAG 1.4.4).\n  Do: on an iPhone, then on Android, with location refused for Chronicles (Settings, then Chronicles, then Location, Never) and no town listed before, open Explore and read the title; then allow location once, so a town is listed, switch location off again and reopen Explore, so the title is the last listed town's; read it at the default text size and at the largest, on a 340 to 375 pt wide screen, with a town whose name is long (a hyphenated or multi-word one); with VoiceOver, then TalkBack, move to the title.\n  Expect: with no town known, the title reads \"Explore\" with no line under it, and no words about near you or around you; with a town, \"Around <town>\" in at most two lines, the whole name, never cut to \"Around Cran…\", the search button beside it still on screen; a screen reader reads the title as a header, once.\n  Precedent: Google Maps shows a gray dot at the last location and says it cannot find you (verified, `docs/research/adjacent-apps.md`, \"Know where you are when a screen lists or plans from it\"); for a title with no position, none found.\n",
+      "number": "T85"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **YH5's and AT1's fallback, and the rule line's title, after `tend explore T79`** (Dec 2; the owner's answer in person to T79, \"\\\"Explore\\\", two-line town (Recommended)\"; `specs/current-position/spec.md`, `specs/explore-atlas/spec.md`, `.claude/rules/explore-atlas.md`). What ships: with no position and no town leading the list, Explore's title says \"Explore\" with no subtitle and nothing in it says near you or around you; with no position and a town leading the list it says \"Around <town>\" in the two lines a look's title takes, so the name is whole at 320 px; with a position the title is \"Near you\" over \"Towns around you\" (or \"Areas around you\") as before. Still saying the old: YH5 (\"the title and the row say \"Around <town>\", the town the list is around … never near or around you\") names no case with no town to name; AT1's fallback (\"with none at all, it says how to get a position (Find me) instead of an empty grid\") names no title; the rule line \"The title (`atlas-title`) is a header, never a button: \"Near you · Towns around you\" on the towns, the town's name on its page (decision 0126)\" names no title for a page with no position. The loop never edits a spec or rewords a rule line. The wording for YH5, appended after \"never near or around you\": \"; with no fix and no town to name, the title says \"Explore\" with no subtitle, and \"Around <town>\" takes the two lines a look's title takes, so the name is whole at 320 px (the owner, “\"Explore\", two-line town (Recommended)”).\" For AT1, after \"instead of an empty grid\": \"Its title then says \"Explore\" (specs/current-position YH5).\" For the rule line: after \"on the towns\" add \", or \"Explore\" alone with no position and no town named\". The run added a line beside the rule line (\"Since `tend explore T79`\") that says what ships, which the reworded line can then absorb. The row's accessible name with no position and no town (\"Areas near you\", `nearWords`' label) is unchanged, since the owner's answer is about the title.\n"
+    }
+  ]
+}
