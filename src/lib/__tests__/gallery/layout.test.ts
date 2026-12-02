@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blockRows, cellSize, columnsFor, dayRows, galleryBlocks, galleryDays, galleryTiles, lengthLabel, rowAt, tileLabel, type Tile } from '../../gallery/layout';
+import { blockRows, cellSize, columnsFor, dayLine, dayLineBudget, dayRows, galleryBlocks, galleryDays, galleryTiles, lengthLabel, rowAt, tileLabel, type Tile } from '../../gallery/layout';
 import { at, mo, NOW, walk } from './fixtures';
 
 // Media gallery (specs/media-gallery): the grid's tiles, days, blocks and rows, worked out from the moments.
@@ -236,4 +236,71 @@ test('fix gallery-header audit 9: a fontScale change asks for the anchored offse
   assert.equal(rescaleScroll({ rows: small, scale: 1 }, top.offset, large, 1), null, 'same scale: the size and sort changes do their own');
   const to = rescaleScroll({ rows: small, scale: 1 }, top.offset, large, 2);
   assert.equal(to, large.find((r) => r.kind === 'header' && top.kind === 'header' && r.day.key === top.day.key)!.offset);
+});
+
+// tend gallery T73: a day's line at a narrow width keeps ", and outside a walk"; a walk's title gives way, never the clause.
+const RIVER = 'An evening along the river past the North Hall Street market and the old docks';
+const CLAUSE = ', and outside a walk';
+const lineOf = (titles: string[], loose: boolean, streets: Record<string, string> = {}, budget?: number): string => {
+  const ws = titles.map((title, i) => walk(`w${i}`, at(2026, 11, 9, 8 + i * 4), { title }));
+  const byId = new Map(ws.map((w) => [w.id, w]));
+  const ms = [...ws.map((w, i) => mo(`m${i}`, [['photo', at(2026, 11, 9, 9 + i * 4)]], w.id)), ...(loose ? [mo('l1', [['video', at(2026, 11, 9, 23)]]), mo('l2', [['video', at(2026, 11, 9, 23, 5)]])] : [])];
+  return dayLine(galleryTiles(ms, ws, 'all', 'oldest'), byId, streets, budget);
+};
+
+test('tend gallery T73: a long walk title is shortened to a whole-word prefix, so ", and outside a walk" is kept at 320', () => {
+  const budget = dayLineBudget(320, 1);
+  const line = lineOf([RIVER], true, {}, budget);
+  assert.equal(line, `An evening along the river past the North Hall Street…${CLAUSE}`);
+  assert.ok(line.length <= budget, `${line.length} characters in ${budget}: ${line}`);
+  assert.equal(lineOf([RIVER], true), `${RIVER}${CLAUSE}`, 'no budget: the title whole');
+  assert.equal(lineOf([RIVER], true, {}, dayLineBudget(2000, 1)), `${RIVER}${CLAUSE}`, 'room enough: the title whole');
+  assert.ok(dayLineBudget(320, 2) < budget && budget < dayLineBudget(390, 1), 'larger text and a narrower screen hold fewer characters');
+});
+
+test('tend gallery T73: a title that ends the line is never cut, however long', () => {
+  assert.equal(lineOf([RIVER], false, {}, dayLineBudget(320, 1)), RIVER);
+  assert.equal(lineOf([RIVER], false, { l1: 'Hope Street' }, 20), RIVER, 'streets belong to moments outside a walk: none here');
+  assert.equal(lineOf(['Evening by the river', RIVER], false, {}, 30), `Evening by the… and ${RIVER}`, 'the last title of the line is whole; the one with words after it gives way');
+});
+
+test('tend gallery T73: a short title is never cut because the streets after it make the line long', () => {
+  const streets = { l1: 'Rua Augusta', l2: 'Rua da Prata Nova de Cima' };
+  assert.equal(lineOf(['Evening by the river'], true, streets, dayLineBudget(320, 1)), `Evening by the river${CLAUSE} on Rua Augusta and Rua da Prata Nova de Cima`, 'the streets\' list is not measured: the walks part and the clause fit');
+  assert.equal(lineOf([RIVER], true, { l1: 'Rua Augusta' }, dayLineBudget(320, 1)), `An evening along the river past the North Hall Street…${CLAUSE} on Rua Augusta`, 'the streets still follow the clause, and do not make the title shorter');
+});
+
+test('tend gallery T73: a cut title is a whole-word prefix of at least twelve characters ending in an ellipsis', () => {
+  assert.equal(lineOf(['A walk to the castle'], true, {}, 30), `A walk to the…${CLAUSE}`, '"A walk…" was too short: twelve characters at least, then the ellipsis');
+  assert.equal(lineOf(['Saint-Germain-des-Prés and around'], true, {}, 44), `Saint-Germain-des-Prés…${CLAUSE}`, 'never in the middle of a word');
+  assert.equal(lineOf(['Supercalifragilisticexpialidocious'], true, {}, 30), `Supercalifragilisticexpialidocious${CLAUSE}`, 'one long word: nothing to cut at');
+  assert.equal(lineOf(['Twelve chars, ok and a few more words'], true, {}, 42), `Twelve chars, ok and…${CLAUSE}`, 'never a comma before the ellipsis');
+  for (const n of [24, 36, 48, 60]) {
+    const cut = lineOf([RIVER], true, {}, n).split('…')[0];
+    assert.ok(cut.length >= 12 && RIVER.startsWith(cut) && RIVER[cut.length] === ' ', `${n}: ${cut}`);
+  }
+});
+
+test('tend gallery T73: a title with another walk after it gives way; an untitled walk is never shortened', () => {
+  assert.equal(lineOf([RIVER, 'Evening by the river'], false, {}, 60), 'An evening along the river past… and Evening by the river');
+  assert.equal(lineOf([RIVER, 'Evening by the river'], false, {}, 104), `${RIVER} and Evening by the river`, 'it fits: whole');
+  const am = new Map([['am', walk('am', at(2026, 11, 9, 8), { area: 'Alfama' })]]);
+  const short = galleryTiles([mo('a', [['photo', at(2026, 11, 9, 9)]], 'am'), mo('l', [['photo', at(2026, 11, 9, 20)]])], [...am.values()], 'all', 'newest');
+  assert.equal(dayLine(short, am, {}, 10), `A morning walk in Alfama${CLAUSE}`);
+  assert.doesNotMatch(lineOf([RIVER], true, {}, 40), /\d/);
+});
+
+test('tend gallery T73: a day keeps its whole line for a screen reader, and the view passes the budget in both of its day builds', async () => {
+  const ws = [walk('w', at(2026, 11, 9, 19), { title: RIVER })];
+  const byId = new Map(ws.map((w) => [w.id, w]));
+  const tiles = galleryTiles([mo('r', [['photo', at(2026, 11, 9, 19, 30)]], 'w'), mo('v', [['video', at(2026, 11, 9, 15)]])], ws, 'all', 'newest');
+  const day = galleryDays(tiles, byId, {}, NOW, dayLineBudget(320, 1))[0];
+  assert.notEqual(day.line, day.lineFull);
+  assert.equal(day.lineFull, `${RIVER}${CLAUSE}`);
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../../components/gallery/MediaScreen.tsx', import.meta.url), 'utf8');
+  const builds = src.match(/galleryDays\([^)]*\)/g) ?? [];
+  assert.equal(builds.length, 2);
+  for (const b of builds) assert.match(b, /dayLineBudget\(/, b);
+  assert.match(src, /accessibilityLabel=\{item\.day\.lineFull\}/);
 });

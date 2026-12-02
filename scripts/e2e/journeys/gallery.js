@@ -372,8 +372,8 @@ async function run(h) {
 
   // tend gallery 1: the grid, the View menu, a kind chosen and Months pictured at 320 px. tend gallery audit 1: no title
   // is cut there, and a line that ends in an ellipsis is only one already filed to the owner, named in the message: a
-  // day's line after a long walk title (the T entry "Gallery: at 320 a day's line can lose ', and outside a walk'") and
-  // a month's one line (docs/DEFERRED.md, "Fix gallery-header's audit, deferred").
+  // month's one line (docs/DEFERRED.md, "Fix gallery-header's audit, deferred"). tend gallery T73: a day's line after a
+  // long walk title keeps ", and outside a walk", the title shown shorter, at 320 and at 390 px.
   await pg.setViewportSize({ width: 320, height: 700 });
   await pg.waitForTimeout(800);
   await shot(pg, '99-gallery-days-320');
@@ -399,10 +399,28 @@ async function run(h) {
   await pg.waitForTimeout(600);
   await shot(pg, '99-gallery-months-320');
   cut320.push(...(await cutIn(true)));
-  const knownCut = (c) => /^gallery-day-line: An evening along the river/.test(c) || /^gallery-block-line: /.test(c);
+  const knownCut = (c) => /^gallery-block-line: /.test(c);
   const unknown320 = cut320.filter((c) => !knownCut(c));
   check(unknown320.length === 0, `tend gallery audit 1: at 320 px no title is cut and only the filed lines end in an ellipsis (unknown: ${unknown320.join('; ') || 'none'}; known, filed: ${cut320.filter(knownCut).join('; ') || 'none'})`);
+  const riverLine = () => pg.evaluate(() => {
+    const l = [...document.querySelectorAll('[data-testid=gallery-day-line]')].filter((e) => !e.closest('[aria-hidden=true]')).find((e) => /^An evening along/.test(e.innerText));
+    return l ? { text: l.innerText.replace(/\s+/g, ' '), cut: l.scrollHeight > l.clientHeight + 1 || l.scrollWidth > l.clientWidth + 1, label: l.getAttribute('aria-label') } : null;
+  });
+  const river = 'An evening along the river past the North Hall Street market and the old docks';
+  const shortened = (l) => !!l && /^(.+?)…, and outside a walk$/.test(l.text) && river.startsWith(l.text.split('…')[0]) && river[l.text.split('…')[0].length] === ' ' && l.text.split('…')[0].length >= 12;
+  const at320 = await (async () => {
+    await pg.setViewportSize({ width: 320, height: 700 });
+    await pg.click('[data-testid=gallery-zoom-days]');
+    await pg.waitForSelector('[data-testid=gallery-day-line]', { timeout: 5000 });
+    await pg.waitForTimeout(800);
+    return riverLine();
+  })();
+  check(shortened(at320) && !at320.cut && at320.label === `${river}, and outside a walk`, `tend gallery T73: at 320 px a day's line keeps ", and outside a walk" and shows the long walk title shorter, whole words, its full words kept for a screen reader (${JSON.stringify(at320)})`);
   await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(800);
+  await shot(pg, '99-gallery-days-390');
+  const at390 = await riverLine();
+  check(!!at390 && !at390.cut && /, and outside a walk$/.test(at390.text) && (at390.text === `${river}, and outside a walk` || shortened(at390)), `tend gallery T73: at 390 px a day's line keeps ", and outside a walk", the long walk title whole or shown shorter (${JSON.stringify(at390)})`);
   await c.close();
 }
 

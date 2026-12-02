@@ -100,21 +100,71 @@ function distinct<T>(xs: T[]): T[] {
   return [...new Set(xs)];
 }
 
+/** A walk's own title is never shortened to less than this many characters before its "…" (T73). */
+const MIN_TITLE = 12;
+
+/**
+ * A walk's own title shown shorter (T73): a whole-word prefix of at least twelve characters, then "…", the longest that
+ * keeps the title within `max` characters, else the shortest there is. Its words and case are as typed; a title with
+ * no such prefix (one long word, or a short one) is returned whole.
+ */
+export function shortTitle(title: string, max: number): string {
+  const prefixes: string[] = [];
+  for (const m of title.matchAll(/\S+/g)) {
+    const prefix = title.slice(0, (m.index ?? 0) + m[0].length).replace(/[\s,;:.]+$/, '');
+    if (prefix.length >= MIN_TITLE && prefix.length + 1 < title.length) prefixes.push(prefix);
+  }
+  const fits = prefixes.filter((p) => p.length + 1 <= max);
+  const pick = fits.length ? fits[fits.length - 1] : prefixes[0];
+  return pick === undefined ? title : `${pick}…`;
+}
+
 /**
  * A day's place line (MG6), from the tiles under it, in their order: its walks by name (three at most; with more, the
- * first two and the rest in words), and its loose moments by street once read.
+ * first two and the rest in words), and its loose moments by street once read. Where the walks part and the clause
+ * after it, ", and outside a walk", are longer than `budget` characters (what the line's lines hold, `dayLineBudget`),
+ * the longest walk titles that have words after them are shown shorter, so the clause is never cut off; a title that
+ * ends the line, and the streets' list, are never measured (T73).
  */
-export function dayLine(tiles: Tile[], walks: ReadonlyMap<string, Walk>, streets: Streets): string {
+export function dayLine(tiles: Tile[], walks: ReadonlyMap<string, Walk>, streets: Streets, budget = Infinity): string {
   const walkIds = distinct(tiles.filter((t) => t.walkId && walks.has(t.walkId)).map((t) => t.walkId as string));
   const loose = tiles.filter((t) => !t.walkId || !walks.has(t.walkId));
   const names = walkIds.map((id) => walkName(walks.get(id) as Walk));
-  const items = names.length > 3 ? [...names.slice(0, 2).map((n) => n.text), moreWalks(names.length - 2)] : names.map((n) => n.text);
   const streetNames = distinct(loose.map((t) => streets[t.momentId]).filter((s): s is string => !!s));
   const streetList = streetNames.length > 2 ? listed([...streetNames.slice(0, 2), OTHER_STREETS]) : listed(streetNames);
-  if (!items.length) return streetList ? `${NOT_ON_A_WALK}, on ${streetList}` : NOT_ON_A_WALK;
-  const walksPart = listed(items);
-  const line = loose.length ? `${walksPart}, ${OUTSIDE_A_WALK}${streetList ? ` on ${streetList}` : ''}` : walksPart;
-  return names[0].own ? line : capFirst(line);
+  if (!names.length) return streetList ? `${NOT_ON_A_WALK}, on ${streetList}` : NOT_ON_A_WALK;
+  const shown = Math.min(names.length, names.length > 3 ? 2 : 3);
+  const compose = (texts: string[], withStreets: boolean): string => {
+    const items = names.length > 3 ? [...texts.slice(0, 2), moreWalks(names.length - 2)] : texts;
+    const line = loose.length ? `${listed(items)}, ${OUTSIDE_A_WALK}${withStreets && streetList ? ` on ${streetList}` : ''}` : listed(items);
+    return names[0].own ? line : capFirst(line);
+  };
+  let texts = names.map((n) => n.text);
+  // A title gives way only with words after it: another walk, the rest in words, or the clause.
+  const followed = (k: number): boolean => k < shown - 1 || shown < names.length || loose.length > 0;
+  const order = texts.slice(0, shown).map((_, k) => k).filter((k) => names[k].own && followed(k)).sort((a, b) => texts[b].length - texts[a].length);
+  for (const k of order) {
+    const over = compose(texts, false).length - budget;
+    if (over <= 0) break;
+    texts = texts.map((t, i) => (i === k ? shortTitle(t, t.length - over) : t));
+  }
+  return compose(texts, true);
+}
+
+/** A day header's side padding, the view's: the day's line has the width inside it (T73). */
+export const HEADER_PAD_X = 16;
+/** About how wide a character of a day's place line is, in ems: English in the system fonts, 0.44 to 0.5 (T73). A run of capitals is wider. */
+const LINE_EM = 0.5;
+/** What a line loses at its end when a word wraps whole, in characters. */
+const WRAP_LOSS = 5;
+
+/**
+ * About how many characters a day's place line holds in its lines at this width and text size, on the short side of
+ * ordinary text, so the clause that ends the walks part is not cut (T73). Text is not measured here: the view draws it.
+ */
+export function dayLineBudget(width: number, fontScale = 1): number {
+  const perLine = Math.floor((width - 2 * HEADER_PAD_X) / (HEADER_TYPE.lineSize * LINE_EM * Math.max(1, fontScale)));
+  return Math.max(MIN_TITLE * 2, HEADER_TYPE.lines * (perLine - WRAP_LOSS));
 }
 
 /** A day's title (MG6): "Today", "Yesterday", "Tue, Nov 3", with the year when it is not this year's. */
@@ -127,11 +177,13 @@ export interface DaySection {
   key: string;
   title: string;
   line: string;
+  /** The line before any title is shown shorter: what a screen reader says (T73). */
+  lineFull: string;
   tiles: Tile[];
 }
 
-/** Tiles under a header for each local day, in the tiles' order (MG6, MG18). */
-export function galleryDays(tiles: Tile[], walks: ReadonlyMap<string, Walk>, streets: Streets, now: number): DaySection[] {
+/** Tiles under a header for each local day, in the tiles' order (MG6, MG18); `budget` is `dayLine`'s (T73). */
+export function galleryDays(tiles: Tile[], walks: ReadonlyMap<string, Walk>, streets: Streets, now: number, budget = Infinity): DaySection[] {
   const groups = new Map<string, Tile[]>();
   for (const t of tiles) {
     const k = dayKey(t.t);
@@ -139,7 +191,10 @@ export function galleryDays(tiles: Tile[], walks: ReadonlyMap<string, Walk>, str
     if (g) g.push(t);
     else groups.set(k, [t]);
   }
-  return [...groups].map(([key, ts]) => ({ key, title: dayTitle(key, now), line: dayLine(ts, walks, streets), tiles: ts }));
+  return [...groups].map(([key, ts]) => {
+    const lineFull = dayLine(ts, walks, streets);
+    return { key, title: dayTitle(key, now), line: budget === Infinity ? lineFull : dayLine(ts, walks, streets, budget), lineFull, tiles: ts };
+  });
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

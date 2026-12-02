@@ -5,7 +5,7 @@ import { captureEdits } from '../../lib/captureEdits';
 import { useHidden, useOnDeleted } from '../../lib/deletion/useDeletions';
 import { gallery } from '../../lib/gallery';
 import { capFirst, emptyLine } from '../../lib/gallery/copy';
-import { blockRows, blockTextHeight, coverHeight, dayRows, HEADER_TYPE, galleryBlocks, galleryDays, galleryTiles, tileLabel, tilePlace, type Block, type Row, type Tile } from '../../lib/gallery/layout';
+import { blockRows, blockTextHeight, coverHeight, dayLineBudget, dayRows, HEADER_PAD_X, HEADER_TYPE, galleryBlocks, galleryDays, galleryTiles, tileLabel, tilePlace, type Block, type Row, type Tile } from '../../lib/gallery/layout';
 import type { Zoom } from '../../lib/gallery/types';
 import { anchorAfter, fitFor, rescaleScroll, zoomed } from '../../lib/gallery/view';
 import { pieceKey, type Faced } from '../../lib/moment';
@@ -74,7 +74,8 @@ export function MediaScreen() {
   const walks = useMemo(() => new Map(st.walks.map((w) => [w.id, w])), [st.walks]);
   const tiles = useMemo(() => galleryTiles(moments, st.walks, st.show, st.view.order), [moments, st.walks, st.show, st.view.order]);
   const rows = useMemo<Row[]>(() => {
-    if (st.zoom === 'days') return dayRows(galleryDays(tiles, walks, st.streets, now), width, st.view.size, fontScale).rows;
+    // A day's line holds its clause at this width and text size: a walk's title with words after it is shown shorter (T73).
+    if (st.zoom === 'days') return dayRows(galleryDays(tiles, walks, st.streets, now, dayLineBudget(width, fontScale)), width, st.view.size, fontScale).rows;
     return blockRows(galleryBlocks(tiles, walks, st.streets, st.zoom === 'months' ? 'month' : 'year', now), width, fontScale);
   }, [tiles, walks, st.streets, now, width, st.view.size, st.zoom, fontScale]);
   const cell = useMemo(() => {
@@ -114,7 +115,7 @@ export function MediaScreen() {
   const resize = (dir: 'in' | 'out') => {
     const next = zoomed(st.view.size, dir);
     if (next == null || st.zoom !== 'days') return;
-    const after = dayRows(galleryDays(tiles, walks, st.streets, now), width, next, fontScale).rows;
+    const after = dayRows(galleryDays(tiles, walks, st.streets, now, dayLineBudget(width, fontScale)), width, next, fontScale).rows;
     pending.current = anchorAfter(rows, offset.current, after);
     void gallery.setView({ size: next });
   };
@@ -187,7 +188,7 @@ export function MediaScreen() {
         return (
           <View style={[styles.header, { height: item.height }]} testID="gallery-day" {...({ dataSet: { day: item.day.key } } as object)}>
             <Text testID="gallery-day-title" style={styles.title} accessibilityRole="header" numberOfLines={1}>{item.day.title}</Text>
-            <Text testID="gallery-day-line" style={styles.line} numberOfLines={HEADER_TYPE.lines}>{item.day.line}</Text>
+            <Text testID="gallery-day-line" style={styles.line} numberOfLines={HEADER_TYPE.lines} accessibilityLabel={item.day.lineFull}>{item.day.line}</Text>
           </View>
         );
       if (item.kind === 'tiles')
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.bg },
   body: { flex: 1 },
   // The row's height is made from these numbers (HEADER_TYPE); neither text may shrink to fit, or the title is cut.
-  header: { backgroundColor: theme.bg, paddingHorizontal: 16, paddingTop: HEADER_TYPE.padTop, paddingBottom: HEADER_TYPE.padBottom, justifyContent: 'flex-end' },
+  header: { backgroundColor: theme.bg, paddingHorizontal: HEADER_PAD_X, paddingTop: HEADER_TYPE.padTop, paddingBottom: HEADER_TYPE.padBottom, justifyContent: 'flex-end' },
   title: { color: theme.ink, fontSize: HEADER_TYPE.titleSize, lineHeight: HEADER_TYPE.titleLine, fontWeight: '700', flexShrink: 0 },
   line: { color: theme.muted, fontSize: HEADER_TYPE.lineSize, lineHeight: HEADER_TYPE.lineLine, flexShrink: 0 },
   row: { flexDirection: 'row', gap: 1 },
