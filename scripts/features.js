@@ -134,7 +134,7 @@ const FEATURES = [
       'src/components/{Ticking,MomentBar,ConfirmCard,QuietEndAsk,StartSettings,ui}.tsx',
       'src/lib/{useCaptures,walkNav,walkGate,memoGate,useLiveTrace,walkEvents,recordingBar,walkMotion,captureBus}.ts',
     ],
-    journeys: ['ready', 'walk', 'quietend'],
+    journeys: ['ready', 'walk', 'quietend', 'capplace'],
     specs: ['navigate-ready', 'forgotten-stop', 'capture-placed-from-agreeing-fixes'],
   },
   {
