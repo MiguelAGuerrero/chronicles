@@ -54,6 +54,8 @@ source.
 | OpenStreetMap Carto | maps and navigation | osm.org's standard style, drawn from the data our maps use: how it draws borders and places | Earn |
 | Positron (OpenMapTiles) | maps and navigation | Our own base map's style: what our borders and marks sit on | Earn, Return |
 | iPhone Notification Center, Android notifications | the phone's own | Where a notification waits when the person is busy: the model for a reminder that is never lost | Return |
+| Wispr Flow, Superwhisper (iOS keyboards) | dictation | Dictating into a text field of ours sends the person to the dictation app and back: what the return looks like to the app they left | Honour |
+| Home Screen web apps (iOS), installed PWAs (Android) | the phone's own | What the phone does when it opens or resumes an installed web app, and what the app can show first | Honour |
 
 ## Implementations, by job
 
@@ -625,3 +627,86 @@ Looked up Nov 27, 2026, for the owner's `/investigate` of Plan an outing plannin
 What they share: the position a screen plans from is read when that screen asks for it; a position that is not
 current is marked as such (Google's gray dot), never shown as you; location off is said where it matters, with the
 way to turn it on. None needs tracking between uses to do this.
+
+### Come back to the app after dictating in another one (Honour)
+
+The owner dictates into Chronicles' text fields with Wispr Flow's keyboard; the keyboard cannot record in some states,
+so Wispr opens its own app and then tries to send the person back (`docs/research/wispr-redirect-black-screen.md`).
+
+- **Wispr Flow** (iPhone keyboard, iOS 26.4 note): "tapping the mic opens Wispr Flow to record and then sends you back
+  once it knows which app you came from"; "If it cannot identify a way back, it shows manual return instructions"
+  (a "Flow is on" screen: swipe right across the bottom edge); Lockdown Mode always takes the open-app route. The page
+  names no web app, Home Screen app or Safari case. Source: https://docs.wisprflow.ai/articles/6269634092-adapting-to-ios-26-4
+  , read Dec 2, 2026. **Verified**. Its FAQ's "not all apps allow us to reopen the app after you turn on Flow" is
+  from a search result only (the page returned 404 when fetched): **Unverified**.
+- **Superwhisper** (iPhone keyboard, iOS 26.4): "Superwhisper used to return you to your app after you started
+  dictation. That behavior is no longer available"; the person swipes back to the app themselves. Source:
+  https://superwhisper.com/docs/common-issues/ios-26-keyboard-changes , read Dec 2, 2026. **Verified**.
+- **Apple, for any keyboard that hands off to its app** (Developer Forums, May 2026, DTS): asked whether there is a
+  public way to identify the host app, or the app that opened the extension, and to return to it on iOS 26.4: "No" to
+  both; the feedback report is open with no date; "I can imagine ways that we might provide that functionality without
+  revealing the identity of the host application, which is an obvious privacy concern." Source:
+  https://developer.apple.com/forums/thread/826851 , read Dec 2, 2026. **Verified**. The same story, as one
+  developer's report that the host's bundle id "is now nil" on 26.4: https://developer.apple.com/forums/thread/836168
+  , read Dec 2, 2026. **Verified** (a report, not Apple's statement).
+- **Native apps that are handed back to** (RFC 8252, OAuth for native apps): the app registers a private-use scheme
+  or claims an `https` URL; "the operating system launches the app and passes the URI as a launch parameter"; the app
+  "inspects the URI's parameters"; claimed `https` is preferred because "the identity of the destination app is
+  guaranteed ... by the operating system". Source: https://www.rfc-editor.org/rfc/rfc8252.html (section 7), read
+  Dec 2, 2026. **Verified**.
+- **x-callback-url** (Drafts, Bear and other iOS apps): "source apps can provide parameters instructing the target app
+  to return data and control back to the source app after executing an action", over custom URL schemes. Source:
+  http://x-callback-url.com/ , read Dec 2, 2026 (the parameter names were not on the page). **Verified** for that
+  sentence only.
+- **Universal links** (Apple): an `https` URL of your domain opens your app when installed, verified by the domain's
+  association file and an entitlement; a custom scheme is unverified and fails with no handler. Source: from memory
+  (the Apple page returned only its title), unverified. **Unverified**.
+
+What they share: a native app is handed back to by a URL it registered, and the URL carries what the app needs; a
+keyboard's hand-back to a host it cannot name is the part iOS does not give anyone, so the dictation apps fall back to
+the system's own swipe. A web app has no registered URL: see the next job.
+
+### Open or resume an installed web app (Honour)
+
+- **iOS Home Screen web apps** (iOS 26): "Only a push message can open an installed PWA" (link capturing is listed as
+  unsupported); `apple-touch-startup-image` is "still the only way to define splash screens"; `background_color` is
+  unsupported; `protocol_handlers` is unsupported. Source: https://firt.dev/notes/pwa-ios/ , read Dec 2, 2026.
+  **Verified** (a compatibility table kept by one author, not Apple).
+- **Apple, Safari Web Content Guide**: a launch screen image "is displayed while your web application launches ...
+  By default, a screenshot of the web application the last time it was launched is used". Source:
+  https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html
+  , read Dec 2, 2026 (an archived guide). **Verified**.
+- **WebKit, Safari 26**: "By default, every website added to the Home Screen opens as a web app"; a manifest "is no
+  longer required". Source: https://webkit.org/blog/17333/webkit-features-in-safari-26-0/ , read Dec 2, 2026.
+  **Verified**.
+- **A report of a cold launch** (WebKit bug 311569, open): in dark mode "dark (system splash), then white for one or a
+  few frames, then dark (first web paint)"; a dark `background_color`, an inline `background-color` and critical CSS
+  did not remove the white frame. Source: https://bugs.webkit.org/show_bug.cgi?id=311569 , read Dec 2, 2026.
+  **Verified** (one reporter).
+- **A report of `webapp://`** (Discourse, iOS 16.4 and later): an installed web app opens from the `webapp://` scheme
+  (Shortcuts, other apps); "the PWA shell opens correctly" but the path is dropped and the home page loads on a cold
+  start. Source: https://meta.discourse.org/t/pwa-launched-via-webapp-always-loads-homepage-not-intended-path/375036
+  , read Dec 2, 2026. **Verified** (a feature request, unresolved; not Apple's documentation).
+- **Installed PWAs on Android** (MDN, `launch_handler`): `client_mode` lets an installed app choose
+  `navigate-new`, `navigate-existing` or `focus-existing` for a launch with a URL, and read it from
+  `Window.launchQueue`; "experimental", "not Baseline". Source:
+  https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/launch_handler , read
+  Dec 2, 2026. **Verified**.
+- **Keeping a web app's shell on the device** (web.dev, "Caching"): "One of the most common scenarios is to cache a
+  minimum set of assets when the service worker is installed", in the `install` event; "The Cache Storage API doesn't
+  update your assets if you change them on your server nor does it delete them", so the code manages both. Source:
+  https://web.dev/learn/pwa/caching , read Dec 2, 2026. **Verified**.
+- **Workbox, precaching** (Chrome for Developers): precache "critical assets": "global stylesheets, global JavaScript, and
+  application shell HTML"; "err on the side of precaching less rather than more"; precached markup "will always be
+  served from the cache later until the service worker is updated". Source:
+  https://developer.chrome.com/docs/workbox/precaching-dos-and-donts , read Dec 2, 2026. **Verified**.
+- **WebKit, Intelligent Tracking Prevention**: "ITP deletes all cookies created in JavaScript and all other
+  script-writeable storage after 7 days" without interaction, the list including "Service Worker registrations and
+  cache"; "The first-party domain of home screen web applications is exempt from ITP's 7-day cap." Source:
+  https://webkit.org/tracking-prevention/ , read Dec 2, 2026. **Verified**. (So a shell kept by the Home Screen app
+  stays; one kept by the same page in Safari may be cleared after a week unused.)
+
+What they share: an installed web app cannot be addressed by URL from another app on iOS, so what it shows when the
+phone brings it back is the phone's own decision (a screenshot or a splash) followed by the page's first paint; the
+page's colours and its launch images are what it controls.
+

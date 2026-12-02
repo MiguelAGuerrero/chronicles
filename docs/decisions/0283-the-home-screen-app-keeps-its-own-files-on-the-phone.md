@@ -1,0 +1,16 @@
+# 0283. The Home Screen app keeps its own files on the phone, so a reload is local
+
+Date: 2026-12-02 · Status: accepted, waits on G22's build · Area: web, deploy, notifications · Amends: 0033 (the service worker `public/sw.js` is the notices' transport only, and "caches nothing", `docs/ARCHITECTURE.md`'s pack trap; it now also keeps the app's own files) · Touches: fix stale-chunk (one bundle, `.claude/rules/react-native-web.md`), 0160 (the worker's page-side fallback), 0005 (nothing leaves the device) · From: the owner's /investigate, Dec 2 (`docs/research/wispr-redirect-black-screen.md`)
+
+## Context
+`public/sw.js` was written for the notices alone: "No push, no caching, no network: everything stays on the device" (v1 slice 6, NT2, NT8; decision 0033's web transport). Every launch, and every reload after the phone ends the page, downloads the whole app again: one 5.7 MB script (1.7 MB gzipped), 2.6 s on a fast line and 10 s on a slow one in the model measured here (Chromium, 4x CPU, not an iPhone). The owner's black screen after Wispr "stayed": the page never came up by itself, which a dead page or a reload whose download did not finish would do. An iPhone ends a page's requests when the app is left (Wispr Flow in front), so a relaunch that needs the network is the one that can fail.
+
+## Decision
+The owner, Dec 2, in person, asked whether he would have the app keep its own files on the phone so a reload is local ("it reverses the service worker's 'no caching' and trades deploy freshness; the app's files only, never your data"): "Yes, plan it next".
+- The service worker keeps the app's own shell on the phone: the page, the one entry script, its style and the files it names, listed at deploy by their hashes, and nothing else. No data, no tiles, no places archive, no gazetteer pack (its fixed name must reach the network so a page left open across a deploy never reads a stale one), no host the app does not already use. Local only (0005) holds: nothing is added that leaves the device.
+- A reload, a relaunch and a launch with no line are answered from the phone; a deploy is picked up on the launch after it is fetched (the fresh files are fetched in the background and used next time), so the app never runs half of two builds. The one-bundle rule (fix stale-chunk) and the worker's fallback (0160) stand.
+- The notices are unchanged (`notificationclick`, the cold-open URL).
+- Chosen as engineering, not the owner's: the order (the shell kept first; a watchdog that reloads a page that never mounted is the slice after it), and that the worker is registered at launch on the web, not only when notices are asked for.
+
+## Consequences
+`public/sw.js`, a build step that lists the shell (`scripts/`, run by `.github/workflows/pages.yml`), the worker's registration at launch (`src/components/pwa.web.ts`, `transport.web.ts`), the notices rule file and `docs/ARCHITECTURE.md`'s pack trap reworded. Kept in the Home Screen app, WebKit's seven-day cap on script-written storage does not apply to it (it does to the same page in Safari, `docs/research/adjacent-apps.md`). A deploy reaches an installed app one launch late. Never run on an iPhone: a launch with no network, and a reload after the page is ended.
