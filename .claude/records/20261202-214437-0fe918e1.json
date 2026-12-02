@@ -1,0 +1,154 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The Explore sheet judges a fix read while it is raised as \"earlier\": `useExploreSheet` freezes the last fix and its freshness at mount, so on the ready screen with no fix or one over 30 minutes old, a fix that lands after the raise leaves the position \"earlier\" and a near place asks instead of setting the destination (explore-in-navigate review, auditor 5; medium). Extract `position` into core with the live fix as an input (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The `exploresheet` journey's walking Walk to check passes on any outcome: it waits for any of the navigation bar, a route preview, Cancel or a notice, so \"No walking route found nearby\" passes it, and `destinationFor` is the only proof that a walk open routes (auditor 6, steward 1; medium). Require the navigation bar or a route preview and no \"No walking route found\" notice, from a near place (the harness has none: a near area or a fixture is needed). The check `E-walk-screen-6` names is the owner's (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] Walk now on the ready screen's far question lowers the sheet first and then starts the walk: a memo recording or a refused start (location denied) drops it with the sheet already down and nothing said on the sheet (auditor 7; low). Say it on the screen's own notice or keep the sheet until the start has happened (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The XN7 scan reads `ExploreSheet.tsx` and `AtlasCard.tsx` for a `.length` or `.size` drawn as a child and misses `{items.length + ' places'}`, `{String(items.length)}` and `{fmt(items.length)}`, and the hook's words (auditor 8; low). Widen it to any expression reaching a count of an array in a Text, and to `useExploreSheet.ts` (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] With the sheet up the Layers panel's height is floored at 160 (`cornerPanelBox`'s `MIN_HEIGHT`) and scrolls at 375 x 667, and an open card closes mid-read when the walker leaves the area's range (`card = shown.find(open)`, `shown` rebuilt per held position) (auditor 9; low). Neither has a picture or a check (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] Checks of the `exploresheet` journey and `sheet.test.ts` that cannot fail (the auditor's list; low): XN17's z-order test compares `Z_ORDER` to its own constants, not to `CORNER_Z` and the walk's zIndexes; XN5, XN15 and XN13's unit tests restate `ride` and `rowHeight`'s arithmetic; XN12's Minimize check clicks in a `.catch` and passes if the walk unmounted; the idle-second render check runs on the ready screen with no fix only (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The Undo and Retry pills ride over a full card and hide the card's \"Next door\" label and chip while they are up (ux 11, steward 4; low): accepted by decision 0284 (\"Ride above the card\"); a narrower pill or a lane above the footer would free it (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The sheet lowers itself when a route is found or previewed, a gap's way is drawn, the walk is held to stop or the forgotten-stop ask comes up (`holdsScreen`, `quiet`; steward 5; low): subtractive, never nagging, accepted; the owner's \"Silent 1\" is in \"Last tend\" (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] Pictures the `exploresheet` journey does not take (ux 4; low): the pill disabled while a route is found, the \"Couldn't read the map\" status card (a context cannot go offline after the page loaded and keep the read from cached rows), a neighborhood's ring with a second card selected (no harness world names a neighborhood beside a town), and a card that has Storefronts and complexes sections (no fixture gives the harness one) (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [owner] On the ready screen with an area's card at full height two filled accent buttons are on screen, \"Walk to <area>\" and the strip's \"Start\", about 70 pt apart (ux 2; low): the canvas never drew ready with a card. Recommended: draw Start as the outlined secondary while a card is at full height, so the card's Walk to is the one primary action (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [owner] Nothing on the row says that a tap on the selected card opens it: J2 removed the canvas's \"See its neighborhoods\" (a town's page is slice 2's), the tile's foot is empty, and the heavy border on the selected card reads as already open (ux 3, cold 3; low). Recommended: a disclosure chevron or the word \"Details\" in the tile's foot while slice 2 gives the town its page (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [owner] With a card at full height the capture column floats over the sheet beside Walk to and Open in Maps, and the Undo toast covers card content (cold 4, cold 8; low): the footer now keeps 16 pt from the column (audit 6) and the buttons sit side by side as the canvas draws; what remains is the column's nearness to a primary button and the pill over the card's body. Recommended: leave as drawn (`explore-in-navigate`, G15)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)"
+      ],
+      "body": "- [ ] **Do:** with the sheet raised at the row's height on a short phone (an SE-sized screen, then a 375 x 667 one), on ready and on a walk with the navigation bar up, look at Locate or Recenter, Walk me back, the compass, End, Open in Maps and the pill. **Expect:** the row is as tall as the screen leaves it above the strip once the captures, the two edge slots and the top column are kept clear (`rowHeight`, `MIN_ROW`); none of those controls is under the pill, the bar or a notice, each is one tap (`STACK_REACH`, `EDGE_REACH`); at the largest text size the row is the header alone and scrolls. (XN10, XN13, explore-in-navigate audit 3)\n"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add"
+      ],
+      "body": "| Explore in Navigate, slice 1 of three (an \"Explore\" pill and a sheet over the walk screen's own map, ready and walking: \"Near you\", the row of area cards, an area's card at full height; the selected area's ring or border and name on the walk's map; the capture stack, Layers and the pills riding above the sheet and over the card; Walk to setting the ready destination or routing the open walk; nothing of it runs while it is down; the Explore tab unchanged; XN1-XN17, G15, decisions 0258 and 0284) | aligned if reshaped; the mock-up approved as drawn (the owner, Nov 22), the steward's plan review (4 high, 4 medium, 4 low, accepted) and the owner's seven answers at it | built 2026-12-02 under `/tend inbox G15 yes`, test-first by history (16 of 16; XN10 device-only): unit tests (`explore/sheet.test.ts`, 21), the `exploresheet` journey (62 checks on the web build at 390, 320, 375 x 667 and 320 x 568, ready and walking), `ready`, `walk`, `launch`, `carousel` green; `atlas` failed at \"look-cancel\" in three of four runs on the branch and 1 of 3 on main (a known flake); `npm test` green; `perf-walk` with the sheet up, before and after audit 1 (`render:walk` 2.8 to 2.4 a second, `render:map` 1.7 to 1.3); native never run on a device (6 items) | `specs/explore-in-navigate/spec.md` | the steward, auditor and ux-reviewer (two passes) at the diff: 7 accepted as audit 1-7 (audit 1 high: the atlas's reads restarted on every fix; audit 2 a regression of the build), 14 deferred (11 in DEFERRED, 3 asked of the owner), 1 rejected (a close glyph the canvas does not draw) |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "Explore in Navigate, slice 1 of three"
+      ],
+      "target": "sha256:595526f5f51e6679e80944f9d4d773a5c71ab10f402be9e875622813ae808642"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G15",
+        "--reason",
+        "the owner's yes and answers (in person, 2026-12-02): Build it now (Recommended); The row gives (Recommended); Pill stays, others give (Recommended); Keep 'Explore' as drawn (Recommended); Same as the tab (Recommended); Ride above the card (Recommended); Set the destination only (Recommended); Hide it in the sheet (Recommended); built in tend walk-screen G15 as specs/explore-in-navigate"
+      ],
+      "target": "sha256:44e855b3b00ece6ee975ccfcc5420a4061aac58bd7d491ec39afc65096bf81f9"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G15 yes** (2026-12-02, base 24d42619, area walk-screen), `--deploy main`. The owner answered in person, Dec 2: G15 \"Build it now (Recommended)\", and at the plan's review the steward's seven Silent questions (\"The row gives (Recommended)\", \"Pill stays, others give (Recommended)\", \"Keep 'Explore' as drawn (Recommended)\", \"Same as the tab (Recommended)\", \"Ride above the card (Recommended)\", \"Set the destination only (Recommended)\", \"Hide it in the sheet (Recommended)\"; decision 0284).\n  - Built one: G15 as `specs/explore-in-navigate` (XN1-XN17), slice 1 of three. An \"Explore\" pill and a sheet over the walk screen's one map, ready and walking; the Explore tab unchanged (byte-identical files); slices 2 and 3 not started. Commits: the spec and plan (twice, after the steward), tests first (16 of 16 by history), the build, `explore-in-navigate audit 1-7`, the run's record.\n  - Review: the steward at the plan (4 high, 4 medium, 4 low, accepted), then at the diff the auditor (1 high, 5 medium, 3 low), the ux-reviewer (4 medium, 7 low), a cold find and the steward. Accepted 7 as audit 1-7: audit 1 (high; the atlas's reads restarted on every fix while walking with the sheet up: 8 restarts in 12 fixes measured at the base, 1 after, `heldFrom`), audit 2 (`Regression: 6dd26eac a route preview's end returned to the follow camera`: a restore refitted the map to the old view; `walkFit`, `onFitSettled`), audit 3 (the riding column and the top column bound the row: Locate, the compass, End and the pill are never under the stack), audits 4-7 (the canvas as drawn: the filled compass on the raised pill, \"Back to the row\", the footer 16 pt from the capture column with its two buttons side by side, the strip's handle hidden while the sheet is up). Rejected 1: the cold find's close control for the row, and a close glyph on the pill (the canvas draws a filled compass and no close for the row: `Main.dc.html` l.33, `Full-card.dc.html`). Deferred 14: 11 in DEFERRED's \"Explore in Navigate\" section (9 `[loop]`, 3 `[owner]` asked below), 2 answered in the spec's words (\"Done when\" at the row's height, the unrecorded precedent clause marked unverified).\n  - Filed: DEFERRED section \"Explore in Navigate (G15, decision 0284)\" (17 items); NATIVE_UNVERIFIED section \"Explore in Navigate (XN10, decisions 0258, 0284)\" (6 items); the `[owner]` items: Start drawn as the secondary while a card is open on the ready screen (recommended), a visible cue that the selected card opens (recommended: a chevron or \"Details\" in the tile's foot), the capture column beside a full card's footer (recommended: as drawn).\n  - Journeys: `exploresheet` (62 checks, new), `ready` 68, `walk` 163, `launch` 59, `carousel` 93, all green; `atlas` failed at the known \"look-cancel\" click on the branch (a batch and one run alone) and 1 of 3 runs on main (`e2e:baseline`: the entry is the owner's to commit, `scripts/e2e/flaky.json` restored). `npm test` green (4465 passed, 0 failed, one todo not mine). `perf-walk` with the sheet up while walking, 3 minutes, before and after audit 1: `render:walk` 2.8 to 2.4 a second, `render:map` 1.7 to 1.3, heap 28.1 to 34.4 and 27.9 to 34.1 MB; with the sheet down, 0.87 to 0.93 and 0.67 to 0.67 a second against main. Native never run on a device.\n  - For the owner (not answered by the run): (1) should the sheet lower itself when a route is found or a gap is drawn, or stay up until it is lowered? as built it lowers (subtractive, never nagging); (2) does \"pick one to head for\" belong in E-walk-screen-6 for a person who wanders with no plan, or \"look at the areas around them\" only (recommended: only the looking)? (3) the card's Storefronts and complexes sections are held by the XN7 source scan only and no walk-screen picture shows them: picture a card that has them before the slice is called done (recommended: yes, when a fixture can). E-walk-screen-6, proposed, could not be amended by the script (it refuses a proposed line): the amendments are its `Serves:` clause naming the areas' words and dots as what raises what is noticed and \"Capture is one tap away\" after a `;`, and the tension between \"pick one to head for\" and a walk with no plan; its check (`XN6`, the ready flow) does not prove the walking half, and the walking check is weak (it passes on \"No walking route found\"): the line's check is the owner's.\n  - Expectations (area walk-screen): E-walk-screen-2 met (`walk`, 163 checks; the auditor's caveat: the photo check proves some photo row), -3 and -4 lacking (their checks cannot fail, as the G20 run found), -5 met for the three captures (the sheet's XN5 and XN13 trial clicks at 390 x 844, 375 x 667, 320 x 700 and 320 x 568, ready and walking, with the navigation bar up at 320 x 568; not walking at full height at every short size), -6 proposed and provisional, not met as a whole. None drafted by this run's closing; one drafted at the plan (E-walk-screen-6). Lenses not run: a build runs lens 0 only. Nothing here has run on a phone.\n"
+    }
+  ]
+}
