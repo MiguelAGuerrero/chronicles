@@ -1,0 +1,102 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] (low) A second walk's first capture can be held and pinned at the first walk's end: `useLiveTrace` never resets its state on a `walkId` change, so `live.line` (and `here`) stay the previous walk's until the new walk's first publish (`src/lib/useLiveTrace.ts` l.123-125; `capture-placed-from-agreeing-fixes` review, the auditor's 4). Failing input: finish a walk, start another at once and make a note in the first second: it is held with `sure` of the old walk (the base had the same stale `here`). Fix: reset to `EMPTY` when `walkId` changes.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] (low) Route here and Open in Maps, in the viewer's More, act on a held note's provisional pin: the viewer is fed the shown capture, whose place is the last corroborated position until the line agrees (`src/app/walk.tsx` l.2260-2276 `onGoHere`/`onOpenInMaps`; `src/lib/useCaptures.ts` `shown`; `capture-placed-from-agreeing-fixes` review, the ux-reviewer's 1). Failing input: make a note as the line comes back, open it within the first four seconds, More, Route here: the route starts from the old end of the line. Fix: give the viewer a copy with no place while the capture is held, or hide those items for it.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] (low) A held capture's pin lives in one hook's memory: after the walk screen remounts (a Minimize and back) it reads the store, where the row has no place until it is placed, so there is no pin for the few seconds left (`src/lib/useCaptures.ts` `shown`, the module `heldBook`; the ux-reviewer's 3). Accept in AF2 or have the hook seed the pin from the registry on load.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] (low) The `capplace` journey leaves two things unasserted: its \"no pin at the dropped fix\" check passes when no pin is drawn (the AF2 positive half, a pin at the last corroborated position, is not asserted), and the recording bar's and the journal line's own held captures have no journey (`scripts/e2e/journeys/capplace.js`; `capture-placed-from-agreeing-fixes` review, the auditor's 9). Add a note from the bar after a Minimize and an entry on Memories' open line, each as the line comes back.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [owner] (low) The toast \"Note saved here\" (`src/app/walk.tsx` l.2420) is said while a held note's pin is elsewhere or not yet drawn: the words are the owner's; \"Note saved\" says nothing about a place (`capture-placed-from-agreeing-fixes` review, the ux-reviewer's 2). Recommended: leave it; it is true of the walk, and the pin moves to the walker's place within seconds.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] (low) A paused walk's capture is stamped from the newest fix, not a corroborated one (`stampFor`, `src/lib/pieceStamp.ts` l.37-39, the old path kept for a paused walk): AF1 says a corroborated fix; the carve-out is the owner's (\"Placed after Resume, else at Stop\") but a pause begun within three fixes of a first fix back stamps that fix (`capture-placed-from-agreeing-fixes` review, the auditor's 5). Failing input: a pause tapped 2 s after the first fix back, a note made in it within 15 s: stamped at the dropped fix.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] (low) A lone jump `settleJitter` later drops can be the newest corroborated fix, so a capture is placed at a spot the drawn line smooths away (`src/lib/geo.ts` l.357-361; the error is about two accuracies; `capture-placed-from-agreeing-fixes` review, the auditor's 6). Fix: take the position of a corroborated fix from the kept (post-jitter) fixes only.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] (low) A held capture's late write is not retried and Stop can overwrite it: `placedNow` removes the capture from the book before `db.updateMoment`, and `placeLate` swallows a rejection (the capture then waits for Stop's trace); `finish.ts` `placeMoments` can write over a `placeLate` write that lands in the snap's tile-read window (narrow, the snap's tile reads; MS3: set once). `src/lib/useCaptures.ts` `placeLate`, `src/lib/finish.ts` (`capture-placed-from-agreeing-fixes` review, the auditor's 7). Fix: put the id back in the book on a failed write; have `placeMoments` skip a row that already has a place.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] (low) The cost of the live line over a four-hour walk is inferred, not measured: `readTrace` adds about 14,000 Set entries per two-second publish, `lineOf` scans from the end, and `placeAt` scans every kept fix for each held capture that never agrees; `scripts/perf-walk.js` (3 minutes) shows no change in heap, nodes or renders (`capture-placed-from-agreeing-fixes` review, the auditor's 8). Harness: `PERF_SEED=14000 PERF_MIN=3 node scripts/perf-walk.js` before and after.\n"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| A capture is placed from fixes that agree (a note, photo or memo made as the line comes back from a gap is not stamped with the first fix back, which the trace may drop: it is held, asks for no one-shot read, shows its pin at the last corroborated position and is placed once, at the corroborated fix nearest its time, when three fixes agree; a paused walk, a walk with no fix and a place's card keep the old stamp; nothing new on screen; AF1-AF9, G20, decision 0280) | aligned; no mock-up needed (nothing new is drawn) | built 2026-12-02 under `/tend inbox G20 yes`, test-first by history (9 of 9): unit tests (`walk-screen/agreeingFixes.test.ts`, 14: the replay of the gap, the stamp, the held registry, two source scans), the `capplace` journey (13 checks: a held note and a held photo, the Minimize, Stop; seen failing with the wiring undone), `walk`, `launch`, `barcaptures`, `unsaved` (T51 rewritten); `npm test` 4429 of 4430 (one todo elsewhere), typecheck clean; native never run on a device (2 items) | `specs/capture-placed-from-agreeing-fixes/spec.md` | the steward's plan review (10 findings accepted, 3 silent questions answered by the owner) and the diff review (auditor, ux-reviewer): 2 accepted (audit 1, audit 2), 9 deferred, 0 rejected |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "A capture is placed from fixes that agree"
+      ],
+      "target": "sha256:ec5f28e877b6e725549d941de021180c9af24c8eac3f03eab1025ae53185ecfa"
+    }
+  ]
+}

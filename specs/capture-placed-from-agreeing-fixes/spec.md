@@ -218,3 +218,26 @@ What the build found, as a person meets it on the web: a held note's pin shows a
 pin made there before the gap, and moves once, to the walker's dot, about four seconds after the first fix back; nothing is said or drawn
 that was not. `scripts/perf-walk.js`, three minutes, before and after: heap 25.4 to 29.2 MB and 25.5 to 29.4 MB, nodes 272 to 385 both,
 `render:walk` 0.87 and 0.97 a second, `render:map` 0.80 and 0.77: no change.
+
+Tests since the review: `agreeingFixes.test.ts` has 14 (the T51 case and the scan's mutation test added); `capplace` has 13 checks (a photo
+begun as the line comes back: kept with no place, no `watchPosition`, placed once; with `|| s.held` taken out of `startLocating` it fails, the
+photo stamped at the dropped fix); `unsaved` ran alone to its end (47 checks, both T51 checks green, the second 18.3 px from the end); under
+`-j 2` it failed once at UN11 (a race, it passed alone). `npm test`: 4429 of 4430 (one todo, TF27 not mine). The held state at 320 x 640
+(`capplace-held-320`): the grouped pin at the line's old end peeks out from behind the Minimize chevron at the top left, and the "Add to this
+moment" pill wraps three and two (already in `docs/DEFERRED.md`); no control is covered by a pin.
+
+## The diff's review (2026-12-02)
+
+The auditor (conditional) and the ux-reviewer (no high or medium), one round: 2 accepted, 9 deferred, 0 rejected.
+
+- audit 1 (the auditor's 1; Regression: e1c52cbe the memo of T51 was stored with no place; the owner's "A: rewrite the step (Recommended)",
+  decision 0280): the `unsaved` step rewritten to the placed memo, and a unit test of a stretch that never agrees reaching Stop unplaced.
+- audit 2 (the auditor's 2 and 3, one test-hardening fix): the walk screen's source scan matched the word in a comment (now the property on the
+  call with its comments stripped, shown to fail on the screen without it and on snippets); a photo made as the line comes back goes through
+  `capplace` (the journey fails with `|| s.held` removed).
+- Deferred, `docs/DEFERRED.md` (`[loop]` low unless said): the second walk's line not reset (auditor 4), a paused walk's capture stamped from the
+  newest fix (5), a lone jump `settleJitter` drops (6), a failed late write not retried and Stop's `placeMoments` overwriting one (7, narrow),
+  the four-hour cost unmeasured (8), the journey's AF2 positive half and the bar's and journal's held captures (9), Route here and Open in Maps on
+  a held note's provisional pin (ux 1), a held pin lost to a remount (ux 3), and the toast "Note saved here" (ux 2, `[owner]`: the words are theirs).
+- Lens 0: E-walk-screen-2 met by `walk`'s N12; E-walk-screen-3 and -4 not met (their checks cannot fail: the strip's distance alone; a
+  `check(true)` after the wait, already in `docs/DEFERRED.md`); E-walk-screen-5 not judged. Nothing drafted or amended.

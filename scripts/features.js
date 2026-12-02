@@ -642,7 +642,6 @@ const IN_PROGRESS = {
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-11-28' },
-  'capture-placed-from-agreeing-fixes': { branch: 'tend/inbox-g20-20261202-0140', since: '2026-12-02' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
