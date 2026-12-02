@@ -193,6 +193,7 @@ async function run(h) {
     check((await txt(`[data-testid=outing-town-nostop-${other}]`)) === 'No stop is planned here.' && (await txt(`[data-testid=outing-town-through-${other}]`)) === 'Your way goes through here.', 'JP14, JP40: a taken town with nothing is gone through and says no stop is planned, after a whole read with a chip on');
     const summary = nb(await txt('[data-testid=outing-yours-summary]'));
     check(new RegExp(`^${TOWN} and ${END}\\. Books\\.`).test(summary) && !summary.includes(names[other]) && (await count('[data-testid=outing-start]')) === 1 && !/\b(minutes?|ETA|fastest)\b/.test(summary), `JP13, JP14, JP24: Your way's summary names the towns that are stops, in order, and Start is offered (${summary})`);
+    check.todo((await count('[data-testid=outing-start]')) === 1 && (await count('[data-testid=outing-later]')) === 0 && (await count('[data-testid=outing-later-line]')) === 0, 'OF1: the Towns view\'s footer holds Start alone, with no "When I get there"');
     const link = Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-link-points'));
     check(link >= 4, `JP19, JP23: the faint line passes through every taken town, the one with nothing too (${link} points)`);
     check(Number(await pg.locator('[data-testid=outing-map]').getAttribute('data-town-dots')) === rowTexts.length - 1, 'JP41: taking a town adds no mark: the dots are the same plain ones');
@@ -577,8 +578,23 @@ async function run(h) {
   const line = ((await pg.locator('[data-testid=outing-chapter-line-0]').innerText().catch(() => '')) ?? '').trim();
   check((await pg.locator('[data-testid=outing-chapter-name-0]').innerText().catch(() => '')).trim() === TOWN && line === 'Books here. One stop.', `OJ5, OJ24, outing-journey audit 49: the town's chapter says what it holds and that it is one stop, and nothing of being new with no recorded outing to read that from (${line})`);
   check((await pg.locator('[data-testid=outing-maps-0]').count()) === 1 && (await pg.locator('[data-testid=outing-leave-0]').count()) === 1 && (await pg.locator('[data-testid=outing-leave-1]').count()) === 0, 'OJ26, OJ29: each town has Open in Maps; a town on the way can be left out, the destination\'s cannot');
-  check((await pg.locator('[data-testid=outing-chapter-name-1]').innerText().catch(() => '')).trim() === END && (await pg.locator('[data-testid=outing-start-line]').innerText().catch(() => '')).trim() === 'Start records from here, toward North Scituate.' && (await pg.locator('[data-testid=outing-later-line]').innerText().catch(() => '')).trim() === '"When I get there" keeps North Scituate only.', 'OJ5, outing-journey audit 47, 48: the towns are chapters in order; beside Start the page says recording begins here, and what "When I get there" keeps');
-  check((await pg.locator('[data-testid=outing-start]').count()) === 1 && (await pg.locator('[data-testid=outing-later]').count()) === 1, 'OJ28: far from the first town, Start is offered with "When I get there" beside it');
+  check((await pg.locator('[data-testid=outing-chapter-name-1]').innerText().catch(() => '')).trim() === END && (await pg.locator('[data-testid=outing-start-line]').innerText().catch(() => '')).trim() === 'Start records from here, toward North Scituate.', 'OJ5, outing-journey audit 47: the towns are chapters in order; beside Start the page says recording begins here');
+  {
+    // OF1, OF4: far from the first town the footer is Start alone, and says where recording begins; nothing of "When I get there" is on the page.
+    const gone = async () => (await pg.locator('[data-testid=outing-later], [data-testid=outing-later-line], [data-testid=outing-too-far]').count()) === 0 && !/When I get there|waits in Navigate/.test(await pg.locator('[data-testid=outing]').innerText());
+    const footer = ((await pg.locator('[data-testid=outing-start-line]').innerText().catch(() => '')) ?? '').trim();
+    check.todo((await pg.locator('[data-testid=outing-start]').count()) === 1 && (await gone()) && footer === 'Start records from here, toward North Scituate.' && !/\b(min|minutes|ETA|fastest|km\/h|mph)\b/i.test(footer), `OF1, OF4, OJ28: far from the first town, the footer is Start alone with the line that says where recording begins (${footer})`);
+    await shot(pg, '02-far-footer');
+    const vp = pg.viewportSize();
+    await pg.setViewportSize({ width: 320, height: 720 });
+    await pg.waitForTimeout(600);
+    const sb = await pg.locator('[data-testid=outing-start]').boundingBox().catch(() => null);
+    const whole = await pg.locator('[data-testid=outing-start-line]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1).catch(() => false);
+    await shot(pg, '02-far-footer-320');
+    check.todo(!!sb && sb.height >= 43.5 && sb.x >= 0 && sb.x + sb.width <= 320 && whole && (await gone()), `OF1: at 320 px the line is whole and Start is whole, 44 pt, with nothing beside it (${sb ? `${Math.round(sb.width)} x ${Math.round(sb.height)}` : 'none'})`);
+    if (vp) await pg.setViewportSize(vp);
+    await pg.waitForTimeout(400);
+  }
   // RE19: a town a drive away is handed to the maps app for driving directions, the point alone.
   // This page is a fresh one: the links it opens are recorded here, never followed.
   await pg.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
@@ -598,6 +614,12 @@ async function run(h) {
   await pg.waitForFunction(() => /away\.$/.test(document.querySelector('[data-testid=journey-next]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
   const bar = ((await pg.locator('[data-testid=journey-next]').innerText().catch(() => '')) ?? '').trim();
   check(/^Toward North Scituate\. \d+(\.\d)?[ \u00a0](km|mi) away\.$/.test(bar), `OJ28, OJ29: Start begins a session at once and its bar says the town it is headed toward and how far away (${bar})`);
+  {
+    const navMeta = await h.metaOf(pg, 'nav').catch(() => null);
+    let routed = false;
+    try { routed = !!JSON.parse(navMeta ?? 'null')?.dest; } catch { routed = !!navMeta; }
+    check.todo(!routed && !/\b(min|minutes|ETA|fastest|km\/h|mph)\b/i.test(bar) && (await pg.locator('[data-testid=nav-bar]').count()) === 0, `OF2: Start begins at once, routes nothing on foot, and the bar carries the town with no minutes, speed or time (${bar})`);
+  }
   check((await pg.locator('[data-testid=journey-maps]').getAttribute('aria-label')) === 'Open in Maps' && (await pg.locator('[data-testid=journey-pass]').getAttribute('aria-label')) === 'Pass by' && ((await pg.locator('[data-testid=journey-pass]').innerText()) ?? '').trim() === 'Pass by' && (await pg.locator('[data-testid=nav-bar]').count()) === 0, 'OJ29-OJ31, outing-journey audit 33: the bar hands the road to Maps and lets the town be passed by, spoken as it is written; no way on foot was started for you');
   // Guiding the drive (RE3, RE19-RE28): "Drive there" on the bar; nothing guides until it is tapped.
   {
@@ -879,6 +901,108 @@ async function run(h) {
     await shot(pg, '24-no-destination');
   }
   await c.close();
+  // ---- OF3: no position at all ---------------------------------------------------------------------------------------------------
+  // A phone that has found no fix: the page proposes toward the place alone, Start begins the session at once (it does not wait on a read
+  // of its own), the bar says the town without a distance, and the first fix, delivered late, brings the distance. A fix inside the town makes
+  // the bar say so and nothing else: no route saved, nothing spoken, no notification, no vibration (OF2).
+  {
+    const f = await freshPage('journey-nofix');
+    const fp = f.pg;
+    await f.c.addInitScript(() => {
+      window.__geoHang = true;
+      const g = navigator.geolocation;
+      const watch = g.watchPosition.bind(g);
+      const clear = g.clearWatch.bind(g);
+      const held = [];
+      g.watchPosition = (ok, err, o) => {
+        if (!window.__geoHang) return watch(ok, err, o);
+        const id = 1e6 + held.length;
+        held.push({ id, ok, err, o, real: null, gone: false });
+        return id;
+      };
+      g.clearWatch = (id) => {
+        const w = held.find((x) => x.id === id);
+        if (!w) return clear(id);
+        w.gone = true;
+        if (w.real != null) clear(w.real);
+      };
+      // The first fix, late: every watch held is let through, as the phone's would when it finds one.
+      window.__geoRelease = () => {
+        window.__geoHang = false;
+        for (const w of held) if (!w.gone && w.real == null) w.real = watch(w.ok, w.err, w.o);
+      };
+      window.__noise = { said: 0, vibes: 0, notes: 0 };
+      if (window.speechSynthesis) window.speechSynthesis.speak = () => { window.__noise.said++; };
+      navigator.vibrate = () => { window.__noise.vibes++; return true; };
+      const N = window.Notification;
+      if (N) window.Notification = class extends N { constructor(...a) { super(...a); window.__noise.notes++; } };
+    });
+    await fp.goto(exploreUrl);
+    const nf = fp.locator('[data-testid=outing-entry]');
+    await nf.waitFor({ state: 'visible', timeout: 60000 }).catch(() => {});
+    await nf.click().catch(() => {});
+    await fp.waitForSelector('[data-testid=outing-search]', { timeout: 30000 }).catch(() => {});
+    await fp.click('[data-testid=outing-search]').catch(() => {});
+    await fp.waitForSelector('[data-testid=atlas-search-field]', { timeout: 15000 }).catch(() => {});
+    await fp.locator('[data-testid=atlas-search-field]').pressSequentially(END, { delay: 15 }).catch(() => {});
+    await fp.waitForSelector('[data-testid=atlas-search-result]', { timeout: 60000 }).catch(() => {});
+    await fp.locator('[data-testid=atlas-search-result]').filter({ hasText: /^\s*Providence/ }).first().click().catch(() => {});
+    await fp.waitForSelector('[data-testid=outing-want-books]', { timeout: 30000 }).catch(() => {});
+    for (let round = 0; round < 4; round++) {
+      let changed = false;
+      for (const el of await fp.locator('[data-testid^=outing-want-]').all()) {
+        const id = ((await el.getAttribute('data-testid')) ?? '').replace('outing-want-', '');
+        if (((await el.getAttribute('aria-pressed')) === 'true') !== (id === 'books')) {
+          await el.click();
+          changed = true;
+        }
+      }
+      await fp.waitForTimeout(500);
+      if (!changed) break;
+    }
+    await fp.waitForSelector('[data-testid=outing-see]', { timeout: 180000 }).catch(() => {});
+    await fp.click('[data-testid=outing-see]').catch(() => {});
+    await fp.waitForSelector('[data-testid=outing-start]', { timeout: 30000 }).catch(() => {});
+    const noLine = ((await fp.locator('[data-testid=outing-start-line]').innerText().catch(() => '')) ?? '').trim();
+    check.todo(noLine === 'Start records toward Providence.' && (await fp.locator('[data-testid=outing-start]').count()) === 1 && (await fp.locator('[data-testid=outing-later], [data-testid=outing-later-line], [data-testid=outing-too-far]').count()) === 0, `OF1, OF3: with no position yet the footer is Start alone and its line says recording begins toward the town, never "from here" (${noLine})`);
+    await shot(fp, '02-nofix-footer');
+    {
+      const vp = fp.viewportSize();
+      await fp.setViewportSize({ width: 320, height: 720 });
+      await fp.waitForTimeout(600);
+      const whole = await fp.locator('[data-testid=outing-start-line]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1).catch(() => false);
+      await shot(fp, '02-nofix-footer-320');
+      check.todo(whole, 'OF1: at 320 px the no-position line is whole');
+      if (vp) await fp.setViewportSize(vp);
+      await fp.waitForTimeout(400);
+    }
+    const t0 = Date.now();
+    await fp.click('[data-testid=outing-start]');
+    await fp.waitForSelector('[data-testid=journey-bar]', { timeout: 90000 }).catch(() => {});
+    const waited = Date.now() - t0;
+    const toward = ((await fp.locator('[data-testid=journey-next]').innerText().catch(() => '')) ?? '').trim();
+    const said = await fp.locator('body').innerText();
+    await shot(fp, '03-nofix-bar');
+    check.todo(toward === 'Toward Providence.' && waited < 8000 && !/Not recording|Location is off/.test(said), `OF3: with no position Start begins the session at once (${waited} ms) and its bar says the town alone, with nothing new about the missing fix (${toward})`);
+    await f.c.setGeolocation({ longitude: here[0], latitude: here[1], accuracy: 6 });
+    await fp.evaluate(() => window.__geoRelease());
+    await fp.waitForFunction(() => /away\.$/.test(document.querySelector('[data-testid=journey-next]')?.textContent ?? ''), null, { timeout: 90000 }).catch(() => {});
+    const afar = ((await fp.locator('[data-testid=journey-next]').innerText().catch(() => '')) ?? '').trim();
+    check.todo(/^Toward Providence\. \d+(\.\d)?[  ](km|mi) away\.$/.test(afar), `OF3: the session records from its first fix with the plan carried: the distance follows it (${afar})`);
+    // OF2: a fix inside the town: the bar says so and offers the way; nothing is routed, said, sent or felt until that tap.
+    await f.c.setGeolocation({ longitude: end[0] + 0.0005, latitude: end[1] + 0.0005, accuracy: 6 });
+    await fp.waitForFunction(() => /is here\.$/.test(document.querySelector('[data-testid=journey-next]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
+    await fp.waitForTimeout(1500);
+    const hereText = ((await fp.locator('[data-testid=journey-next]').innerText().catch(() => '')) ?? '').trim();
+    const way = fp.locator('[data-testid=journey-walk]');
+    const navNow = await h.metaOf(fp, 'nav').catch(() => null);
+    let routed2 = false;
+    try { routed2 = !!JSON.parse(navNow ?? 'null')?.dest; } catch { routed2 = !!navNow; }
+    const noise = await fp.evaluate(() => window.__noise);
+    await shot(fp, '03-nofix-here');
+    check.todo(hereText === 'Providence is here.' && (await way.count()) === 1 && (await way.getAttribute('aria-label')) === 'Show the way' && !routed2 && (await fp.locator('[data-testid=nav-bar]').count()) === 0 && noise.said === 0 && noise.vibes === 0 && noise.notes === 0, `OF2: reaching the town the bar says it is here and offers the way, and nothing is routed, spoken, felt or sent until the tap (${hereText}; ${JSON.stringify(noise)})`);
+    await f.c.close();
+  }
   places.files = {};
   places.manifest = JSON.stringify({ schema: 1, regions: [] });
 }
