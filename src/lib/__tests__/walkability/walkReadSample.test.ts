@@ -123,8 +123,21 @@ test('tend walkability T71: the key draws the sample inside the note\'s own text
   const at = src.indexOf('testID={`layer-note-${l.id}`}');
   assert.ok(at > 0);
   const text = src.slice(at, src.indexOf('</Text>', at));
-  assert.match(text, /\{parts\.before\}<ReadEdgeSample[^>]*\/>\{parts\.after\}/);
+  assert.match(text, /\{parts\.before\}<ReadEdgeSample[^>]*\/>(\{`\\u2060\$\{parts\.after\}`\}|\{parts\.after\})/);
   // The Layers panel's own status line takes no sample (the key is where the legend is).
   const panel = src.slice(src.indexOf('layer-status-'));
   assert.doesNotMatch(panel.slice(0, 300), /ReadEdgeSample/);
+});
+
+test('tend walkability audit 4: the key binds the sample to the first word of its clause with a word joiner, in the view, so the note stays the owner\'s words', () => {
+  // Auditor 1 and the ux-reviewer's ux 1 of tend walkability T71: between the sample's box and "the" there was no joiner, so a wrap could end a
+  // line on the sample and leave it apart from the words it stands for.
+  const src = read('components', 'LayersControl.tsx');
+  assert.match(src, /<ReadEdgeSample[^>]*\/>\{`\\u2060\$\{parts\.after\}`\}/, 'the word joiner (U+2060) between the box and the clause');
+  // In the view only: the registry's note is the owner's words, byte for byte, with no invisible character in it.
+  const w = walk();
+  assert.doesNotMatch(w.note ?? '', /[\u2060\u00a0\u200b]/);
+  const p = noteParts(w)!;
+  assert.equal(p.before + p.after, w.note);
+  assert.doesNotMatch(p.after, /^[\u2060\u00a0\u200b]/);
 });

@@ -92,7 +92,8 @@ export function LayersKey(props: {
               {l.legend.map((r) => <Legend key={r.key} row={r} />)}
               {l.note ? (
                 <Text testID={`layer-note-${l.id}`} style={styles.note}>
-                  {parts ? <>{parts.before}<ReadEdgeSample testID={`layer-sample-${l.id}`} />{parts.after}</> : l.note}
+                  {/* tend walkability audit 4: a word joiner (U+2060) binds the sample to "the", so a wrap never leaves it at a line's end; here, not in the registry, so the note stays the owner's words. */}
+                  {parts ? <>{parts.before}<ReadEdgeSample testID={`layer-sample-${l.id}`} />{`\u2060${parts.after}`}</> : l.note}
                 </Text>
               ) : null}
             </View>

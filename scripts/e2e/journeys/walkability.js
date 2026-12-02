@@ -63,7 +63,7 @@ async function run(h) {
   }
   await shot(pg, 'walk-legend-open');
   // T71: the sample is an inline box in the note, which `innerText` reads as a line break: the words are compared with their spaces folded.
-  const note = (await pg.locator('[data-testid=layer-note-walkability]').innerText().catch(() => '')).replace(/\s+/g, ' ');
+  const note = (await pg.locator('[data-testid=layer-note-walkability]').innerText().catch(() => '')).replace(/\u2060/g, '').replace(/\s+/g, ' ');
   check(/the dashed line is as far as it has read\.$/.test(note.trim()) && !/\d/.test(note), `tend walkability T67: the layer's note says the dashed line is as far as it has read, with no number (${JSON.stringify(note)})`);
   check(/Ground left plain is easy on foot, mixed, or not read yet; the dashed line is as far as it has read\.$/.test(note.trim()) && !/\d/.test(note), `tend walkability T69: the layer's note says ground left plain is easy on foot, mixed, or not read yet, with no number (${JSON.stringify(note)})`);
   {
@@ -76,7 +76,7 @@ async function run(h) {
     })).catch(() => []);
     check(sample.length === 1 && sample[0].stroke === '#6b7280' && sample[0].width === '1.25' && sample[0].dash === '2.5 2.5' && sample[0].hidden === 'true',
       `tend walkability T71: the note holds one decorative sample of the dashed edge, in the map's own grey, width and dash (${JSON.stringify(sample)})`);
-    check(sample.length === 1 && /^the dashed line is as far as it has read\.$/.test(sample[0].after) && /not read yet; $/.test(sample[0].before)
+    check(sample.length === 1 && /^\u2060?the dashed line is as far as it has read\.$/.test(sample[0].after) && /not read yet; $/.test(sample[0].before)
       && (await pg.locator('[data-testid=layer-legend-walkability] [data-testid^=layer-legend-]').count()) === 1,
       'tend walkability T71: the sample stands before "the dashed line is as far as it has read", after the semicolon, and the legend has no new row');
   }
@@ -99,6 +99,26 @@ async function run(h) {
     }).catch(() => null);
     check(!!r && r.sample[0] >= r.note[0] - 0.5 && r.sample[1] <= r.note[1] + 0.5 && r.note[1] <= 320 && r.overflow <= 0,
       `tend walkability T71: at 320 px the sample sits inside the wrapped note and nothing is cut (${JSON.stringify(r)})`);
+  }
+  {
+    // tend walkability audit 4 (auditor 1, ux 1): the sample is never left at a line's end apart from "the": at several widths between the two
+    // pictured, its box and the first word of its clause share a line.
+    for (const width of [320, 340, 360, 375, 390]) {
+      await pg.setViewportSize({ width, height: 700 });
+      await pg.waitForTimeout(600);
+      const r = await pg.evaluate(() => {
+        const box = document.querySelector('[data-testid=layer-sample-walkability]');
+        const t = box.nextSibling;
+        const at = t.textContent.indexOf('the');
+        const range = document.createRange();
+        range.setStart(t, at);
+        range.setEnd(t, at + 3);
+        const w = range.getClientRects()[0];
+        const b = box.getBoundingClientRect();
+        return { word: [w.top, w.bottom], sample: [b.top, b.bottom] };
+      }).catch(() => null);
+      check(!!r && r.sample[0] < r.word[1] && r.word[0] < r.sample[1], `tend walkability audit 4: at ${width} px the dashed sample and "the" of its clause are on one line (${JSON.stringify(r)})`);
+    }
   }
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(800);
