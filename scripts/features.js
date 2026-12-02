@@ -13,7 +13,7 @@
 //
 // A file may belong to more than one feature (walk.tsx is the walk screen and
 // a tab's route); a test folder, a journey and a rule belong to one. A feature whose rule was split by topic names
-// each file in a list (walk-screen, decision 0279); the others name the one.
+// each file in a list (walk-screen, decision 0279; explore, 0281); the others name the one.
 // Globs: `**` any depth, `*` within one folder, `{a,b}` either.
 
 // Each feature's `verbs` (VISION's "The three verbs"; specs/loop-budget, decision 0269) order `tend.js next`'s rotation:
@@ -174,7 +174,7 @@ const FEATURES = [
     name: 'explore',
     verbs: ['Earn'],
     about: 'the Explore tab (the atlas), discovery, marks, reminders',
-    rule: 'explore-atlas',
+    rule: ['explore-atlas', 'explore-find-you'], // decision 0281: the atlas rule file split by topic
     source: [
       'src/lib/discovery/**',
       'src/lib/explore/**',
