@@ -304,6 +304,14 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
 - A Locate button sits above the stack (also on Explore): it reads one fresh
   fix, shows the dot there and frames 250 m around you. Nothing tracks after.
 
+- **Explore from the walk screen** (G15, slice 1 of three; `specs/explore-in-navigate`, decisions 0258 and 0284): an ink-on-raise "Explore" pill at the top right, level
+  with the chevron (Minimize while walking), raises a sheet over the walk's own map, ready or walking. It holds "Near you" and the row of area cards in Explore's
+  order, and a tap on the selected card opens that area's card at full height in the sheet. The walk's map draws the selected area (a neighborhood's ring, a town's
+  border) and names only it, with the walker, the trace and any route still drawn; one finger pans it. The capture stack, Layers and the pills ride above the sheet
+  at the row's height and float over the card at full height, one tap at every height; on a short phone the row gives way and scrolls. Walk to sets the ready
+  screen's destination, or routes the open walk, without leaving the screen; a far one asks as the tab does. Nothing raises the sheet by itself, and it shows no
+  count and no place still to find. The Explore tab is unchanged: town pages, search, Plan an outing and the planner in the sheet are slice 2; the tab's removal, slice 3.
+
 ### The walk screen (during)
 
 - The map follows a live dot, with the walked trace in green and rides (bus,

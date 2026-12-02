@@ -36,6 +36,7 @@ import { useLayers } from '../../lib/layers/useLayers';
 import { usePastLines } from '../../lib/pastLines/usePastLines';
 import { useWalkability } from '../../lib/walk/useWalkability';
 import { BAR_H, CAP, raisedHeight, useStackLayout } from './layout';
+import { ExplorePill } from './ExploreSheet';
 import { ReadyBar } from './ReadyBar';
 
 const NONE: never[] = [];
@@ -63,8 +64,13 @@ export function useReady(props: {
   onStarted: (params: Record<string, string> | null) => void;
   /** Locate's button, which the screen's compass hands the focus to as it leaves (tend map 6). */
   locateRef?: RefObject<ComponentRef<typeof Pressable> | null>;
+  /** The Explore sheet (specs/explore-in-navigate): whether it is up, the pill that raises it (in the chevron's row) and its ref, and how to lower it. Separate props: a ref inside an object reads as a ref read in render. */
+  exploreUp: boolean;
+  onExplorePill: () => void;
+  onExploreClose: () => void;
+  pillRef: RefObject<ComponentRef<typeof Pressable> | null>;
 }) {
-  const { locateRef } = props;
+  const { locateRef, pillRef, exploreUp, onExplorePill, onExploreClose } = props;
   // The destination line and the zero distance follow the units setting (QL16), passed in so the React Compiler builds
   // them again on a switch (tend map 23).
   const { units, distance, range } = useDistance();
@@ -85,6 +91,8 @@ export function useReady(props: {
   const [settings, setSettings] = useState<ExploreSettings>(DEFAULT_SETTINGS);
   const [up, setUp] = useState(false);
   const [memoOn, setMemoOn] = useState(false);
+  // The top column's height as laid out, so the Explore card at full height starts below it (XN14).
+  const [topH, setTopH] = useState(0);
   // Leaving mid-memo saves it (tabs audit 3).
   const focused = useIsFocused();
   // Moments outside walks, as pins where they were made (M16): gone from view while their delete waits (D5).
@@ -189,14 +197,16 @@ export function useReady(props: {
     },
   });
 
-  const start = async () => {
+  // Start, or the Explore card's Walk now (XN6): the walk begins in place with this destination; Start's own is the one chosen.
+  const startWith = async (to: Waypoint | null) => {
     if (memoOn) return;
     setUp(false);
     props.onStarting();
     // Start refused says so as Locate's refusal does (T26): quietly, and to a screen reader.
-    const params = await walkStart.start(dest, { inPlace: true, onError: sayQuiet });
+    const params = await walkStart.start(to, { inPlace: true, onError: sayQuiet });
     props.onStarted(params);
   };
+  const start = () => startWith(dest);
   // A loose moment changed elsewhere (edited from the moment row's Edit offer): its pin shows it (media-editing audit 2).
   useEffect(() => {
     const owner = {};
@@ -255,6 +265,8 @@ export function useReady(props: {
         setUp(false);
         return;
       }
+      // Inert with the Explore sheet up (XN12).
+      if (exploreUp) return;
       if (!memoOn) setViewing(cs);
     },
     onViewChange: (v: { zoom: number }) => setPinZoom(v.zoom >= MOMENT_PIN_ZOOM),
@@ -269,7 +281,7 @@ export function useReady(props: {
         setUp(false);
         return;
       }
-      if (memoOn) return;
+      if (exploreUp || memoOn) return;
       chooseDest({ at: p, label: 'Your spot', kind: 'point' });
     },
     fitBounds: ringBox ?? fit.bounds,
@@ -287,7 +299,11 @@ export function useReady(props: {
       {/* The strip's place in the column: the map ends where the walk's does. */}
       <View style={{ height: BAR_H + at.insets.bottom }} />
 
-      <View style={[styles.top, { top: at.insets.top + 4, left: at.sideInset, right: at.sideInset }]} pointerEvents="box-none">
+      <View
+        style={[styles.top, { top: at.insets.top + 4, left: at.sideInset, right: at.sideInset }]}
+        pointerEvents="box-none"
+        onLayout={(e) => setTopH(Math.round(e.nativeEvent.layout.height))}
+      >
         {/* The chevron (NR4): where the walk's Minimize sits, back to the tab you came from. */}
         <View style={styles.closeRow} pointerEvents="box-none">
           <Pressable
@@ -303,6 +319,8 @@ export function useReady(props: {
           >
             <Icon name="chevron-down" size={24} color={theme.ink} />
           </Pressable>
+          {/* The Explore pill (XN1): the chevron's mirror, at the row's other end. */}
+          <ExplorePill ref={pillRef} raised={exploreUp} held={walkStart.starting} onPress={onExplorePill} />
         </View>
         {error && (
           <Banner
@@ -325,14 +343,22 @@ export function useReady(props: {
       </View>
 
       {/* Locate (QL9), in the stack's column where Recenter sits on the walk (NR9). */}
-      <LocateButton ref={locateRef} busy={locating} onPress={locate} bottom={at.edgeBottom('locate')} right={at.edgeRight} />
+      <LocateButton ref={locateRef} busy={locating} onPress={() => {
+        // A way back to you (as on the tab): the sheet comes down first.
+        onExploreClose();
+        locate();
+      }} bottom={at.edgeBottom('locate')} right={at.edgeRight} />
       <LayersControl map="navigate" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: range(settings.rangeM) })} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={at.insets.top + 152} />
       {/* The capture stack keeping moments (NR9), and its pills. */}
       <MomentBar disabled={walkStart.starting} onMoment={onMoment} onError={onMomentError} onRecording={setMemoOn} focused={focused} />
 
       <ReadyBar
         up={up}
-        onUp={(u) => setUp(u && !memoOn)}
+        onUp={(u) => {
+          // The drawer and the sheet are never up together (XN17).
+          if (u) onExploreClose();
+          setUp(u && !memoOn);
+        }}
         areaHeight={screenH}
         locked={memoOn}
         heading={<StartSettingsTitle />}
@@ -385,13 +411,29 @@ export function useReady(props: {
       />
     </>
   );
-  return { mapProps, overlay, bordersOn: !!layers.on.borders };
+  return {
+    mapProps,
+    overlay,
+    bordersOn: !!layers.on.borders,
+    /** Set the destination (the Explore card's Walk to, ready). */
+    chooseDest,
+    /** Start the walk in place toward a place (the Explore card's Walk now). */
+    startTo: startWith,
+    /** The raised drawer comes down (raising the sheet lowers it). */
+    lowerBar: () => setUp(false),
+    /** The map goes back to a view (the sheet lowered: where it was). */
+    frameView: (bounds: Bounds) => setFit((f) => ({ bounds, key: f.key + 1 })),
+    /** A failure the screen says (Open in Maps could not open). */
+    fail: (message: string) => setMomentError({ message, tone: 'error' }),
+    /** The top column's bottom, from the screen's top, for the full card to clear (XN14). */
+    topBottom: at.insets.top + 4 + topH,
+  };
 }
 
 const styles = StyleSheet.create({
   said: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   top: { position: 'absolute', gap: 8, alignItems: 'center', maxWidth: 640, alignSelf: 'center', zIndex: 2 },
-  closeRow: { alignSelf: 'stretch', flexDirection: 'row' },
+  closeRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   edgeBtn: {
     width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
     backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.edge,

@@ -51,7 +51,7 @@ import { reach } from '../lib/explore/reach';
 import { reachLine } from '../lib/explore/reach/rule';
 import { db } from '../lib/db';
 import { focusOn } from '../lib/focus';
-import { boundsOf, distanceM, distanceToLinesM, nearPoints, pausedMs } from '../lib/geo';
+import { boundsOf, type Bounds, distanceM, distanceToLinesM, nearPoints, pausedMs } from '../lib/geo';
 import { capturesHere, type HereResult } from '../lib/here';
 import { groupFirst, groupRadiusM, MEMORY_RULES, memoriesNear, memoryReader } from '../lib/memories';
 import { MemoryPreview } from '../components/MemoryPreview';
@@ -109,7 +109,10 @@ import { useStopArrival } from '../lib/outing/useArrival';
 import { PASS_HINT, PASS_LABEL, WAY_LABEL } from '../lib/outing/journeyWords';
 import { useJourneyBar } from '../lib/outing/useJourneyBar';
 import { CaptureStack } from '../components/walk/CaptureStack';
+import { ExplorePill, ExploreSheet } from '../components/walk/ExploreSheet';
 import { ReadyBar } from '../components/walk/ReadyBar';
+import { sheetStep, viewBounds } from '../lib/atlas/sheet';
+import { sheetDraw } from '../lib/atlas/sheetRide';
 import { scaleInsetBottom } from '../lib/stackSlots';
 import { BAR_H, CAP, GUTTER, raisedHeight, SCALE_BOTTOM, STACK_GAP, useStackLayout } from '../components/walk/layout';
 import { useReady } from '../components/walk/useReady';
@@ -394,11 +397,33 @@ function WalkScreen(props: { onMinimize: () => void }) {
   const recenterRef = useRef<PressableRef>(null);
   // Resolved as the compass is pressed, never in render: whichever is drawn then.
   const compassNext = useLazyRef((): unknown => backRef.current ?? recenterRef.current ?? { focus: () => mapRef.current?.focus() });
+  // The Explore sheet (specs/explore-in-navigate): raised by the pill, over this one map; its handlers are made below and reached through a ref.
+  const [exploreUp, setExploreUp] = useState(false);
+  const pillRef = useRef<PressableRef>(null);
+  const exploreAct = useRef({ pill: () => {}, close: () => {} });
+  const draw = useStore(sheetDraw, (d) => d);
+  const camRef = useRef<{ center: LngLat; zoom: number } | null>(null);
+  const savedCam = useRef<{ center: LngLat; zoom: number } | null>(null);
+  // Walking, lowering the sheet fits the map back to the view it had when it was raised, then it follows again (XN4); its key counts up from 400000.
+  const [restore, setRestore] = useState<{ bounds: Bounds; key: number } | null>(null);
+  const onCam = useCallback((c: { center: LngLat; zoom: number }) => {
+    camRef.current = c;
+  }, []);
+  const topColNow = useRef(0);
+  // The pill's own width, so the street chip is bounded between the chevron and it (XN16).
+  const [pillW, setPillW] = useState(112);
   const ready = useReady({
     locateRef: readyLocateRef,
     active: !walk,
     onClose: props.onMinimize,
-    onStarting: () => setHolding(true),
+    exploreUp,
+    onExplorePill: () => exploreAct.current.pill(),
+    onExploreClose: () => exploreAct.current.close(),
+    pillRef,
+    onStarting: () => {
+      setHolding(true);
+      setExploreUp(false);
+    },
     onStarted: (p) => {
       setHolding(false);
       // Recording in place (NR6): it says so, or the recorder's warning, or why its plan failed (audit 9, 10).
@@ -1251,6 +1276,9 @@ function WalkScreen(props: { onMinimize: () => void }) {
       setMarkOpen(null);
       setMemory(null);
       setGapOpen(null);
+      // The drawer and the Explore sheet are never up together (XN17); the ring's fit is the camera's now, not the sheet's return.
+      setExploreUp(false);
+      setRestore(null);
     }
     setOptions(u && !recordingVoice);
     // Lowered with the ring up: back to following you, out of the ring's zoom (audit, UI); a pan stays otherwise.
@@ -1441,11 +1469,75 @@ function WalkScreen(props: { onMinimize: () => void }) {
     </Banner>
   ) : null;
 
+  // The Explore sheet's host (XN1, XN4, XN12, XN17). Lowering gives focus back to the pill; walking, the camera follows again; ready, the map goes back to
+  // the view it had when the sheet was raised (a fit within a zoom level, J5). Raising brings the drawer and every card down first.
+  const lowerExplore = () => {
+    if (!exploreUp) return;
+    setExploreUp(false);
+    focusOn(pillRef);
+    // The view it had, as the fit that restores it will see it: inside the map's own padding (walking: the idle one; ready: the ready map's).
+    const pad = walk ? { top: insets.top + 24, bottom: drawerH - BAR_H - insets.bottom + 16, left: 24, right: 24 } : ready.mapProps.fitPadding;
+    const back = savedCam.current ? viewBounds(savedCam.current, { width, height: walk ? screenH : screenH - at.barTop }, pad) : null;
+    if (walk) {
+      setFollowing(true);
+      if (back) setRestore((r) => ({ bounds: back, key: (r?.key ?? 400000) + 1 }));
+    } else if (back) ready.frameView(back);
+  };
+  const openExplore = () => {
+    savedCam.current = camRef.current;
+    setOptions(false);
+    setSpot(null);
+    setMarkOpen(null);
+    setMemory(null);
+    setGapOpen(null);
+    ready.lowerBar();
+    setTopColH(topColNow.current);
+    setExploreUp(true);
+  };
+  // What holds the screen lowers the sheet, and disables the pill while it is down (J8): a route found or previewed, a gap's way drawn, a stop, the
+  // forgotten-stop ask. An adjustment made as it renders, never an effect, so no frame draws the sheet over them.
+  const holdsScreen = navigation.finding || !!navigation.preview || isDrawing || stopping;
+  if (exploreUp && (holdsScreen || quiet)) setExploreUp(false);
+  useEffect(() => {
+    exploreAct.current = {
+      pill: () => {
+        // With the forgotten-stop ask up, a tap closes it and does nothing else (as the strip's does).
+        if (quiet) {
+          setQuiet(null);
+          return;
+        }
+        if (sheetStep({ raised: exploreUp, card: null }, 'pill').raised) openExplore();
+        else lowerExplore();
+      },
+      close: lowerExplore,
+    };
+  });
+  // Leaving the walk screen (Minimize, a tab, a page over it) lowers it (XN12).
+  useFocusEffect(useCallback(() => () => setExploreUp(false), []));
+  const pillInRow = !navigation.nav && !journey.next;
+  // A notice that carries an action (Open Settings, Open in Maps) sits under the row, whole; any other wraps beside the pill (XN16, the owner's Silent 2).
+  // Below 360 px the pill leaves a notice about 60 px of words (three lines at 320, measured), so every notice sits under the row there.
+  const noticeUnder = !!notice && ((notice.openSettings && Platform.OS !== 'web') || !!notice.maps || narrow);
+
   return (
     <View style={styles.screen}>
       {/* One map for both states, at one place in the tree, so Start never remounts it (NR6). */}
       {!walk ? (
-        <WalkMap {...ready.mapProps} now={pinNow} borders={ready.bordersOn ? borders : null} ref={mapRef} onBearingChange={bearing.set} scaleInset={{ bottom: scaleInsetBottom({ barTop: at.barTop, scaleBottom: SCALE_BOTTOM, mapEndsAtStrip: true }), left: sideInset + 12 }} />
+        <WalkMap
+          {...ready.mapProps}
+          now={pinNow}
+          // While the Explore sheet is up it decides the selected area's drawing and the camera's fit; down, all `undefined` and unchanged (XN17).
+          areaPoints={draw?.areaPoints}
+          ring={draw?.ring ?? ready.mapProps.ring}
+          fitBounds={draw ? draw.fitBounds : ready.mapProps.fitBounds}
+          fitKey={draw ? draw.fitKey : ready.mapProps.fitKey}
+          fitPadding={draw?.fitPadding ?? ready.mapProps.fitPadding}
+          borders={draw?.borders ?? (ready.bordersOn ? borders : null)}
+          onCameraChange={onCam}
+          ref={mapRef}
+          onBearingChange={bearing.set}
+          scaleInset={{ bottom: scaleInsetBottom({ barTop: at.barTop + at.lift, scaleBottom: SCALE_BOTTOM, mapEndsAtStrip: true }), left: sideInset + 12 }}
+        />
       ) : (
       <WalkMap
         {...drawn}
@@ -1457,7 +1549,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
         now={pinNow}
         // Opening a capture would hide a memo that is still recording.
         // While drawing, a tap on a pin is a point along the way like any other (gap-drawing audit 8).
-        onPinPress={recordingVoice || stopping || isDrawing ? undefined : (cs: Faced[]) => {
+        // With the Explore sheet up a pin, a memory, a place and a long press do nothing (XN12): no handler.
+        onPinPress={recordingVoice || stopping || isDrawing || exploreUp ? undefined : (cs: Faced[]) => {
           if (lowerFirst()) return;
           setViewing(cs);
         }}
@@ -1467,10 +1560,12 @@ function WalkScreen(props: { onMinimize: () => void }) {
         walkerHeading={live.heading}
         // Not while a route is found: the street read moves the camera itself.
         // Drawing holds the map where it is: a new fix never moves it under a tap (GW8).
-        follow={following && !navigation.finding && !navigation.preview && !ring && !isDrawing ? live.here : null}
+        follow={following && !exploreUp && !navigation.finding && !navigation.preview && !ring && !isDrawing ? live.here : null}
         drawing={drawing.line}
         onPress={(at, radiusM) => {
           layers.closePanel();
+          // With the Explore sheet up a tap on the map closes Layers and nothing else (XN12).
+          if (exploreUp) return;
           // Raised, a tap on the map above the settings lowers them as Escape does, and does nothing else (T45, decision 0233).
           if (options) {
             raiseOptions(false);
@@ -1497,7 +1592,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
           setGapOpen(hit ? gapKey(hit) : null);
         }}
         memories={memories}
-        onMemoryPress={recordingVoice || stopping || isDrawing ? undefined : (group, at) => {
+        onMemoryPress={recordingVoice || stopping || isDrawing || exploreUp ? undefined : (group, at) => {
           if (lowerFirst()) return;
           setGapOpen(null);
           void openMemory(group, at);
@@ -1506,7 +1601,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
         spreadMarks
         // Raised, a tap on a place only lowers the settings (audit 30): chosen here, so the handler holds no early return
         // beside its clock read, which the React Compiler would take as a read during render.
-        onDiscoveryPress={recordingVoice || stopping || isDrawing ? undefined : options ? () => void lowerFirst() : (id) => {
+        onDiscoveryPress={recordingVoice || stopping || isDrawing || exploreUp ? undefined : options ? () => void lowerFirst() : (id) => {
           // A place offered after the moment: a tap ties the moment to it, no card (moment-assignment-fallback PO3).
           if (explore.take(id)) return;
           setSpot(null);
@@ -1524,17 +1619,26 @@ function WalkScreen(props: { onMinimize: () => void }) {
           } else if (item) reach.ask(id, item.at, setMarkReach);
         }}
         marks={marks}
-        ring={ring}
-        fitBounds={previewFit ?? ringFit}
-        fitKey={previewFit ? previewKey : ringKey}
-        fitPadding={previewFit
+        // While the Explore sheet is up it decides the selected area's drawing and the camera's fit; down, all `undefined` and unchanged (XN17).
+        areaPoints={draw?.areaPoints}
+        ring={draw?.ring ?? ring}
+        borders={draw?.borders ?? drawn.borders}
+        fitBounds={draw ? draw.fitBounds : previewFit ?? ringFit ?? restore?.bounds}
+        fitKey={draw ? draw.fitKey : previewFit ? previewKey : ring ? ringKey : restore?.key ?? ringKey}
+        fitPadding={draw?.fitPadding ?? (previewFit
           ? { top: insets.top + 24, bottom: cardAt.bottom + 300, left: 24, right: 24 }
-          : { top: insets.top + 24, bottom: drawerH - BAR_H - insets.bottom + 16, left: 24, right: 24 }}
-        onUserMove={() => setFollowing(false)}
+          : { top: insets.top + 24, bottom: drawerH - BAR_H - insets.bottom + 16, left: 24, right: 24 })}
+        onCameraChange={onCam}
+        // One finger pans the map with the sheet up too, and the camera follows again once it is lowered (XN4).
+        onUserMove={() => {
+          if (!exploreUp) setFollowing(false);
+        }}
         onBearingChange={bearing.set}
         // A long press, so a stray tap while walking does nothing.
         onLongPress={(at, radiusM) => {
           if (lowerFirst()) return;
+          // With the Explore sheet up a long press does nothing (XN12; slice 2 gives it What's here).
+          if (exploreUp) return;
           if (isDrawing) return;
           // Another card takes the slot: the stretch's card goes, rather than hiding and coming back (audit 7).
           setGapOpen(null);
@@ -1553,12 +1657,38 @@ function WalkScreen(props: { onMinimize: () => void }) {
         // The map runs under the bottom strip (on the ready screen it ends at the strip's top), so the scale bar
         // is measured from the strip's top: in the bottom-left corner just above it, inside the 640
         // column (QL8). The pills stack above it (`at.pills`).
-        scaleInset={{ bottom: scaleInsetBottom({ barTop: at.barTop, scaleBottom: SCALE_BOTTOM, mapEndsAtStrip: false }), left: sideInset + 12 }}
+        scaleInset={{ bottom: scaleInsetBottom({ barTop: at.barTop + at.lift, scaleBottom: SCALE_BOTTOM, mapEndsAtStrip: false }), left: sideInset + 12 }}
       />
       )}
 
       {/* T26, as tend map audit 12: kept mounted, so a quiet refusal on the walk is read as its words arrive. */}
       {Platform.OS === 'web' ? <Text testID="walk-said" accessibilityLiveRegion="polite" style={styles.said}>{walk && notice?.said ? (notice.said % 2 ? `${notice.message}\u200B` : notice.message) : ''}</Text> : null}
+      {/* The Explore sheet (XN1-XN17): over this one map, raised by the pill; it exists only while raised, so nothing of it runs while down. */}
+      {exploreUp && (
+        <ExploreSheet
+          here={walk ? live.here : ready.mapProps.walker ?? null}
+          walkOpen={!!walk}
+          focused={screenFocused}
+          starting={false}
+          insetsTop={insets.top}
+          topColBottom={walk ? insets.top + 4 + topColH : ready.topBottom}
+          onClose={lowerExplore}
+          onSetDestination={(d) => {
+            ready.chooseDest(d);
+            lowerExplore();
+          }}
+          onStartHere={(d) => {
+            lowerExplore();
+            void ready.startTo(d);
+          }}
+          onRoute={(d) => {
+            lowerExplore();
+            goTo(d);
+          }}
+          onMapsFailed={() => (walk ? setNotice({ message: 'Couldn’t open a maps app.', tone: 'error' }) : ready.fail('Couldn’t open a maps app.'))}
+        />
+      )}
+
       {!walk ? (
         <>
           {ready.overlay}
@@ -1570,7 +1700,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
 
       <View style={[styles.top, { top: insets.top + 4, left: sideInset, right: sideInset }]} pointerEvents="box-none"
         onLayout={(e) => {
-          if (navigation.nav) setTopColH(e.nativeEvent.layout.height);
+          topColNow.current = e.nativeEvent.layout.height;
+          if (navigation.nav || exploreUp) setTopColH(e.nativeEvent.layout.height);
         }}
       >
         {/* Minimize (NV7): down to the recording bar above the tabs, still recording. At the top-left
@@ -1678,7 +1809,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
           {/* The notice shares the minimize button's row, level with it at the top edge (the owner's call,
               Nov 4), so the button doesn't move when one appears (NR6). While the navigation bar holds the row
               it sits just below. */}
-        {notice && !navigation.nav && (
+        {notice && !navigation.nav && !noticeUnder && (
           <View style={styles.noticeCell}>
             {noticeBanner}
           </View>
@@ -1686,16 +1817,22 @@ function WalkScreen(props: { onMinimize: () => void }) {
         {/* The street chip: top centre, level with the chevron, so nothing below it moves it (the owner, Nov 5).
             Under the navigation bar it sits in the column instead of over the bar. */}
         {!notice && onStrip && !problem && !navigation.nav && (
-          // Quiet: a chip, not a notification or a hint (L14).
-          <View style={styles.chipCell} pointerEvents="none">
-            <LiftIn testID="on-strip" style={styles.chip}>
+          // Quiet: a chip, not a notification or a hint (L14). Bounded between the chevron and the Explore pill, its words cut with an ellipsis (XN16).
+          <View style={[styles.chipCell, pillInRow && { left: 52, right: pillW + 8 }]} pointerEvents="none">
+            <LiftIn testID="on-strip" style={[styles.chip, styles.chipBounded]}>
               <View style={[styles.statusDot, { backgroundColor: HOTSPOT }]} />
-              <Text style={styles.chipText}>On {onStrip}</Text>
+              <Text style={[styles.chipText, styles.chipTextBounded]} numberOfLines={1}>On {onStrip}</Text>
             </LiftIn>
           </View>
         )}
+        {/* The Explore pill (XN1): the chevron's mirror, pinned at the row's right end; the notice and the chip give way (the owner's Silent 2). */}
+        {pillInRow && (
+          <View style={styles.pillInRow}>
+            <ExplorePill ref={pillRef} raised={exploreUp} held={holdsScreen} onPress={() => exploreAct.current.pill()} onLayoutWidth={setPillW} />
+          </View>
+        )}
         </View>
-        {navigation.nav && notice && <View style={styles.noticeBelow}>{noticeBanner}</View>}
+        {(navigation.nav || noticeUnder) && notice && <View style={styles.noticeBelow}>{noticeBanner}</View>}
         {navigation.nav && !notice && onStrip && !problem && (
           <LiftIn testID="on-strip" style={styles.chip}>
             <View style={[styles.statusDot, { backgroundColor: HOTSPOT }]} />
@@ -1841,6 +1978,12 @@ function WalkScreen(props: { onMinimize: () => void }) {
           <LiftIn style={styles.toast} accessibilityLiveRegion="polite">
             <Text style={styles.toastText}>{toast}</Text>
           </LiftIn>
+        )}
+        {/* While the navigation bar or the journey bar holds the row's width, the Explore pill sits under what the column holds, at the right (J1). */}
+        {!pillInRow && (
+          <View style={styles.pillBelow}>
+            <ExplorePill ref={pillRef} raised={exploreUp} held={holdsScreen} onPress={() => exploreAct.current.pill()} />
+          </View>
         )}
       </View>
 
@@ -2117,7 +2260,10 @@ function WalkScreen(props: { onMinimize: () => void }) {
           accessibilityRole="button"
           accessibilityLabel={wayBack.said}
           disabled={navigation.finding}
-          onPress={() => goTo({ at: wayBack.at, label: wayBack.label, kind: 'start' })}
+          onPress={() => {
+            lowerExplore();
+            goTo({ at: wayBack.at, label: wayBack.label, kind: 'start' });
+          }}
           style={({ pressed }) => [styles.edgeBtn, { right: at.edgeRight, bottom: at.edgeBottom('back') }, pressed && styles.pressed]}
         >
           <Icon name="arrow-undo" size={22} color={theme.ink} />
@@ -2131,7 +2277,11 @@ function WalkScreen(props: { onMinimize: () => void }) {
           testID="recenter"
           accessibilityRole="button"
           accessibilityLabel="Recenter on your position"
-          onPress={() => setFollowing(true)}
+          onPress={() => {
+            // A way back to you: the Explore sheet comes down with it (as on the tab).
+            lowerExplore();
+            setFollowing(true);
+          }}
           style={({ pressed }) => [styles.edgeBtn, { right: at.edgeRight, bottom: at.edgeBottom('locate') }, pressed && styles.pressed]}
         >
           <Icon name="locate" size={22} color={theme.ink} />
@@ -2574,6 +2724,11 @@ const styles = StyleSheet.create({
   noticeCell: { flex: 1, minWidth: 0 },
   noticeBelow: { alignSelf: 'stretch' },
   minBtn: { position: 'relative' },
+  // The Explore pill under the top column's bars, at the right (J1); the street chip bounded beside the pill ellipsizes (XN16).
+  pillInRow: { marginLeft: 'auto', flexShrink: 0 },
+  pillBelow: { alignSelf: 'flex-end' },
+  chipBounded: { maxWidth: '100%' },
+  chipTextBounded: { flexShrink: 1 },
   chipCell: { position: 'absolute', left: 0, right: 0, top: 0, height: 44, alignItems: 'center', justifyContent: 'center' },
   ahead: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 360, backgroundColor: theme.glass, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.line },
   aheadText: { color: theme.ink, fontSize: 14, flexShrink: 1 },

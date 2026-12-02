@@ -1,6 +1,9 @@
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Z_ORDER } from '../../lib/atlas/sheet';
+import { sheetRide } from '../../lib/atlas/sheetRide';
 import { EDGE_INDEX, layersCorner, pillsBottom, type EdgeSlot } from '../../lib/stackSlots';
+import { useStore } from '../../lib/useStore';
 
 /**
  * The walk screen's geometry, shared by its ready state and the walk (NR5,
@@ -52,11 +55,17 @@ export function useStackLayout() {
   const sideInset = Math.max(GUTTER, (width - 640) / 2);
   /** The strip's top, from the screen's bottom. */
   const barTop = insets.bottom + BAR_H;
-  const capBottom = (s: CapSlot) => barTop + STACK_GAP + CAP_INDEX[s] * (CAP + STACK_GAP);
+  // The Explore sheet (XN5, XN15): at the row's height the stack, the edge buttons, Layers and the pills ride this far above the strip, which never
+  // moves; at full height they stay at their own places over the card, the edges covered, the pills lifted over its footer. Zero while it is down.
+  const lift = useStore(sheetRide, (r) => r.lift);
+  const sheetUp = useStore(sheetRide, (r) => r.up);
+  const sheetFull = useStore(sheetRide, (r) => r.full);
+  const footer = useStore(sheetRide, (r) => r.footer);
+  const capBottom = (s: CapSlot) => barTop + lift + STACK_GAP + CAP_INDEX[s] * (CAP + STACK_GAP);
   const capsTop = capBottom('note') + CAP;
   const edgeBottom = (s: EdgeSlot) => capsTop + EDGE_LIFT + EDGE_INDEX[s] * (EDGE + STACK_GAP);
   /** The Layers button (ML3): the bottom-left corner above the scale bar, clear of the top's navigation bar. */
-  const layers = layersCorner({ barTop, sideInset, scaleBottom: SCALE_BOTTOM, scaleH: SCALE_H, edge: EDGE });
+  const layers = layersCorner({ barTop: barTop + lift, sideInset, scaleBottom: SCALE_BOTTOM, scaleH: SCALE_H, edge: EDGE });
   return {
     insets,
     sideInset,
@@ -71,6 +80,18 @@ export function useStackLayout() {
     /** What the Layers panel keeps clear on the right: the capture column and its gap. */
     layersRightClear: right + CAP + STACK_GAP,
     /** The pills' area: left of the stack, above the Layers button in the corner (and so above the scale bar). */
-    pills: { left: sideInset + 12, right: right + CAP + STACK_GAP, bottom: pillsBottom(layers) },
+    pills: {
+      left: sideInset + 12,
+      right: right + CAP + STACK_GAP,
+      bottom: sheetFull ? barTop + footer + STACK_GAP : pillsBottom(layers),
+      // Over the sheet, as the stack is: Undo, Retry and Add to this moment stay one tap above a card (XN15).
+      ...(sheetUp ? { zIndex: Z_ORDER.aboveSheet } : null),
+    },
+    /** The sheet's lift, for what is placed from the strip's top apart from this (the scale bar). */
+    lift,
+    /** The sheet is up: the stack and the pills draw over it. */
+    sheetUp,
+    /** The sheet is at full height: the edge buttons and Layers are under it. */
+    sheetFull,
   };
 }

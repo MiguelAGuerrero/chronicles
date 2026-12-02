@@ -1,0 +1,111 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)",
+        "--new",
+        "--after",
+        "Navigate, ready"
+      ],
+      "body": "- [ ] **Do:** on the ready screen and on a walk, on iOS and Android, tap the \"Explore\" pill at the top right, drag the sheet's grip down a short way and let go, then drag it down past a third of its height and let go; raise it again, tap the selected card to open its card at full height and pull that down. **Expect:** the pill raises the sheet over the one MapLibre RN map (no second map); a short drag springs back; a longer one (or a fling) lowers the sheet, or at full height closes the card back to the row, never the whole sheet at once; the row's horizontal scroll inside the sheet's vertical one still scrolls, and a pan on the map above it still pans (`components/walk/ExploreSheet.tsx`, `PanResponder` with `useNativeDriver: false`). (XN10, XN1, XN4)\n",
+      "intro": "Slice 1 of three: the walk screen's \"Explore\" pill and the sheet over its own map, ready and walking (`specs/explore-in-navigate`, decisions 0258 and 0284). The web build has run it in headless Chromium only.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)"
+      ],
+      "body": "- [ ] **Do:** with the sheet raised at the row's height on an iPhone with a home indicator and on Android with gesture navigation, at the default and at the largest text size, on a short phone (an SE-sized screen) and a tall one, look at camera, mic and note, Locate and Layers; then open a card to full height. **Expect:** the strip stays below the sheet, clear of the home indicator; the three captures and the pill's row are wholly on screen with the row capped and scrolling inside (never a button pushed off the top); at the largest text size the row scrolls rather than grows past the stack; at full height camera, mic and note float over the card at the right edge, each one tap, with the card's footer clear of them and of the pills (`useStackLayout`'s lift and `Z_ORDER`, `AtlasCard`'s inline layout). (XN10, XN5, XN13, XN15)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)"
+      ],
+      "body": "- [ ] **Do:** on a walk with the sheet raised, select another card by a tap and by the row's own swipe, pan the map, then lower the sheet; on the ready screen do the same. **Expect:** the native camera eases to each selected area (its ring, or a town's border) with the walker and the trace still drawn and no second canvas; a one-finger pan moves the map; lowered, walking, the camera follows the walker again, and ready it returns to its view within a zoom level (`fitBounds`/`fitKey` from 200000 and `follow` null while raised, `viewBounds`). (XN10, XN3, XN4)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)"
+      ],
+      "body": "- [ ] **Do:** with the sheet raised, press Android Back (at the row, with a card open, and with a forgotten-stop ask or a route preview coming up); raise the ready bar or the walk's settings while it is up. **Expect:** Back closes the card first, then lowers the sheet, never leaves the screen; a route being found, a preview, a gap's drawing, a stop or the quiet ask lowers it; the settings drawer and the sheet are never up together (the `BackHandler` order of `ExploreSheet`, `AtlasCard` and `ReadyBar`). (XN10, XN1, XN17)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)"
+      ],
+      "body": "- [ ] **Do:** with VoiceOver, then TalkBack, move to the pill, activate it, move through the sheet, and lower it. **Expect:** the pill is spoken \"Explore, button, collapsed\" and, raised, \"Close Explore, button, expanded\"; focus moves to the sheet's \"Near you\" and returns to the pill as it lowers; a card is read by its tile's name and \"Opens its card\"; the row and the card are reachable with the sheet at either height (`aria-expanded`, `focusOn`). (XN10, XN1)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)",
+        "--new",
+        "--after",
+        "Navigate, ready"
+      ],
+      "body": "- [loop] The Explore sheet's hook is its own and its wiring repeats the tab's (`lib/atlas/useExploreSheet.ts` against `explore.tsx`'s inline state: the selection, the framing, Walk to): slice 3 removes the tab and with it the copy; until then a change to either is made in both (low; G15, J9, `specs/explore-in-navigate`)\n",
+      "intro": "Slice 1 of three (G15, `specs/explore-in-navigate`, decisions 0258 and 0284): what the build left, each with its severity.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [owner] The walk's map draws only the selected area's ring or border and its name with the sheet up: Explore's \"?\" and dots of the area, a neighborhood's own ground line and its complexes are not drawn there (XN3 does not ask for them; the tab draws them) (low; G15, `specs/explore-in-navigate`)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The Explore sheet unmounts at once as it lowers (no exit animation, J10), and the ready map returns to its saved view by a fit within a zoom level, not the exact camera, since the renderers have a fit and `showPoint` and no set-camera (J5) (low; G15, `specs/explore-in-navigate`)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] No journey shows the walk screen's \"On <street>\" chip (it needs the Storefronts layer with hot strips): the pill's bound on it (XN16, `right: pillW + 8`, one ellipsized line) is held by a source scan in `explore/sheet.test.ts`, not by a picture (low; G15, `specs/explore-in-navigate`)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [phone] The Explore sheet's row cap (XN13) is judged on the web at the default text size and at 375 x 667 and 320 x 568; the web harness cannot set the text size, so \"the capture buttons stay on screen at the largest text size\" is the NATIVE_UNVERIFIED item \"Explore in Navigate\" (low; G15, `specs/explore-in-navigate`)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The selected neighborhood's ring on the walk's map (XN3) is held by `sheetMap`'s unit test, not by a picture or a journey check: the sheet's row shows towns wherever the harness has one near the point, and a neighborhood only where no town is named (`rowOf`), which no harness world has yet (low; G15, `specs/explore-in-navigate`)\n"
+    }
+  ]
+}

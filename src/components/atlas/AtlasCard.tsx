@@ -42,7 +42,12 @@ const lastWords = (t: number | null) =>
 const minutesFrom = (m: number, fmt: (m: number) => string) => distanceWords(m, false, fmt).replace(/ walk$/, '').replace(/ away$/, '');
 
 /** Where the card sits: a sheet over a phone's screen, or a panel beside the map on a wide one. */
-export type CardLayout = { kind: 'sheet'; screenH: number } | { kind: 'side'; width: number; height: number };
+export type CardLayout =
+  | { kind: 'sheet'; screenH: number }
+  | { kind: 'side'; width: number; height: number }
+  // Inside a host that frames it (the walk screen's Explore sheet, specs/explore-in-navigate): it fills the host, with no scrim, no pull, no folded tabs and
+  // no focus trap of its own, and its body and footer keep `clearRight` px clear of what floats over the host's right edge (the capture stack).
+  | { kind: 'inline'; clearRight: number };
 
 /** Pulled this far down (a share of the screen), or flung down, a let-go closes the drawer; short of it, it snaps back. */
 const CLOSE_AT = 0.3;
@@ -102,8 +107,10 @@ export function AtlasCard(props: {
   askOnOpen?: boolean;
   /** Called once the card has opened asking, so the screen forgets the request. */
   onAsked?: () => void;
-  /** WP1: a kind's "Suggest a walk" button opens the walk planner for it. */
-  onPlan: (kind: CategoryId) => void;
+  /** WP1: a kind's "Suggest a walk" button opens the walk planner for it; with none (the Explore sheet's first slice) a kind's row is no button. */
+  onPlan?: (kind: CategoryId) => void;
+  /** The footer's height as it is drawn, for a host that rides something over it (the walk screen's pills over the sheet's card). */
+  onFooterHeight?: (h: number) => void;
   /** The walk planner is open over the card: its Back and Escape are the planner's, and the card stays as it was (tend explore 4). */
   covered?: boolean;
   onPick: (key: string) => void;
@@ -175,6 +182,8 @@ export function AtlasCard(props: {
   // tend explore audit 16: under this width the question's two choices stack full width, so neither label wraps.
   const narrow = useWindowDimensions().width < ASK_STACK_W;
   const sheet = layout.kind === 'sheet';
+  const inline = layout.kind === 'inline';
+  const clearRight = layout.kind === 'inline' ? layout.clearRight : 0;
   const screenH = sheet ? layout.screenH : 0;
   // tend explore 27: full screen, the card keeps Tab inside it on the web; the planner over it keeps its own.
   const frameRef = useRef<React.ComponentRef<typeof Animated.View>>(null);
@@ -208,9 +217,11 @@ export function AtlasCard(props: {
         borderTopLeftRadius: offset.interpolate({ inputRange: [0, 40], outputRange: [0, 22], extrapolate: 'clamp' }),
         borderTopRightRadius: offset.interpolate({ inputRange: [0, 40], outputRange: [0, 22], extrapolate: 'clamp' }),
       }]
-    : [styles.side, { width: layout.width, height: layout.height }];
+    : layout.kind === 'inline'
+      ? styles.inlineFrame
+      : [styles.side, { width: layout.width, height: layout.height }];
   return (
-    <View style={[StyleSheet.absoluteFill, styles.over]} pointerEvents="box-none">
+    <View style={inline ? styles.inlineRoot : [StyleSheet.absoluteFill, styles.over]} pointerEvents="box-none">
       {/* Behind the drawer: dims the tab beneath as the drawer is pulled away, so the close reads as progress. */}
       {layout.kind === 'sheet' && (
         <Animated.View
@@ -219,7 +230,7 @@ export function AtlasCard(props: {
           testID="atlas-scrim"
         />
       )}
-      <Animated.View ref={frameRef} style={frameStyle} testID="atlas-card" accessibilityViewIsModal>
+      <Animated.View ref={frameRef} style={frameStyle} testID="atlas-card" accessibilityViewIsModal={!inline}>
         <View {...pullProps} testID="atlas-card-pull">
           {layout.kind === 'sheet' && (
             <View style={[styles.grip, { paddingTop: insets.top }]} accessibilityLabel="Pull down to close" testID="atlas-card-grip">
@@ -244,7 +255,7 @@ export function AtlasCard(props: {
         </View>
         </View>
         <View style={styles.scroll} {...(sheet ? pull.body.panHandlers : {})}>
-        <ScrollView style={styles.scrollInner} contentContainerStyle={styles.body} onScroll={onScroll} scrollEventThrottle={16}>
+        <ScrollView style={styles.scrollInner} contentContainerStyle={[styles.body, inline && { paddingRight: clearRight }]} onScroll={onScroll} scrollEventThrottle={16}>
           <View style={styles.bigMap}>
             <MiniMap area={area} walked={props.walked} waiting={props.waiting} finds={props.finds} here={props.here ? props.you : null} />
           </View>
@@ -283,7 +294,7 @@ export function AtlasCard(props: {
                     <Text style={styles.groupTitle} accessibilityRole="header" testID={`atlas-group-${g.id}`} {...GROUP_LEVEL}>{g.label}</Text>
                     {g.id === 'sights' && <Text style={styles.groupLine} testID="atlas-sights-line">{SIGHTS_LINE}</Text>}
                     {g.kinds.map((c) => (
-                      <KindRow key={c} kind={c} step={p.steps[c]} testID={`atlas-kind-${c}`} onPress={p.steps[c] ? () => props.onPlan(c) : undefined} />
+                      <KindRow key={c} kind={c} step={p.steps[c]} testID={`atlas-kind-${c}`} onPress={p.steps[c] && props.onPlan ? () => props.onPlan?.(c) : undefined} />
                     ))}
                   </View>
                 ))
@@ -401,7 +412,11 @@ export function AtlasCard(props: {
         </View>
 
         {/* The card's main step stays in sight (atlas round 3): never at the end of a scroll. */}
-        <View style={[styles.footer, sheet && { paddingBottom: 16 + insets.bottom }]} testID="atlas-footer">
+        <View
+          style={[styles.footer, sheet && { paddingBottom: 16 + insets.bottom }, inline && { paddingRight: clearRight }]}
+          testID="atlas-footer"
+          onLayout={props.onFooterHeight ? (e) => props.onFooterHeight?.(e.nativeEvent.layout.height) : undefined}
+        >
           {props.here ? (
             // A status, not a link (tend explore 10, decision 0172): in ink, the page's heading staying the town; in regular weight,
             // so it never looks like a text button (tend explore audit 17).
@@ -420,13 +435,15 @@ export function AtlasCard(props: {
                     setAsking(null);
                     go();
                   }} />
-                <Button testID="atlas-walk-later" variant="secondary" label="When I get there" style={narrow ? null : styles.askBtn}
-                  accessibilityHint="Keeps it on Navigate. The walk starts when you tap Start."
-                  onPress={() => {
-                    const a = asking;
-                    setAsking(null);
-                    props.onLater?.(a.at, a.label);
-                  }} />
+                {props.onLater ? (
+                  <Button testID="atlas-walk-later" variant="secondary" label="When I get there" style={narrow ? null : styles.askBtn}
+                    accessibilityHint="Keeps it on Navigate. The walk starts when you tap Start."
+                    onPress={() => {
+                      const a = asking;
+                      setAsking(null);
+                      props.onLater?.(a.at, a.label);
+                    }} />
+                ) : null}
               </View>
               <Button testID="atlas-walk-cancel" variant="ghost" label="Not now" onPress={() => setAsking(null)} style={styles.askClose} />
             </>
@@ -442,9 +459,11 @@ export function AtlasCard(props: {
                     accessibilityHint={START_FAR_HINT}
                     onPress={() => props.walkTo && props.onStartFar?.(props.walkTo.at, props.walkTo.label)} />
                 ) : null}
-                <Button testID="atlas-walk-later" variant={props.onStartFar ? 'secondary' : undefined} label="When I get there" style={narrow ? null : styles.askBtn}
-                  accessibilityHint="Keeps it on Navigate. The walk starts when you tap Start."
-                  onPress={() => props.walkTo && props.onLater?.(props.walkTo.at, props.walkTo.label)} />
+                {props.onLater ? (
+                  <Button testID="atlas-walk-later" variant={props.onStartFar ? 'secondary' : undefined} label="When I get there" style={narrow ? null : styles.askBtn}
+                    accessibilityHint="Keeps it on Navigate. The walk starts when you tap Start."
+                    onPress={() => props.walkTo && props.onLater?.(props.walkTo.at, props.walkTo.label)} />
+                ) : null}
               </View>
               {props.onMaps && cardCanOpenInMaps({ here: !!props.here, asking: false }) ? <OpenInMapsButton testID="atlas-card-maps" variant="button" target={{ at: props.walkTo.at, label: props.walkTo.label, kind: 'area', mode: travelMode(props.distanceM ?? null) }} onOpen={props.onMaps} style={styles.mapsFoot} /> : null}
             </>
@@ -525,6 +544,9 @@ function createPull(offset: Animated.Value) {
 const styles = StyleSheet.create({
   // Above Explore's map pane, which sits at zIndex 5 so the Layers panel can overlay the cards (ML4).
   over: { zIndex: 6 },
+  // Inside the Explore sheet on the walk screen: the host frames it, so it only fills what the host gives.
+  inlineRoot: { flex: 1, minHeight: 0 },
+  inlineFrame: { flex: 1, minHeight: 0, backgroundColor: theme.surface, overflow: 'hidden' },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)' },
   // Full screen, over the tabs (which fold away while it is open); `maxWidth` keeps a wide phone-width window readable.
   sheet: {

@@ -22,7 +22,7 @@ const area = (name: string, at: LngLat, level: AtlasArea['level'] = 'neighborhoo
 const listed = (name: string, m: number, level: AtlasArea['level'] = 'neighborhood', here = false): Listed => ({ area: area(name, east(m), level), distanceM: m, here });
 const keys = (l: Listed[]) => l.map((x) => x.area.key);
 
-test('XN1: the pill raises, a second tap, Back, Escape and a pull lower; a card closes first; nothing raises it', { todo: 'test first' }, () => {
+test('XN1: the pill raises, a second tap, Back, Escape and a pull lower; a card closes first; nothing raises it', () => {
   const up = sheetStep(DOWN, 'pill');
   assert.deepEqual(up, { raised: true, card: null }, 'a tap raises');
   assert.deepEqual(sheetStep(up, 'pill'), DOWN, 'a second tap lowers');
@@ -41,12 +41,12 @@ test('XN1: the pill raises, a second tap, Back, Escape and a pull lower; a card 
   assert.deepEqual(pillWords(false), { label: 'Explore', expanded: false });
   assert.deepEqual(pillWords(true), { label: 'Close Explore', expanded: true });
   // J8: disabled only while lowered; raised, it always lowers.
-  assert.equal(pillDisabled({ raised: false, busy: true }), true);
-  assert.equal(pillDisabled({ raised: false, busy: false }), false);
-  assert.equal(pillDisabled({ raised: true, busy: true }), false, 'a raised sheet is never left with a dead pill');
+  assert.equal(pillDisabled({ raised: false, held: true }), true);
+  assert.equal(pillDisabled({ raised: false, held: false }), false);
+  assert.equal(pillDisabled({ raised: true, held: true }), false, 'a raised sheet is never left with a dead pill');
 });
 
-test('XN2: the row is rowOf\'s over the sheet\'s places; with no position nothing is "here" and no distance is said', { todo: 'test first' }, () => {
+test('XN2: the row is rowOf\'s over the sheet\'s places; with no position nothing is "here" and no distance is said', () => {
   const hoods = [listed('Fox Point', 100, 'neighborhood', true), listed('College Hill', 400)];
   const towns = [listed('Cranston', 5000, 'town'), listed('Providence', 6000, 'town', true)];
   const input = { neighborhoods: hoods, towns, townsListed: true };
@@ -56,10 +56,10 @@ test('XN2: the row is rowOf\'s over the sheet\'s places; with no position nothin
   assert.ok(earlier.every((l) => !l.here && !l.unplaced), 'an aged fix says no "You\'re here"');
   const none = sheetRow({ ...input, position: 'none' });
   assert.ok(none.every((l) => !l.here && l.unplaced), 'no position: no "here" and no distance (AT1, YH5)');
-  assert.deepEqual(keys(none), keys(rowOf({ ownTown: null, ...input })), 'the order stays');
+  assert.deepEqual(keys(none), ['Cranston', 'Providence'], 'with nothing "here" no town leads: the listed order');
 });
 
-test('XN3: a neighborhood draws its ring, a town its tinted border, one name only', { todo: 'test first' }, () => {
+test('XN3: a neighborhood draws its ring, a town its tinted border, one name only', () => {
   const hoods = [listed('Fox Point', 100, 'neighborhood'), listed('College Hill', 400), listed('Elmhurst', 900)];
   const n = sheetMap({ shown: hoods, selected: 'College Hill' });
   assert.deepEqual(n.ring, { center: hoods[1].area.at, radiusM: ATLAS_RULES.ringM });
@@ -74,26 +74,38 @@ test('XN3: a neighborhood draws its ring, a town its tinted border, one name onl
   assert.deepEqual(sheetMap({ shown: [], selected: null }), { ring: null, litKey: null, pins: [] });
 });
 
-test('XN4: selecting frames the area by its level; the camera does not follow while raised; the ready view comes back within a zoom level', { todo: 'test first' }, () => {
+test('XN4: selecting frames the area by its level; the camera does not follow while raised; the ready view comes back within a zoom level', () => {
   assert.equal(frameM(area('Fox Point', O, 'neighborhood')), ATLAS_RULES.ringM, 'a neighborhood: its ring in view');
   assert.ok(frameM(area('Providence', O, 'town', 5000)) > ATLAS_RULES.ringM, 'a town: more of its reach');
   assert.equal(followWhile({ raised: true, following: true }), false, 'raised, nothing follows the walker');
   assert.equal(followWhile({ raised: false, following: true }), true, 'lowered, it follows again');
   assert.equal(followWhile({ raised: false, following: false }), false, 'a map the walker panned stays where it is until they follow');
-  const b = viewBounds({ center: O, zoom: 16 }, { width: 390, height: 700 });
+  const size = { width: 390, height: 700 };
+  const b = viewBounds({ center: O, zoom: 16 }, size);
   assert.ok(b && b[0] < O[0] && b[2] > O[0] && b[1] < O[1] && b[3] > O[1], 'the saved view is around its centre');
-  const wide = viewBounds({ center: O, zoom: 12 }, { width: 390, height: 700 });
+  const mpp = (40_075_016.686 * Math.cos((O[1] * Math.PI) / 180)) / (512 * 2 ** 16);
+  const eastM = ((b as number[])[2] - (b as number[])[0]) * 111320 * Math.cos((O[1] * Math.PI) / 180);
+  assert.ok(Math.abs(eastM - 390 * mpp) < 1, 'with no padding it spans the map\'s width on the ground');
+  const wide = viewBounds({ center: O, zoom: 12 }, size);
   assert.ok(wide && wide[2] - wide[0] > (b as number[])[2] - (b as number[])[0], 'a lower zoom spans more');
+  // A fit puts its bounds inside the padding: the padded rectangle's ground, its middle where the padding puts it, so the camera's centre returns to the canvas's middle.
+  const pad = { top: 120, right: 80, bottom: 24, left: 24 };
+  const p = viewBounds({ center: O, zoom: 16 }, size, pad) as number[];
+  const eastP = (p[2] - p[0]) * 111320 * Math.cos((O[1] * Math.PI) / 180);
+  assert.ok(Math.abs(eastP - (390 - 104) * mpp) < 1, 'padded: the span is the padded width on the ground');
+  assert.ok(p[2] - p[0] < b![2] - b![0] && (p[0] + p[2]) / 2 < O[0], 'its middle sits west of the centre (more padding on the right)');
+  assert.ok((p[1] + p[3]) / 2 < O[1], 'and south of it (more padding on top puts the padded middle lower on the screen)');
   assert.equal(viewBounds({ center: O, zoom: 16 }, { width: 0, height: 0 }), null, 'no size, no view');
+  assert.equal(viewBounds({ center: O, zoom: 16 }, { width: 100, height: 100 }, { top: 0, right: 60, bottom: 0, left: 60 }), null, 'padding that leaves nothing, no view');
 });
 
-test('XN5: the stack rides at the row\'s height, floats at full with the edges covered, and the strip never moves', { todo: 'test first' }, () => {
+test('XN5: the stack rides at the row\'s height, floats at full with the edges covered, and the strip never moves', () => {
   assert.deepEqual(ride({ raised: false, card: false, rowH: 340, footer: 0 }), { up: false, lift: 0, full: false, footer: 0 });
   assert.deepEqual(ride({ raised: true, card: false, rowH: 340, footer: 90 }), { up: true, lift: 340, full: false, footer: 0 }, 'the row: its height above the strip');
   assert.deepEqual(ride({ raised: true, card: true, rowH: 340, footer: 90 }), { up: true, lift: 0, full: true, footer: 90 }, 'the card: the stack stays at its own place, over it');
 });
 
-test('XN13: the row gives way: the capture buttons stay below the pill row and above the sheet on a short phone', { todo: 'test first' }, () => {
+test('XN13: the row gives way: the capture buttons stay below the pill row and above the sheet on a short phone', () => {
   const barTop = 69;
   for (const [w, h] of [[375, 667], [320, 568], [390, 844], [320, 700]] as const) {
     const clear = topClear(0);
@@ -108,21 +120,21 @@ test('XN13: the row gives way: the capture buttons stay below the pill row and a
   assert.equal(topClear(47), 47 + 4 + 44 + 8, 'the pill row ends below the status bar');
 });
 
-test('XN14: at full height the card\'s top clears the top column: a navigation bar, the journey bar, a notice', { todo: 'test first' }, () => {
+test('XN14: at full height the card\'s top clears the top column: a navigation bar, the journey bar, a notice', () => {
   assert.equal(fullTop({ insetsTop: 0, topColBottom: null }), 72, 'as drawn with nothing in the column');
   assert.equal(fullTop({ insetsTop: 47, topColBottom: null }), 47 + 72);
   assert.equal(fullTop({ insetsTop: 0, topColBottom: 160 }), 168, 'below a 104 px bar and the pill under it');
   assert.equal(fullTop({ insetsTop: 0, topColBottom: 40 }), 72, 'never above the drawn top');
 });
 
-test('XN15: the pills ride above the card, with its footer clear; the ride carries the footer', { todo: 'test first' }, () => {
+test('XN15: the pills ride above the card, with its footer clear; the ride carries the footer', () => {
   assert.ok(Z_ORDER.aboveSheet > Z_ORDER.sheet, 'the stack and the pills are over the sheet');
   const full = ride({ raised: true, card: true, rowH: 340, footer: 96 });
   assert.equal(full.footer, 96, 'the card\'s measured footer reaches the layout, which lifts the pills over it');
   assert.equal(ride({ raised: true, card: false, rowH: 340, footer: 96 }).footer, 0, 'at the row the pills ride above Layers as now');
 });
 
-test('XN6: Walk to by screen and distance: set the destination, ask, or route; the far place with a walk open offers no "When I get there"', { todo: 'test first' }, () => {
+test('XN6: Walk to by screen and distance: set the destination, ask, or route; the far place with a walk open offers no "When I get there"', () => {
   // Ready, near and fresh: set the destination (Silent 6). Far or aged: ask, Walk now starts in place, When I get there sets it.
   assert.deepEqual(destinationFor({ walkOpen: false, choice: 'start' }), { askFirst: false, walk: 'set', later: true });
   assert.deepEqual(destinationFor({ walkOpen: false, choice: 'ask' }), { askFirst: true, walk: 'start-here', later: true });
@@ -131,7 +143,7 @@ test('XN6: Walk to by screen and distance: set the destination, ask, or route; t
   for (const choice of ['start', 'ask', 'far'] as const) assert.deepEqual(destinationFor({ walkOpen: true, choice }), { askFirst: false, walk: 'route', later: false }, choice);
 });
 
-test('XN7: the sheet\'s words carry no count, and no source of the sheet or the card\'s sections renders a number of places, areas or finds', { todo: 'test first' }, () => {
+test('XN7: the sheet\'s words carry no count, and no source of the sheet or the card\'s sections renders a number of places, areas or finds', () => {
   for (const n of [0, 1, 5, 12]) {
     const row = Array.from({ length: n }, (_, i) => listed(`Town ${i}`, 1000 * (i + 1), 'town'));
     const w = nearWords(row);
@@ -177,24 +189,33 @@ test('XN7: the sheet\'s words carry no count, and no source of the sheet or the 
   assert.equal(sampleOf('{items.length > 0 && <Text>x</Text>}').length, 0, 'a condition draws nothing');
 });
 
-test('XN11: the status words, one state each, in the tab\'s own words', { todo: 'test first' }, () => {
+test('XN11: the status words, one state each, in the tab\'s own words', () => {
   assert.equal(statusWords({ hasPosition: false, listing: false, offline: false }), 'Find where you are to see the areas around you.');
   assert.equal(statusWords({ hasPosition: true, listing: true, offline: false }), 'Reading the map around you…');
   assert.equal(statusWords({ hasPosition: true, listing: false, offline: true }), 'Couldn’t read the map. It will try again in a moment.');
   assert.equal(statusWords({ hasPosition: true, listing: false, offline: false }), 'No towns are named on the map here.');
 });
 
-test('XN12: lowered, everything resets; leaving the screen lowers; raised again it starts at the row', { todo: 'test first' }, () => {
+test('XN12: lowered, everything resets; leaving the screen lowers; raised again it starts at the row', () => {
   const card = { raised: true, card: 'Fox Point' };
   assert.deepEqual(sheetStep(card, 'lower'), DOWN, 'leaving the screen lowers the card with it');
   assert.deepEqual(sheetStep(sheetStep(card, 'lower'), 'pill'), { raised: true, card: null }, 'raised again: the row, no card');
 });
 
-test('XN17: the z-order of the sheet against the walk screen\'s other layers, and nothing under it overlaps it', { todo: 'test first' }, () => {
+test('XN17: the z-order of the sheet against the walk screen\'s other layers, and nothing under it overlaps it', () => {
   const z = Z_ORDER;
   assert.ok(z.sheet > z.cards && z.sheet > z.drawer && z.sheet > z.layers, 'over the cards, the drawer and Layers');
   assert.ok(z.aboveSheet > z.sheet, 'the stack and the pills over it');
   assert.ok(z.quietAsk >= z.aboveSheet && z.gapDraw > z.aboveSheet, 'the quiet ask and a gap\'s drawing are over it, and lower it when they open');
   // Raising the sheet lowers the drawer and the cards; the drawer's raise lowers the sheet: never up together (the hook's rule).
   assert.deepEqual(sheetStep({ raised: true, card: null }, 'lower'), DOWN);
+});
+
+test('XN16: in the walk\'s top row the street chip is bounded between the chevron and the pill and ellipsizes; a notice with an action sits under the row', () => {
+  const src = readFileSync(join(__dirname, '../../../app/walk.tsx'), 'utf8');
+  const bounded = (t: string) => /pillInRow && \{ left: 52, right: pillW \+ 8 \}/.test(t) && /numberOfLines=\{1\}>On \{onStrip\}/.test(t);
+  assert.ok(bounded(src), 'the chip cell is bounded by the pill\'s measured width and its words are one line');
+  assert.ok(!bounded(src.replace('right: pillW + 8', 'right: 0')), 'the scan fails when the bound is taken out');
+  assert.ok(!bounded(src.replace('numberOfLines={1}>On {onStrip}', '>On {onStrip}')), 'and when the chip\'s words may wrap');
+  assert.ok(/notice && !navigation\.nav && !noticeUnder/.test(src) && /\(navigation\.nav \|\| noticeUnder\) && notice/.test(src) && /\|\| !!notice\.maps \|\| narrow\)/.test(src), 'a notice with an action, and any notice below 360 px, is drawn under the row');
 });

@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentRef, type ForwardedRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Z_ORDER } from '../../lib/atlas/sheet';
 import { discardHint } from '../../lib/media/memoSave';
 import { formatElapsed } from '../../lib/summary';
 import { Icon, type IconName } from '../icons';
@@ -54,7 +55,8 @@ function Stack({ saveRef, ...props }: StackProps) {
     </View>
   );
   return (
-    <View style={[StyleSheet.absoluteFill, props.hidden && styles.hidden]} pointerEvents={props.hidden ? 'none' : 'box-none'}>
+    // Over the Explore sheet while it is up, so each button stays one tap (XN5).
+    <View style={[StyleSheet.absoluteFill, props.hidden && styles.hidden, at.sheetUp && styles.aboveSheet]} pointerEvents={props.hidden ? 'none' : 'box-none'}>
       {/* The camera keeps its slot mid-memo (T44): what it takes then goes with the memo. */}
       {slot('photo', CAP, (
         <Round
@@ -143,6 +145,7 @@ const Round = forwardRef<PressableRef, {
 
 const styles = StyleSheet.create({
   hidden: { display: 'none' },
+  aboveSheet: { zIndex: Z_ORDER.aboveSheet },
   slot: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   round: {
     backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center',

@@ -174,7 +174,7 @@ const FEATURES = [
     name: 'explore',
     verbs: ['Earn'],
     about: 'the Explore tab (the atlas), discovery, marks, reminders',
-    rule: ['explore-atlas', 'explore-find-you'], // decision 0281: the atlas rule file split by topic
+    rule: ['explore-atlas', 'explore-find-you', 'explore-sheet'], // decision 0281: the atlas rule file split by topic; the sheet's own, G15 (decision 0284)
     source: [
       'src/lib/discovery/**',
       'src/lib/explore/**',
@@ -540,6 +540,10 @@ const RETIRED = {
  * make (the web build can't reach it), `deferred: <why>` for the owner's call to wait. Keyed by spec.
  */
 const UNTESTED = {
+  // Explore in Navigate, slice 1 (G15, decision 0284): the pull and the riding stack on MapLibre RN are a phone's to check.
+  'explore-in-navigate': {
+    XN10: 'device: the sheet\'s pull, the riding capture stack and the native map\'s fit and follow with the sheet up need a phone: the items under "Explore in Navigate" in docs/NATIVE_UNVERIFIED.md name XN10',
+  },
   // Loop budget (G7, decision 0269): LB7 was met before the slice began.
   'loop-budget': {
     LB7: 'deferred: met on main by decision 0174, nothing built: `book:next-decision -- --check` in ship.md "Publish to main" step 2 renumbers at publish (the owner, Nov 26, "Today\'s --check is enough", decision 0269)',
@@ -642,7 +646,6 @@ const IN_PROGRESS = {
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-11-28' },
-  'explore-in-navigate': { branch: 'tend/explore-g15-20261202', since: '2026-12-02' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
