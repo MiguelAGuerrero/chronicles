@@ -12,7 +12,7 @@ import { SearchButton, SearchSheet } from '../../components/atlas/PlaceSearch';
 import { centreOf, emptyLook, listedAround, lookPage, lookRowLabel, lookWords, lookedList, type NamedLook } from '../../lib/atlas/freeLook';
 import type { Place } from '../../lib/gazetteer/pack';
 import { searchAvailable } from '../../lib/gazetteer/words';
-import { BLOCKED_LINE, exploreBanner, findYou, refusalLifted, type PermissionSeen } from '../../lib/atlas/findYou';
+import { BLOCKED_LINE, blockedAction, exploreBanner, findYou, refusalLifted, type PermissionSeen } from '../../lib/atlas/findYou';
 import { cancelLook, endLook, IDLE, isLive, LOOK_LABEL, runLook, startLook, type Look } from '../../lib/atlas/look';
 import { exploreSlots, pressHintUp, SCALE_LEFT } from '../../lib/atlas/overlaySlots';
 import { createStore } from '../../lib/store';
@@ -65,7 +65,7 @@ import { readArea, rememberArea } from '../../lib/landing/read';
 import { getLastFix, launchFix, offDismissed, setLastFix } from '../../lib/lastFix';
 import { locateOnce } from '../../lib/locate';
 import { exploreDot, exploreFront, exploreNamed, exploreNotice, exploreRead, exploreSeen, exploreYou, frontAsk, lookYou, POSITION_AGE_TICK_MS, reframes } from '../../lib/locate/front';
-import { newerFix, positionAt, positionLine, type PagePosition } from '../../lib/locate/pagePosition';
+import { newerFix, OPEN_SETTINGS_LABEL, positionAt, positionLine, type PagePosition } from '../../lib/locate/pagePosition';
 import type { LocateResult } from '../../lib/locate/types';
 import { useAppReturn } from '../../lib/locate/useAppReturn';
 import { openWalkLast } from '../../lib/walkPlanner/app';
@@ -1145,9 +1145,11 @@ export default function Explore() {
             )}
           />
         ) : !from && finding.blocked ? (
-          // tend explore audit 9: blocked, the card says where to turn location on, muted, with no crosshair and no button.
+          // tend explore audit 9: blocked, the card says where to turn location on, muted, with no crosshair. tend explore T78: on a
+          // phone Open Settings sits under its line (the quiet notice that carries it is hidden while the card says it); the web's stays words.
           <View style={styles.empty} testID="atlas-empty">
             <Text style={styles.emptyText}>{BLOCKED_LINE[Platform.OS === 'web' ? 'web' : 'native']}</Text>
+            {blockedAction(Platform.OS === 'web' ? 'web' : 'native') === 'settings' ? <Button testID="atlas-blocked-settings" label={OPEN_SETTINGS_LABEL} variant="secondary" onPress={() => void Linking.openSettings()} /> : null}
           </View>
         ) : !from ? (
           <View style={styles.empty} testID="atlas-empty">

@@ -1850,6 +1850,14 @@ async function run(h) {
           });
           check(card && card.text === BLOCKED_WORDS && card.color === 'rgb(89, 98, 115)' && card.glyphs === 0,
             `tend explore audit 9: Explore at ${w}, while location is blocked the card says where to turn it on, muted, with no crosshair (${JSON.stringify(card)})`);
+          // tend explore T78 (the owner, in person, Dec 2: "Open Settings on the card"): a phone's blocked card carries Open Settings
+          // under its line; a web page cannot open a browser's settings, so the web's card is words only, no button in it.
+          const cardButtons = await pg4.evaluate(() => {
+            const e = document.querySelector('[data-testid=atlas-empty]');
+            return e ? { buttons: e.querySelectorAll('[role=button], button').length, settings: document.querySelectorAll('[data-testid=atlas-blocked-settings]').length, said: /Open Settings/.test(e.textContent) } : null;
+          });
+          check(cardButtons && cardButtons.buttons === 0 && cardButtons.settings === 0 && !cardButtons.said,
+            `tend explore T78: Explore at ${w}, on the web the blocked card is words only, with no Open Settings button (${JSON.stringify(cardButtons)})`);
           // tend explore audit 15: with no edge Locate, the compass pressed from the keyboard hands the focus to a control on
           // screen (Move map, the column's next button), never to the page.
           await pg4.evaluate(() => window.__turn?.(90));

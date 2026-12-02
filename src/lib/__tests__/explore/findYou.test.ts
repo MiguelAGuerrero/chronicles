@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BLOCKED_LINE, exploreBanner, findYou, refusalLifted, type PermissionSeen } from '../../atlas/findYou';
+import { BLOCKED_LINE, blockedAction, exploreBanner, findYou, refusalLifted, type PermissionSeen } from '../../atlas/findYou';
+import { OPEN_SETTINGS_LABEL } from '../../locate/pagePosition';
 
 // tend explore 8 (decision 0172, O6 and O20): with no fix, Explore showed Locate at the map's edge and Find me in the
 // empty card, the same crosshair twice; after a refusal Find me stayed under the notice, a button that could only be
@@ -93,4 +94,28 @@ test('tend walk-screen audit 10: Explore raises no refusal banner while its card
   assert.equal(exploreBanner(null, true), null);
   const src = readFileSync(join(__dirname, '../../../app/(tabs)/explore.tsx'), 'utf8');
   assert.match(src, /const error = exploreBanner\(walkStart\.error \?\? locError, finding\.blocked\);/, 'Explore draws its banner through it');
+});
+
+// tend explore T78 (the owner's yes in person, Dec 2, "Open Settings on the card (Recommended)"): on a phone the blocked
+// card said "Turn it on in Settings" and had no way there: the quiet notice with Open Settings is hidden while the card
+// says it (audit 10 of walk-screen), so the phone's way to turn location on was not on the screen (YH4). The phone's card
+// carries Open Settings under its line, the app's own words (`OPEN_SETTINGS_LABEL`, as the walk planner's does); a web page
+// cannot open a browser's settings, so its card stays words only. The edge Locate stays as `findYou` has it.
+test('tend explore T78: the blocked card offers Open Settings on a phone and nothing on the web', () => {
+  assert.equal(blockedAction('native'), 'settings');
+  assert.equal(blockedAction('web'), null);
+  assert.equal(OPEN_SETTINGS_LABEL, 'Open Settings', 'the words are the existing ones');
+});
+
+test('tend explore T78: Explore draws the button under the blocked card\'s line, opening the phone\'s Settings', () => {
+  const src = readFileSync(join(__dirname, '../../../app/(tabs)/explore.tsx'), 'utf8');
+  const card = src.slice(src.indexOf('<Text style={styles.emptyText}>{BLOCKED_LINE['));
+  const blocked = card.slice(0, card.indexOf('</View>'));
+  assert.match(blocked, /blockedAction\(Platform\.OS === 'web' \? 'web' : 'native'\) === 'settings' \? <Button testID="atlas-blocked-settings" label=\{OPEN_SETTINGS_LABEL\} variant="secondary" onPress=\{\(\) => void Linking\.openSettings\(\)\} \/> : null/);
+});
+
+test('tend explore T78: the edge Locate stays as it was: blocked hides it with an empty card only', () => {
+  const denied = seen('denied', 1);
+  assert.deepEqual(findYou({ cardEmpty: true, refused: 1, permission: denied }), { findMe: false, edgeLocate: false, blocked: true });
+  assert.deepEqual(findYou({ cardEmpty: false, refused: 1, permission: denied }), { findMe: false, edgeLocate: true, blocked: false }, 'areas listed: the edge Locate is the way back to the words');
 });

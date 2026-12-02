@@ -36,6 +36,15 @@ export const BLOCKED_LINE = {
 } as const;
 
 /**
+ * What the blocked card offers under its line (tend explore T78; the owner, in person, Dec 2: "Open Settings on the card"):
+ * on a phone Open Settings, since the card names Settings and the quiet notice that carries it is hidden while the card says
+ * it (`exploreBanner`); nothing on the web, where a page cannot open a browser's settings and the card stays words only.
+ */
+export function blockedAction(platform: 'web' | 'native'): 'settings' | null {
+  return platform === 'native' ? 'settings' : null;
+}
+
+/**
  * Whether a new reading of the permission ends a refusal (tend explore audit 10): a change to anything but "denied", as
  * `findYou` stops waiting on it. The refusal's notice goes with it, so "Location is off" never stands over Find me. The
  * first reading (`was` null) is no change.
