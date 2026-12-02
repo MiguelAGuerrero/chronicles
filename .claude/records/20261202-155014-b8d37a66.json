@@ -1,0 +1,14 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T77",
+        "--reason",
+        "the owner's answer in person, 2026-12-02: \"Keep as built (Recommended)\"; the pocket alert keeps buzzing wherever the shared Places setting shows the \"?\" places, since switching it on is the asking; decision 0260's consequences name the marks, not the alert"
+      ],
+      "target": "sha256:2848ea002c48983962f761f359ee0c8558a71cdbe676ad1c580af7a1548f0134"
+    }
+  ]
+}
