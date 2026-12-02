@@ -905,11 +905,12 @@ async function run(h) {
   // A phone that has found no fix: the page proposes toward the place alone, Start begins the session at once (it does not wait on a read
   // of its own), the bar says the town without a distance, and the first fix, delivered late, brings the distance. A fix inside the town makes
   // the bar say so and nothing else: no route saved, nothing spoken, no notification, no vibration (OF2).
-  {
-    const f = await freshPage('journey-nofix');
+  for (const mode of ['hang', 'refused']) {
+    const f = await freshPage(`journey-nofix-${mode}`);
     const fp = f.pg;
-    await f.c.addInitScript(() => {
-      window.__geoHang = true;
+    await f.c.addInitScript((m) => {
+      window.__geoHang = m === 'hang';
+      window.__geoDenied = m === 'refused';
       const g = navigator.geolocation;
       const watch = g.watchPosition.bind(g);
       const clear = g.clearWatch.bind(g);
@@ -917,6 +918,10 @@ async function run(h) {
       window.__watches = 0;
       g.watchPosition = (ok, err, o) => {
         window.__watches++;
+        if (window.__geoDenied) {
+          setTimeout(() => err && err({ code: 1, PERMISSION_DENIED: 1, message: 'User denied Geolocation' }), 30);
+          return 9e6 + window.__watches;
+        }
         if (!window.__geoHang) return watch(ok, err, o);
         const id = 1e6 + held.length;
         held.push({ id, ok, err, o, real: null, gone: false });
@@ -938,7 +943,13 @@ async function run(h) {
       navigator.vibrate = () => { window.__noise.vibes++; return true; };
       const N = window.Notification;
       if (N) window.Notification = class extends N { constructor(...a) { super(...a); window.__noise.notes++; } };
-    });
+      // Refused: the site's permission reads denied, as a person's Block does.
+      const perms = navigator.permissions;
+      if (perms && perms.query) {
+        const q = perms.query.bind(perms);
+        perms.query = (d) => (d && d.name === 'geolocation' && window.__geoDenied ? Promise.resolve({ state: 'denied', onchange: null, addEventListener() {}, removeEventListener() {} }) : q(d));
+      }
+    }, mode);
     await fp.goto(exploreUrl);
     const nf = fp.locator('[data-testid=outing-entry]');
     await nf.waitFor({ state: 'visible', timeout: 60000 }).catch(() => {});
@@ -966,17 +977,29 @@ async function run(h) {
     await fp.click('[data-testid=outing-see]').catch(() => {});
     await fp.waitForSelector('[data-testid=outing-start]', { timeout: 30000 }).catch(() => {});
     const noLine = ((await fp.locator('[data-testid=outing-start-line]').innerText().catch(() => '')) ?? '').trim();
-    check(noLine === 'Start records toward Providence.' && (await fp.locator('[data-testid=outing-start]').count()) === 1 && (await fp.locator('[data-testid=outing-later], [data-testid=outing-later-line], [data-testid=outing-too-far]').count()) === 0, `OF1, OF3: with no position yet the footer is Start alone and its line says recording begins toward the town, never "from here" (${noLine})`);
-    await shot(fp, '02-nofix-footer');
+    const START_OFF_WEB = 'Location is off for this site. Turn it on in your browser’s or your phone’s settings to record a walk.';
+    check(noLine === (mode === 'hang' ? 'Start records toward Providence.' : START_OFF_WEB) && (await fp.locator('[data-testid=outing-start]').count()) === 1 && (await fp.locator('[data-testid=outing-later], [data-testid=outing-later-line], [data-testid=outing-too-far]').count()) === 0, `OF1, OF3: with no position yet (${mode === 'hang' ? 'none found' : 'location refused'}) the footer is Start alone and its line says ${mode === 'hang' ? 'recording begins toward the town, never "from here"' : 'what the recorder says: location is off'} (${noLine})`);
+    await shot(fp, `02-nofix-footer-${mode}`);
     {
       const vp = fp.viewportSize();
       await fp.setViewportSize({ width: 320, height: 720 });
       await fp.waitForTimeout(600);
       const whole = await fp.locator('[data-testid=outing-start-line]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1).catch(() => false);
-      await shot(fp, '02-nofix-footer-320');
-      check(whole, 'OF1: at 320 px the no-position line is whole');
+      const sb = await fp.locator('[data-testid=outing-start]').boundingBox().catch(() => null);
+      await shot(fp, `02-nofix-footer-${mode}-320`);
+      check(whole && !!sb && sb.height >= 43.5 && sb.y + sb.height <= 720, `OF1: at 320 px the no-position line is whole and Start is on the screen (${mode}: ${sb ? Math.round(sb.height) : 0} pt)`);
       if (vp) await fp.setViewportSize(vp);
       await fp.waitForTimeout(400);
+    }
+    if (mode === 'refused') {
+      // What Start does with location off is what it does today: the recorder's refusal, said quietly.
+      await fp.click('[data-testid=outing-start]');
+      await fp.waitForTimeout(2500);
+      const body = ((await fp.locator('body').innerText().catch(() => '')) ?? '').replace(/\s+/g, ' ');
+      await shot(fp, '03-nofix-refused-after-start');
+      console.log(`info - OF3: location refused, after Start: ${(await fp.locator('[data-testid=journey-bar]').count()) ? 'a session with the plan' : 'no session'}; "${body.slice(0, 260)}"`);
+      await f.c.close();
+      continue;
     }
     // The page's own read has timed out by now: its position is none, and Start reads no more (OF3). A read of its own would be a third watch.
     await fp.waitForFunction(() => /find your position/.test(document.querySelector('[data-testid=outing-position]')?.textContent ?? ''), null, { timeout: 40000 }).catch(() => {});
