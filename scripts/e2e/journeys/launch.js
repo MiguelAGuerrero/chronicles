@@ -250,6 +250,7 @@ async function checks(h) {
 
 // The fresh-browser flows. The full flow runs them after the shared page's story, as before.
 async function fresh(h) {
+  await ownGround(h);
   const { navUrl, start, at, dLat, dLon, check, metaOf, drawerTo, tabTo, shownCount, tabBarShown, freshPage, openWalk, scriptsDir, routed, switchLayer } = h;
     // tend walk-screen 6 (decision 0172, O35): the walk screen throwing mid-walk (its map's WebGL context refused, as a
     // tab's in fix ios-video audit 1) says "Your walk is still recording.", never "Your walk is saved.", which reads as
@@ -721,6 +722,156 @@ async function fresh(h) {
     }
 }
 
+
+// specs/own-ground (G21, decision 0282): an address that is no page opens Chronicle quietly, and the page has its own
+// ground before the app's script runs (OG1-OG6, OG8-OG10).
+async function ownGround(h) {
+  const { url, BASE, check, freshPage, navUrl, openWalk } = h;
+  const sampler = () => {
+    window.__og = [];
+    const tick = () => {
+      const bodyText = document.body ? document.body.innerText : '';
+      const black = [...document.querySelectorAll('div')].some((e) => {
+        if (getComputedStyle(e).backgroundColor !== 'rgb(0, 0, 0)') return false;
+        const r = e.getBoundingClientRect();
+        return r.width >= innerWidth - 1 && r.height >= innerHeight / 2;
+      });
+      window.__og.push({
+        path: location.pathname, covered: !!document.querySelector('[data-testid=launch-cover]'),
+        walk: !!document.querySelector('[data-testid=walk-actions]'), tabs: !!document.querySelector('[data-testid=tab-explore]'),
+        memories: !!document.querySelector('[data-testid=memories]'), words: /Unmatched Route|Page could not be found/.test(bodyText), black,
+      });
+      if (window.__og.length < 1500) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const tabBars = (pg) => pg.locator('[data-testid=tab-bar-wrap]').count();
+  const onChronicle = async (pg) => new URL(pg.url()).pathname === `${BASE}/` && (await pg.locator('[data-testid=tab-chronicle][aria-selected=true]').count()) === 1;
+  const settleOn = async (pg) => {
+    await pg.waitForURL((u) => u.pathname === `${BASE}/`, { timeout: 15000 }).catch(() => {});
+    await pg.waitForSelector('[data-testid=tab-chronicle][aria-selected=true]', { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(600);
+  };
+  // OG1, OG3, OG8: in light and in dark appearance, each address that is no page opens Chronicle at /.
+  for (const scheme of ['light', 'dark']) {
+    const { c, pg } = await freshPage(`og-${scheme}`);
+    await c.addInitScript(sampler);
+    await pg.emulateMedia({ colorScheme: scheme });
+    for (const addr of ['wispr/return', 'callback?status=ok', 'index.html']) {
+      await pg.goto(`${url}${addr}`);
+      await settleOn(pg);
+      const frames = await pg.evaluate(() => window.__og);
+      const bad = frames.filter((f) => f.words || f.black);
+      const ok = (await onChronicle(pg)) && (await tabBars(pg)) === 1 && (await pg.locator('text=Unmatched Route').count()) === 0 && bad.length === 0 && frames.length > 0;
+      check.todo(ok, `OG1: an address that is no page opens Chronicle at /, one tab bar, no "Unmatched Route", no black page (${addr}, ${scheme} appearance, ${frames.length} frames, ${bad.length} bad, ${pg.url()})`);
+      if (addr === 'wispr/return') {
+        await h.shot(pg, `og1-memories-390-${scheme}`);
+        await pg.setViewportSize({ width: 320, height: 700 });
+        await pg.waitForTimeout(400);
+        await h.shot(pg, `og1-memories-320-${scheme}`);
+        await pg.setViewportSize({ width: 390, height: 844 });
+      }
+    }
+    // OG8: after a cold launch on an unknown address, Back never shows a blank +not-found frame.
+    await pg.goto(`${url}wispr/return`);
+    await settleOn(pg);
+    await pg.evaluate(() => { window.__og.length = 0; });
+    await pg.goBack().catch(() => {});
+    await pg.waitForTimeout(2000);
+    const after = await pg.evaluate(() => window.__og ?? []).catch(() => []);
+    const blank = after.filter((f) => !f.covered && !f.tabs && !f.memories && !f.walk && f.path !== '/' && !f.path.endsWith('about:blank'));
+    check.todo(blank.length === 0 && ((await tabBars(pg)) <= 1), `OG8: after a cold launch on an unknown address, Back shows no blank +not-found frame, and never a second tab bar (${blank.length} blank frames of ${after.length}, ${pg.url()})`);
+    await c.close();
+  }
+  // OG3 and OG2: a query or a hash on / or on a page leaves it showing; the pages that exist stay where they are.
+  {
+    const { c, pg } = await freshPage('og-pages');
+    const at = async (addr, sign, path = addr.split(/[?#]/)[0]) => {
+      await pg.goto(`${url}${addr}`);
+      await pg.waitForSelector(sign, { timeout: 15000 }).catch(() => {});
+      await pg.waitForTimeout(500);
+      return new URL(pg.url()).pathname === `${BASE}/${path}` && (await pg.locator(sign).count()) >= 1;
+    };
+    const q = await at('?return=1#x', '[data-testid=tab-chronicle][aria-selected=true]', '');
+    const e = await at('explore?x=1#y', '[data-testid=tab-explore][aria-selected=true]');
+    check.todo(q && e, `OG3: ?return=1#x leaves Memories showing, and /explore?x=1#y leaves Explore (${q}, ${e})`);
+    const here = [];
+    for (const [addr, sign, path] of [['explore', '[data-testid=tab-explore][aria-selected=true]', 'explore'], ['navigate', '[data-testid=start]', 'walk'], ['walk', '[data-testid=start]', 'walk'], ['into', 'text=What I’m into', 'into'], ['your-data', 'text=Your data', 'your-data']]) {
+      here.push(`${addr}:${await at(addr, sign, path)}`);
+    }
+    check.todo(here.every((x) => x.endsWith('true')), `OG2: /explore, /navigate, /walk, /into and /your-data stay at their address with their screen (${here.join(', ')})`);
+    await c.close();
+  }
+  // OG5, OG6: the page as served, before the script runs (the entry script blocked), in light and in dark appearance.
+  for (const scheme of ['light', 'dark']) {
+    const { c, pg } = await freshPage(`og-served-${scheme}`);
+    await pg.emulateMedia({ colorScheme: scheme });
+    await pg.route('**/_expo/static/js/web/index-*.js', (r) => r.abort());
+    await pg.goto(url).catch(() => {});
+    const served = await pg.evaluate(() => ({
+      html: getComputedStyle(document.documentElement).backgroundColor, body: getComputedStyle(document.body).backgroundColor,
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      metas: [...document.head.querySelectorAll('meta')].map((m) => `${m.name}=${m.content}`),
+      noFile: [...document.head.querySelectorAll('link[rel=manifest], link[rel=apple-touch-icon]')].length,
+    }));
+    check.todo(served.html === 'rgb(244, 242, 238)' && served.body === 'rgb(244, 242, 238)' && served.scheme === 'light',
+      `OG5: the page as served, before its script runs, has html and body #f4f2ee and color-scheme light (${scheme} appearance, ${JSON.stringify({ html: served.html, body: served.body, scheme: served.scheme })})`);
+    const want = ['apple-mobile-web-app-capable=yes', 'mobile-web-app-capable=yes', 'apple-mobile-web-app-title=Chronicles', 'apple-mobile-web-app-status-bar-style=default', 'theme-color=#f4f2ee'];
+    check.todo(want.every((m) => served.metas.includes(m)) && served.metas.filter((m) => m.startsWith('theme-color=')).length === 1,
+      `OG6: the page as served holds the tags that name no file, one theme-color, before its script runs (${served.metas.join(', ')})`);
+    if (scheme === 'dark') await h.shot(pg, 'og5-served-390-dark');
+    await c.close();
+  }
+  // OG9: from inside the app, a pushState to an unknown address ends on / with one tab bar.
+  {
+    const { c, pg } = await freshPage('og-inapp');
+    await pg.goto(`${url}explore`);
+    await pg.waitForSelector('[data-testid=tab-explore][aria-selected=true]', { timeout: 15000 }).catch(() => {});
+    await pg.evaluate((to) => { window.history.pushState({}, '', to); window.dispatchEvent(new PopStateEvent('popstate')); }, `${BASE}/wispr/return`);
+    await settleOn(pg);
+    check.todo((await onChronicle(pg)) && (await tabBars(pg)) === 1 && (await pg.locator('text=Unmatched Route').count()) === 0,
+      `OG9: from inside the app an unknown address ends on / with one tab bar (${pg.url()}, ${await tabBars(pg)} bars)`);
+    await c.close();
+  }
+  // OG4, OG10: a walk open, an unknown address comes up on the walk, never a frame of Chronicle; once with the open
+  // walk's read fast, once with it held back so the redirect resolves first behind the launch cover.
+  {
+    const { c, pg } = await freshPage('og-walk');
+    await pg.goto(navUrl);
+    await pg.waitForSelector('[data-testid=start]');
+    await pg.waitForTimeout(1500);
+    await pg.click('[data-testid=start]');
+    await pg.waitForSelector('[data-testid=walk-minimize]', { timeout: 20000 });
+    await pg.waitForTimeout(1500);
+    const w = await openWalk(pg);
+    await c.addInitScript(sampler);
+    for (const slow of [false, true]) {
+      if (slow) {
+        await c.addInitScript(() => {
+          const real = IDBObjectStore.prototype.getAll;
+          IDBObjectStore.prototype.getAll = function (...a) {
+            const req = real.apply(this, a);
+            if (this.name !== 'walk' || performance.now() > 6000) return req;
+            const fake = { get result() { return req.result; }, get error() { return req.error; } };
+            req.addEventListener('success', () => setTimeout(() => fake.onsuccess && fake.onsuccess(), 1500));
+            req.addEventListener('error', () => fake.onerror && fake.onerror());
+            return fake;
+          };
+        });
+      }
+      await pg.goto(`${url}wispr/return`);
+      await pg.waitForSelector('[data-testid=walk-actions]', { timeout: 15000 }).catch(() => {});
+      await pg.waitForTimeout(800);
+      const frames = await pg.evaluate(() => window.__og);
+      const seen = frames.filter((f) => !f.covered && (f.words || f.black || (f.tabs && !f.path.endsWith('/walk')) || f.memories));
+      const ok = new URL(pg.url()).pathname === `${BASE}/walk` && seen.length === 0 && frames.length > 0 && !!w;
+      if (slow) check.todo(ok, `OG10: with a walk open and its read held back 1.5 s, so the redirect resolves first, an unknown address comes up on the walk screen with the launch cover, no frame of Chronicle (${frames.length} frames, ${seen.length} seen, ${pg.url()})`);
+      else check.todo(ok, `OG4: with a walk open, an unknown address comes up on the walk screen with the launch cover, no frame of Chronicle (${frames.length} frames, ${seen.length} seen, ${pg.url()})`);
+    }
+    await c.close();
+  }
+}
+
 async function run(h) {
   await checks(h);
   await fresh(h);
@@ -729,7 +880,10 @@ async function run(h) {
 module.exports = {
   name: 'launch',
   covers: [
-    'src/app/{_layout,chronicle}.tsx',
+    'src/app/{_layout,chronicle,+not-found}.tsx',
+    'src/components/pwa*.ts',
+    'src/lib/notify/pwaTags.ts',
+    'public/{index.html,manifest.webmanifest}',
     'src/lib/{launchWalk,launchRoute,lastFix,settleWithin,tabsHidden}.ts',
     'src/components/{ScreenError,Modal}.tsx',
     // The app's web styles and shared primitives: every screen wears them, and the launch shows the first.
