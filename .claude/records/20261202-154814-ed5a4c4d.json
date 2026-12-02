@@ -1,0 +1,20 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Explore in Navigate, slice 1 of three (an \"Explore\" pill and a sheet over the walk screen's own map, ready and walking: \"Near you\", the row of area cards and an area's card, the capture stack riding above it, Walk to setting the destination or routing the walk; the Explore tab unchanged; XN1-XN12, decision 0258) | `tend/explore-g15-20261202` | G15, the owner's yes in person 2026-12-02, built under `/tend inbox G15 yes` as specs/explore-in-navigate: spec and plan written 2026-12-02, awaiting the steward's review of the plan; no code yet |\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "G15"
+      ],
+      "body": "  The owner's yes, in person, 2026-12-02: \"Build it now (Recommended)\" (the whole of slice 1 of three; slices 2 and 3 are not part of it); built under `/tend inbox G15 yes` as specs/explore-in-navigate (XN1-XN12), branch `tend/explore-g15-20261202`.\n",
+      "target": "sha256:7d797129bc053c4d101e5c2fd5b36ac058eb7cd0778bfd2433385056a3d71d2f"
+    }
+  ]
+}
