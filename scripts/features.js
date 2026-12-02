@@ -144,12 +144,12 @@ const FEATURES = [
     rule: 'tabs-and-home',
     source: [
       'src/app/(tabs)/**',
-      'src/app/{_layout,chronicle}.tsx',
+      'src/app/{_layout,chronicle,+not-found}.tsx',
       'src/components/{StartSettings,HomeSheet,RecordingBar,SwitchRow,OpenWalk,Modal,ScreenError,SafeInsets,SafeInsets.web}.tsx',
       'src/lib/{launchRoute,launchWalk,recordingBar,walkNav,walkGate,openWalkLoad,startPlan,useStartWalk,useTabMap,memoGate,quietLines,summary,walkEvents,settleWithin,tabsHidden,captureBus,captureBand,safeInsets}.ts',
     ],
     journeys: ['tabs', 'reload', 'launch', 'capturehome', 'barcaptures'],
-    specs: ['navigation-and-tabs', 'capture-from-chronicle', 'recording-bar-captures'],
+    specs: ['navigation-and-tabs', 'capture-from-chronicle', 'recording-bar-captures', 'own-ground'],
   },
   {
     name: 'presence',
@@ -642,6 +642,7 @@ const RENAMED = {
 };
 
 const IN_PROGRESS = {
+  'own-ground': { branch: 'tend/g21-redirect', since: '2026-12-02' },
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
