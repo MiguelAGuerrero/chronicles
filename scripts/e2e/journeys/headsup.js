@@ -188,6 +188,10 @@ async function run(h) {
   await shot(p4, 'headsup-scene-320');
   await p4.setViewportSize({ width: 390, height: 844 });
   await p4.waitForTimeout(800);
+  // tend walkability T70: a read whose tiles all came says nothing in the Walkability row (the panel stays open for the switch below).
+  await p4.click('[data-testid=layers]');
+  await p4.waitForSelector('[data-testid=layer-walkability]', { timeout: 5000 });
+  check((await p4.locator('[data-testid=layer-status-walkability]').count()) === 0, `tend walkability T70: with every tile read, the Walkability row has no status line (${JSON.stringify(await p4.locator('[data-testid=layer-status-walkability]').innerText().catch(() => ''))})`);
   await switchLayer(p4, 'walkability', false);
   await p4.waitForTimeout(1500);
   check((await cased()) === 0, `CG6: with the layer off, no casing (${await cased()})`);
@@ -353,6 +357,18 @@ async function run(h) {
     await p6.setViewportSize({ width: 320, height: 700 });
     await p6.waitForTimeout(1500);
     await shot(p6, 't67-hole-320');
+    // tend walkability T70: and the Walkability row says so, in words, in its status line (pictured at 320 and 390).
+    await p6.click('[data-testid=layers]');
+    await p6.waitForSelector('[data-testid=layer-status-walkability]', { timeout: 10000 }).catch(() => {});
+    const unread = (await p6.locator('[data-testid=layer-status-walkability]').innerText().catch(() => '')).trim();
+    check(unread === 'Some ground here couldn’t be read', `tend walkability T70: a tile within the read that could not be read says so in the Walkability row's status line, in words (${JSON.stringify(unread)})`);
+    check((await p6.locator('[data-testid=layer-status-walkability]').getAttribute('aria-live').catch(() => null)) === 'polite', 'tend walkability T70: the line is announced politely');
+    await p6.waitForTimeout(500);
+    await shot(p6, 't70-status-320');
+    await p6.setViewportSize({ width: 390, height: 844 });
+    await p6.waitForTimeout(1000);
+    await shot(p6, 't70-status-390');
+    await p6.click('[data-testid=layers]');
     hosts.delete(OVERPASS_HOST);
     await c6.close();
   }

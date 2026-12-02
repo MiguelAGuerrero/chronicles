@@ -56,17 +56,35 @@ export function tilesAround(c: LngLat, radiusM: number): [number, number][] {
     .slice(0, MAX_TILES);
 }
 
-export type WalkStatus = 'off' | 'waiting' | 'reading' | 'ready' | 'unavailable';
+/** `partial`: the read judged cells, but a tile within it could not be had (tend walkability T70). */
+export type WalkStatus = 'off' | 'waiting' | 'reading' | 'ready' | 'partial' | 'unavailable';
+
+/** What one finished read leaves for the map and the panel's status line. */
+export interface WalkResult<T> {
+  key: string;
+  draw: T | null;
+  /** A tile within the read could not be had. */
+  failed?: boolean;
+}
+
+/**
+ * T70: a read that judges no cell draws nothing and is unavailable (UF19), whatever else it holds; one that judges cells keeps
+ * its drawing and remembers whether a tile within it failed. `draw` is only called when there is something to draw.
+ */
+export function resultOf<T>(key: string, failed: number, cells: readonly unknown[], draw: () => T): WalkResult<T> {
+  return { key, draw: cells.length ? draw() : null, failed: failed > 0 };
+}
 
 /**
  * What a map shows now (WK13): the last drawing read stays on screen while the tiles for a new centre are read, so
- * walking along a tile edge never blanks the layer (walkability audit 5). `status` says whether it is the right one.
+ * walking along a tile edge never blanks the layer (walkability audit 5). `status` says whether it is the right one,
+ * and whether some of the ground could not be read (T70).
  */
-export function drawNow<T>(on: boolean, last: { key: string; draw: T | null } | null, key: string): { draw: T | null; status: WalkStatus } {
+export function drawNow<T>(on: boolean, last: WalkResult<T> | null, key: string): { draw: T | null; status: WalkStatus } {
   if (!on) return { draw: null, status: 'off' };
   // On, but no position yet (no fix, location denied): say so, never a silent blank (layers audit 7).
   if (!key) return { draw: null, status: 'waiting' };
   if (!last) return { draw: null, status: 'reading' };
   if (last.key !== key) return { draw: last.draw, status: 'reading' };
-  return { draw: last.draw, status: last.draw ? 'ready' : 'unavailable' };
+  return { draw: last.draw, status: !last.draw ? 'unavailable' : last.failed ? 'partial' : 'ready' };
 }

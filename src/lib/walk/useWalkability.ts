@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { LngLat } from '../types';
 import { cellsFor } from './cells';
-import { drawNow, tilesAround, type WalkStatus } from './layer';
+import { drawNow, resultOf, tilesAround, type WalkResult, type WalkStatus } from './layer';
 import { walkDrawingOf, type CarGround } from './carGround';
 import { walkBuild, walkPlaces, walkReader } from './walkApp';
 
@@ -13,7 +13,7 @@ export type { WalkStatus };
 
 export interface Walkability {
   status: WalkStatus;
-  /** What the map draws, the car ground and the read's edge (T67); null when off, still reading or nothing could be read. */
+  /** What the map draws, the car ground and the read's edge (T67); null when off, still reading, or the read judged no cell (T70). */
   draw: CarGround | null;
 }
 
@@ -25,7 +25,7 @@ export interface Walkability {
  */
 export function useWalkability(centre: LngLat | null, on: boolean): Walkability {
   const tilesKey = centre ? tilesAround(centre, LAYER_RADIUS_M).map((t) => t.join('/')).join(',') : '';
-  const [result, setResult] = useState<{ key: string; draw: CarGround | null } | null>(null);
+  const [result, setResult] = useState<WalkResult<CarGround> | null>(null);
   useEffect(() => {
     if (!on || !tilesKey) return;
     let live = true;
@@ -37,7 +37,9 @@ export function useWalkability(centre: LngLat | null, on: boolean): Walkability 
       if (!live) return;
       if (!read.tiles.size) return setResult({ key: tilesKey, draw: null });
       const places = await walkPlaces(tiles, () => !live);
-      if (live) setResult({ key: tilesKey, draw: walkDrawingOf(cellsFor(read.tiles, read.junctions, places)) });
+      if (!live) return;
+      const cells = cellsFor(read.tiles, read.junctions, places);
+      setResult(resultOf(tilesKey, read.failed, cells, () => walkDrawingOf(cells)));
     })();
     return () => {
       live = false;
