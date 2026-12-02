@@ -123,8 +123,11 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   Views & oddities, on at first as "What I'm into" has them) beside kinds of shop (Antiques, Books, Thrifting, off at first); each chip on widens
   what a stop may be. It offers up to three journeys, one per leaning ("Among the shops", "Past old places", "Through green and views"), in a row
   that scrolls sideways, each summarised in words with its distance on foot and drawn on the map; none is ranked or timed. Opening one
-  shows its stops by kind, a loop when one can be made, else one way. A named place far from you offers "When I get there" beside
-  Start, and that alone past what can be walked. The search box over chips and the Loop / One way switch of the first page are gone.
+  shows its stops by kind, a loop when one can be made, else one way. A named place far from you offers Start alone
+  (decision 0274, specs/outing-far-start): one session records from your tap, the drive as a ride inside it, with a line over Start that
+  says where recording begins (from here, toward the town with no position yet, or the recorder's own words when location is off); with
+  no position Start begins at once and records from its first fix; on arrival the bar says the town is here and offers the way, and
+  nothing begins until a tap. "When I get there" stays on Explore's card, tiles and pressed spot. The search box over chips and the Loop / One way switch of the first page are gone.
   One machine plans every outing (decision 0211): the page opens already proposing around where you stand; "How far to look" widens
   the reach to the towns about (Close by, then three steps out), and a destination looks at the towns toward it; either way a journey
   is chapters, a walk or one stop in each town that has something, with a line on each and Open in Maps. Chips that span leanings add

@@ -3,7 +3,7 @@
 From: the owner's /investigate, 2026-11-27: "When planning an outing and I select start when I until I get there, the outing
 is lost it assumes that nothing happened. I at least expected like a Matthew of all the stops on the way and the walk or the
 session starts when I get to my destination." ("Matthew" read as "map", confirmed by the owner's answer, "A map of the drive's
-stops".) Queued as G18, with drive-in-the-outing part 2 as G19. Status: queued.
+stops".) Queued as G18, with drive-in-the-outing part 2 as G19. Status: built in outing-far-start (G18, decision 0274); G19 queued.
 
 ## What exists already
 

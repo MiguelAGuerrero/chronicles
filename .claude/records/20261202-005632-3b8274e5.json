@@ -1,0 +1,64 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [ ] **Do:** on a phone, plan an outing toward a town 20 km or more away, tap Start in the car with the screen on, then lock it and drive; at the town, unlock. **Expect:** the session recorded from the tap, the drive kept as a ride inside it (the \"On a ride\" chip), the bar saying \"Toward <Town>.\" with its distance while driving and \"<Town> is here.\" with \"Show the way\" within reach of it, and nothing routed, sounded or notified until that tap (outing-far-start OF2, decision 0274; `useJourneyBar`, the recorder's background task with the screen locked).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [ ] **Do:** on a phone with no fix yet (indoors, just after launch), plan an outing toward a far town and tap Start at once; then step outside. **Expect:** the session begins with no wait, the bar says \"Toward <Town>.\" with no distance, and its distance appears once the phone finds a fix, the recording beginning from that fix with the plan carried; with location turned off for Chronicles the line over Start is \"Location is turned off for Chronicles. Turn it on in Settings to record a walk.\" and Start opens a session that says it is not recording (outing-far-start OF3, decision 0274; `startFor`, the recorder's first fix).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [loop] `TownsOnTheWay.tsx`: its `onGo: (later: boolean)` prop still has a parameter nothing reads, and its comment above Start says \"the far-start question is the outing page's own (decision 0274 changes it there)\". After outing-far-start (G18) the page's `go` takes no argument and the question is gone: the type and the comment say the old. Not edited by the slice (the file belongs to the journey-pick slice in flight); `onGo(false)` still type-checks. Low, words and a parameter (found by the `outing-far-start` build, Dec 2).\n"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **OJ28's far ask and DO6's wording in the concept doc after G18** (Dec 2; the owner's four answers in person, Nov 27, decision 0274, built in `specs/outing-far-start`). What ships: on Plan an outing a far journey offers Start alone, and Start begins the session with no position too; \"When I get there\" and its two lines leave that page; Explore's area card, tiles and pressed spot keep their ask. Still saying the old: `specs/outing-journey/spec.md` OJ28's audit 9 reading (\"far, Start with When I get there beside it\"; with no position \"When I get there\" alone) and `specs/drive-in-the-outing/spec.md` DO6 (\"asks Start now or When I get there, at every distance\"), mirrors of the owner's doc, which wins a re-export. The wording for the doc: OJ28, \"On Plan an outing, a named place past 2 km shows Start alone, with a line over it saying where recording begins; Start begins the session wherever you are, with no position too (decision 0274).\" DO6, \"On Explore's area card, a tile and a pressed spot, a place further than a walk asks Start now or When I get there, at every distance; Plan an outing offers Start alone (decision 0274).\"\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "set",
+        "no fix yet (indoors, just after launch)"
+      ],
+      "body": "- [ ] **Do:** on a phone with no fix yet (indoors, just after launch), plan an outing toward a far town and tap Start at once; then step outside. **Expect:** the session begins with no wait, the bar says \"Toward <Town>.\" with no distance, and its distance appears once the phone finds a fix, the recording beginning from that fix with the plan carried; with location turned off for Chronicles the line over Start is \"Location is turned off for Chronicles. Turn it on in Settings to record a walk.\" and Start says so in the recorder's quiet notice (on a phone, whether a session opens beside it is the recorder's today) (outing-far-start OF3, decision 0274; `startFor`, the recorder's first fix).\n",
+      "target": "sha256:ef2c11ebe4d1130d30053d766a5daf528270ae31cd66e490fb63417802ba89e6"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add"
+      ],
+      "body": "| A far outing starts with the drive (Plan an outing's far footer is Start alone with a line over it saying where recording begins, \"When I get there\" and its two lines leave that page, and Start begins the session at once with no position too, the plan carried; Explore's card, tiles and spot keep their ask; OF1-OF4, G18, decision 0274) | aligned; no mock-up needed (a button and its line removed) | built 2026-12-02 under `/tend inbox G18 yes`, test-first by history (4 of 4): unit tests (`outing/farStart.test.ts`, the amended audit 9, 17, 47-48), the `journey` journey (the far footer at 390 and 320 px, the arrival, a page with no position and one with location refused), `startfar`, `launch`; typecheck clean; native never run on a device (2 items) | `specs/outing-far-start/spec.md` | the steward's plan review, 2026-12-02: 8 findings accepted into the spec and plan; the diff review (auditor, ux-reviewer) pending |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "A far outing starts with the drive"
+      ],
+      "target": "sha256:96f00537cd48fefdf09813ddd7c776acc197b27814390a3a972a3e426a083886"
+    }
+  ]
+}

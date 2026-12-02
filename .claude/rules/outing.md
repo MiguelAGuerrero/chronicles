@@ -25,7 +25,7 @@ One page from Explore: pick what you want to see from a vocabulary, get one prop
 - **Journeys are per leaning** (`leanings.ts`, `journeys.ts`): a fixed order that says nothing, two with the same stops are one; `journeys.ts` holds no word of a kind (the core's grep covers it).
 - **A leaning is named for everything it can hold** (the owner, 2026-11-25, tend outing T64): the leaning over parks and viewpoints is "Through green and views". Leaning names are phrases about what you pass, not category titles, so 0264's rule that titles take the category's label does not reach them. The scenic routes' "Through green" (`nav/scenic.ts`) is another table, holds no views, and stays. A leaning's name may wrap on its card and as the opened journey's title, never cut (decision 0265, tend outing audit 1).
 - **A chip's aliases pass presence's guard**: `sculpture` and `historic` are presence's words and fail it; pick another word.
-- Far places: `startChoice` mirrors `walkToChoice` (0121): "When I get there" beside Start past 2 km, alone past 10 km. Step 3 replaces this with a session that records the drive.
+- Far places (decision 0274, specs/outing-far-start): the page's footer is Start alone. `startFor` (core) decides what Start does with the first town: `foot` within 2 km of a fix, `drive` (the session records with the plan and no way on foot) when the town is named and past it or there is no fix, `none` for an outing around here with no fix. There is no "When I get there" on this page: it stays on Explore's card, tiles and spot (`walkToChoice`, DW3, DO6). The line over Start is `startNote`: "from here" with a position, "toward <Town>" without, the recorder's `START_OFF` when location is refused; the page reads no fix again at Start when its position is `none`.
 
 ## One machine (decision 0211)
 
@@ -41,7 +41,7 @@ One page from Explore: pick what you want to see from a vocabulary, get one prop
 - **`journeyPlan.ts`** (core): towns, points, stops' positions, loop; `isJourneyPlan` refuses a field more. `stepPlan` says which town is ahead and prunes the ones behind; **nothing stores reached, passed or done**. A done mark, a count of towns or an ordinal anywhere here is the trip planner's progress bar the vision forbids.
 - **`planStore.ts` / `plans.ts`**: meta `outing_journey`, offered by Explore at Start, taken up by the session that starts within two minutes, cleared in `session.ts` at Stop. `navigation` forgets a destination it cannot route ("Too far to walk"), which is why the plan is not in `nav`.
 - **`useJourneyBar.ts`** (the walk screen): between towns it gives the line and the point for Maps; within reach it offers the way (`walk()`), never begins it. The word "bar" is presence's in `src/lib`: the hook's field is `next`.
-- Start with a far first town passes `dest: null`: the session records and the bar leads; "When I get there" keeps only the first chapter.
+- Start with a far first town, or with no fix, passes `dest: null`: the session records and the bar leads; nothing routes until "Show the way" is tapped.
 
 ## From the second audit (Nov 18)
 
