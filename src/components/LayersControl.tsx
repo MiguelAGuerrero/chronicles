@@ -2,10 +2,10 @@
 import { useEffect } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type TextStyle } from 'react-native';
 import { cornerPanelBox, panelBox } from '../lib/layers/layout';
-import { layersFor, type LayerMap, type LegendRow, type SwatchKey } from '../lib/layers/registry';
+import { layersFor, noteParts, type LayerMap, type LegendRow, type SwatchKey } from '../lib/layers/registry';
 import type { useLayers } from '../lib/layers/useLayers';
 import { Icon, type IconName } from './icons';
-import { CasedRouteSample, HatchSwatch } from './HatchSwatch';
+import { CasedRouteSample, HatchSwatch, ReadEdgeSample } from './HatchSwatch';
 import { BORDER, COLORS, HOTSPOT, PAST_STYLE, WALK_STYLE } from './map/types';
 import { SwitchRow } from './SwitchRow';
 import { Tooltip } from './Tooltip';
@@ -83,15 +83,22 @@ export function LayersKey(props: {
     <>
     {props.heading ? <Text style={props.headingStyle} accessibilityRole="header">{props.heading}</Text> : null}
     <View testID="layers-key" style={styles.key}>
-      {on.map((l) => (
-        <View key={l.id} testID={`layer-legend-${l.id}`}>
-          <Text style={styles.keyTitle} accessibilityRole="header">{l.name}</Text>
-          <View style={styles.legend}>
-            {l.legend.map((r) => <Legend key={r.key} row={r} />)}
-            {l.note ? <Text testID={`layer-note-${l.id}`} style={styles.note}>{l.note}</Text> : null}
+      {on.map((l) => {
+        const parts = noteParts(l);
+        return (
+          <View key={l.id} testID={`layer-legend-${l.id}`}>
+            <Text style={styles.keyTitle} accessibilityRole="header">{l.name}</Text>
+            <View style={styles.legend}>
+              {l.legend.map((r) => <Legend key={r.key} row={r} />)}
+              {l.note ? (
+                <Text testID={`layer-note-${l.id}`} style={styles.note}>
+                  {parts ? <>{parts.before}<ReadEdgeSample testID={`layer-sample-${l.id}`} />{parts.after}</> : l.note}
+                </Text>
+              ) : null}
+            </View>
           </View>
-        </View>
-      ))}
+        );
+      })}
     </View>
     </>
   );

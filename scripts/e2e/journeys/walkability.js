@@ -62,17 +62,44 @@ async function run(h) {
     check(sample.length === 2 && sample[0] === '#3b4a6b', `CG5: the car row shows a short route cased in slate (${JSON.stringify(sample)})`);
   }
   await shot(pg, 'walk-legend-open');
-  const note = await pg.locator('[data-testid=layer-note-walkability]').innerText().catch(() => '');
+  // T71: the sample is an inline box in the note, which `innerText` reads as a line break: the words are compared with their spaces folded.
+  const note = (await pg.locator('[data-testid=layer-note-walkability]').innerText().catch(() => '')).replace(/\s+/g, ' ');
   check(/the dashed line is as far as it has read\.$/.test(note.trim()) && !/\d/.test(note), `tend walkability T67: the layer's note says the dashed line is as far as it has read, with no number (${JSON.stringify(note)})`);
   check(/Ground left plain is easy on foot, mixed, or not read yet; the dashed line is as far as it has read\.$/.test(note.trim()) && !/\d/.test(note), `tend walkability T69: the layer's note says ground left plain is easy on foot, mixed, or not read yet, with no number (${JSON.stringify(note)})`);
+  {
+    // tend walkability T71: a short sample of the dashed edge stands in the note, before its clause: the map's own grey, width and dash, never a row.
+    const sample = await pg.locator('[data-testid=layer-note-walkability] [data-testid=layer-sample-walkability]').evaluateAll((els) => els.map((e) => {
+      const l = e.querySelector('line');
+      const after = (e.nextSibling && e.nextSibling.textContent) || '';
+      const before = (e.previousSibling && e.previousSibling.textContent) || '';
+      return { hidden: e.getAttribute('aria-hidden'), stroke: l && l.getAttribute('stroke'), width: l && l.getAttribute('stroke-width'), dash: l && l.getAttribute('stroke-dasharray'), after, before };
+    })).catch(() => []);
+    check(sample.length === 1 && sample[0].stroke === '#6b7280' && sample[0].width === '1.25' && sample[0].dash === '2.5 2.5' && sample[0].hidden === 'true',
+      `tend walkability T71: the note holds one decorative sample of the dashed edge, in the map's own grey, width and dash (${JSON.stringify(sample)})`);
+    check(sample.length === 1 && /^the dashed line is as far as it has read\.$/.test(sample[0].after) && /not read yet; $/.test(sample[0].before)
+      && (await pg.locator('[data-testid=layer-legend-walkability] [data-testid^=layer-legend-]').count()) === 1,
+      'tend walkability T71: the sample stands before "the dashed line is as far as it has read", after the semicolon, and the legend has no new row');
+  }
   await pg.locator('[data-testid=layer-note-walkability]').scrollIntoViewIfNeeded().catch(() => {});
   await pg.waitForTimeout(400);
   await shot(pg, 't67-legend-390');
+  await shot(pg, 't71-legend-390');
   await pg.setViewportSize({ width: 320, height: 700 });
   await pg.waitForTimeout(800);
   await pg.locator('[data-testid=layer-note-walkability]').scrollIntoViewIfNeeded().catch(() => {});
   await pg.waitForTimeout(400);
   await shot(pg, 't67-legend-320');
+  await shot(pg, 't71-legend-320');
+  {
+    // At 320 the note wraps: the sample stays inside the note's own box and the page does not scroll sideways (T71).
+    const r = await pg.evaluate(() => {
+      const n = document.querySelector('[data-testid=layer-note-walkability]').getBoundingClientRect();
+      const s = document.querySelector('[data-testid=layer-sample-walkability]').getBoundingClientRect();
+      return { note: [n.left, n.right], sample: [s.left, s.right], overflow: document.documentElement.scrollWidth - window.innerWidth };
+    }).catch(() => null);
+    check(!!r && r.sample[0] >= r.note[0] - 0.5 && r.sample[1] <= r.note[1] + 0.5 && r.note[1] <= 320 && r.overflow <= 0,
+      `tend walkability T71: at 320 px the sample sits inside the wrapped note and nothing is cut (${JSON.stringify(r)})`);
+  }
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(800);
   await pg.hover('[data-testid=walk-tip-car]');

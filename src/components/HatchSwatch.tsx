@@ -1,8 +1,8 @@
 // @layer view
 import { View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
-import { swatchLines, type HatchLook } from '../lib/walk/hatch';
-import { COLORS, WALK_SLATE } from './map/types';
+import { readEdgeSample, swatchLines, type HatchLook } from '../lib/walk/hatch';
+import { COLORS, WALK_READ, WALK_SLATE } from './map/types';
 
 /**
  * The legend's swatch for ground built around cars (G5, CG5): the map's own hatch, its angle, spacing, line width and
@@ -29,6 +29,22 @@ export function CasedRouteSample(props: { testID: string }) {
       <Svg width={26} height={20}>
         <Line x1={2} y1={10} x2={24} y2={10} stroke={WALK_SLATE} strokeWidth={8} strokeLinecap="butt" />
         <Line x1={2} y1={10} x2={24} y2={10} stroke={COLORS.route} strokeWidth={4.5} strokeLinecap="butt" />
+      </Svg>
+    </View>
+  );
+}
+
+/**
+ * A short sample of the Walkability layer's dashed edge (T71, the owner's yes, 2026-12-02), drawn from the map's own look
+ * (`WALK_READ`: its colour, width and dash), so the legend's note shows the line it names. It stands inside the note's text,
+ * before the clause that names the line, and is decorative: the note is heard once, from its words.
+ */
+export function ReadEdgeSample(props: { testID: string }) {
+  const s = readEdgeSample(WALK_READ);
+  return (
+    <View testID={props.testID} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+      <Svg width={s.boxWidth} height={s.height}>
+        <Line x1={s.x1} y1={s.y} x2={s.x2} y2={s.y} stroke={s.stroke} strokeWidth={s.strokeWidth} strokeDasharray={s.strokeDasharray} strokeLinecap="butt" />
       </Svg>
     </View>
   );

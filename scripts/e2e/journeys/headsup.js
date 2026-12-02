@@ -197,6 +197,25 @@ async function run(h) {
   check((await cased()) === 0, `CG6: with the layer off, no casing (${await cased()})`);
   await switchLayer(p4, 'walkability');
   await p4.waitForFunction(() => Number(document.querySelector('[data-route-car]')?.getAttribute('data-route-car') ?? 0) > 0, null, { timeout: 30000 }).catch(() => {});
+  {
+    // tend walkability T71: the live walk's settings drawer holds the same legend, its note with the dashed sample in it; pictured at 390 and 320.
+    await p4.click('[data-testid=walk-summary]').catch(() => {});
+    await p4.waitForSelector('[data-testid=options-card]', { timeout: 5000 }).catch(() => {});
+    const live = await p4.locator('[data-testid=options-card] [data-testid=layer-note-walkability] [data-testid=layer-sample-walkability]').count().catch(() => 0);
+    check(live === 1, `tend walkability T71: the walk's settings drawer shows the Walkability note with one dashed sample in it (${live})`);
+    await p4.locator('[data-testid=layer-note-walkability]').scrollIntoViewIfNeeded().catch(() => {});
+    await p4.waitForTimeout(400);
+    await shot(p4, 't71-walk-legend-390');
+    await p4.setViewportSize({ width: 320, height: 700 });
+    await p4.waitForTimeout(800);
+    await p4.locator('[data-testid=layer-note-walkability]').scrollIntoViewIfNeeded().catch(() => {});
+    await p4.waitForTimeout(400);
+    await shot(p4, 't71-walk-legend-320');
+    await p4.setViewportSize({ width: 390, height: 844 });
+    await p4.waitForTimeout(800);
+    await p4.keyboard.press('Escape');
+    await p4.waitForTimeout(600);
+  }
   await p4.click('[data-testid=nav-end]');
   await p4.waitForSelector('[data-testid=nav-bar]', { state: 'detached', timeout: 5000 });
   await p4.waitForTimeout(800);

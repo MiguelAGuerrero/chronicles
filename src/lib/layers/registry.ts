@@ -40,6 +40,19 @@ export interface LayerDef {
   maps?: readonly LayerMap[];
   /** One quiet line under the legend, in words (where the data is from, what it can't say). */
   note?: string;
+  /** T71: the words of `note` that a short sample of the line they name stands before; the view draws it from the map's own look. */
+  noteSample?: string;
+}
+
+/** T71: the clause of Walkability's note that names the read's dashed edge, and what its sample stands before. */
+export const WALK_READ_CLAUSE = 'the dashed line is as far as it has read';
+
+/** A note cut before its sampled clause, so a view can draw the sample between the two; null when there is none to draw. Nothing is lost: `before + after` is the note. */
+export function noteParts(layer: Pick<LayerDef, 'note' | 'noteSample'>): { before: string; after: string } | null {
+  const { note, noteSample } = layer;
+  if (!note || !noteSample) return null;
+  const at = note.indexOf(noteSample);
+  return at < 0 ? null : { before: note.slice(0, at), after: note.slice(at) };
 }
 
 export const LAYERS: readonly LayerDef[] = [
@@ -51,7 +64,8 @@ export const LAYERS: readonly LayerDef[] = [
     legend: [
       { key: 'car', text: 'Built around cars', swatch: 'car', band: 'car', route: true, tip: bandWhy('car') ?? undefined },
     ],
-    note: "From OpenStreetMap and Overture. Judged from how the ground is built, so an area can read differently from how it feels. Ground left plain is easy on foot, mixed, or not read yet; the dashed line is as far as it has read.",
+    note: `From OpenStreetMap and Overture. Judged from how the ground is built, so an area can read differently from how it feels. Ground left plain is easy on foot, mixed, or not read yet; ${WALK_READ_CLAUSE}.`,
+    noteSample: WALK_READ_CLAUSE,
   },
   {
     id: 'storefronts',

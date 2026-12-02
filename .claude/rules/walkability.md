@@ -86,6 +86,13 @@ How an area treats someone on foot, judged from how the ground is built and show
   and Overpass answering a runtime error, both routed on the journey's own context (the harness is not the loop's to edit):
   the `headsup` journey's `t67-hole`.
 - **Native, unverified:** the `walk-read` line's `line-dasharray` on MapLibre RN.
+- **The legend's note holds a sample of that line** (tend walkability T71, the owner's yes, 2026-12-02): the key (`LayersKey`, in the walk's and
+  Navigate's settings drawers; the Layers panel over a map carries only the status line, no legend) draws `ReadEdgeSample` inside the
+  note's own `Text`, before its clause "the dashed line is as far as it has read" (`noteParts`, `LayerDef.noteSample`), made by
+  `readEdgeSample` (core) from `WALK_READ`: its colour, its width and its dash in line widths, times the width, as MapLibre scales
+  it. A sample, not a row; hidden from a screen reader, so the note is heard once. Trap: on the web an inline box in a `Text` reads
+  as a line break in `innerText`, so a journey compares the note with its spaces folded. Native, unverified: a `View` inline in a
+  `Text` and its baseline on iOS and Android.
 - **The car ground's name** (tend walkability T68, the owner's yes, 2026-11-27, "one per area"; tend walkability audit 2):
   "Built around cars" (`bandWords('car')`, the legend's words), once inside each car area larger than the screen at walking
   zoom. `carTextOf` (core): on the cells' lattice, the room is the car ground at least `CAR_LABEL.roomPx` (140 px at zoom

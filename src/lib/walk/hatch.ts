@@ -138,6 +138,58 @@ export function swatchLines(look: HatchLook, size: number): { x1: number; y1: nu
   return out;
 }
 
+/** The look of a dashed map line: its colour, its width in CSS pixels and its dash in line widths (MapLibre's `line-dasharray`). */
+export interface DashLook {
+  color: string;
+  widthPx: number;
+  dash: readonly number[];
+}
+
+/** A line drawn in a legend's sample box. */
+export interface DashSample {
+  stroke: string;
+  strokeWidth: number;
+  /** The on and the off in CSS pixels, or [] for a solid line. */
+  dashPx: readonly number[];
+  /** SVG's `strokeDasharray`; undefined for a solid line. */
+  strokeDasharray: string | undefined;
+  /** The line, from `x1` to `x2` across the box at `y`. */
+  x1: number;
+  x2: number;
+  y: number;
+  width: number;
+  /** The box's height, and its width: the line and a gap after it for the words that follow. */
+  height: number;
+  boxWidth: number;
+}
+
+/**
+ * A short sample of a dashed map line for the legend (T71): the map's own colour, width and dash, so the key looks like the
+ * line it explains. MapLibre scales a dash by the line's width, so the sample does too; it is `DASHES` whole dashes, the
+ * first and last drawn in full. A look with no on-and-off pair (or one that is zero) is a solid line, never a broken one.
+ */
+export function readEdgeSample(look: DashLook, box: { height?: number; gapPx?: number } = {}): DashSample {
+  const DASHES = 6;
+  const SOLID = 28;
+  const height = box.height ?? 8;
+  const gapPx = box.gapPx ?? 4;
+  const [on, off] = [(look.dash[0] ?? 0) * look.widthPx, (look.dash[1] ?? 0) * look.widthPx];
+  const dashed = look.dash.length >= 2 && on > 0 && off > 0;
+  const width = dashed ? DASHES * (on + off) - off : SOLID;
+  return {
+    stroke: look.color,
+    strokeWidth: look.widthPx,
+    dashPx: dashed ? [on, off] : [],
+    strokeDasharray: dashed ? `${on} ${off}` : undefined,
+    x1: 0,
+    x2: width,
+    y: height / 2,
+    width,
+    height,
+    boxWidth: width + gapPx,
+  };
+}
+
 /**
  * Which of the four images a map shows at a zoom (the owner, "Hold at every zoom"): MapLibre draws a pattern at its own
  * size on a whole zoom and 2^fraction larger up to the next one, so the map changes image each quarter of a zoom.
