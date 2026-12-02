@@ -1,0 +1,45 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T78",
+        "--reason",
+        "the owner's yes, built in tend explore T78: Open Settings on the card (Recommended)"
+      ],
+      "target": "sha256:03957ff7016cd764934178c6808107af90e069bbf66faaf86752b1bbca61e9e1"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [phone] Explore on a phone: the blocked card's Open Settings** (2026-12-02)\n  Area: explore. Seen: not on a phone: `tend explore T78` draws Open Settings under Explore's blocked card on a phone (`blockedAction`, `atlas/findYou.ts`; testID `atlas-blocked-settings`, `src/app/(tabs)/explore.tsx`), the app's `OPEN_SETTINGS_LABEL` and `Linking.openSettings()`, as the walk planner's `plan-position-settings` does. On the web the card is words only, checked in the `qol` journey at 390 and 320 px (`qol-14-explore-locate-denied-390`, `-320`); the phone's card, the button's place under the line, the largest text size and the hand-off to Settings were never pictured or run. Rests on: the owner's yes in person, 2026-12-02 (T78); `specs/current-position/spec.md` YH4 (Open Settings on a phone).\n  Do: on an iPhone, then on Android, with location never asked, open Explore with no fix and decline the system prompt (on Android decline twice, \"Don't ask again\"), so the card says \"Location is turned off for Chronicles. Turn it on in Settings to see the areas around you.\" Read the card at the default text size and at the largest, on a 340 to 375 pt wide screen; with VoiceOver, then TalkBack, move through it; tap Open Settings, turn location on for Chronicles, and come back to the app.\n  Expect: a quiet button, \"Open Settings\", under the line, centred, whole at each text size and never cut, a target of at least 44 pt, read as a button by name; its tap opens Chronicles' page in the phone's Settings; coming back with location allowed, the card gives way to the fix and the areas around you with no flash of the words. With areas listed and the permission reading \"denied\" the card is not drawn, and the edge Locate stays (its tap says the notice's words, with Open Settings in it).\n  Precedent: Apple Maps, an alert that location is off and \"follow the onscreen instructions to turn it on\"; Google Maps, \"In your browser, give Maps location permission\" (both verified, `docs/research/adjacent-apps.md`, \"Know where you are when a screen lists or plans from it\"); the walk planner's own Open Settings (`plan-position-settings`) is the app's precedent.\n",
+      "number": "T83"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **The rule line \"One way to find you\" after `tend explore T78`** (Dec 2; the owner's yes in person to T78, \"Open Settings on the card (Recommended)\", whose description names the rewording \"with nothing listed\"; `.claude/rules/explore-atlas.md`). What ships: on a phone the blocked card carries Open Settings under its line; the edge Locate stays as `findYou` has it, since `blocked` needs an empty card (`cardEmpty`), so with areas listed and the permission reading \"denied\" the edge Locate shows and is the way back to the notice's words. Still saying the old: the line \"One way to find you\" says \"While the permission reads \"denied\" location is blocked: no edge Locate either (a tap could only be refused again)\". The loop never rewords a rule line. The wording for the rule: \"While the permission reads \"denied\" and nothing is listed, location is blocked: no edge Locate either (a tap could only be refused again)\", and the line's \"the empty card's line is the refusal's own sentence, muted, with no crosshair\" gains \"and, on a phone, Open Settings under it (`blockedAction`)\". The run added a line beside it (\"Since `tend explore T78`\") that says what ships, which the reworded line can then absorb.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and on Android, with location never asked, open Explore with no fix and decline the system prompt (on Android decline twice, \"Don't ask again\"); read the card that says where to turn location on at the default text size and at the largest, on a 340 to 375 pt wide screen; tap Open Settings under its line, turn location on for Chronicles, and come back. **Expect:** a quiet \"Open Settings\" button sits under the card's line (`blockedAction`, `atlas-blocked-settings`, `src/app/(tabs)/explore.tsx`), whole and uncut at each size, at least 44 pt tall; its tap opens the phone's Settings page for Chronicles (`Linking.openSettings()`); on the return the card gives way to the fix (T78, `tend explore T78`, never run on a device).\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T78 yes** (2026-12-02, base 1bb35a4e, area explore), `--deploy main`. The owner answered in person, Dec 2 (AskUserQuestion): T78 \"Open Settings on the card (Recommended)\", T79 \"\\\"Explore\\\", two-line town (Recommended)\", T72 \"Draw it first, then decide (Recommended)\".\n  - Commits: `tend explore T78` (on a phone the blocked card carries Open Settings under its line, the app's `OPEN_SETTINGS_LABEL` and `Linking.openSettings()`, as the walk planner's `plan-position-settings` does; `blockedAction` in `atlas/findYou.ts` answers it, \"settings\" on a phone and nothing on the web, whose card stays words only; the edge Locate stays as `findYou` has it; a line in `.claude/rules/explore-atlas.md` says what ships, the rule line itself unchanged).\n  - Built one: T78. T79 waits for the next run, its yes noted on the entry; T72's mock-up is the owner's alone, not built. The rewording of the rule line \"One way to find you\" (\"with nothing listed\") is the owner's, filed in \"Open before the loop\".\n  - Filed: T83 [phone] (the blocked card's Open Settings on a phone: the button's place, the largest text size, the hand-off to Settings); a NATIVE_UNVERIFIED item in \"Explore atlas\"; the rule line's rewording in \"Open before the loop\".\n  - Journeys: `qol` (the new check at 390 and 320: no Open Settings button in the web's card; 0 not ok), `position` (31 ok), `launch` (59 ok), `into` (51 ok); `atlas` ran to its known look-cancel timeout (221 ok before it). Unit tests through `check:affected`.\n  - Balance: reading outgrowing its base; no `G` filed. Expectations: E-explore-1, -2 and -3 proposed and unanswered, judged provisionally, none touched by this change; none drafted. Lenses not run: a build runs lens 0 only. Nothing here has run on a phone.\n"
+    }
+  ]
+}
