@@ -1,0 +1,126 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T73",
+        "--reason",
+        "the owner's yes, built in tend gallery T73: \"Yes, amend MG6 (Recommended)\" (in person, 2026-12-02, AskUserQuestion)"
+      ],
+      "target": "sha256:95f8eb15062a8ab697a632eaef221d52981cbdfb5def3e0ad6329140d2d7dc18"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [phone] Gallery on a phone: a day's line at the largest text size, and its words for a screen reader** (2026-12-02)\n  Area: gallery. Seen: not on a phone: `tend gallery T73` shows a walk's title shorter in a day's line when the walks part and the clause after it are wider than the line's two lines hold (`dayLine`, `dayLineBudget`, `src/lib/gallery/layout.ts`), pictured on the web at 320 and 390 px (`99-gallery-days-320`, `99-gallery-days-390` of the `gallery` journey). What the lines hold is counted, not measured (core cannot measure text): the width and the text size give a capacity in lower-case letters, and each character is weighed by class (`lineWidth`); the real fit on a phone's fonts (San Francisco, Roboto), the largest text size (it cannot be pictured on the web), and the line's accessibility label (`lineFull`, the whole line, set on the Text in `src/components/gallery/MediaScreen.tsx`) were never pictured or run. Rests on: the owner's yes in person, 2026-12-02 (T73); `.claude/rules/ui-patterns.md`, \"Nothing wraps on a 320 px phone\" (no content lost, WCAG 1.4.4).\n  Do: on an iPhone, then on Android, keep a walk titled \"An evening along the river past the North Hall Street market and the old docks\" with a photo, and a video kept outside a walk on the same day; open Chronicle, Media, Days on a 340 to 375 pt wide screen at the default text size and at the largest; read that day's line; with VoiceOver, then TalkBack, move to the line.\n  Expect: \", and outside a walk\" is whole at the end of the line, the title shown shorter with \"…\" before it only when the whole did not fit, in whole words and never in the middle of one; at the largest text size, when no cut could bring the clause in, the title stays whole (the end of the line may then be cut, as before); a screen reader says the whole line once, the title whole and no \"…\"; a title in capitals is cut sooner than the same words in lower case.\n  Precedent: Apple Photos' Days view heads a day with its place names on one line, cut with an ellipsis at the end (from memory, unverified; not yet recorded); none found that gives a screen reader words other than the ones shown.\n",
+      "number": "T85"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **MG6's words after `tend gallery T73`** (Dec 2; the owner's yes in person to T73, \"Yes, amend MG6 (Recommended)\"; `specs/media-gallery/spec.md`). What ships: in a day's line a walk's own title is shown as a whole-word prefix of at least twelve characters ending in \"…\" when words follow it (another walk, the rest in words, or \", and outside a walk\") and the walks part with that clause is wider than the line's two lines hold at the width and text size, and only when the cut brings them within it; a title that ends the line is whole, an untitled walk is never shortened, the streets' list is not measured, and the line's accessibility label is the whole line. Still saying the old: MG6's \"each walk by its own title\" reads as the whole title. The loop never edits a spec. The wording for the spec (the repo's mirror and the doc): MG6, after \"each walk by its own title, or, untitled, by time of day and area (\"A morning walk in Alfama\"; with no area, \"A morning walk\", never a guessed place)\", append \"; a walk's own title may end in \"…\" in a day's line (its words and case as typed, a whole-word prefix of at least twelve characters) when words follow it and the line would otherwise lose its end, and a title that ends the line is shown whole\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] At 390 and 320 px a day with three untitled walks (\"A morning walk in Alfama, an afternoon walk in Baixa and an evening walk in Chiado, and outside a walk\", 102 characters against a budget of 102 at 390 and 80 at 320) loses \", and outside a walk\" to the two-line limit: no walk's own title can give way, so nothing is shortened (`dayLine`, `src/lib/gallery/layout.ts`; `tend gallery T73`'s diff review, the ux-reviewer's 1, medium). It is the T73 symptom with another cause; the owner's shape was about titles. Not built: when no title can give way and the walks part with the clause is still wider than the budget, the line's house form for more than three walks (name the first two and say the rest, `moreWalks`) could be used before the clause. Test: `tend gallery` T73 \"three untitled walks keep the clause at 320 and 390\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] The unit test \"tend gallery T73: a cut title is a whole-word prefix of at least twelve characters ending in an ellipsis\" cannot fail on the comma case it names (\"Twelve chars, ok and a few more words\" at a budget that never picks the prefix ending in a comma), and the strip in `shortTitle` (`/[\\s,;:.]+$/`, `src/lib/gallery/layout.ts`) misses \"-\", \"(\", \"&\" and a dash, so \"A walk to the -…\" is possible (`tend gallery T73`'s diff review, the auditor's 3; low). Not built: strip trailing punctuation of any kind before the ellipsis, and a test input whose longest fitting prefix ends in a comma.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] A cut can take one character: \"Fourteen chars x\" is shown as \"Fourteen chars…\" where the saving is one character (`shortTitle`, `src/lib/gallery/layout.ts`; `tend gallery T73`'s diff review, the auditor's 4; low). Not built: apply a cut only when it saves at least three characters of width.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] Three assertions of `tend gallery T73`'s tests (`src/lib/__tests__/gallery/layout.test.ts`) cannot fail: the \"the streets are not measured\" input of the title-that-ends-the-line test has no loose moment, so no streets list exists to be measured; `assert.doesNotMatch(…, /\\d/)` runs on titles with no digit; and the source scan of the view's `galleryDays` builds passes if the budget given is wrong (`tend gallery T73`'s diff review, the auditor's 5; low). Also the `gallery` journey's check \"MG6: each day says where (\" asserts only two of the day lines' words. Not built: a loose moment with streets in that input, a title with a digit, a scan that reads the budget's width and text size arguments.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] On the web the day line's `accessibilityLabel` (`lineFull`) becomes `aria-label` on a plain element with no role, which ARIA 1.2 does not allow a name on and a screen reader may ignore (`src/components/gallery/MediaScreen.tsx`; `tend gallery T73`'s diff review, the auditor's 6 and the ux-reviewer's 6; low). Not built: set the label only when the line differs from `lineFull`, and try `accessibilityRole=\"text\"` on the line; the phone's side is a NATIVE_UNVERIFIED item in \"Media gallery\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] A walk title with no spaces (Japanese, Chinese) is never shortened: `shortTitle` cuts at whitespace only, so its day's line may still lose the clause (`src/lib/gallery/layout.ts`; `tend gallery T73`'s diff review, the ux-reviewer's 3; low). The app's text is English only today. Not built: cut at a word boundary from `Intl.Segmenter`, with the same twelve-character minimum.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] A cut can end on a joining word (\"An evening along the river past the…, and outside a walk\"): the owner's own failing input \"A walk to the castle\" gives \"A walk to the…\" (`shortTitle`, `src/lib/gallery/layout.ts`; `tend gallery T73`'s diff review, the ux-reviewer's 4; low, opinion). The owner's shape says a whole-word prefix of at least twelve characters and no more. Not built: step back over a trailing article, preposition or conjunction while twelve characters remain.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] At 320 px the cut leaves room on the line: \"An evening along the river past the North Hall / Street…, and outside a walk\" ends line 2 about 120 px short, where \"Street market…\" would have fitted (`99-gallery-days-320`; `dayLineBudget`, `src/lib/gallery/layout.ts`; `tend gallery T73`'s diff review, the ux-reviewer's 5; low, opinion). The budget counts characters on the short side of ordinary text so that the clause is not cut. Not built: a measured fit (a text-width measure on the phone, passed in as a function) in place of the count.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] The source scan in \"tend gallery T73: a day keeps its whole line for a screen reader, and the view passes the budget in both of its day builds\" reads `MediaScreen.tsx` with `/galleryDays\\([^)]*\\)/`, which stops at the first closing parenthesis (`src/lib/__tests__/gallery/layout.test.ts`; `tend gallery T73`'s diff review, the ux-reviewer's 7; low). Not built: one exported helper that builds the days with the budget, called at both places, and a test of the helper.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [ ] **Do:** on an iPhone with VoiceOver and on Android with TalkBack, open Chronicle, Media, Days, on a day whose walk has a long title and a moment kept outside a walk (a title like \"An evening along the river past the North Hall Street market and the old docks\"), at a narrow width and at the largest text size, and move to the day's place line. **Expect:** the line is read once as its whole words, the title whole, never \"…\", as `tend gallery T73` sets `accessibilityLabel` to `lineFull`; at the largest size the title stays whole where no cut could bring the clause in. If the label is not read, or the line is read twice, the ux-reviewer's and the auditor's note applies: set it only when the shown line differs from the whole one (`docs/DEFERRED.md`, \"Media gallery\").\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T73 yes** (2026-12-02, base 15a83bfa, area gallery), `--deploy main`. The owner answered in person, Dec 2 (AskUserQuestion): T73 \"Yes, amend MG6 (Recommended)\"; T77 \"Keep as built (Recommended)\", closed by the coordinator in a record of its own, not by this run.\n  - Commits: `tend gallery T73` (in a day's line a walk's own title is shown as a whole-word prefix of at least twelve characters ending in \"…\" only when words follow it and the walks part with the clause is wider than the line's two lines hold; the streets' list is not measured; a title that ends the line, a short title and an untitled walk are never cut; the whole line is the Text's accessibility label; `dayLine`, `dayLineBudget`, `shortTitle` in `src/lib/gallery/layout.ts`, passed in by `MediaScreen.tsx`); `tend gallery audit 2` (a regression of the build: a cut is applied only when it brings the clause within the budget, else the title stays whole, as at a large text size); `tend gallery audit 3` (the budget's characters are weighed by class in `lineWidth`, so a title in capitals is cut where lower case of the same length is not).\n  - Answered: T73 built and removed from the inbox. MG6's wording (a walk's title may end in \"…\" in a day's line) is the owner's, filed in \"Open before the loop\".\n  - Review: the auditor (ship with fixes, two medium, four low) and the ux-reviewer (needs changes: two medium), one round, no high: two accepted (audit 2, the build's own regression; audit 3, the one defect the auditor's 1 and the ux-reviewer's 2 name); ten deferred to DEFERRED's Media gallery section as `[loop]` (the ux-reviewer's 1 at medium: a day of three untitled walks still loses the clause; nine lows), none rejected.\n  - Filed: T85 [phone] (a day's line at the largest text size, and its words for a screen reader); a NATIVE_UNVERIFIED item in \"Media gallery\"; MG6's rewording in \"Open before the loop\".\n  - Journeys: `gallery` (39 ok, the two new checks at 320 and 390) and `launch` (59 ok). Unit tests through `check:affected`, and `npm test`.\n  - Balance: not run (an inbox build). Expectations: E-gallery-1, -3 and -4 proposed and unanswered, judged met provisionally (their checks passed); E-gallery-2 met provisionally with the auditor's caveat (its journey check asserts only two day lines' words); none drafted. Lenses not run: a build runs lens 0 only. Nothing here has run on a phone.\n"
+    }
+  ]
+}
