@@ -1,6 +1,9 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import ts from 'typescript';
 import { layerNotes } from '../../layers/notes';
 import { tileAt } from '../../tileMath';
 import type { LngLat } from '../../types';
@@ -88,4 +91,31 @@ test('tend walkability T70: a read that judges no cell says "Not available now",
   assert.equal(none.read.tiles.size, 0);
   assert.equal(none.result.draw, null);
   assert.equal(noteOf(drawNow(true, none.result, 'k').status), NOTHING);
+});
+
+/** Each `setResult(...)` call of a source, with whether what it sets is made by `resultOf` (written another way is not). */
+export function resultsSet(src: string): { viaResultOf: boolean }[] {
+  const sf = ts.createSourceFile('x.ts', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const out: { viaResultOf: boolean }[] = [];
+  const visit = (n: ts.Node) => {
+    if (ts.isCallExpression(n) && n.expression.getText() === 'setResult') {
+      const a = n.arguments[0];
+      out.push({ viaResultOf: !!a && ts.isCallExpression(a) && a.expression.getText() === 'resultOf' });
+    }
+    n.forEachChild(visit);
+  };
+  visit(sf);
+  return out;
+}
+
+test('tend walkability audit 3: every result the hook sets is made by resultOf, so an all-failed read says "Not available now" as the core test holds it', () => {
+  // The scan is shown to fail on each way a result can bypass resultOf.
+  assert.deepEqual(resultsSet('setResult({ key, draw: null });'), [{ viaResultOf: false }], 'an object literal');
+  assert.deepEqual(resultsSet('return setResult({ key, draw: null, failed: true });'), [{ viaResultOf: false }], 'a literal that returns');
+  assert.deepEqual(resultsSet('const r = resultOf(key, 1, [], f); setResult(r);'), [{ viaResultOf: false }], 'a value made elsewhere');
+  assert.deepEqual(resultsSet('setResult(resultOf(key, read.failed, [], () => d));'), [{ viaResultOf: true }]);
+  assert.deepEqual(resultsSet('const x = 1;'), [], 'nothing to scan');
+  const found = resultsSet(readFileSync(join(__dirname, '../../walk/useWalkability.ts'), 'utf8'));
+  assert.ok(found.length >= 2, 'the hook sets a result for an all-failed read and for a judged one');
+  assert.deepEqual(found, found.map(() => ({ viaResultOf: true })), 'each result it sets is made by resultOf');
 });

@@ -35,7 +35,8 @@ export function useWalkability(centre: LngLat | null, on: boolean): Walkability 
       // A read this screen has moved on from does not queue its remaining tiles (walkability audit 6).
       const read = await walkReader.read(tiles, build ?? 'unknown', () => !live);
       if (!live) return;
-      if (!read.tiles.size) return setResult({ key: tilesKey, draw: null });
+      // Nothing read at all: no cell, so the same unavailable result as any read that judges none (tend walkability audit 3).
+      if (!read.tiles.size) return setResult(resultOf<CarGround>(tilesKey, read.failed, [], () => walkDrawingOf([])));
       const places = await walkPlaces(tiles, () => !live);
       if (!live) return;
       const cells = cellsFor(read.tiles, read.junctions, places);
