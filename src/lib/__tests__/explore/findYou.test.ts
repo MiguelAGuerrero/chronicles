@@ -119,3 +119,16 @@ test('tend explore T78: the edge Locate stays as it was: blocked hides it with a
   assert.deepEqual(findYou({ cardEmpty: true, refused: 1, permission: denied }), { findMe: false, edgeLocate: false, blocked: true });
   assert.deepEqual(findYou({ cardEmpty: false, refused: 1, permission: denied }), { findMe: false, edgeLocate: true, blocked: false }, 'areas listed: the edge Locate is the way back to the words');
 });
+
+// tend explore audit 59 (ux-reviewer 1, medium, WCAG 4.1.3 Status Messages): after a refusal the blocked card replaced Find me
+// and its words with no notice raised, so a screen reader heard nothing. The card is a polite live region on a phone (as the
+// town note's is; the web's refusal is already said by its own polite region, so not twice), and iOS, which ignores live
+// regions, is told the card's words once when the card turns blocked: the existing words, from an effect, not a state setter.
+test('tend explore audit 59: the blocked card is a polite live region on a phone, and iOS is told its words once', () => {
+  const src = readFileSync(join(__dirname, '../../../app/(tabs)/explore.tsx'), 'utf8');
+  const card = src.slice(src.indexOf('<Text style={styles.emptyText}>{BLOCKED_LINE['));
+  const open = src.slice(0, src.indexOf('<Text style={styles.emptyText}>{BLOCKED_LINE[')).split('\n').slice(-3).join('\n');
+  assert.match(open, /<View style=\{styles\.empty\} testID="atlas-empty" accessibilityLiveRegion=\{Platform\.OS === 'web' \? undefined : 'polite'\}>/);
+  assert.ok(card.length > 0);
+  assert.match(src, /useEffect\(\(\) => \{\n\s+if \(finding\.blocked && Platform\.OS === 'ios'\) AccessibilityInfo\.announceForAccessibility\(BLOCKED_LINE\.native\);\n\s+\}, \[finding\.blocked\]\);/);
+});

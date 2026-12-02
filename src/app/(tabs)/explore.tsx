@@ -842,6 +842,11 @@ export default function Explore() {
   const finding = findYou({ cardEmpty: !noteText && !shown.length && !from, refused, permission: permission ?? { state: 'unknown', changes: 0 } });
   // The card alone says location is blocked: no banner says it again (tend walk-screen audit 10, the owner, Nov 14).
   const error = exploreBanner(walkStart.error ?? locError, finding.blocked);
+  // tend explore audit 59: iOS ignores a live region, so the blocked card's words are told once as it turns blocked (a phone's other
+  // platforms and the web's own refusal region say it themselves).
+  useEffect(() => {
+    if (finding.blocked && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(BLOCKED_LINE.native);
+  }, [finding.blocked]);
   // The hint is shown once (explore-carousel audit 10): after a few seconds on screen it is marked seen, used or not. One
   // reading draws it and runs its seconds, so they run only while it is drawn in front (tend tabs T36, audit 29).
   const hintShown = pressHintUp({ seen: pressSeen, spot: !!spot, located: !!from, barOffer, reminder: barReminder, focused, covered, folded, slotTaken: !!error || !!notice || !!earlierLine || looking || creditsOpen });
@@ -1147,7 +1152,7 @@ export default function Explore() {
         ) : !from && finding.blocked ? (
           // tend explore audit 9: blocked, the card says where to turn location on, muted, with no crosshair. tend explore T78: on a
           // phone Open Settings sits under its line (the quiet notice that carries it is hidden while the card says it); the web's stays words.
-          <View style={styles.empty} testID="atlas-empty">
+          <View style={styles.empty} testID="atlas-empty" accessibilityLiveRegion={Platform.OS === 'web' ? undefined : 'polite'}>
             <Text style={styles.emptyText}>{BLOCKED_LINE[Platform.OS === 'web' ? 'web' : 'native']}</Text>
             {blockedAction(Platform.OS === 'web' ? 'web' : 'native') === 'settings' ? <Button testID="atlas-blocked-settings" label={OPEN_SETTINGS_LABEL} variant="secondary" onPress={() => void Linking.openSettings()} /> : null}
           </View>
