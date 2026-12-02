@@ -1,0 +1,154 @@
+<!-- Repo first: from the owner's proposal G18 (docs/STATUS.md, "Next evolutions"; filed 2026-11-27 from the owner's /investigate), answered
+     yes in person 2026-11-27 (decision 0274: "Record from the start, my tap (Recommended)", "Start alone, outing page (Recommended)",
+     "Start, waits for a fix (Recommended)", "As today, then DO18-DO23 (Recommended)"), built under `/tend inbox G18 yes`. Not a tab of the
+     concept doc: it amends OJ28 and DO6 for the outing page, whose wording in the owner's doc is theirs to change (see "Amends"). -->
+
+# A far outing starts with the drive: Plan an outing offers Start alone (OF)
+
+Dec 1, 2026 · the owner
+
+The owner, Nov 27 (/investigate): "When planning an outing and I select start when I get there, the outing is lost it assumes that
+nothing happened. I at least expected [a map] of all the stops on the way and the walk or the session starts when I get to my
+destination." Asked what they missed: "Nothing of the drive kept"; what they meant by the stops on the way: "A map of the drive's stops".
+
+The brief is `docs/research/outing-arrival-start.md` (what the owner saw, why it reads wrong, the code's `file:line`s, the owner's six
+calls); this slice builds G18's four criteria and no more. On Plan an outing a far journey offers "Start" beside "When I get there", and
+"When I get there" records nothing: the drive and its stops are never in a session. The page's Start already does what the owner
+expected (OJ28, OJ48, DO7): it records from where you are, the drive as a ride inside the outing, every town carried by the session's
+bar. So the page loses the second button and its two lines, and Start no longer needs a position to begin.
+
+## Vision
+
+```
+Idea: on Plan an outing, a far journey offers Start alone: the session records from your tap, the drive as a ride with its stops, every town carried, and on arrival the way begins only on your tap
+Verb: honour (the drive and its stops are what came before the outing's moments) and return (the drive is there to replay)
+Touches: Never "All-day tracking" (0036: nothing records before the tap), "Nagging" (nothing on arrival); Always "A route is a suggestion"; decisions 0121 (its tap kept, its far ask amended on this page by 0274), 0209, 0213, 0218 (DO1, DO2, DO6 amended here, DO7)
+Verdict: aligned
+Shape: as asked
+Precedent: Google Maps Timeline keeps visits and routes together once on (verified); Polarsteps turns tracking on when a trip is made and keeps the route between places (unverified); neither waits for the arrival to begin
+Criteria: nothing starts, offers or sounds on arrival beyond the bar's "<Town> is here." and "Show the way"; no speed or driving time (DO3); Start begins at once wherever you are, with no position too
+Open: none
+```
+
+## Decisions
+
+The owner's four answers, in person, Nov 27 (decision 0274, amending 0121's far ask on this page and 0218's DO6 there):
+
+- **"Record from the start, my tap (Recommended)".** One session records from the moment you leave, the drive and then the walk; on
+  arrival the bar offers the way and it begins on your tap. 0121's "never on arrival" is kept: nothing starts, asks or notifies on
+  arrival.
+- **"Start alone, outing page (Recommended)".** The far journey's footer offers Start alone; "When I get there" and its line leave that
+  page. Explore's area card, tiles and pressed spot keep their ask (DW3, DO6).
+- **"Start, waits for a fix (Recommended)".** With no position yet, Start begins the outing anyway and the session records from its
+  first fix, the plan carried. Not a disabled Start.
+- **"As today, then DO18-DO23 (Recommended)".** A stop on the way stays the walker standing on the dashed ride in the replay, with no
+  mark of its own; the drive in the replay is G19, its own entry.
+
+## Mock-up
+
+Not needed: a button and its line removed from an existing footer, and one line (the far footer's) said where it was said before
+(decision 0259, `.claude/skills/mockup.md`, "When one is needed": no new screen, sheet, dialog, flow, transition or component, no
+regrouping; G18 filed "Mock-up: not needed").
+
+## How adjacent apps do it
+
+The job: keep the drive to a far place as part of the day, when the person plans an outing and sets out.
+
+- **Google Maps Timeline** (Android, iOS): "off by default for your Google Account and can only be turned on if you opt in"; once on, it
+  works by "automatically saving your visits and routes", so the drive and the places stopped at along it are kept together. Source:
+  https://support.google.com/maps/answer/6258979 , read Nov 27, 2026. **Verified**. The model for the drive kept with its stops; the
+  counter-example stays its recording unasked once opted in: here nothing records before the person's tap (Never, "All-day tracking").
+- **Polarsteps** (Android, iOS): the Travel Tracker is turned on when a trip is created and keeps the route between places; it does not
+  start by itself. Source: a search result's summary, Nov 27, 2026; the support pages returned 403. **Unverified**.
+- **Apple Voice Memos** (the Action button): starts a recording, saved with the name of its location, with the screen off. Source: as
+  read for decision 0218 (Nov 18, 2026), support.apple.com. **Verified there, not re-read here**. The model for a capture begun
+  without the screen.
+
+All three in `docs/research/adjacent-apps.md`, "Keep a drive as part of the day". None of them defers the start to the arrival: each
+keeps the travel because recording begins before it. This shape follows them in that and departs from Timeline in one place, on
+purpose: nothing records until the person's tap (Never, "All-day tracking"; 0036).
+
+## Every surface (decision 0167)
+
+From the code (`grep -rn "outing-later\|startChoice\|TOO_FAR_LINE\|LATER_LABEL\|laterLine\|onLater" src scripts`):
+
+- **Plan an outing, the journeys view's footer** (`components/outing/OutingPage.tsx`): Start alone, its line over it; the
+  "When I get there" button and its two lines go. OF1.
+- **Plan an outing, the scrolled sheet** (`OutingPage.tsx`): the "waits in Navigate until you are there" line at the end of the list
+  (`outing-too-far`) goes. OF1.
+- **Plan an outing, the Towns view's footer** (`components/outing/TownsOnTheWay.tsx`, Your way): its Start already stands alone and
+  calls the page's one `go`, so it begins with no position too (OF3); its footer is not changed, and the file is not edited here
+  (another slice edits it: `docs/DEFERRED.md` holds the stale `later` parameter and comment).
+- **Plan an outing, a walk recording** (`OutingPage.tsx`, the primary says "Follow this"): alone as before; no "When I get there"
+  beside it. OF1.
+- **Explore's area card, the tiles and the pressed spot** (`components/atlas/AtlasCard.tsx`, `app/(tabs)/explore.tsx`): unchanged,
+  they keep their ask (DW3, DO6). OF4.
+- **The walk screen's bar** (`lib/outing/useJourneyBar.ts`, `app/walk.tsx`): unchanged; it carries the plan Start offers. OF2.
+- **The replay of the outing** (`app/replay/[id].tsx`): unchanged; the ride is drawn dashed as DO7 has it. The drive's share and
+  its distance in words are G19.
+- **The reminders' viewer and Memories' "When I get there"** (RA12): another job on another screen, unchanged.
+- **Words that name the page's old footer**: `docs/PRODUCT.md`, `.claude/rules/outing.md` ("Far places", "Start with a far first
+  town"), `specs/outing-journey` OJ28 and `specs/drive-in-the-outing` DO6 (see "Amends").
+
+## Criteria
+
+G18's four, in its words, numbered with the slice's prefix. The first carries the owner's task and its finding criterion (decision
+0167).
+
+1. **OF1** The owner's task: "start the outing when I leave and keep the drive". On Plan an outing, with a destination named whose
+   first town is past 2 km, or with no position yet, the footer holds Start alone, with "Start records from here, toward <Town>."
+   over it; the page shows no "When I get there", no `"When I get there" keeps <Town> only.` and no "With no position yet, it waits in
+   Navigate until you are there." (0274; OJ28 and DO6 amended for this page). A first town within 2 km, an outing around here, and
+   a walk already recording ("Follow this", no line over it) are as they were. At 390 and 320 px the line is whole and the button
+   whole and 44 pt at least. **Finding:** someone who was not told how to keep the drive finds it in the one button the footer has
+   and the line over it that says where recording begins.
+2. **OF2** That Start begins the session at once with the whole journey as its plan and no way on foot: the ride is recorded inside
+   the session and every town is carried by the session's bar ("Toward <Town>. <distance> away."); reaching the first town the bar
+   says "<Town> is here." with "Show the way"; nothing routes, starts, sounds or notifies until that tap (0121, DO1, DO2, DO7, OJ28,
+   OJ30, outing-journey audit 33).
+3. **OF3** With no position yet (the page has read none, or the fix it had is aged out), Start begins the session at once, without a
+   read of its own to wait on: it records from its first fix, the plan carried; the session's screen says nothing new about the
+   missing fix (what it shows today for a session with no fix yet: the bar's "Toward <Town>." alone, OJ29), and the distance follows
+   the first fix. The same holds when the read Start makes first (the page was still finding you) comes back with no fix, and for the
+   Towns view's Start. A journey around here, which has no town to carry and no position to begin from, starts nothing (the page says why, as
+   today).
+4. **OF4** Explore's area card, tiles and pressed spot still ask "Walk now" / "Start now" or "When I get there" as today (DW3, DO6);
+   the `drive` and `startfar` journeys pass unchanged, and the `journey` journey shows the far footer at 390 and 320 px.
+
+Done when (G18): on the web build at 390 x 844, Plan an outing toward a town past 2 km shows Start alone; tapped, a drive to the town
+is recorded as a ride in the session, the bar says "<Town> is here." with "Show the way" and routes nothing until tapped, and after
+Stop the replay draws the dashed drive and the walk after it.
+
+## Amends
+
+- specs/outing-journey OJ28 ("Start the outing begins a recorded session at once, wherever you are, with the journey as its
+  plan") stands; its audit 9 reading ("far, Start with When I get there beside it"; with no position "When I get there" alone) is
+  amended by decision 0274 to OF1 and OF3. `outing-journey audit 9`'s test names the old behaviour and is replaced by OF2's and
+  OF3's (`outing/farStart.test.ts`); its old assertions are the ones the decision removes.
+- specs/drive-in-the-outing DO6 ("A place further than a walk to its start asks Start now or When I get there, at every
+  distance"): amended by decision 0274 for Plan an outing only; Explore's area card, tiles and pressed spot keep it (OF4).
+- The owner's concept doc holds OJ28 and DO6 (these mirrors were last exported in November); their wording there is the owner's to
+  change: "Open before the loop" (this run's record) carries the exact wording.
+
+## Not in this slice
+
+- A mark at each stop on the way, and the drive's share of the replay by its length, drawn along the road, its distance in words:
+  G19 (DO18-DO23), which waits for its own mock-up.
+- "Start alone" on Explore's card, tiles and pressed spot ("Start alone, outing page", the owner): the question stays there.
+- A later Start far from the saved place: Navigate's "Too far to walk from here" still forgets a destination there
+  (`nav/useNavigation.ts`, the brief's cause 5); the button that led to it is gone from the outing page, and Explore's card keeps it.
+- `TownsOnTheWay.tsx`'s `onGo: (later: boolean)` and its comment ("the far-start question is the outing page's own"): stale after this,
+  not edited here, filed `[loop]` low in `docs/DEFERRED.md`.
+
+## Tests
+
+Unit, in `src/lib/__tests__/outing/farStart.test.ts` (feature `outing`): OF2 and OF3 (`startFor`, the one decision Start makes
+about its first town: on foot, or recorded with the plan and no way on foot, or nothing), OF1's words (the page's far footer
+words are what it says; the three removed words are gone from the module) and OF4's ask (`walkToChoice`'s answers unchanged). The
+journey `journey` (feature `outing`): OF1 and OF4 at 390 and 320 px, OF2 after Start (no destination routed, the bar), and a second
+page with no position at all for OF3 (Start begins; the bar says the town alone; the first fix brings its distance). The journey
+`startfar`: OF4's ask, named in its check.
+
+## Record
+
+(Built under `/tend inbox G18 yes`; this section is written when the slice closes.)
