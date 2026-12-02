@@ -20,13 +20,13 @@ bar. So the page loses the second button and its two lines, and Start no longer 
 ## Vision
 
 ```
-Idea: on Plan an outing, a far journey offers Start alone: the session records from your tap, the drive as a ride with its stops, every town carried, and on arrival the way begins only on your tap
-Verb: honour (the drive and its stops are what came before the outing's moments) and return (the drive is there to replay)
+Idea: on Plan an outing, a far journey offers Start alone: the session records from your tap, the drive as a ride (a stop on it is the walker standing still on the dashed line), every town carried, and on arrival the way begins only on your tap
+Verb: honour (the drive is what came before the outing's moments) and return (the drive is there to replay)
 Touches: Never "All-day tracking" (0036: nothing records before the tap), "Nagging" (nothing on arrival); Always "A route is a suggestion"; decisions 0121 (its tap kept, its far ask amended on this page by 0274), 0209, 0213, 0218 (DO1, DO2, DO6 amended here, DO7)
 Verdict: aligned
 Shape: as asked
 Precedent: Google Maps Timeline keeps visits and routes together once on (verified); Polarsteps turns tracking on when a trip is made and keeps the route between places (unverified); neither waits for the arrival to begin
-Criteria: nothing starts, offers or sounds on arrival beyond the bar's "<Town> is here." and "Show the way"; no speed or driving time (DO3); Start begins at once wherever you are, with no position too
+Criteria: nothing starts, offers or sounds on arrival beyond the bar's "<Town> is here." and "Show the way" (a line on the session's own bar, in a session you began: no haptic, speech, notification or screen-reader announcement, nothing opens); no speed or driving time (DO3); Start begins at once with no position, and with location refused the footer says what the recorder says
 Open: none
 ```
 
@@ -42,7 +42,15 @@ The owner's four answers, in person, Nov 27 (decision 0274, amending 0121's far 
 - **"Start, waits for a fix (Recommended)".** With no position yet, Start begins the outing anyway and the session records from its
   first fix, the plan carried. Not a disabled Start.
 - **"As today, then DO18-DO23 (Recommended)".** A stop on the way stays the walker standing on the dashed ride in the replay, with no
-  mark of its own; the drive in the replay is G19, its own entry.
+  mark of its own; the drive in the replay is G19, its own entry. The owner's "a map of the drive's stops" is G19's, not this
+  slice's: this slice keeps the ride.
+- **"Footer says it first (Recommended)"** (the owner, in person, 2026-12-02, at this plan's review): with location refused, the line
+  over Start is the recorder's existing words (`START_OFF`, "Location is off ... to record a walk.") in place of "Start records
+  toward <Town>."; Start stays; no new copy (OF1, OF3).
+- Within the approved criteria, no change (the coordinator, at this plan's review): on arrival "the bar offers the way and it begins
+  on your tap" (decision 0274, the first answer), on the session's own bar and for a session the person began; and "A stop on the way
+  stays the walker standing on the dashed ride ... no mark of its own" (decision 0274, the fourth) is enough to count a stop as kept
+  for this slice.
 
 ## Mock-up
 
@@ -64,9 +72,13 @@ The job: keep the drive to a far place as part of the day, when the person plans
   read for decision 0218 (Nov 18, 2026), support.apple.com. **Verified there, not re-read here**. The model for a capture begun
   without the screen.
 
-All three in `docs/research/adjacent-apps.md`, "Keep a drive as part of the day". None of them defers the start to the arrival: each
-keeps the travel because recording begins before it. This shape follows them in that and departs from Timeline in one place, on
-purpose: nothing records until the person's tap (Never, "All-day tracking"; 0036).
+All three in `docs/research/adjacent-apps.md`, "Keep a drive as part of the day" (which holds two Timeline lines: one says it records
+unasked, one, read Nov 27, that it is off until opted in; the second is the one relied on). The one verified precedent is Timeline:
+it keeps the travel because recording begins before the arrival. This shape follows it in that and departs from it in one place, on
+purpose: nothing records until the person's tap (Never, "All-day tracking"; 0036). Polarsteps is unverified and Voice Memos is no
+travel app: neither carries weight here. The counter-example for the arrival rule is Apple Reminders' "when I arrive" (recorded in
+the same file): an action that fires on arrival, which decision 0274 and 0121 refuse; here the bar only says the town is here, on the
+session's own bar, with no sound, and begins nothing until a tap.
 
 ## Every surface (decision 0167)
 
@@ -96,28 +108,37 @@ G18's four, in its words, numbered with the slice's prefix. The first carries th
 0167).
 
 1. **OF1** The owner's task: "start the outing when I leave and keep the drive". On Plan an outing, with a destination named whose
-   first town is past 2 km, or with no position yet, the footer holds Start alone, with "Start records from here, toward <Town>."
-   over it; the page shows no "When I get there", no `"When I get there" keeps <Town> only.` and no "With no position yet, it waits in
-   Navigate until you are there." (0274; OJ28 and DO6 amended for this page). A first town within 2 km, an outing around here, and
-   a walk already recording ("Follow this", no line over it) are as they were. At 390 and 320 px the line is whole and the button
-   whole and 44 pt at least. **Finding:** someone who was not told how to keep the drive finds it in the one button the footer has
-   and the line over it that says where recording begins.
+   first town is past 2 km, or with no position yet, the footer holds Start alone, with a line over it that says where recording
+   begins: with a position, "Start records from here, toward <Town>."; with none yet (not found, or still finding), "Start records
+   toward <Town>." (no "here"); with location refused, the recorder's own words (`START_OFF`, "Location is off ... to record a
+   walk.") in place of both, Start staying. The page shows no "When I get there", no `"When I get there" keeps <Town> only.` and no
+   "With no position yet, it waits in Navigate until you are there." (0274; OJ28 and DO6 amended for this page). A first town within
+   2 km, an outing around here, and a walk already recording ("Follow this", no line over it) are as they were. At 390 and 320 px
+   the line is whole and the button whole and 44 pt at least. **Finding:** someone who was not told how to keep the drive finds it
+   in the one button the footer has and the line over it that says where recording begins.
 2. **OF2** That Start begins the session at once with the whole journey as its plan and no way on foot: the ride is recorded inside
    the session and every town is carried by the session's bar ("Toward <Town>. <distance> away."); reaching the first town the bar
-   says "<Town> is here." with "Show the way"; nothing routes, starts, sounds or notifies until that tap (0121, DO1, DO2, DO7, OJ28,
-   OJ30, outing-journey audit 33).
+   says "<Town> is here." with "Show the way"; nothing routes, starts, sounds or notifies until that tap: no haptic (`feedback()`),
+   no speech, no notification, no screen-reader announcement of its own, nothing opens, and no destination is saved (0121, DO1, DO2,
+   DO7, OJ28, OJ30; the arrival line is `useJourneyBar`'s, with `useArrival.ts` the precedent of a line that is on screen and
+   nothing else). No minutes, speed or driving time is on the bar or the footer (DO3).
 3. **OF3** With no position yet (the page has read none, or the fix it had is aged out), Start begins the session at once, without a
-   read of its own to wait on: it records from its first fix, the plan carried; the session's screen says nothing new about the
-   missing fix (what it shows today for a session with no fix yet: the bar's "Toward <Town>." alone, OJ29), and the distance follows
-   the first fix. The same holds when the read Start makes first (the page was still finding you) comes back with no fix, and for the
-   Towns view's Start. A journey around here, which has no town to carry and no position to begin from, starts nothing (the page says why, as
-   today).
+   read of its own to wait on: it records from its first fix, the plan carried, and its bar says "Toward <Town>." alone (OJ29), the
+   distance following the first fix. Any other state of the page's position still makes the one read Start makes today (up to ten
+   seconds); when that read comes back with no fix, Start begins in the same way. A first town within 2 km takes this path too when
+   there is no fix: the session records with no way on foot, and the way is offered on arrival (a route is a suggestion). With
+   location refused the footer's line is the recorder's own (OF1) and the session's screen says what it says today for a start
+   with location off (its "Not recording" notice). A journey around here with no town to carry and no fix starts nothing, and the
+   page's position line says why (no new words). The Towns view (which exists only with a position) has Start alone already; its
+   Start calls the page's one `go` and takes the same paths, and its footer holds no "When I get there" either (OF1).
 4. **OF4** Explore's area card, tiles and pressed spot still ask "Walk now" / "Start now" or "When I get there" as today (DW3, DO6);
    the `drive` and `startfar` journeys pass unchanged, and the `journey` journey shows the far footer at 390 and 320 px.
 
 Done when (G18): on the web build at 390 x 844, Plan an outing toward a town past 2 km shows Start alone; tapped, a drive to the town
 is recorded as a ride in the session, the bar says "<Town> is here." with "Show the way" and routes nothing until tapped, and after
-Stop the replay draws the dashed drive and the walk after it.
+Stop the replay draws the dashed drive and the walk after it. The first three of these are checked by the journey (OF1, OF2, and the
+arrival in OF2's step); the last, the replay of a ride begun through this page, is not exercised through the page by a test: DO7's own
+tests hold the ride recorded in a session and drawn dashed, and this slice changes nothing there.
 
 ## Amends
 
@@ -143,11 +164,14 @@ Stop the replay draws the dashed drive and the walk after it.
 ## Tests
 
 Unit, in `src/lib/__tests__/outing/farStart.test.ts` (feature `outing`): OF2 and OF3 (`startFor`, the one decision Start makes
-about its first town: on foot, or recorded with the plan and no way on foot, or nothing), OF1's words (the page's far footer
-words are what it says; the three removed words are gone from the module) and OF4's ask (`walkToChoice`'s answers unchanged). The
-journey `journey` (feature `outing`): OF1 and OF4 at 390 and 320 px, OF2 after Start (no destination routed, the bar), and a second
-page with no position at all for OF3 (Start begins; the bar says the town alone; the first fix brings its distance). The journey
-`startfar`: OF4's ask, named in its check.
+about its first town: on foot, or recorded with the plan and no way on foot, or nothing; a near named town with no fix gives the
+drive path; no fix and no town gives nothing), OF1's words (`startNote`: with a position, with none, refused; the three removed
+words are gone from the module) and OF4's ask (`walkToChoice`'s answers unchanged). OF2's "nothing sounds" is pinned as a test of
+what exists (the bar's hook imports no `feedback`, speech other than guiding's, or notifier). The journey `journey` (feature
+`outing`): OF1 and OF4 at 390 and 320 px; OF2 after Start (no destination saved, the bar names the town, no minutes); and a second
+page with no position at all for OF3 (Start begins at once; the line says "toward" without "here"; the bar says the town alone; the
+first fix brings its distance; a fix inside the town makes the bar say "<Town> is here." with "Show the way", saves no destination
+and speaks or notifies nothing); and the Towns view's footer in the main page holds Start and no `outing-later`. The journey `startfar`: OF4's ask, named in its check.
 
 ## Record
 
