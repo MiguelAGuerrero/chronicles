@@ -1,0 +1,22 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Recording and the background task"
+      ],
+      "body": "- [ ] **Do:** on a phone, record a walk, lock the screen for a few minutes (or walk through a tunnel), then unlock and make a note, a photo and a voice memo in the first seconds, and watch where each pin sits and when it moves. **Expect:** the pin stays at the last place the line was sure of (or none), moves once, to where you stood, within seconds of the first three fixes, and never sits on the far side of a river or street you did not cross; no pin moves a second time (AF1-AF4, decision 0280). Note how many fixes a second the phone sends in the first seconds after a lock, and whether the first one is stale or coarse.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Recording and the background task"
+      ],
+      "body": "- [ ] **Do:** on a phone that sends fixes slowly (a battery saver, a weak signal), make a note and watch for its pin for a minute. **Expect:** a stretch that never reaches three agreeing fixes leaves the note without a pin until Stop, when the trace places it; nothing else is lost, and no one-shot position is asked for (AF6).\n"
+    }
+  ]
+}

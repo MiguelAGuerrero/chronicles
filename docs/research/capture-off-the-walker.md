@@ -1,6 +1,6 @@
 # A capture placed where the walker never was: investigation (2026-12-01)
 
-From: the owner's /investigate, 2026-12-01: "There is a bug here. Notice where the note was placed, and notice where I was. It placed it on the other side of the river rather than my current location. I was never on that side, so something got out of sync." Queued as G20. Status: queued.
+From: the owner's /investigate, 2026-12-01: "There is a bug here. Notice where the note was placed, and notice where I was. It placed it on the other side of the river rather than my current location. I was never on that side, so something got out of sync." Queued as G20. Status: built in capture-placed-from-agreeing-fixes (AF1-AF9, decision 0280).
 
 ## What the owner saw
 

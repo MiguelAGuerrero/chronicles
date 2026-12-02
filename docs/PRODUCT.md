@@ -319,6 +319,11 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
 - Capture buttons (camera, mic, pencil) are stacked at the right edge, above the strip. Photos and
   videos come from the system camera (video capped at 30 s), memos from the
   mic, notes from the pencil. Captions can be added to photos later.
+- **A capture on a walk is placed from fixes that agree** (G20, decision 0280, capture-placed-from-agreeing-fixes AF1-AF9): a note, photo or
+  memo made when no fix the trace has corroborated (three that agree) is under 15 s old, as the line comes back from a gap, is kept at once with no
+  place and asks for no position of its own; its pin shows at the last corroborated position, or none, and moves once, to the corroborated fix
+  nearest its time, when the fixes agree, never to a fix the trace drops. A paused walk, a walk that has kept no fix, and a capture begun on a
+  place's card keep the old way; one that is never placed is placed by the trace at Stop. Nothing new is shown, said or counted.
 - **A note is a page** (note pages, decision 0151), in Apple Journal's manner: the pencil opens it full screen in
   one tap, headed by the day in large type and a line of when, where and which walk (the short form stays in the
   top bar once that scrolls away). Headings, lists, checklists, quotes, bold and italic come from typing (`# `,

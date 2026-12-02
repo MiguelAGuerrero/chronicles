@@ -56,6 +56,7 @@ Captures (photo, video, voice memo, note), their viewer, captions and baking, th
 - **Group captures** (MS18-MS21): `momentPill.grouping` (meta `group_captures`); the edge stack passes
   `momentPill.edgeTarget()`, null with the setting off, so the edge makes a new moment by default.
 - **Adding a piece takes no fix** (`pieceStamp.stampFor` with `into`; MS3, 0036).
+- **A capture on a walk is placed from fixes that agree** (G20, decision 0280, `capture-placed-from-agreeing-fixes` AF1-AF9): `stampFor` takes the keeper's `live.line` (`lib/rides` `Line`: the newest corroborated kept fix, `paused`, `seen`, `placeAt`) and a fix counts only when it is in a run of `REANCHOR_AFTER` that agree (`ReadTrace.sure`). With none under 15 s old the capture is `held`: kept unplaced, no `locateOnce`, its pin at the last corroborated position (`knownPlace`) or none, registered in the walk's `heldBook` (module-level in `useCaptures`, shared by every screen's hook) and placed once by `placedNow` when a corroborated fix newer than it arrives, at the one nearest its time; `onPlaced` (not `onKept`) feeds Explore's place offer. A paused walk, a walk with no kept fix, a place's card and a path with no `line` keep the old stamp. Every `useCaptures(` on a walk passes `line` (a source scan holds it). A mock GPS that sends one fix leaves a capture held until Stop's trace places it: a journey that reads a pin on such a walk pushes a walker's fixes.
 
 ## What happened here
 
