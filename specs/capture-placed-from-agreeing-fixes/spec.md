@@ -190,3 +190,26 @@ walk's registry, `heldFor`, shared by the screens; a source scan that every `use
 on a mutation). Journey `capplace` (new, `scripts/e2e/journeys/capplace.js`): AF1-AF4 in
 the browser, with the page's clock moved on with the fixes as `hidden` does. The `walk` journey (E-walk-screen-2 to -4) and `launch` run
 as the plan says.
+
+## Record
+
+Built 2026-12-02 under `/tend inbox G20 yes`, tests first by history (`check:test-first`: 9 of 9). Eight source files: `geo.ts` (`FixFilter.sure`),
+`rides.ts` (`ReadTrace.sure`, `Line`, `lineOf`), `pieceStamp.ts` (`stampFor`'s line, `knownPlace`, `HeldBook`, `holdIn`, `forgetIn`, `placedNow`),
+`useLiveTrace.ts` (`LiveTrace.line`), `useCaptures.ts` (the stamp's `held`, the walk's `heldBook`, `placeLate`, `onPlaced`),
+`app/walk.tsx`, `components/RecordingBar.tsx`, `components/journal/OpenLine.tsx` (each passes `line`; the walk screen also holds the place offer
+back until `onPlaced`). No dependency, native code, migration or derivation bump (`readTrace` returns the same walked and ridden fixes).
+
+Tests: `src/lib/__tests__/walk-screen/agreeingFixes.test.ts` (12: the replay of the gap at +0 to +3 s and during the gap, AF1, AF2, AF3 once
+and across a Pause, AF5, AF6, AF7, AF8 and AF9 by source scan and registry; each seen failing with its wiring undone: the filter's `sure`
+emptied, the line left out of `stampFor`, `line:` taken out of the bar) and the `capplace` journey (10 checks on the web build: a note made
+mid-walk is placed at once; a note begun as the line comes back, after five minutes with no fix and a first fix 200 m to the side at 35 m,
+is kept with no place and asks for no `watchPosition`, no pin is at the dropped fix; three fixes later its row holds a place within 30 m
+of the walker, on its side, and its pin is within 30 m of the dot; the place never moves; a second note held across a Minimize is placed
+with the bar in front; after Stop the replay opens and the place is unchanged). With `line:` taken out of the walk screen the journey
+fails at its second check (the note stored at the dropped fix, 200 m east); pictures `capplace-held-390`, `capplace-placed-390`,
+`capplace-placed-320`.
+
+What the build found, as a person meets it on the web: a held note's pin shows at the last place the line was sure of, grouped with the
+pin made there before the gap, and moves once, to the walker's dot, about four seconds after the first fix back; nothing is said or drawn
+that was not. `scripts/perf-walk.js`, three minutes, before and after: heap 25.4 to 29.2 MB and 25.5 to 29.4 MB, nodes 272 to 385 both,
+`render:walk` 0.87 and 0.97 a second, `render:map` 0.80 and 0.77: no change.
