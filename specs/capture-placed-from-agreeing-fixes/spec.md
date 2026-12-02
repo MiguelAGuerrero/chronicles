@@ -60,6 +60,11 @@ The owner's three answers at the plan's review (in person, 2026-12-02; the stewa
 - **"Placed after Resume, else at Stop (Recommended)"**: a capture held when Pause is tapped stays held; the first corroborated fix newer
   than it, after Resume, places it, else Stop's trace does (AF3).
 
+- **"A: rewrite the step (Recommended)"** (the owner, in person, 2026-12-02, at the diff's review): the build moved one shipped check, the
+  `unsaved` journey's "tend replay T51" ("Place it by its time", Nov 20), whose first clause said a memo begun in a gap is stored with no place;
+  the step is rewritten to the new behaviour (placed live at the corroborated fix nearest its start, still not at the path's end), and the
+  stored-with-no-place case is held by a unit test of a stretch that never agrees (AF6).
+
 How the build reads "uncorroborated" (the steward ruled it a reading inside the owner's second answer): a capture on a recording walk is
 placed at once only by a corroborated kept fix under 15 s old (`FRESH_FIX_MS`, unchanged); with none, once the walk has recorded a fix, and
 not paused, it is held, wherever the stretch stands (a first fix back, two fixes, a gap with no fix yet, the first seconds after a first

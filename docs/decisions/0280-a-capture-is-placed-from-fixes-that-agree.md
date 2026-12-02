@@ -10,10 +10,11 @@ the next seconds is stamped with it, and the trace then drops it when three late
 capture with no fresh fix asked for a one-shot read and wrote it over its place with no check against the line.
 
 ## Decision
-The owner's answers: investigate, Dec 1: "Right as the line came back", "Hold the pin until the fixes agree", "Queue it for a /tend inbox build (Recommended)"; in person, Dec 2: "Yes, once (Recommended)", "Yes, hold the read too (Recommended)"; and at the plan's review, Dec 2: "Leave Stop's rule (Recommended)", "Keep one read when no fix has ever arrived (Recommended)", "Placed after Resume, else at Stop (Recommended)".
+The owner's answers: investigate, Dec 1: "Right as the line came back", "Hold the pin until the fixes agree", "Queue it for a /tend inbox build (Recommended)"; in person, Dec 2: "Yes, once (Recommended)", "Yes, hold the read too (Recommended)"; and at the plan's review, Dec 2: "Leave Stop's rule (Recommended)", "Keep one read when no fix has ever arrived (Recommended)", "Placed after Resume, else at Stop (Recommended)"; and at the diff's review, Dec 2, on the one shipped check the build moved: "A: rewrite the step (Recommended)".
 - A capture on a recording walk is placed at once only by a corroborated kept fix under 15 s old (a fix in a run of three that agree, the filter's own `REANCHOR_AFTER`). With none, it is **held**: kept with no place, no one-shot read, its pin at the last corroborated position or none, placed once, when a corroborated fix newer than it arrives, at the corroborated fix nearest its time. Its place is set once, late, and never moves after (MS3).
 - A paused walk, a walk that has recorded no fix at all, and a capture begun on a place's card keep today's way. A capture held when Pause is tapped stays held, placed by the first corroborated fix after Resume, else at Stop.
 - Stop's placement is unchanged: a capture still unplaced is placed by the trace at its time (`moment.ts`, `placeAt`).
+- The `unsaved` journey's step "tend replay T51" (the owner's "Place it by its time", Nov 20) is rewritten ("A: rewrite the step (Recommended)"): a memo begun in a gap whose line then agrees is placed live at the corroborated fix nearest its start and still not at the path's end; a capture whose stretch never agrees reaches Stop with no place and Stop places it by its time, which a unit test holds.
 - No place offer is made from a held pin; a held capture is offered once it is placed.
 
 ## Consequences

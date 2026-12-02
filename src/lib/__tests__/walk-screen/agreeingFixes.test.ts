@@ -209,17 +209,48 @@ const callOf = (file: string): string | null => {
   return null;
 };
 
+/** A call's text without its comments: a comment that says "line" is no property. */
+const withoutComments = (call: string) => call.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+/** Whether a `useCaptures(` call passes the live line as a property (`line: ...`) or by shorthand. */
+const passesLine = (call: string) => /[{,\s]line(\s*:|\s*[,}])/.test(withoutComments(call));
+
 test('AF9: each useCaptures call on a walk path passes the live line, and the others pass none', () => {
   for (const f of ['app/walk.tsx', 'components/RecordingBar.tsx', 'components/journal/OpenLine.tsx']) {
     const call = callOf(f);
     assert.ok(call, `${f} calls useCaptures`);
-    assert.ok(/\bline\b/.test(call), `${f} passes the live line`);
+    assert.ok(passesLine(call), `${f} passes the live line`);
   }
   for (const f of ['components/planner/PlannerCapture.tsx', 'components/threads/ReplyDock.tsx', 'components/MomentBar.tsx']) {
     const call = callOf(f);
     assert.ok(call, `${f} calls useCaptures`);
-    assert.ok(!/\bline\b/.test(call), `${f} reads no live line`);
+    assert.ok(!passesLine(call), `${f} reads no live line`);
   }
+});
+
+test('capture-placed-from-agreeing-fixes audit 2: the scan fails on a call that only mentions the line in a comment', () => {
+  const real = 'useCaptures(id, here, at, onError, {\n    discardStays: true,\n    // The line the walk is recorded on.\n    line: live.line,\n    onKept: () => {},\n  })';
+  const commentOnly = 'useCaptures(id, here, at, onError, {\n    discardStays: true,\n    // The line the walk is recorded on: held until it agrees.\n    onKept: () => {},\n  })';
+  const blockComment = 'useCaptures(id, here, at, onError, { /* line: live.line */ discardStays: true })';
+  assert.equal(passesLine(real), true);
+  assert.equal(passesLine(commentOnly), false, 'a comment is not the property');
+  assert.equal(passesLine(blockComment), false);
+  assert.equal(passesLine('useCaptures(id, here, at, onError, { line })'), true, 'shorthand passes');
+});
+
+test('capture-placed-from-agreeing-fixes audit 1: a capture whose stretch never agrees reaches Stop with no place, and Stop places it by its time', async () => {
+  const { placeAt } = await import('../../moment' + '');
+  const { holdIn, placedNow } = await mod();
+  // The first fix back and then fixes that jump: no run of three, so nothing is corroborated after the capture.
+  const jump = (s: number) => fix(BACK + s * 1000, [O[0] + ((s % 2) * 300) * mLon, O[1] - 600 * mLat - s * 400 * mLat], 5);
+  const fixes = [...replay(T0 + 119_000), jump(0), jump(1), jump(2), jump(3), jump(4), jump(5)].filter((f) => f.t <= BACK + 5000);
+  const c = BACK + 500;
+  const book: Book = new Map();
+  holdIn!(book, 'w', 'n', c);
+  const { line } = await live(BACK + 6000, false, fixes);
+  assert.deepEqual(placedNow!(book, 'w', line!.placeAt), [], 'no place is made live');
+  const tr = readTrace(fixes, T0 - 1000, []);
+  const at = placeAt({ t: c, lat: null, lon: null }, keptFixes(tr), [], []);
+  assert.ok(at && Number.isFinite(at.lat) && Number.isFinite(at.lon), 'Stop places it by its time on the trace, as a capture with no fix is today');
 });
 
 test('AF8: a place offer is made from a placed capture, never from a held pin', () => {

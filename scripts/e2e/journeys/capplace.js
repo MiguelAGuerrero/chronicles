@@ -15,14 +15,15 @@ const momentsOf = (pg) => pg.evaluate(() => new Promise((resolve) => {
     g.onsuccess = () => {
       clearTimeout(timer);
       conn.close();
-      resolve(g.result.map((m) => ({ id: m.id, t: m.t, lat: m.lat ?? null, lon: m.lon ?? null, body: m.pieces?.[0]?.body ?? null })));
+      resolve(g.result.map((m) => ({ id: m.id, t: m.t, lat: m.lat ?? null, lon: m.lon ?? null, body: m.pieces?.[0]?.body ?? null, kind: m.pieces?.[0]?.kind ?? null })));
     };
     g.onerror = () => { clearTimeout(timer); conn.close(); resolve([]); };
   };
 }));
 
 async function run(h) {
-  const { navUrl, start, check, shot, freshPage, toStop } = h;
+  const { navUrl, start, check, shot, freshPage, toStop, scriptsDir } = h;
+  const path = require('path');
   const { c, pg } = await freshPage('capplace');
   await c.addInitScript(() => {
     window.__shift = 0;
@@ -103,6 +104,11 @@ async function run(h) {
   check(!near || feet.every((f) => Math.hypot(f[0] - near[0], f[1] - near[1]) > thirty),
     `AF2, AF4: no pin is at the first fix back, 200 m to the side (${JSON.stringify({ feet, near, thirty })})`);
   await shot(pg, 'capplace-held-390');
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(800);
+  await shot(pg, 'capplace-held-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(500);
   // Three fixes at the walker's true place: they agree, and the note is placed once.
   await pg.waitForTimeout(700);
   for (let i = 0; i < 4; i++) { await step(); await pg.waitForTimeout(1000); }
@@ -142,9 +148,31 @@ async function run(h) {
   check(!!held2 && held2.lat == null && !!placed2 && placed2.lat != null && metres([placed2.lon, placed2.lat], here()) < 30,
     `AF9: a note held when the walk is minimized is placed when the fixes agree (${JSON.stringify({ held2, placed2 })})`);
 
-  // After Stop the placed notes stay where they were placed, and the replay opens on the walk.
+  // capture-placed-from-agreeing-fixes audit 2: a photo begun as the line comes back goes the same way (its own call to the camera
+  // asks for no one-shot read) and is placed once, from the line.
   await pg.click('[data-testid=tab-navigate]');
   await pg.waitForSelector('[data-testid=walk-actions]', { timeout: 15000 });
+  await pg.evaluate(() => { window.__shift += 120_000; });
+  y += 168;
+  const photoOutlier = await step(200, 35);
+  const photoWalker = here();
+  const photoWatchesBefore = await pg.evaluate(() => window.__watches);
+  const [chooser] = await Promise.all([pg.waitForEvent('filechooser'), pg.click('[data-testid=cap-photo]')]);
+  await chooser.setFiles(path.join(scriptsDir, 'fixtures', 'photo.jpg'));
+  await pg.waitForSelector('[data-testid=media-editor]', { timeout: 10000 }).catch(() => {});
+  await pg.click('[data-testid=edit-done]').catch(() => {});
+  await pg.waitForSelector('[data-testid=media-editor]', { state: 'detached', timeout: 10000 }).catch(() => {});
+  const photoOf = async () => (await momentsOf(pg)).find((m) => m.kind === 'photo') ?? null;
+  const heldPhoto = await photoOf();
+  const photoWatchesAfter = await pg.evaluate(() => window.__watches);
+  check(!!heldPhoto && heldPhoto.lat == null && photoWatchesAfter === photoWatchesBefore,
+    `audit 2, AF1: a photo begun as the line comes back is kept with no place and asks for no one-shot read (${JSON.stringify({ heldPhoto, photoWatchesBefore, photoWatchesAfter })})`);
+  for (let i = 0; i < 5; i++) { await step(); await pg.waitForTimeout(1000); }
+  await pg.waitForTimeout(3500);
+  const placedPhoto = await photoOf();
+  check(!!placedPhoto && placedPhoto.lat != null && metres([placedPhoto.lon, placedPhoto.lat], photoWalker) < 30 && metres([placedPhoto.lon, placedPhoto.lat], photoWalker) < metres([placedPhoto.lon, placedPhoto.lat], [photoOutlier[0] + 200 * mLon, photoOutlier[1]]),
+    `audit 2, AF3: the photo is placed once the fixes agree, within 30 m of the walker (${JSON.stringify(placedPhoto)})`);
+  // After Stop the placed notes stay where they were placed, and the replay opens on the walk.
   await toStop(pg);
   const stopBox = await pg.locator('[data-testid=stop]').boundingBox();
   await pg.mouse.move(stopBox.x + stopBox.width / 2, stopBox.y + stopBox.height / 2);

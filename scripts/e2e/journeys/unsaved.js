@@ -692,7 +692,9 @@ async function run(h) {
   check(failKept === 1 && !(await there('[data-testid=band-voice-retry]', 1000)),
     `tend tabs audit 42: the held memo's Retry lands in its walk (${failKept})`);
 
-  // tend replay T51 (the owner's "Place it by its time", Nov 20): a memo begun with no fix in the 15 s before it and none
+  // tend replay T51 (the owner's "Place it by its time", Nov 20; the stored-with-no-place clause rewritten by decision 0280, G20: the
+  // fixes that follow agree, so the memo is held and placed live at the corroborated fix nearest its start; a capture whose line never
+  // agrees reaches Stop with no place and Stop places it by its time, `agreeingFixes.test.ts`). A memo begun with no fix in the 15 s before it and none
   // found (its one-fix read hears nothing), saved through the bar's Stop so it lands after Stop placed the walk's moments,
   // is stored with no place; its card pins it where its start time falls on the path, between the fixes either side, not
   // at the path's end, and Watch again plays it before the walker reaches the end. In a walk of its own: T41's check above
@@ -779,8 +781,8 @@ async function run(h) {
     await shot(pg, 'unsaved-bar-unplaced-memo-card-320');
     await wide(390);
     await pg.waitForTimeout(800);
-    check(!!unplacedWalk && stored.length === 1 && stored[0].kinds.includes('voice') && stored[0].lat == null && pinIn && between && card.hint,
-      `tend replay T51: a memo kept with no place is stored so, and its card pins it on the path where its start time falls, between the fixes either side, not at the end, with the card's hint (${JSON.stringify({ stored, pins: card.pins, map: card.map, sheetTop: card.sheetTop, hint: card.hint, where })})`);
+    check(!!unplacedWalk && stored.length === 1 && stored[0].kinds.includes('voice') && stored[0].lat != null && pinIn && between && card.hint,
+      `tend replay T51: a memo begun in a gap whose line then agrees is placed live at the corroborated fix nearest its start (decision 0280, the owner's "A: rewrite the step (Recommended)"), and its card pins it on the path between the fixes either side, not at the end, with the card's hint (${JSON.stringify({ stored, pins: card.pins, map: card.map, sheetTop: card.sheetTop, hint: card.hint, where })})`);
     // Watch again plays it before the walker reaches the end.
     await pg.getByText('Watch again').click().catch(() => {});
     const bubble = await pg.waitForSelector('[data-testid=memo-bubble]', { timeout: 60000 }).then(() => true, () => false);
