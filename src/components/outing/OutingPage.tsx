@@ -43,7 +43,7 @@ export function OutingPage(props: {
   starting: boolean;
   onClose: () => void;
   /** Start: the way on foot when the first chapter is around you (else none), and the plan the session carries, if any. */
-  onStart: (dest: Waypoint | null, plan: JourneyPlan | null) => void;
+  onStart: (dest: Waypoint | null, plan: JourneyPlan | null) => Promise<string | null>;
 }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -74,6 +74,8 @@ export function OutingPage(props: {
     return () => clearInterval(t);
   }, [sheetSize]);
   const [busy, setBusy] = useState(false);
+  // What a Start that did not happen says, in the recorder's own words (outing-far-start audit 1).
+  const [startSaid, setStartSaid] = useState<string | null>(null);
   const starting = useRef(false);
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const [mapsFailed, setMapsFailed] = useState(false);
@@ -174,6 +176,7 @@ export function OutingPage(props: {
     if (starting.current) return;
     starting.current = true;
     setBusy(true);
+    setStartSaid(null);
     // No try/finally here (the compiler cannot take one): what is asked is read first, then the guard is let go, then it is handed on.
     void (async () => {
       // Start routes from the page's own fix, read once more when it has aged or a walk records (decision 0273; audit 1). With the
@@ -181,9 +184,12 @@ export function OutingPage(props: {
       // comes back with none begins a named journey in the same way and starts an outing around here nowhere: the page says why.
       const at = startReads(pos.state) ? await page.startAt(!!j.walkId) : null;
       const s = j.start(at);
+      // The page stays until the start is known to have happened (audit 1): Explore closes it then; a start that did not happen (the
+      // recorder refuses) answers with the recorder's own words, said in place, and the journey is as it was.
+      const said = s ? await props.onStart(s.dest, s.plan) : null;
       starting.current = false;
       setBusy(false);
-      if (s) props.onStart(s.dest, s.plan);
+      setStartSaid(said);
     })();
   }
   // The page's line about its position, and what it offers: Try again after a timeout, Open Settings when refused on a phone
@@ -418,7 +424,7 @@ export function OutingPage(props: {
             </ScrollView>
             <View style={styles.footer}>
               {/* The second audit, OF1: over Start, where recording begins: from here, toward the town with no position yet, the recorder's own words when location is refused. */}
-              {chapters[0]?.area.name && !j.walkId ? <Text style={styles.line} testID="outing-start-line">{startNote({ town: chapters[0].area.name, position: you ? 'here' : pos.state === 'none' && pos.refused ? 'refused' : 'none', platform })}</Text> : null}
+              {startSaid ? <Text style={styles.line} testID="outing-start-said" accessibilityLiveRegion="polite">{startSaid}</Text> : chapters[0]?.area.name && !j.walkId ? <Text style={styles.line} testID="outing-start-line">{startNote({ town: chapters[0].area.name, position: you ? 'here' : pos.state === 'none' && pos.refused ? 'refused' : 'none', platform })}</Text> : null}
               <Button testID="outing-start" label={j.walkId ? FOLLOW_LABEL : START_LABEL} disabled={busy || props.starting} onPress={go} />
             </View>
           </>

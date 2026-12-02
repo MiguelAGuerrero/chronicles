@@ -68,3 +68,24 @@ test('OF4: Explore\'s far ask is unchanged: near starts, far asks, past what can
   assert.equal(walkToChoice(GET_THERE_M + 1, now - 60_000, now), 'ask');
   assert.equal(walkToChoice(12_000, now - 60_000, now), 'far');
 });
+
+// The review of the diff (the auditor 1 and the ux-reviewer 1, one finding; Regression: 98559114): with location refused Start closed the
+// page and lost the journey while the recorder refused; the page now closes only once the start is known to have happened.
+test('outing-far-start audit 1: Explore closes the page only after the start happened, and a start that did not keeps the journey and says why in place', () => {
+  const explore = read('app/(tabs)/explore.tsx');
+  const at = explore.indexOf('onStart={async (dest, plan)', explore.indexOf('<OutingPage'));
+  assert.ok(at > 0, 'the page is drawn by Explore with an onStart that answers');
+  const block = explore.slice(at, explore.indexOf('/>', explore.indexOf('walkStart.start(dest', at)));
+  const beforeStart = block.slice(0, block.indexOf('walkStart.start(dest'));
+  assert.doesNotMatch(beforeStart, /setOutingOpen\(false\)/, 'the page is not closed before the recorder has answered');
+  assert.match(block, /started !== null[\s\S]*setOutingOpen\(false\)|setOutingOpen\(false\)[\s\S]*started !== null/, 'it closes once the start happened');
+  const page = read('components/outing/OutingPage.tsx');
+  assert.match(page, /await props\.onStart\(/, 'the page waits for the answer, its Start busy meanwhile');
+  assert.match(page, /outing-start-said/, 'a start that did not happen is said in place');
+});
+
+test('outing-far-start audit 1: the words of a refused start are the recorder\'s own, said in place of the line over Start', async () => {
+  const { START_OFF } = await import('../../locate/notice');
+  const w = await import('../../outing/journeyWords');
+  assert.equal(w.startNote({ town: 'Emmaus', position: 'refused', platform: 'web' }), START_OFF.web, 'no new copy: the footer already says what the recorder says');
+});

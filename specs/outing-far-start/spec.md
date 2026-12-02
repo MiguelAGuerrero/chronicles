@@ -127,8 +127,9 @@ G18's four, in its words, numbered with the slice's prefix. The first carries th
    distance following the first fix. Any other state of the page's position still makes the one read Start makes today (up to ten
    seconds); when that read comes back with no fix, Start begins in the same way. A first town within 2 km takes this path too when
    there is no fix: the session records with no way on foot, and the way is offered on arrival (a route is a suggestion). With
-   location refused the footer's line is the recorder's own (OF1), and what Start does then is what it does today: the recorder's
-   refusal, said in its quiet notice (on the web no session opens and Explore says location is off). A journey around here with no town to carry and no fix starts nothing, and the
+   location refused the footer's line is the recorder's own (OF1), and Start starts nothing: the page stays open with its journey as it
+   was, Start ready again, and the recorder's own refusal is said over it in place (the footer's words; any other refusal replaces the
+   line over Start with its own words); the page closes only once a start has happened (outing-far-start audit 1). A journey around here with no town to carry and no fix starts nothing, and the
    page's position line says why (no new words). The Towns view (which exists only with a position) has Start alone already; its
    Start calls the page's one `go` and takes the same paths, and its footer holds no "When I get there" either (OF1).
 4. **OF4** Explore's area card, tiles and pressed spot still ask "Walk now" / "Start now" or "When I get there" as today (DW3, DO6);
@@ -186,8 +187,8 @@ green. The unit suite: 4400 of 4401 (one todo elsewhere), typecheck clean. `outi
 What the build found, as a person meets it on the web: with no position at all Start opens the session at once (the page makes no read
 of its own: two location watches, the recorder's and the screen's, none for the page); the bar says "Toward <Town>." alone, then the
 distance once the first fix comes, and "<Town> is here." with "Show the way" 2 km short of the town, with nothing spoken, felt, sent
-or routed. With location refused the footer line is the recorder's `START_OFF` and Start gives the recorder's quiet notice on Explore; no
-session opens on the web. The page's own position line sits above it in that state, so the same "Location is off" words appear twice
+or routed. With location refused the footer line is the recorder's `START_OFF`; Start starts nothing on the web and the page stays open
+with its journey (outing-far-start audit 1, below). The page's own position line sits above it in that state, so the same "Location is off" words appear twice
 (once for seeing where you are, once for recording a walk): left as the owner chose ("Footer says it first"); the review's to weigh.
 Not exercised through the page by a test: the replay of a ride begun here ("Done when", last clause): DO7's own tests hold the ride and
 its dashed drawing, and this slice changes nothing there. The web recorder itself waits up to ten seconds for a first fix before the
@@ -198,3 +199,16 @@ owner: OJ28's and DO6's wording in the concept doc ("Open before the loop"). Nat
 (`docs/NATIVE_UNVERIFIED.md`, "Plan an outing": the session begun in the car with the screen locked, and one begun with no fix).
 Left explore no rougher (`node scripts/tend.js base --here outing explore`: explore still reads rough for the changes before this slice,
 db7c6ba, e51f4e9, d14f6fa; outing unseen).
+
+## The diff's review (2026-12-02)
+
+The auditor (ship after auditor 1) and the ux-reviewer (changes requested, the same finding), one round: 1 accepted (as `outing-far-start
+audit 1`, a regression of `98559114`, with the refused check and the corrected comment folded in), 7 deferred (`docs/DEFERRED.md`,
+`[loop]` low, and one native item), 0 rejected.
+
+- audit 1 (auditor 1, ux 1, ux 5; Regression: 98559114 a refused Start started nothing and the page stayed): with location refused Start
+  closed the page and lost the journey while the recorder refused. Explore now closes the page only after the start has happened;
+  a start that did not happen answers with the recorder's own words, said over Start on the page, and the plan offered is withdrawn;
+  Start is busy until the answer (the web recorder's ten-second first-fix wait shows as a busy Start, not a closed page). The Towns
+  view has no refused state (it exists only with a position), so the journey's check is the page's Start. The comment in
+  `useJourney.ts` now says an earlier fix (up to 30 minutes old) still routes, decision 0273.

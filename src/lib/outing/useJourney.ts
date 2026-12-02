@@ -536,7 +536,8 @@ export function useJourney(you: LngLat | null, viewW = 300, viewH = 300) {
       const session = first ? reads[areaKey(first.area)] : null;
       if (!journey || !first || !session) return null;
       const plan = journey.chapters.some((c) => c.area.name) ? journeyPlan(journey) : null;
-      // Never routed from the page's own, aged position (WP24): only from the fix Start was given.
+      // Routed only from the fix Start was given (a fresh read, or the held earlier fix up to 30 minutes old, decision 0273), never from the
+      // page's own position as it was planned from; with none, no way on foot (WP24).
       const how = startFor({ at: now, first: first.area.at, named: !!first.area.name });
       if (how === 'none') return null;
       if (how === 'drive') return { dest: null, plan };

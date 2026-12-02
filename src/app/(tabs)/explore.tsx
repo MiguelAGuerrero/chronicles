@@ -1234,14 +1234,21 @@ export default function Explore() {
         <OutingPage
           starting={walkStart.starting}
           onClose={() => setOutingOpen(false)}
-          onStart={(dest, plan) => {
-            setOutingOpen(false);
-            setOpen(null);
+          onStart={async (dest, plan) => {
             // OJ48: the plan is offered first, so the session that starts now takes it up.
-            void (plan ? journeyPlans.offer(plan).catch(() => {}) : Promise.resolve())
-              .then(() => walkStart.start(dest, { onError: sayQuiet }))
-              // A Start that did not happen takes its plan back, so no later session finds it (audit 44).
-              .then((started) => (started === null && plan ? journeyPlans.withdraw().catch(() => {}) : undefined));
+            if (plan) await journeyPlans.offer(plan).catch(() => {});
+            // The recorder's refusal is said on the page itself, which stays with its journey until the start has happened (outing-far-start
+            // audit 1): not on Explore beneath it.
+            let said: string | null = null;
+            const started = await walkStart.start(dest, { onError: (e) => { said = e.message; } });
+            if (started !== null) {
+              setOutingOpen(false);
+              setOpen(null);
+              return null;
+            }
+            // A Start that did not happen takes its plan back, so no later session finds it (audit 44).
+            if (plan) await journeyPlans.withdraw().catch(() => {});
+            return said ?? '';
           }}
         />
       )}

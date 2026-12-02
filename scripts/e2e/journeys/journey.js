@@ -992,12 +992,12 @@ async function run(h) {
       await fp.waitForTimeout(400);
     }
     if (mode === 'refused') {
-      // What Start does with location off is what it does today: the recorder's refusal, said quietly.
+      // outing-far-start audit 1: Start with location off starts nothing: the page stays with its journey, and says what the recorder says.
       await fp.click('[data-testid=outing-start]');
-      await fp.waitForTimeout(2500);
-      const body = ((await fp.locator('body').innerText().catch(() => '')) ?? '').replace(/\s+/g, ' ');
+      await fp.waitForTimeout(3000);
+      const after = ((await fp.locator('[data-testid=outing-start-said], [data-testid=outing-start-line]').first().innerText().catch(() => '')) ?? '').trim();
       await shot(fp, '03-nofix-refused-after-start');
-      console.log(`info - OF3: location refused, after Start: ${(await fp.locator('[data-testid=journey-bar]').count()) ? 'a session with the plan' : 'no session'}; "${body.slice(0, 260)}"`);
+      check((await fp.locator('[data-testid=outing-start]').count()) === 1 && (await fp.locator('[data-testid=journey-bar]').count()) === 0 && (await fp.locator('[data-testid=outing-where-text]').innerText().catch(() => '')).trim().startsWith('Providence') && !(await fp.locator('[data-testid=outing-start]').isDisabled()) && after === START_OFF_WEB, `outing-far-start audit 1: with location off Start starts nothing: the page stays open with its journey and Start ready again, and the recorder's own words are over it (${after.slice(0, 60)})`);
       await f.c.close();
       continue;
     }

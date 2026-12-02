@@ -1,0 +1,69 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [loop] Start's read, taken as no fix when it was aborted or stale: `usePagePosition.read` answers null for a read a newer one superseded, and `startAt` takes that as no fix; `go` also reads the render-time `pos.state` (a `none` that a read in flight is about to end skips that read). Then a named journey begins with no way on foot (even a near town), where the base started nothing. An aborted read should wait for the superseding one. Reopen with a `startAt` unit test (`outing-far-start audit 2`'s name). Low (found by the `outing-far-start` diff review, auditor 2 and ux-reviewer 7, Dec 2).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [loop] No unit test that `useJourney.start(null)` never routes from the page's own origin: re-adding `now ?? origin` to `start()` fails nothing (the farStart tests hold `startFor`, the hook is a view). Pull the decision into a core function over the hook's inputs and test it. Low (found by the `outing-far-start` diff review, auditor 3, Dec 2).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [loop] With location refused the same \"Location is off ...\" sentence is on the page twice: the position block at the top (\"to see where you are\") and the footer line over Start (\"to record a walk\"). The owner chose the footer saying it (\"Footer says it first\", Dec 2), so the top block stays; heavy at 320 px. Reopen only if the owner minds: drop the top block when the footer carries the recorder's words, and move Open Settings to the footer on a phone. Low (found by the `outing-far-start` diff review, ux-reviewer 2, Dec 2).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [loop] At 320 px the destination's name is cut to \"Pro…\" in the page's field beside \"24 km by road\" (`outing-where-text` beside `outing-away`, the journey's 02-far-footer-320 picture). Pre-existing, outside the diff of `outing-far-start`. Low (found by its diff review, ux-reviewer 4, Dec 2).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Plan an outing (QC1-QC42, decision 0194)"
+      ],
+      "body": "- [loop] The session's bar offers \"Drive there\" before any fix exists (after a Start with no position, the bar shows \"Toward <Town>.\" with Drive there, Open in Maps and Pass by and a \"Waiting for GPS\" chip): what Drive there does with no fix, and whether it says so, is unchecked. Low (found by the `outing-far-start` diff review, ux-reviewer 6, Dec 2); reopen with a check in the `journey` journey's no-position page.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "TownsOnTheWay.tsx"
+      ],
+      "body": "Auditor 4 of the `outing-far-start` diff review (Dec 2): the Towns view's line over Start also says \"from here\" after the page's position aged out (its footer calls `startLine(town)` with one argument); fold it into this item's fix (`startNote` with the page's position, as `OutingPage.tsx` does).\n",
+      "target": "sha256:e80ab6f9f523dc5c021b6a237df1d4b55a11013c429c142577bf095a35a86bd2"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "set",
+        "no fix yet (indoors, just after launch)"
+      ],
+      "body": "- [ ] **Do:** on a phone with no fix yet (indoors, just after launch), plan an outing toward a far town and tap Start at once; then step outside. **Expect:** the session begins with no wait, the bar says \"Toward <Town>.\" with no distance, and its distance appears once the phone finds a fix, the recording beginning from that fix with the plan carried; with location turned off for Chronicles the line over Start is \"Location is turned off for Chronicles. Turn it on in Settings to record a walk.\" and Start starts nothing, the page staying with its journey and the recorder's words over Start (on a phone, whether the footer line carries Open Settings beside it: it does not, the page's position block above does) (outing-far-start OF3, decision 0274; `startFor`, the recorder's first fix).\n",
+      "target": "sha256:a0ca6d97b0758e9a91633048dba58ecbdb394da33e08fea6b65b276785bcde49"
+    }
+  ]
+}
