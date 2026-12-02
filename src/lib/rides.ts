@@ -55,6 +55,11 @@ export interface ReadTrace {
   pauses: PauseSpan[];
   /** The newest fix inside the accuracy gate, kept or not: weak GPS is judged by this (R11). */
   lastGoodAt: number | null;
+  /**
+   * The times of the kept fixes that are corroborated: each belongs to a run of three or more that agree (G20). A lone first
+   * fix back after a gap is not, and the trace drops it when the fixes after it agree with each other and not with it.
+   */
+  sure: ReadonlySet<number>;
 }
 
 /**
@@ -187,8 +192,8 @@ function ridesIn(seg: TracePoint[]): [number, number][] {
 }
 
 /** Fixes through a fresh filter: each stretch anchors on its own first fix. */
-function filtered(points: TracePoint[], maxSpeed?: number): TracePoint[] {
-  const f = new FixFilter(null, maxSpeed);
+function filtered(points: TracePoint[], maxSpeed: number | undefined, sure: Set<number>): TracePoint[] {
+  const f = new FixFilter(null, maxSpeed, sure);
   for (const p of points) f.push(p);
   return f.accepted;
 }
@@ -217,6 +222,7 @@ export function readTrace(
   }
   const walked: TracePoint[] = [];
   const rides: Ride[] = [];
+  const sure = new Set<number>();
   let from = 0;
   for (let i = 1; i <= gated.length; i++) {
     if (i < gated.length && !isBreak(gated[i - 1], gated[i], pauses, RIDE_RULES.gapMs)) continue;
@@ -224,12 +230,12 @@ export function readTrace(
     from = i;
     let at = 0;
     for (const [a, b] of ridesIn(seg)) {
-      walked.push(...settleJitter(filtered(seg.slice(at, a))));
-      const fixes = filtered(seg.slice(a, b + 1), RIDE_RULES.maxSpeed);
+      walked.push(...settleJitter(filtered(seg.slice(at, a), undefined, sure)));
+      const fixes = filtered(seg.slice(a, b + 1), RIDE_RULES.maxSpeed, sure);
       rides.push({ t0: fixes[0].t, t1: fixes[fixes.length - 1].t, fixes });
       at = b + 1;
     }
-    walked.push(...settleJitter(filtered(seg.slice(at))));
+    walked.push(...settleJitter(filtered(seg.slice(at), undefined, sure)));
   }
   const breaks = [...pauses, ...rides.map((r) => ({ started_at: r.t0, ended_at: r.t1 }))];
   const held = stills.length ? holdStill(walked, stills, breaks) : walked;
@@ -239,6 +245,7 @@ export function readTrace(
     breaks,
     pauses,
     lastGoodAt: gated.length ? gated[gated.length - 1].t : null,
+    sure,
   };
 }
 
@@ -364,6 +371,46 @@ export function withFilled(tr: ReadTrace, fills: Fill[]): ReadTrace {
 export function keptFixes(tr: ReadTrace): TracePoint[] {
   if (!tr.rides.length) return tr.walked;
   return [...tr.walked, ...tr.rides.flatMap((r) => r.fixes)].sort((a, b) => a.t - b.t);
+}
+
+/**
+ * What a capture needs of the live line (G20, AF1-AF6): the newest corroborated kept fix, whether the walk is paused (no
+ * recorder is running, so no line is coming back), whether the walk has kept a fix at all (with none there is no line to
+ * wait on), and where a capture made at `t` sits once its stretch has agreed.
+ */
+export interface Line {
+  sure: { at: LngLat; t: number } | null;
+  paused: boolean;
+  seen: boolean;
+  /**
+   * The corroborated kept fix nearest `t`, or null until a corroborated fix newer than `t` exists: the stretch the capture
+   * was made in has not agreed yet, and a fix the trace drops is never one. Walked, ridden and filled fixes are all in
+   * `kept`, but a filled one is never corroborated.
+   */
+  placeAt(t: number): LngLat | null;
+}
+
+/** The live line of a trace read: `kept` is `keptFixes(tr)` (with its fills), `paused` whether a pause is open. */
+export function lineOf(tr: ReadTrace, kept: TracePoint[], paused: boolean): Line {
+  let newest = -1;
+  for (let i = kept.length - 1; i >= 0; i--) {
+    if (tr.sure.has(kept[i].t)) {
+      newest = i;
+      break;
+    }
+  }
+  const sure = newest >= 0 ? { at: [kept[newest].lon, kept[newest].lat] as LngLat, t: kept[newest].t } : null;
+  return {
+    sure,
+    paused,
+    seen: kept.length > 0,
+    placeAt(t) {
+      if (!sure || sure.t < t) return null;
+      let best: TracePoint | null = null;
+      for (const p of kept) if (tr.sure.has(p.t) && (!best || Math.abs(p.t - t) < Math.abs(best.t - t))) best = p;
+      return best ? [best.lon, best.lat] : null;
+    },
+  };
 }
 
 /**

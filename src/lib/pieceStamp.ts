@@ -4,6 +4,13 @@ import type { LngLat } from './types';
 /** A fix newer than this, at the moment of a capture, places it at once (no wait for a new one). */
 export const FRESH_FIX_MS = 15_000;
 
+/** What the stamp needs of the live line (G20): see `Line` in rides.ts. */
+export interface LineNow {
+  sure: { at: LngLat; t: number } | null;
+  paused: boolean;
+  seen: boolean;
+}
+
 /**
  * A capture's stamp (moment stacks MS3; 0036): its time, its place if a fresh fix is at hand, and whether to ask
  * for one. A piece added to an open moment (`into`) takes no fix and carries no place: the moment's one place,
@@ -11,16 +18,63 @@ export const FRESH_FIX_MS = 15_000;
  *
  * `place` is the key of the place whose card started the capture (capture-at-a-place CA2-CA4): the moment kept with
  * this stamp finds it. A piece never carries one (CA6): it joins its moment, never a place.
+ *
+ * With a live `line` (a capture on a recording walk; G20, AF1), the place is taken only from a corroborated fix under
+ * 15 s old; with none, the capture is `held`: stamped with no place and asking for no one-shot read, placed once the
+ * fixes agree (`placedNow`). A paused walk, a walk that has kept no fix, and a place's card are as without a line.
  */
 export function stampFor(
   now: number,
-  pos: { here: LngLat | null; lastFixAt: number | null },
+  pos: { here: LngLat | null; lastFixAt: number | null; line?: LineNow },
   into: string | null,
   place: string | null = null,
-): { t: number; at: LngLat | null; locate: boolean; into: string | null; place: string | null } {
+): { t: number; at: LngLat | null; locate: boolean; into: string | null; place: string | null; held?: true } {
   if (into) return { t: now, at: null, locate: false, into, place: null };
+  const line = pos.line;
+  if (line && !line.paused && line.seen && place == null) {
+    const at = line.sure && now - line.sure.t <= FRESH_FIX_MS ? line.sure.at : null;
+    return at ? { t: now, at, locate: false, into: null, place } : { t: now, at: null, locate: false, into: null, place, held: true };
+  }
   const at = pos.here && pos.lastFixAt != null && now - pos.lastFixAt <= FRESH_FIX_MS ? pos.here : null;
   return { t: now, at, locate: !at, into: null, place };
+}
+
+/** The pin shown while a capture is made and unplaced: the last corroborated position when it is held (or none), else the newest fix. */
+export function knownPlace(pos: { here: LngLat | null; line?: LineNow }, held: boolean): LngLat | null {
+  return held ? pos.line?.sure?.at ?? null : pos.here;
+}
+
+/** The held captures of every walk, as each screen's hook sees them: walk id, then moment id, then the capture's time (G20, AF9). */
+export type HeldBook = Map<string, Map<string, number>>;
+
+/** A capture kept with no place, waiting for the line. */
+export function holdIn(book: HeldBook, walk: string, id: string, t: number): void {
+  const of = book.get(walk) ?? new Map<string, number>();
+  of.set(id, t);
+  book.set(walk, of);
+}
+
+/** A capture that is gone or placed. */
+export function forgetIn(book: HeldBook, walk: string, id: string): void {
+  const of = book.get(walk);
+  if (!of) return;
+  of.delete(id);
+  if (!of.size) book.delete(walk);
+}
+
+/**
+ * The walk's held captures the line now places (AF3): each at the corroborated fix nearest its time, once: a capture is
+ * taken out of the book as it is chosen, so two screens never place it twice.
+ */
+export function placedNow(book: HeldBook, walk: string, placeAt: (t: number) => LngLat | null): { id: string; at: LngLat }[] {
+  const out: { id: string; at: LngLat }[] = [];
+  for (const [id, t] of [...(book.get(walk) ?? [])]) {
+    const at = placeAt(t);
+    if (!at) continue;
+    forgetIn(book, walk, id);
+    out.push({ id, at });
+  }
+  return out;
 }
 
 /**

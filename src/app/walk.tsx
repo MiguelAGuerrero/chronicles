@@ -479,13 +479,17 @@ function WalkScreen(props: { onMinimize: () => void }) {
   const placeKept = useRef<(place: string, momentId: string, piece: boolean) => void>(() => {});
   const cap = useCaptures(walk?.id ?? null, live.here, live.lastFixAt, onCaptureError, {
     discardStays: true,
+    // The line the walk is recorded on: a capture is placed from fixes that agree, held until then (G20).
+    line: live.line,
     // The pill (moment stacks MS2, MS5): a new moment opens it; a piece keeps it.
-    onKept: (id, piece, place) => {
+    onKept: (id, piece, place, held) => {
       if (piece) momentPill.piece(id);
       else momentPill.kept(id, true);
       if (place) placeKept.current(place, id, piece);
-      if (!piece) offerAfter.current(id, !!place);
+      // A held capture has no place yet: it is offered a place once the line places it, never from the pin it is shown at (G20, AF8).
+      if (!piece && !held) offerAfter.current(id, !!place);
     },
+    onPlaced: (id) => offerAfter.current(id, false),
     // In front, the walk's pills say why for a capture that failed on a screen gone (unsaved captures UN9).
     // Never behind a viewer or a memory's card (unsaved-captures audit 9).
     sayHeld: screenFocused && !!walk && !viewing && !memoryView && !memory,

@@ -29,7 +29,8 @@ import { folderOf, heldKey, heldWhere, keepInOrder, kindsOf, looseAfterEnd, retr
 import { useStore } from './useStore';
 import { space } from './space';
 import { captureThumbStillWanted, THUMB } from './thumbPlan';
-import { memoJoins, photoMidMemo, stampFor } from './pieceStamp';
+import { forgetIn, holdIn, knownPlace, memoJoins, photoMidMemo, placedNow, stampFor, type HeldBook } from './pieceStamp';
+import type { Line } from './rides';
 import { settleWithin } from './settleWithin';
 import type { Capture, CaptureKind, LngLat, Moment } from './types';
 
@@ -54,6 +55,13 @@ export const UNDO_MS = 5000;
 
 type Busy = CaptureKind | null;
 
+/**
+ * The captures held for the line, every walk's, shared by every screen's hook (G20, AF9): a note kept on the walk screen and
+ * placed with the bar in front is placed once, by whichever hook sees the fixes agree. In memory only: the app closed leaves
+ * them unplaced for Stop's trace, as a capture with no fix is today.
+ */
+const heldBook: HeldBook = new Map();
+
 /** `lost`: the memo had no file to keep, so it is said and let go, with no Retry (tend captures 1). */
 export type VoiceResult = 'saved' | 'dropped' | 'discarded' | 'failed' | 'lost' | 'none';
 
@@ -70,6 +78,8 @@ export interface Stamp {
   into?: string | null;
   /** The place whose card began it (capture-at-a-place CA2-CA4): the moment it keeps finds that place. Never with `into`. */
   place?: string | null;
+  /** Made with no corroborated fix at hand: kept with no place and no one-shot read, placed once the line agrees (G20). */
+  held?: boolean;
 }
 
 /**
@@ -120,7 +130,14 @@ export function useCaptures(
      * Told when a capture is kept: a new moment, or a piece added to one (moment stacks, the pill), with the place its
      * stamp was taken for (a place's card, capture-at-a-place CA2-CA4), else null.
      */
-    onKept?: (momentId: string, piece: boolean, place: string | null) => void;
+    onKept?: (momentId: string, piece: boolean, place: string | null, held: boolean) => void;
+    /** Told when a held capture is placed, once, from the line (G20, AF3): its place is now known. */
+    onPlaced?: (momentId: string) => void;
+    /**
+     * The walk's live line (G20): with it, a capture is placed only from a corroborated fix, and held until the fixes agree.
+     * Without it, as before: the newest fix when fresh, else one read of its own.
+     */
+    line?: Line;
     /**
      * This path draws no pill with Retry (the recording bar, Respond, the planner): a failure says where its Retry is
      * instead of "held here" (unsaved captures UN10).
@@ -150,6 +167,10 @@ export function useCaptures(
   useEffect(() => {
     replyTo.current = opts.replyTo ?? null;
   }, [opts.replyTo]);
+  const onPlaced = useRef(opts.onPlaced);
+  useEffect(() => {
+    onPlaced.current = opts.onPlaced;
+  }, [opts.onPlaced]);
   const [captures, setCaptures] = useState<Faced[]>([]);
   const [busy, setBusy] = useState<Busy>(null);
   const [voiceStartedAt, setVoiceStartedAt] = useState<number | null>(null);
@@ -171,10 +192,14 @@ export function useCaptures(
   /** The recorder's uri before this memo's prepare: one still the same at its stop is not this memo's (tend captures 1). */
   const memoUriBefore = useRef<string | null>(null);
   const voice = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
-  const pos = useRef({ here, lastFixAt });
+  // The live line counts only on a walk: a moment outside one has none to wait on.
+  const line = walkId ? opts.line : undefined;
+  const pos = useRef({ here, lastFixAt, line });
   useEffect(() => {
-    pos.current = { here, lastFixAt };
-  }, [here, lastFixAt]);
+    pos.current = { here, lastFixAt, line };
+  }, [here, lastFixAt, line]);
+  // The walk's held captures the line now places run through this, set below (G20, AF3).
+  const settleRef = useRef<() => void>(() => {});
 
   // This path's own token: news of its own captures isn't sent back to it.
   const [self] = useState(() => ({}));
@@ -203,7 +228,7 @@ export function useCaptures(
     // A piece for an open moment takes no fix: the moment's one place is its place (MS3, `pieceStamp`).
     const st = stampFor(clockNow(), pos.current, into, place);
     // The reply is fixed when the capture begins (ui-conformance audit 10); a piece answers nothing.
-    const s: Stamp = { t: st.t, at: st.at, walk: walkId, into: st.into, replyTo: st.into ? null : replyTo.current, place: st.place };
+    const s: Stamp = { t: st.t, at: st.at, walk: walkId, into: st.into, replyTo: st.into ? null : replyTo.current, place: st.place, ...(st.held ? { held: true } : {}) };
     if (locate && st.locate) startLocating(s);
     return s;
   };
@@ -214,7 +239,7 @@ export function useCaptures(
    */
   const startLocating = (s: Stamp) => {
     // In a walk too: while paused the recorder is stopped, so the last fix is where the pause began.
-    if (s.at || s.locating || s.into) return;
+    if (s.at || s.locating || s.into || s.held) return;
     // An entry emptied before it was kept left its read behind: the next one begun in the same sitting takes it,
     // so nothing is read twice for one kept entry (chronicle journal JN12).
     const left = spare.current;
@@ -249,7 +274,7 @@ export function useCaptures(
         if (!stamp.walk) onMoment.current?.(now, 'kept');
       }
       // The pill opens only on this path's own walk: a held capture of another kept here opens nothing (audit 1).
-      if (ours(stamp.walk)) onKept.current?.(into, true, null);
+      if (ours(stamp.walk)) onKept.current?.(into, true, null, false);
     } catch {
       // The piece is kept; this screen shows it at its next read.
     }
@@ -275,17 +300,20 @@ export function useCaptures(
       const answers = stamp.replyTo !== undefined ? stamp.replyTo : replyTo.current;
       if (answers) void threads.reply(c.id, answers.answeredId, answers.from ?? null).catch(() => {});
       // Without a fresh fix, it is stored unplaced (the trace places it at
-      // stop), but pinned meanwhile at the last known position.
-      const last = pos.current.here;
+      // stop), but pinned meanwhile at the last known position: the last corroborated one when it is held for the line.
+      if (stamp.held && stamp.walk) holdIn(heldBook, stamp.walk, c.id, stamp.t);
+      const last = knownPlace(pos.current, !!stamp.held);
       const shown = c.lat == null && last ? { ...c, lat: last[1], lon: last[0] } : c;
       if (alive.current && ours(stamp.walk)) setCaptures((prev) => [...prev, shown]);
       // Told even once this path is gone: the walk screen may have come back meanwhile (NV9).
       captureBus.emit(shown, self);
       if (!stamp.walk) onMoment.current?.(c, 'kept');
       // The pill opens only on this path's own walk: a held capture of another kept here opens nothing (audit 1).
-      if (ours(stamp.walk)) onKept.current?.(c.id, false, stamp.place ?? null);
+      if (ours(stamp.walk)) onKept.current?.(c.id, false, stamp.place ?? null, !!stamp.held);
       if (stamp.locating) lastLocate.current = { id: c.id, fix: stamp.locating, at: stamp.t };
       placeMoment(c, stamp);
+      // The line may have agreed already, for a capture kept a while after it was begun (a memo, a shot waiting on the camera).
+      if (stamp.held) settleRef.current();
       // The room again after each kept photo, video or memo (SA5); the web's request waits for a calm moment (SA10).
       if (kind !== 'text') void space.afterKept({ recording: stamp.walk != null });
     } catch {
@@ -324,6 +352,33 @@ export function useCaptures(
       })
       .catch(() => report(c, 'unavailable'));
   }
+
+  /** A held capture placed from the line: its row, this screen's pin and the walk's other views, once (G20, AF3). */
+  function placeLate(walk: string, id: string, at: LngLat) {
+    if (dropped.current.has(id)) return;
+    const patch = { lon: at[0], lat: at[1] };
+    db.updateMoment(id, patch).then(
+      () => {
+        if (alive.current) setCaptures((prev) => prev.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+        captureBus.patch(walk, id, patch, self);
+        if (alive.current) onPlaced.current?.(id);
+      },
+      () => {},
+    );
+  }
+
+  // The walk's held captures the line now places (G20, AF3): when the line changes, and when one is kept (`add`).
+  const settleHeld = () => {
+    const now = pos.current.line;
+    if (!walkId || !now) return;
+    for (const { id, at } of placedNow(heldBook, walkId, now.placeAt)) placeLate(walkId, id, at);
+  };
+  useEffect(() => {
+    settleRef.current = settleHeld;
+  });
+  useEffect(() => {
+    settleRef.current();
+  }, [line]);
 
   async function guarded(kind: CaptureKind, fn: () => Promise<void>) {
     if (lock.current || !enabled) return false;
@@ -871,6 +926,7 @@ export function useCaptures(
       return 'piece';
     }
     dropped.current.add(e.momentId);
+    if (walkId) forgetIn(heldBook, walkId, e.momentId);
     // Its read, answered or not, serves the next entry of the sitting: the place is where the writing began.
     if (lastLocate.current?.id === e.momentId) spare.current = { fix: lastLocate.current.fix, at: lastLocate.current.at };
     await db.deleteMoments([e.momentId]);

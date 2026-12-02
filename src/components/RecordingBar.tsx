@@ -70,7 +70,7 @@ function Bar({ walk, pauses, live }: { walk: Walk; pauses: Pause[]; live: LiveTr
   }, []);
   // No Retry on the bar: a failure says where it is held (unsaved captures UN10). Its discarded memo's pill stays until
   // Undo, Close, the next capture or the bar going, as on the walk (tend tabs T61, after tend walk-screen T48).
-  const cap = useCaptures(walk.id, live.here, live.lastFixAt, onError, { retryShown: false, shortWords: true, discardStays: true });
+  const cap = useCaptures(walk.id, live.here, live.lastFixAt, onError, { retryShown: false, shortWords: true, discardStays: true, line: live.line });
   // On Memories the journal's open line files into the walk: the bar shows no capture there (decision 0112); on every
   // other tab the camera, the mic and the pencil (BC1, from T11).
   const path = usePathname();

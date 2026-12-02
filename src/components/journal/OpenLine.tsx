@@ -28,6 +28,7 @@ import { memoLabel } from '../../lib/unsaved/core';
 import { DISCARD_CLOSE_LABEL, discardHint, discardPillStacks } from '../../lib/media/memoSave';
 import { formatElapsed } from '../../lib/summary';
 import { refLabel } from '../../lib/threads/lines';
+import type { Line as LiveLine } from '../../lib/rides';
 import type { LngLat } from '../../lib/types';
 import { useCaptures, type MomentState } from '../../lib/useCaptures';
 import { useStore } from '../../lib/useStore';
@@ -116,11 +117,11 @@ type Handle = { handle: ForwardedRef<OpenLineHandle> };
 
 function WalkLine(props: LineProps & Handle) {
   const open = useOpenWalk();
-  const walk = open.walk ? { id: open.walk.id, here: open.live.here, lastFixAt: open.live.lastFixAt, distanceM: open.live.distanceM } : null;
+  const walk = open.walk ? { id: open.walk.id, here: open.live.here, lastFixAt: open.live.lastFixAt, distanceM: open.live.distanceM, line: open.live.line } : null;
   return <Line {...props} walk={walk} />;
 }
 
-function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | null; lastFixAt: number | null; distanceM: number } | null; disabled?: boolean }) {
+function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | null; lastFixAt: number | null; distanceM: number; line: LiveLine } | null; disabled?: boolean }) {
   const { walk, onChanged, onMoment, onWriting, onFoot, onRecording, focused } = props;
   const told = useRef({ written: props.onWritten, dropped: props.onDropped });
   useEffect(() => {
@@ -149,6 +150,8 @@ function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | n
   });
   const cap = useCaptures(walk?.id ?? null, walk?.here ?? null, walk?.lastFixAt ?? null, onError, {
     loose: !walk,
+    // On a walk, placed from fixes that agree and held until then (G20).
+    line: walk?.line,
     // The entry's two minutes (JN15): a new moment opens it, a piece keeps it open. The page shows it at once.
     onKept: (id, piece) => {
       if (piece) momentPill.piece(id);

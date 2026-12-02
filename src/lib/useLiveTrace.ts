@@ -9,7 +9,7 @@ import { landingOf } from './nav/wayBack';
 import { recorder } from './recorder';
 import { gapKey, gapsOf, type Gap } from './gaps/infer';
 import { HiddenLog } from './hiddenLog';
-import { keptFixes, liveRuns, readTrace, rideRuns, ridingAt, traceDistances, withFilled, type ReadTrace } from './rides';
+import { keptFixes, lineOf, liveRuns, readTrace, rideRuns, ridingAt, traceDistances, withFilled, type Line, type ReadTrace } from './rides';
 import type { Fill, LngLat, TracePoint } from './types';
 
 /** How often the screen (and the map) is refreshed from the live trace. */
@@ -37,6 +37,8 @@ export interface LiveTrace {
   heading: number | null;
   /** The live dot, fed fix by fix (the walk map's dot and the trace's end read it; nothing else). */
   dot: DotStore | null;
+  /** The line as a capture needs it: the newest corroborated fix and where a held capture is placed (G20); `here` is unchanged. */
+  line: Line;
 }
 
 /** The same ride lines as last time, kept as they were, so the map isn't sent them again (rides audit 4). */
@@ -63,7 +65,7 @@ const hiddenLog = new HiddenLog(Date.now());
 if (AppState.currentState !== 'active') hiddenLog.hide(Date.now());
 AppState.addEventListener('change', (st) => (st === 'active' ? hiddenLog.show(Date.now()) : hiddenLog.hide(Date.now())));
 
-const EMPTY: LiveTrace = { runs: [], rides: [], here: null, distanceM: 0, rideM: 0, lastFixAt: null, lastGoodAt: null, riding: false, landing: null, heading: null, dot: null };
+const EMPTY: LiveTrace = { runs: [], rides: [], here: null, distanceM: 0, rideM: 0, lastFixAt: null, lastGoodAt: null, riding: false, landing: null, heading: null, dot: null, line: { sure: null, paused: false, seen: false, placeAt: () => null } };
 
 /** The newest gap in the kept trace that isn't a pause: the app was closed or the page hidden. */
 function newestGap(kept: TracePoint[], pauses: PauseSpan[]): { ms: number; at: number } | null {
@@ -196,6 +198,7 @@ export function useLiveTrace(
         landing: sameAt(prev.landing, landing) ? prev.landing : landing,
         heading: headingOf(kept.slice(-30)),
         dot,
+        line: lineOf(tr, kept, ps.some((p) => p.ended_at == null)),
       }));
     }
     refreshRef.current = () => {

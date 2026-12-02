@@ -138,6 +138,12 @@ export class FixFilter {
     private readonly startedAt: number | null = null,
     /** Faster than this from the last accepted fix is a jump: walking pace by default, a ride's top speed inside one. */
     private readonly maxSpeed = MAX_WALK_SPEED_MS,
+    /**
+     * The times of the accepted fixes that belong to a run of `REANCHOR_AFTER` or more that agree: corroborated (G20). A
+     * run's first fixes are flagged together when it reaches three, each later one as it arrives; a lone fix the filter
+     * later drops is never in it. A reader may pass one set to share across its filters.
+     */
+    readonly sure: Set<number> = new Set(),
   ) {}
 
   /** Returns how many fixes were dropped from the end of `accepted` (0 or 1), for incremental callers. */
@@ -150,6 +156,8 @@ export class FixFilter {
       this.accepted.push(p);
       this.rejected = [];
       this.runLength++;
+      if (this.runLength === REANCHOR_AFTER) for (const q of this.accepted.slice(-REANCHOR_AFTER)) this.sure.add(q.t);
+      else if (this.runLength > REANCHOR_AFTER) this.sure.add(p.t);
       return { added: [p], removed: 0 };
     }
     const last = this.rejected[this.rejected.length - 1];
@@ -164,6 +172,7 @@ export class FixFilter {
     this.accepted.push(...added);
     this.rejected = [];
     this.runLength = added.length;
+    for (const q of added) this.sure.add(q.t);
     return { added, removed };
   }
 }

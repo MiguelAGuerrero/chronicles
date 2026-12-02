@@ -57,13 +57,10 @@ async function run(h) {
     const b = await project([here()[0] + 30 * mLon, here()[1]]);
     return a && b ? Math.abs(b[0] - a[0]) : 30;
   };
-  // The note's pin: where its foot is on the screen, or null when none is drawn.
-  const pinFoot = () => pg.evaluate(() => {
-    const e = [...document.querySelectorAll('.maplibregl-map [aria-label^="Note, "][aria-label$=". Open"]')].find((x) => x.offsetParent);
-    if (!e) return null;
-    const r = e.getBoundingClientRect();
-    return [r.left + r.width / 2, r.bottom];
-  });
+  // Every note pin drawn: where each foot is on the screen.
+  const pinFeet = () => pg.evaluate(() => [...document.querySelectorAll('.maplibregl-map [aria-label^="Note, "][aria-label$=". Open"]')]
+    .filter((x) => x.offsetParent)
+    .map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.bottom]; }));
   const note = async (text) => {
     await pg.click('[data-testid=cap-note]');
     await pg.fill('[data-testid=note-input]', text);
@@ -84,7 +81,7 @@ async function run(h) {
   await note('Mid walk, the line steady.');
   await pg.waitForTimeout(800);
   const mid = await rowOf('Mid walk, the line steady.');
-  check.todo(!!mid && mid.lat != null && metres([mid.lon, mid.lat], here()) < 30,
+  check(!!mid && mid.lat != null && metres([mid.lon, mid.lat], here()) < 30,
     `AF5: a note made with fixes coming is placed at once, within 30 m of the walker (${JSON.stringify(mid)})`);
 
   // The gap: five minutes with no fix, the walker 420 m on; the first fix back 200 m to one side at 35 m accuracy.
@@ -98,13 +95,13 @@ async function run(h) {
   const walkerAtNote = here();
   await pg.waitForTimeout(300);
   const held = await rowOf('As the line came back.');
-  const foot = await pinFoot();
+  const feet = await pinFeet();
   const near = await project(outlierAt);
   const thirty = await px30();
-  check.todo(!!held && held.lat == null && held.lon == null, `AF1, AF4: a note begun as the line comes back is kept with no place yet (${JSON.stringify(held)})`);
-  check.todo(watchesAfter === watchesBefore, `AF1: no one-shot read is asked for while the fixes disagree (${watchesBefore} watches before, ${watchesAfter} after)`);
-  check.todo(!foot || !near || Math.hypot(foot[0] - near[0], foot[1] - near[1]) > thirty,
-    `AF2, AF4: its pin is not at the first fix back, 200 m to the side (${JSON.stringify({ foot, near, thirty })})`);
+  check(!!held && held.lat == null && held.lon == null, `AF1, AF4: a note begun as the line comes back is kept with no place yet (${JSON.stringify(held)})`);
+  check(watchesAfter === watchesBefore, `AF1: no one-shot read is asked for while the fixes disagree (${watchesBefore} watches before, ${watchesAfter} after)`);
+  check(!near || feet.every((f) => Math.hypot(f[0] - near[0], f[1] - near[1]) > thirty),
+    `AF2, AF4: no pin is at the first fix back, 200 m to the side (${JSON.stringify({ feet, near, thirty })})`);
   await shot(pg, 'capplace-held-390');
   // Three fixes at the walker's true place: they agree, and the note is placed once.
   await pg.waitForTimeout(700);
@@ -112,13 +109,13 @@ async function run(h) {
   await pg.waitForTimeout(3500);
   const placed = await rowOf('As the line came back.');
   const true0 = trueAt(y - 1.4 * 4);
-  check.todo(!!placed && placed.lat != null && metres([placed.lon, placed.lat], walkerAtNote) < 30 && metres([placed.lon, placed.lat], walkerAtNote) < metres([placed.lon, placed.lat], outlierAt),
+  check(!!placed && placed.lat != null && metres([placed.lon, placed.lat], walkerAtNote) < 30 && metres([placed.lon, placed.lat], walkerAtNote) < metres([placed.lon, placed.lat], outlierAt),
     `AF3, AF4: three fixes later the row holds a place within 30 m of the walker, on the walker's side (${JSON.stringify(placed)} ${JSON.stringify(true0)})`);
-  const foot2 = await pinFoot();
+  const feet2 = await pinFeet();
   const dot = await project(here());
   const thirty2 = await px30();
-  check.todo(!!foot2 && !!dot && Math.hypot(foot2[0] - dot[0], foot2[1] - dot[1]) <= thirty2 * 1.5,
-    `AF3, AF4: its pin is within 30 m of the walker's dot (${JSON.stringify({ foot2, dot, thirty2 })})`);
+  check(!!dot && feet2.some((f) => Math.hypot(f[0] - dot[0], f[1] - dot[1]) <= thirty2 * 1.5),
+    `AF3, AF4: its pin is within 30 m of the walker's dot (${JSON.stringify({ feet2, dot, thirty2 })})`);
   await shot(pg, 'capplace-placed-390');
   await pg.setViewportSize({ width: 320, height: 640 });
   await pg.waitForTimeout(800);
@@ -128,7 +125,7 @@ async function run(h) {
   // Its place never moves after: more fixes change nothing.
   await walk(4);
   const later = await rowOf('As the line came back.');
-  check.todo(!!later && !!placed && later.lat === placed.lat && later.lon === placed.lon, 'AF3: its place never moves after it is made');
+  check(!!later && !!placed && later.lat === placed.lat && later.lon === placed.lon, 'AF3: its place never moves after it is made');
 
   // AF9: a second note held across a Minimize is placed by whichever screen is in front when the fixes agree.
   await pg.evaluate(() => { window.__shift += 120_000; });
@@ -142,18 +139,23 @@ async function run(h) {
   for (let i = 0; i < 5; i++) { await step(); await pg.waitForTimeout(1000); }
   await pg.waitForTimeout(3500);
   const placed2 = await rowOf('Held across a minimize.');
-  check.todo(!!held2 && held2.lat == null && !!placed2 && placed2.lat != null && metres([placed2.lon, placed2.lat], here()) < 30,
+  check(!!held2 && held2.lat == null && !!placed2 && placed2.lat != null && metres([placed2.lon, placed2.lat], here()) < 30,
     `AF9: a note held when the walk is minimized is placed when the fixes agree (${JSON.stringify({ held2, placed2 })})`);
 
   // After Stop the placed notes stay where they were placed, and the replay opens on the walk.
   await pg.click('[data-testid=tab-navigate]');
   await pg.waitForSelector('[data-testid=walk-actions]', { timeout: 15000 });
   await toStop(pg);
+  const stopBox = await pg.locator('[data-testid=stop]').boundingBox();
+  await pg.mouse.move(stopBox.x + stopBox.width / 2, stopBox.y + stopBox.height / 2);
+  await pg.mouse.down();
+  await pg.waitForTimeout(1100);
+  await pg.mouse.up();
   await pg.waitForURL(/\/replay\//, { timeout: 30000 }).catch(() => {});
   await pg.waitForTimeout(1500);
   const after = await rowOf('As the line came back.');
-  check.todo(/\/replay\//.test(pg.url()) && !!after && !!placed && after.lat === placed.lat && after.lon === placed.lon,
-    'AF4: after Stop the replay opens and the note is where it was placed, on the walked line');
+  check(/\/replay\//.test(pg.url()) && !!after && !!placed && after.lat === placed.lat && after.lon === placed.lon,
+    `AF4: after Stop the replay opens and the note is where it was placed, on the walked line (${pg.url()} ${JSON.stringify({ placed, after })})`);
   await c.close();
 }
 
