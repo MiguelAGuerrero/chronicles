@@ -261,7 +261,7 @@ test('tend gallery T73: a long walk title is shortened to a whole-word prefix, s
 test('tend gallery T73: a title that ends the line is never cut, however long', () => {
   assert.equal(lineOf([RIVER], false, {}, dayLineBudget(320, 1)), RIVER);
   assert.equal(lineOf([RIVER], false, { l1: 'Hope Street' }, 20), RIVER, 'streets belong to moments outside a walk: none here');
-  assert.equal(lineOf(['Evening by the river', RIVER], false, {}, 30), `Evening by the… and ${RIVER}`, 'the last title of the line is whole; the one with words after it gives way');
+  assert.equal(lineOf(['A first walk of the day', RIVER], false, {}, 100), `A first walk of… and ${RIVER}`, 'the last title of the line is whole; the one with words after it gives way');
 });
 
 test('tend gallery T73: a short title is never cut because the streets after it make the line long', () => {
@@ -271,11 +271,11 @@ test('tend gallery T73: a short title is never cut because the streets after it 
 });
 
 test('tend gallery T73: a cut title is a whole-word prefix of at least twelve characters ending in an ellipsis', () => {
-  assert.equal(lineOf(['A walk to the castle'], true, {}, 30), `A walk to the…${CLAUSE}`, '"A walk…" was too short: twelve characters at least, then the ellipsis');
+  assert.equal(lineOf(['A walk to the castle'], true, {}, 34), `A walk to the…${CLAUSE}`, '"A walk…" was too short: twelve characters at least, then the ellipsis');
   assert.equal(lineOf(['Saint-Germain-des-Prés and around'], true, {}, 44), `Saint-Germain-des-Prés…${CLAUSE}`, 'never in the middle of a word');
   assert.equal(lineOf(['Supercalifragilisticexpialidocious'], true, {}, 30), `Supercalifragilisticexpialidocious${CLAUSE}`, 'one long word: nothing to cut at');
   assert.equal(lineOf(['Twelve chars, ok and a few more words'], true, {}, 42), `Twelve chars, ok and…${CLAUSE}`, 'never a comma before the ellipsis');
-  for (const n of [24, 36, 48, 60]) {
+  for (const n of [48, 60, 70]) {
     const cut = lineOf([RIVER], true, {}, n).split('…')[0];
     assert.ok(cut.length >= 12 && RIVER.startsWith(cut) && RIVER[cut.length] === ' ', `${n}: ${cut}`);
   }
@@ -303,4 +303,16 @@ test('tend gallery T73: a day keeps its whole line for a screen reader, and the 
   assert.equal(builds.length, 2);
   for (const b of builds) assert.match(b, /dayLineBudget\(/, b);
   assert.match(src, /accessibilityLabel=\{item\.day\.lineFull\}/);
+});
+
+test('tend gallery audit 2: a title is shortened only when the cut makes the clause fit, else it stays whole (regression of T73)', () => {
+  // At 320 px with large text the line holds about 26 characters: no cut of a 79-character title can bring the clause
+  // in, so the title stays whole, as the base showed it, never cut for nothing.
+  for (const scale of [2, 3]) {
+    const budget = dayLineBudget(320, scale);
+    assert.equal(lineOf([RIVER], true, {}, budget), `${RIVER}${CLAUSE}`, `fontScale ${scale}: budget ${budget}`);
+  }
+  assert.equal(lineOf(['A walk to the castle'], true, {}, 30), `A walk to the castle${CLAUSE}`, 'the shortest cut, "A walk to the…", still leaves 34 characters in 30');
+  assert.equal(lineOf([RIVER, 'A first walk of the day'], true, {}, 50), `${RIVER} and A first walk of the day${CLAUSE}`, 'two titles cut to their least cannot fit either: neither is cut');
+  assert.equal(lineOf([RIVER], true, {}, 62), `An evening along the river past the North…${CLAUSE}`, 'a cut that fits is made');
 });

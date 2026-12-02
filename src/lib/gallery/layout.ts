@@ -143,11 +143,14 @@ export function dayLine(tiles: Tile[], walks: ReadonlyMap<string, Walk>, streets
   // A title gives way only with words after it: another walk, the rest in words, or the clause.
   const followed = (k: number): boolean => k < shown - 1 || shown < names.length || loose.length > 0;
   const order = texts.slice(0, shown).map((_, k) => k).filter((k) => names[k].own && followed(k)).sort((a, b) => texts[b].length - texts[a].length);
+  let cut = texts;
   for (const k of order) {
-    const over = compose(texts, false).length - budget;
+    const over = compose(cut, false).length - budget;
     if (over <= 0) break;
-    texts = texts.map((t, i) => (i === k ? shortTitle(t, t.length - over) : t));
+    cut = cut.map((t, i) => (i === k ? shortTitle(t, t.length - over) : t));
   }
+  // A cut that does not bring the clause in is worse than none (a large text size): the titles stay whole.
+  if (compose(cut, false).length <= budget) texts = cut;
   return compose(texts, true);
 }
 
