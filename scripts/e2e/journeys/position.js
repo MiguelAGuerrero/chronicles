@@ -281,6 +281,17 @@ async function journey(h) {
     return { left: Math.round(r.left), right: Math.round(r.right), name: el.getAttribute('data-name') };
   });
   check(!!sel && sel.left >= 0 && sel.right <= 320, `current-position audit 9: with location refused the selected town's point and name are in view at 320 (${JSON.stringify(sel)})`);
+  // tend explore T79 (the owner, in person, 2026-12-02: "\"Explore\", two-line town"): the town the list is around is named
+  // whole at 320, in the two lines a look's title takes, never cut to "Around Cran…".
+  const t320 = await pg.evaluate(() => {
+    const e = document.querySelector('[data-testid=explore-area]');
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.25;
+    return { text: e.textContent, lines: Math.round(r.height / lh), cut: e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1, right: Math.round(r.right) };
+  });
+  check(!!t320 && !!sel && t320.text === `Around ${sel.name}` && t320.lines <= 2 && !t320.cut && t320.right <= 320, `tend explore T79: refused, at 320 the title names the town whole in at most two lines, nothing cut (${JSON.stringify({ ...t320, town: sel?.name })})`);
+  await shot(pg, 'yh-refused-title-320');
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(600);
   // A town's page with no fix: no subtitle and no empty line.

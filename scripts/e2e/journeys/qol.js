@@ -1483,6 +1483,12 @@ async function run(h) {
     const T26_WORDS = 'Location is off for this site. Turn it on in your browser’s or your phone’s settings to record a walk.';
     // The region's text as written, the zero-width space a repeat adds kept (tend recording audit 4).
     const rawSaid = (page, id) => page.evaluate((id) => [...document.querySelectorAll(`[data-testid=${id}]`)].map((e) => e.textContent), id);
+    // tend explore T79: what Explore's title card says: the title, whether a subtitle is drawn, and all its words.
+    const exploreHeadingOf = (page) => page.evaluate(() => ({
+      title: document.querySelector('[data-testid=explore-area]')?.textContent ?? null,
+      subtitle: document.querySelectorAll('[data-testid=explore-subtitle]').length,
+      text: document.querySelector('[data-testid=atlas-title]')?.textContent ?? '',
+    }));
     const saidIn = (page, id) => page.evaluate((id) => [...document.querySelectorAll(`[data-testid=${id}]`)].map((e) => ({ live: e.getAttribute('aria-live'), text: e.textContent.replace(/\u200B/g, '') })), id);
     // The quiet notice holding `words`, read from the page: its role and live region, its colours, and each line of its
     // words from the browser's own line boxes (getClientRects), none cut.
@@ -1824,6 +1830,13 @@ async function run(h) {
         }
         await shot(pg4, `qol-14-${screen.toLowerCase()}-locate-denied-${w}`);
         if (screen === 'Explore') {
+          // tend explore T79 (the owner, in person, 2026-12-02: "\"Explore\", two-line town"): with no fix and nothing listed the
+          // title says "Explore" with no subtitle, and nothing in it says near you or around you.
+          const heading = await exploreHeadingOf(pg4);
+          check(heading.title === 'Explore' && heading.subtitle === 0 && !/near you|around you/i.test(heading.text),
+            `tend explore T79: Explore at ${w}, refused with nothing listed, the title is "Explore" with no subtitle and no "near you" (${JSON.stringify(heading)})`);
+        }
+        if (screen === 'Explore') {
           // tend walk-screen audit 10 (the review's ux 3; the owner, in person, Nov 14: "Card only on Explore"): while the card
           // says location is blocked, no banner says it again over it; with no fix and no tiles, still no scale bar.
           const seen = await readNotice(pg4, T17_WORDS);
@@ -1916,6 +1929,11 @@ async function run(h) {
         const red = await pg10.getByText(/^Couldn.t find your position$/).count();
         const offered = screen === 'Explore' ? await findMe() : null;
         await shot(pg10, `qol-15-${screen.toLowerCase()}-locate-timeout-${w}`);
+        if (screen === 'Explore') {
+          const heading = await exploreHeadingOf(pg10);
+          check(heading.title === 'Explore' && heading.subtitle === 0 && !/near you|around you/i.test(heading.text),
+            `tend explore T79: Explore at ${w}, Locate timed out with nothing listed, the title is "Explore" with no subtitle and no "near you" (${JSON.stringify(heading)})`);
+        }
         check(isQuiet(seen.banner) && seen.lines >= 1 && seen.cut === 0 && red === 0 && said.length === 1 && said[0].text === TIMEOUT_WORDS && (offered == null || offered === 1),
           `tend walk-screen 5: ${screen} at ${w}, Locate timed out says "${TIMEOUT_WORDS}" as the quiet notice, every line whole, said by the live region, and on Explore Find me stays offered (${JSON.stringify({ ...seen, said, red, offered })})`);
         await c10.close();

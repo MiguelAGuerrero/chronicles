@@ -1,6 +1,6 @@
 // @layer core
 import type { LocatePermission } from '../atlas/findYou';
-import type { NamedLook } from '../atlas/freeLook';
+import { lookWords, type NamedLook } from '../atlas/freeLook';
 import type { LngLat } from '../types';
 import { locateNotice, type LocateError } from './notice';
 import { aged, pagePosition, positionAt, positionLine, settle, type HeldFix, type PagePosition } from './pagePosition';
@@ -119,10 +119,22 @@ export const lookYou = (pos: PagePosition): LngLat | null => (exploreSeen(pos).d
 
 /**
  * With no position, the town the list is around (YH5, the owner's "Around <town>", decision 0275; current-position audit
- * 7): named as a look names it ("Around Cranston", "Towns around Cranston"), never "near you". Null keeps "Near you".
+ * 7): named as a look names it ("Around Cranston", "Towns around Cranston"), never "near you". Null: no town leads the list (`exploreHeading` says what the title reads then).
  */
 export function exploreNamed(pos: PagePosition, lead: string | null): NamedLook | null {
   return !exploreSeen(pos).distances && lead ? { name: lead, region: '' } : null;
+}
+
+/**
+ * The title and subtitle of the page that is neither a town's nor a look (tend explore T79, the owner, in person,
+ * 2026-12-02: "\"Explore\", two-line town"): with a position, "Near you" over what the row holds (`nearSubtitle`); with
+ * none and a town leading the list, "Around <town>" as a look's title says it, with the two lines a look's title takes so
+ * the name is whole at 320 px; with none and no town, "Explore" and no subtitle, since no words place the reader where
+ * the app did not read them (YH5).
+ */
+export function exploreHeading(pos: PagePosition, named: NamedLook | null, nearSubtitle: string): { title: string; subtitle: string; lines: 1 | 2 } {
+  if (named) return { title: lookWords(named).title, subtitle: lookWords(named).subtitle, lines: 2 };
+  return exploreSeen(pos).distances ? { title: 'Near you', subtitle: nearSubtitle, lines: 1 } : { title: 'Explore', subtitle: '', lines: 1 };
 }
 
 /** Where Explore's dot is, or null (YH5: a position the app did not read is never drawn as you). */

@@ -64,7 +64,7 @@ import { boundsOf, distanceM as metresBetween, type Bounds } from '../../lib/geo
 import { readArea, rememberArea } from '../../lib/landing/read';
 import { getLastFix, launchFix, offDismissed, setLastFix } from '../../lib/lastFix';
 import { locateOnce } from '../../lib/locate';
-import { exploreDot, exploreFront, exploreNamed, exploreNotice, exploreRead, exploreSeen, exploreYou, frontAsk, lookYou, POSITION_AGE_TICK_MS, reframes } from '../../lib/locate/front';
+import { exploreDot, exploreFront, exploreHeading, exploreNamed, exploreNotice, exploreRead, exploreSeen, exploreYou, frontAsk, lookYou, POSITION_AGE_TICK_MS, reframes } from '../../lib/locate/front';
 import { newerFix, OPEN_SETTINGS_LABEL, positionAt, positionLine, type PagePosition } from '../../lib/locate/pagePosition';
 import type { LocateResult } from '../../lib/locate/types';
 import { useAppReturn } from '../../lib/locate/useAppReturn';
@@ -823,14 +823,16 @@ export default function Explore() {
   // With no position, the list is around the town it leads with, named as a look names it, never "near you" (the owner's
   // "Around <town>", decision 0275; current-position audit 7).
   const nameless = !lookOn && !town ? exploreNamed(pos, shown[0]?.area.name ?? null) : null;
-  const title = town?.name ?? (lookOn ? lookWords(looked?.named).title : nameless ? lookWords(nameless).title : 'Near you');
+  // With no position and no town to lead the list, "Explore" and no subtitle; a named town takes a look's two lines (tend
+  // explore T79, the owner's answer of 2026-12-02).
+  const heading = exploreHeading(pos, nameless, words.subtitle);
+  const title = town?.name ?? (lookOn ? lookWords(looked?.named).title : heading.title);
+  const titleLines = lookOn && !town ? 2 : town ? 1 : heading.lines;
   const subtitle = lookOn
     ? lookWords(looked?.named).subtitle
-    : nameless
-      ? lookWords(nameless).subtitle
     : town
       ? (ownTown?.here || (home && home.area.key === town.key) ? 'You’re here' : noPosition ? '' : distanceWords(ownTown?.distanceM ?? 0, false, fmt))
-      : words.subtitle;
+      : heading.subtitle;
   const lookEmpty = lookOn && !town ? emptyLook(shown.length, fresh.status, looked?.named) : null;
   const cardLayout: CardLayout = wide
     ? { kind: 'side', width: 400, height: screen.h }
@@ -997,7 +999,7 @@ export default function Explore() {
         <View style={styles.titleCard} testID="atlas-title-card">
           <View accessibilityRole="header" style={styles.titleText} testID="atlas-title">
             <View style={styles.titleRow}>
-              <Text testID="explore-area" style={styles.title} numberOfLines={lookOn && !town ? 2 : 1}>{title}</Text>
+              <Text testID="explore-area" style={styles.title} numberOfLines={titleLines}>{title}</Text>
             </View>
             {subtitle ? <Text testID="explore-subtitle" style={styles.subtitle} numberOfLines={1}>{subtitle}</Text> : null}
           </View>

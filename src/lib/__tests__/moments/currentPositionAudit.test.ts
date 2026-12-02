@@ -123,7 +123,32 @@ test('current-position audit 7: with no position, the title and the row say "Aro
   assert.equal(lookWords(named ?? undefined).title, 'Around Cranston');
   assert.equal(lookRowLabel(true, named ?? undefined), 'Towns around Cranston');
   assert.equal(exploreNamed(here(FOX), 'Cranston'), null, 'with a position: "Near you"');
-  assert.equal(exploreNamed(none, null), null, 'nothing listed: "Near you" and the empty card');
+  assert.equal(exploreNamed(none, null), null, 'nothing listed: no town to name, so no "Around <town>" (tend explore T79 says what the title reads then)');
+});
+
+test('tend explore T79: with no fix and no town the title is "Explore" with no subtitle; "Around <town>" takes two lines; with a fix nothing changes', async () => {
+  // The owner, in person, 2026-12-02 (AskUserQuestion): T79 "\"Explore\", two-line town (Recommended)". The words that pinned
+  // "Near you" over "Areas around you" here (audit 7's last line, and `carousel.test.ts`'s nearWords) are the ones it replaces
+  // for the page with no position; with a position they stand.
+  const { exploreHeading, exploreNamed } = await mod();
+  const bare = exploreHeading(none, null, 'Areas around you');
+  assert.deepEqual(bare, { title: 'Explore', subtitle: '', lines: 1 }, 'no fix, nothing listed: "Explore" and no subtitle');
+  assert.ok(!/near|around|you/i.test(`${bare.title} ${bare.subtitle}`), 'it places the reader nowhere');
+  assert.deepEqual(exploreHeading({ state: 'none', refused: true }, null, 'Towns around you'), bare, 'refused is the same page');
+  const town = exploreHeading(none, exploreNamed(none, 'Cranston'), 'Areas around you');
+  assert.deepEqual(town, { title: 'Around Cranston', subtitle: '', lines: 2 }, 'a town named from the last listing: "Around <town>", two lines');
+  const long = exploreHeading(none, exploreNamed(none, 'Saint-Jean-Pied-de-Port-et-les-Hautes-Collines'), 'Areas around you');
+  assert.equal(long.title, 'Around Saint-Jean-Pied-de-Port-et-les-Hautes-Collines', 'a long name is the whole name, never shortened in the words');
+  assert.equal(long.lines, 2, 'and it has the two lines a look\'s title has, so 320 px cuts nothing');
+  assert.deepEqual(exploreHeading(here(FOX), null, 'Towns around you'), { title: 'Near you', subtitle: 'Towns around you', lines: 1 }, 'with a fix: unchanged');
+  assert.equal(exploreHeading({ state: 'earlier', at: FOX, t: NOW, agoMs: 6 * MIN }, null, 'Areas around you').title, 'Near you', 'a held fix measures too, so it is unchanged');
+});
+
+test('tend explore T79: Explore draws the heading, whole, in the two lines a look\'s title takes', () => {
+  const src = readFileSync(join(SRC, 'app', '(tabs)', 'explore.tsx'), 'utf8');
+  assert.ok(/exploreHeading\(pos, nameless, words\.subtitle\)/.test(src), 'the title and subtitle come from exploreHeading');
+  assert.ok(!/: 'Near you'\)/.test(src), 'no "Near you" typed in the screen');
+  assert.ok(/numberOfLines=\{titleLines\}/.test(src) && /const titleLines = .*heading\.lines/.test(src), 'the title takes the lines the heading allows');
 });
 
 test('current-position audit 11: Navigate\'s focus read accepts a 15 s cached fix; its return read does not', async () => {
