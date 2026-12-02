@@ -1,0 +1,74 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "set",
+        "YH5's and AT1's fallback"
+      ],
+      "body": "- **YH5's and AT1's fallback, and the rule line's title, after `tend explore T79`** (Dec 2; the owner's answer in person to T79, \"\\\"Explore\\\", two-line town (Recommended)\"; `specs/current-position/spec.md`, `specs/explore-atlas/spec.md`, `.claude/rules/explore-atlas.md`). What ships: with no position and no town leading the list, Explore's title says \"Explore\" with no subtitle and nothing in it says near you or around you; with no position and a town leading the list it says \"Around <town>\" in the two lines a look's title takes (the name is whole when it fits two lines, about 13 characters a line at 320 px, and ends with \"…\" at the end of the second line when it does not, as a look's title does; whether a third line is wanted is asked in DEFERRED's Explore atlas section); with a position the title is \"Near you\" over \"Towns around you\" (or \"Areas around you\") as before. Still saying the old: YH5 (\"the title and the row say \"Around <town>\", the town the list is around … never near or around you\") names no case with no town to name; AT1's fallback (\"with none at all, it says how to get a position (Find me) instead of an empty grid\") names no title; the rule line \"The title (`atlas-title`) is a header, never a button: \"Near you · Towns around you\" on the towns, the town's name on its page (decision 0126)\" names no title for a page with no position. The loop never edits a spec or rewords a rule line. The wording for YH5, appended after \"never near or around you\": \"; with no fix and no town to name, the title says \"Explore\" with no subtitle, and \"Around <town>\" takes the two lines a look's title takes, the name whole when it fits them and ending with \"…\" at the end of the second line when it does not (the owner, “\"Explore\", two-line town (Recommended)”).\" For AT1, after \"instead of an empty grid\": \"Its title then says \"Explore\" (specs/current-position YH5).\" For the rule line: after \"on the towns\" add \", or \"Explore\" alone with no position and no town named\". The run added a line beside the rule line (\"Since `tend explore T79`\") that says what ships, which the reworded line can then absorb. The row's accessible name with no position and no town (\"Areas near you\", `nearWords`' label) is unchanged, since the owner's answer is about the title.\n",
+      "target": "sha256:bc51734f664b77b23c2444083396e9623adb75d8b8f60531027184495eee4483"
+    },
+    {
+      "argv": [
+        "inbox",
+        "set",
+        "T86"
+      ],
+      "body": "- **T? [phone] Explore on a phone: the title with no position, at the largest text size** (2026-12-02)\n  Area: explore. Seen: not on a phone: `tend explore T79` makes the title of the page with no position \"Explore\" with no subtitle when no town leads the list, and \"Around <town>\" in the two lines a look's title takes (`numberOfLines`, `src/app/(tabs)/explore.tsx`; `exploreHeading`, `src/lib/locate/front.ts`) when one does; pictured on the web at 320 and 390 px (`qol-14-explore-locate-denied-320`, `qol-15-explore-locate-timeout-320`, `yh-refused-title-320`); the largest text size cannot be pictured on web, so what a long town's name does in two lines at the largest size (whole when it fits, \"…\" at the end of the second line when not), and what the title card does beside the search button there, were never seen. Rests on: the owner's yes in person, 2026-12-02 (T79); `.claude/rules/ui-patterns.md`, \"Nothing wraps on a 320 px phone\" (no content lost, WCAG 1.4.4).\n  Do: on an iPhone, then on Android, with location refused for Chronicles (Settings, then Chronicles, then Location, Never) and no town listed before, open Explore and read the title; then allow location once, so a town is listed, switch location off again and reopen Explore, so the title is the last listed town's; read it at the default text size and at the largest, on a 340 to 375 pt wide screen, with a town whose name is long (a hyphenated or multi-word one); with VoiceOver, then TalkBack, move to the title.\n  Expect: with no town known, the title reads \"Explore\" with no line under it, and no words about near you or around you; with a town, \"Around <town>\" in at most two lines, the whole name when it fits two lines and ending with \"…\" at the end of the second when it does not, never cut to one line (\"Around Cran…\"), the search button beside it still on screen; a screen reader reads the title as a header, once.\n  Precedent: Google Maps shows a gray dot at the last location and says it cannot find you (verified, `docs/research/adjacent-apps.md`, \"Know where you are when a screen lists or plans from it\"); for a title with no position, none found.\n",
+      "target": "sha256:30c4ffb66770dea4e2cf0ca987eed8152b52313f9a25ccb618f8a5f2c58b9e59"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [owner] A long town's title at 320 px: the page near you with no position names the town \"Around <town>\" in the two lines a look's title takes, so a name past about 13 characters a line (\"Around Colorado Springs\" reads \"Around / Colorado…\", \"Around Newcastle upon Tyne\" loses \"Tyne\") ends with \"…\" at the end of the second line, as a look's title does (`numberOfLines` 2, `src/app/(tabs)/explore.tsx`; measured in `position`, `yh-refused-long-320`). Should it take three lines at 320 so the name is whole (the card taller, the pill below pushed down), or stay two lines with the end cut as a look's title is? Recommended: stay two lines, the owner's shape (\"\\\"Explore\\\", two-line town\"); the selected card below repeats the full name and the map labels the town. Precedent: a look's own title already takes two lines and clips (`lookWords`, `src/lib/atlas/freeLook.ts`); no precedent recorded for a page title naming a place at 320. A third line would change a look's title too, so it is the owner's (`tend explore T79`'s review, auditor 1 and ux 1, medium; the accepted fix, `tend explore audit 60`, corrected the claims and measured the clamp)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [loop] (low) The wiring test of `tend explore T79` cannot fail on every wrong source: reverting `: heading.subtitle` to `: words.subtitle`, or typing 'Explore' in the screen, passes it, and its `!/: 'Near you'\\)/` scan passes on nothing since the double-quoted form escapes it. Fix: scan the screen for both the title's and the subtitle's `heading.` source and for the typed words in either quote. Test: `T79 audit 2: the screen's title and subtitle both come from heading` (the auditor's 2, tend explore T79's review, 2026-12-02; filed, not fixed: one review fix per fix, decisions 0235, 0269)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [loop] (low) The aged stand-in's title is not asserted in a journey: `position`'s `yh-aged` and `yh-earlier` take pictures of the page with a held fix but check no title, so \"Near you\" with a held fix is pinned by the unit test alone. Fix: assert `explore-area` reads \"Near you\" there. Test: `T79 audit 4: with a stand-in fix the title is \"Near you\"` (the auditor's 4, tend explore T79's review, 2026-12-02; filed, not fixed: one review fix per fix, decisions 0235, 0269)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [loop] (low) The title changes word, and at 320 its height, when the position ages out or a cold launch's first read lands: \"Near you\" becomes \"Around Cranston\" (two lines, the pill pushed down) and back, and a cold launch reads \"Explore\" until the first read lands, then \"Near you\" (at the base \"Near you\" throughout). Accepted and recorded, not a regression of the owner's answer (\"no words place you where the app did not read you\"); Explore's position is never `finding` there (`tend explore T79`'s review, auditor 3, low; filed, not fixed: one review fix per fix, decisions 0235, 0269)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [loop] (low) The title card and the search button beside it move about 30 px when \"Explore\" (112 px at 320) becomes \"Near you\" (140 px) as the first read lands; an optional `minWidth` on the title would hold the magnifier still (`src/app/(tabs)/explore.tsx`, `titleCard`; `tend explore T79`'s review, ux 2, low, opinion; filed, not fixed: one review fix per fix, decisions 0235, 0269)\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T79 yes** (2026-12-02, base 15a83bfa, area explore), `--deploy main`. The owner answered in person, Dec 2 (AskUserQuestion): T79 \"\\\"Explore\\\", two-line town (Recommended)\".\n  - Commits: `tend explore T79` (the title of the page near you, `exploreHeading` in `locate/front.ts`: with no position and no town leading the list \"Explore\" with no subtitle; with no position and a town leading it \"Around <town>\" in the two lines a look's title takes; with a position \"Near you\" as before; the Find me card, the empty card's words and every other title unchanged; a line in `.claude/rules/explore-atlas.md` says what ships, the rule line itself unchanged); `tend explore audit 60` (the claims corrected: the name is whole when it fits two lines, about 13 characters a line at 320 px, and ends with \"…\" at the end of the second line otherwise, as a look's title does; `position` measures a long name at 320, the card clear of the pill).\n  - Built one: T79. T72's mock-up is the owner's alone, not built.\n  - Review: the auditor (ship with notes, one medium, three lows) and the ux-reviewer (no high, one medium, one low), one round, no high, no regression: one accepted (audit 60, auditor 1 = ux 1, in the honest-wording form: a third line is a look change, the owner's, asked in DEFERRED's Explore atlas section as `[owner]`); four deferred `[loop]` low (the wiring test's reach; the aged stand-in's title not asserted in a journey; the title changing word and height when the position ages out or a cold launch's first read lands, accepted and recorded; the title card moving about 30 px as \"Explore\" becomes \"Near you\").\n  - Filed: T86 [phone] (the title with no position at the largest text size); \"Open before the loop\" (the owner's rewording of YH5, AT1's fallback and the rule line's title, which the build changes); one `[owner]` and four `[loop]` items in DEFERRED's Explore atlas section.\n  - Journeys: `position` (the new checks at 320: \"Around Cranston\" in two lines, nothing cut; a long name clamped to two lines with an ellipsis, clear of the pill), `qol` (the new checks on Explore at 390 and 320, refused and timed out: \"Explore\", no subtitle), `launch`, `into`, `carousel` and `freelook`. In a first pass under load `qol` failed \"tend map audit 25/34\" (the loop walk's Pause) and `launch` the known \"Past the sights\" click; both green on a rerun alone. Unit tests through `check:affected` and `npm test`.\n  - Expectations: E-explore-1, -2 and -3 proposed and unanswered; E-explore-3 judged met provisionally (its `into` check passed; the change does not touch its line); E-explore-1 (the check proves the card only) and E-explore-2 (its evidence is a regex over source) not judged met; none drafted. Lenses not run: a build runs lens 0 only. Nothing here has run on a phone.\n"
+    }
+  ]
+}
