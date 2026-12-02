@@ -50,10 +50,23 @@ The owner's calls, in order (decision 0280, `docs/decisions/`):
   is uncorroborated, the late placement from the line instead (AF1).
 - No decision is amended: no location read is added and nothing is tracked (0036), and MS3 holds, since a place is set once and late.
 
-How the build reads "uncorroborated" (the plan's, for the steward): a capture on a recording walk is placed at once only by a corroborated
-kept fix under 15 s old (`FRESH_FIX_MS`, unchanged); with none, and the walk not paused, it is held, wherever the stretch stands (a first
-fix back, two fixes, a gap with no fix yet, the walk's first seconds). A paused walk keeps today's way, since no recorder is running to
-agree with and a capture made on a café table is placed by where the phone is.
+The owner's three answers at the plan's review (in person, 2026-12-02; the steward's "Silent" questions):
+
+- **"Leave Stop's rule (Recommended)"**: a capture made mid-gap is placed live at the corroborated fix nearest its time (one end of the
+  gap), and a capture still unplaced at Stop is placed by the trace at its time as today (`moment.ts`, `placeAt`, the line interpolated).
+  Stop's placement is outside the slice.
+- **"Keep one read when no fix has ever arrived (Recommended)"**: a walk that has recorded no fix at all has no line to wait on, so its
+  captures keep today's one read (AF6).
+- **"Placed after Resume, else at Stop (Recommended)"**: a capture held when Pause is tapped stays held; the first corroborated fix newer
+  than it, after Resume, places it, else Stop's trace does (AF3).
+
+How the build reads "uncorroborated" (the steward ruled it a reading inside the owner's second answer): a capture on a recording walk is
+placed at once only by a corroborated kept fix under 15 s old (`FRESH_FIX_MS`, unchanged); with none, once the walk has recorded a fix, and
+not paused, it is held, wherever the stretch stands (a first fix back, two fixes, a gap with no fix yet, the first seconds after a first
+fix). Carve-outs, named: a **paused** walk keeps today's way (no recorder is running to agree with, and a capture made on a café table is
+placed by where the phone is), so a capture made while paused within 15 s of a first fix back is stamped from the pause's last corroborated
+fix as today, and a read made while paused is unchecked against the line, both as before; a capture begun on a **place's card** keeps the
+stamp's place exactly as before and is never held (CA2-CA4); a piece added to an open moment takes no fix (MS3).
 
 ## Mock-up
 
@@ -78,7 +91,7 @@ answered 403).
   a wrong geotag. Source: observed Dec 1, 2026, in search summaries (support.coros.com answered 403). **Unverified**.
 
 None is recorded as checking a bad first fix after a gap. This shape applies the timestamp apps' rule live (place from the recorded line,
-at the corroborated fix nearest the capture's time) and departs from both families in holding the pin until the line is sure; the departure
+at the corroborated fix nearest the capture's time) and departs from the apps found in holding the pin until the line is sure; the departure
 is the owner's choice ("Hold the pin until the fixes agree") and costs nothing on screen. The counter-example is the first family: the
 geotag, here the first fix, which is the bug.
 
@@ -90,9 +103,10 @@ From the code (`grep -rn "useCaptures(" src`, `grep -rn "stampFor\|pos.current.h
   note page, a photo's editor and every capture's pin on the walk's map: AF1-AF7.
 - **The recording bar** (`components/RecordingBar.tsx`, `useCaptures` with the same keeper's `live`, on every other tab): the same
   captures by the same walk, placed by the same rule: AF1-AF7.
-- **The journal's open line** (`components/journal/OpenLine.tsx`, a walk's `here` and `lastFixAt` from the keeper): the same stamp, the
-  same defect. Not wired here: it is a third caller outside the entry's six files (`docs/DEFERRED.md`, `[loop]`, filed by this run); it
-  keeps stamping from `here` until its own item.
+- **The journal's open line** (`components/journal/OpenLine.tsx`, `WalkLine`'s walk object from the keeper's `live`): the same stamp, the
+  same defect; wired like the bar (eight source files in all, inside the tripwire): AF1-AF7.
+- **Explore's place offer** (`lib/explore/useExplore.ts`, `offerAfter`, fed by `walk.tsx`'s `onKept`): reads a moment's place once at
+  keep time and offers the places within 30 m of it, so a held pin must not feed it: AF8.
 - **The planner's and the outing page's capture** (`components/planner/PlannerCapture.tsx`): a position the page reads for itself, no
   live line: unchanged.
 - **Respond** (`components/threads/ReplyDock.tsx`, no position) and **the ready screen's moment bar** (`components/MomentBar.tsx`, no walk):
@@ -109,31 +123,40 @@ G20's seven, in its words with the owner's answers to its two `Open:` lines buil
 belongs to a run of at least three that agree (`REANCHOR_AFTER`, the filter's own rule), which is when the filter would keep it whatever
 comes next.
 
-1. **AF1** A capture on a recording walk, made while no corroborated kept fix under 15 s old is at hand (the first fix back after a gap,
-   two fixes in, a gap with no fix yet, the walk's first seconds), is stamped with no fix and asks for no one-shot read
-   (`locateOnce`), whatever kind it is (a photo, a video, a memo, a note, a line begun in the journal's band). A paused walk is as
-   today: its capture takes a corroborated fix under 15 s old, else its own one read.
+1. **AF1** A capture on a recording walk that has recorded a fix, made while no corroborated kept fix under 15 s old is at hand (the first
+   fix back after a gap, two fixes in, a gap with no fix yet), is stamped with no fix and asks for no one-shot read (`locateOnce`),
+   whatever kind it is (a photo, a video, a memo, a note, a line begun in the journal's band). A paused walk is as today: its capture
+   takes a corroborated fix under 15 s old, else its own one read; so does a capture begun on a place's card (AF7).
 2. **AF2** Until its place is made, its pin shows at the last corroborated position, or none when the walk has no corroborated fix yet:
-   never at a fix the trace has not corroborated.
+   never at a fix the trace has not corroborated; the held pin does not move until it is released (AF3), however many fixes arrive.
 3. **AF3** When a corroborated kept fix newer than the capture arrives (the third that agrees), it is placed once, at the corroborated
    kept fix nearest its time, written to its row and told to the walk's other views; the pin moves once, there, and its place never
-   moves after.
+   moves after. A capture held when Pause is tapped stays held: the first corroborated fix newer than it after Resume places it, else
+   Stop's trace does.
 4. **AF4** A fix the trace drops by re-anchoring is never any capture's place. A unit replay of the gap (a walker at one fix a second for
    two minutes, five minutes with no fix, a first fix back 200 m to one side at 35 m accuracy, then fixes at the walker's true place, one
-   a second) places a capture begun at +0 s, +1 s, +2 s or +3 s after the gap, or during it, at a fix of the walker's own line (within
-   30 m of where the walker was) once the fixes agree; on the base it fails, for each begun in the first three seconds, because they are
-   stamped with the dropped fix. On the web build at 390 x 844 with the harness's mock GPS the same sequence shows a note begun in the
-   first two seconds with its pin at the last corroborated position, or none, never 200 m to the side; three fixes later its pin is at the
-   corroborated fix nearest its time, within 30 m of the walker's dot and on its side; and after Stop the replay draws the note on the
-   walked line.
+   a second) places a capture begun at +0 s, +1 s, +2 s or +3 s after the first fix back at a fix of the walker's own line (within 30 m
+   of where the walker was) once the fixes agree, and one begun during the gap at the corroborated fix nearest its time, one end of the
+   gap; on the base it fails, for each begun in the first three seconds, because they are stamped with the dropped fix. On the web
+   build at 390 x 844 with the harness's mock GPS the same sequence shows a note begun in the first two seconds with its pin at the last
+   corroborated position, or none, never 200 m to the side, and its stored row with no place; three fixes later its pin is at the
+   corroborated fix nearest its time, within 30 m of the walker's dot and on its side, and its row holds that same place; and after
+   Stop the replay draws the note on the walked line.
 5. **AF5** A capture made when a corroborated kept fix under 15 s old is at hand (a walk going on with fixes coming) is placed at once at
    it, as today: the save never waits on GPS.
 6. **AF6** A capture whose stretch never agrees (no corroborated fix newer than it ever arrives: a stretch of one or two fixes, fixes that
    jump, a recorder that does not come back) stays unplaced, pinned at the last corroborated position or none, and is placed by the trace
-   at Stop as a capture with no fix is today (MT5).
+   at Stop as a capture with no fix is today (MT5). A walk that has recorded no fix at all keeps today's way for its captures: each reads
+   its one position (the owner: "Keep one read when no fix has ever arrived").
 7. **AF7** Its time, kind, content, walk, thread and reply are unchanged; the stamp of a capture with a corroborated fix, of a piece
-   added to an open moment, of one begun on a place's card, and of a capture on a path with no live line (a moment outside a walk,
-   Respond, the planner) is exactly as before; and nothing is said, set or counted that was not: no new word, control, setting or count.
+   added to an open moment, of one begun on a place's card (never held: it keeps the stamp's place as before), and of a capture on a path
+   with no live line (a moment outside a walk, Respond, the planner) is exactly as before; and nothing is said, set or counted that was
+   not: no new word, control, setting or count.
+8. **AF8** Explore's place offer ("did you find ...", after a moment kept near a place) is never made from a held pin: a held capture is
+   offered once it is placed, from its place, or not at all.
+9. **AF9** A held capture outlives the screen that kept it: the walk's held captures are the walk's, not one screen's, so a note held when
+   the walk is minimized, or kept from the bar, is placed when the line agrees whichever of the walk screen, the bar or the journal's line
+   is on screen then (a screen gone places nothing and loses nothing).
 
 Done when (G20), on the web build at 390 x 844 with the harness's mock GPS (a test harness only): the walker walks, the fixes stop for
 five minutes, the first fix back is 200 m to one side at 35 m accuracy and the fixes after it are at the walker's true place: a note begun
@@ -149,7 +172,9 @@ line. AF4's journey is this, and its unit replay holds it without the browser.
 
 ## Not in this slice
 
-- The journal's open line and the planner's capture (see "Every surface"): filed `[loop]` in `docs/DEFERRED.md`.
+- The planner's and the outing page's capture (`PlannerCapture.tsx`), which read a position of their own and no live line.
+- Stop's placement (the owner, "Leave Stop's rule (Recommended)"): two notes made in one gap can sit one on the walked line (placed live at
+  a gap's end) and one on the dotted link (placed at Stop by the trace at its time).
 - A coarse one-shot read checked against the line (the brief's option for cause 2 without holding the read): the owner chose to hold it.
 - Any change to what `readTrace` keeps, to `REANCHOR_AFTER`, the 60 s gap or the speed gate: a derivation change, not asked, no `SNAP_RULES`
   bump (`readTrace`'s walked and ridden fixes are the same).
@@ -159,7 +184,9 @@ line. AF4's journey is this, and its unit replay holds it without the browser.
 
 Unit, in `src/lib/__tests__/walk-screen/agreeingFixes.test.ts` (feature `walk-screen`; the recording and rides features' own tests stay
 as they are): AF4's replay of the gap through the live hook's own reading (`readTrace`, `keptFixes`, `lineOf`, `stampFor`, `placedNow`),
-AF1 (`stampFor` on a recording walk with no corroborated fix, paused or not), AF2 (the pin's position, `pinWhile`), AF3 (`placedNow`,
-once), AF5, AF6 and AF7 (`stampFor`'s old shapes by deepEqual). Journey `capplace` (new, `scripts/e2e/journeys/capplace.js`): AF1-AF4 in
+AF1 (`stampFor` on a recording walk with no corroborated fix, paused or not, with a place), AF2 (`knownPlace`), AF3 (`placedNow`,
+once, across a Pause), AF5, AF6 (the walk with no fix ever reads once) and AF7 (`stampFor`'s old shapes by deepEqual), AF8 and AF9 (the
+walk's registry, `heldFor`, shared by the screens; a source scan that every `useCaptures(` on a walk path passes `line`, shown to fail
+on a mutation). Journey `capplace` (new, `scripts/e2e/journeys/capplace.js`): AF1-AF4 in
 the browser, with the page's clock moved on with the fixes as `hidden` does. The `walk` journey (E-walk-screen-2 to -4) and `launch` run
 as the plan says.
