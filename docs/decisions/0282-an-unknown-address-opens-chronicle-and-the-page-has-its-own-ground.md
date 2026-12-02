@@ -13,3 +13,10 @@ The owner's answers, Dec 2, in person: an unknown address: "Open Chronicle, quie
 
 ## Consequences
 `src/app/+not-found.tsx` (new), a `public/index.html` template (Expo's `output: "single"` reads it, `@expo/cli` `webTemplate.js`) and `src/components/pwa.web.ts`; no native code, no migration. The e2e's `launch` journey gains an unknown path. Never run on an iPhone: the return from Wispr in the Home Screen app (`docs/NATIVE_UNVERIFIED.md`).
+
+## Built as (G21, `specs/own-ground`, 2026-12-02)
+
+Two calls the owner made at the build's plan pause, in person ("Accept, record it in 0282 (Recommended)"; "Accept, say it in the spec (Recommended)"):
+
+- **The page's tags are narrower than G21's criterion 6 asked.** Expo's `public/index.html` template fills only the language and the title, so a static page cannot know the base path. The five tags that name no file (`apple-mobile-web-app-capable`, `mobile-web-app-capable`, the title, the status bar style, `theme-color`) are in the page as served; the manifest link and `apple-touch-icon` name files under the base path and stay with `src/components/pwa.web.ts`, which adds them once the script runs. The cost: someone who taps Add to Home Screen while the script is still loading gets a screenshot icon and no manifest. One list, `src/lib/notify/pwaTags.ts`, is both. Not built: an inline script deriving the base from Expo's favicon link, or a build step (G22's).
+- **A stray address under `/chronicles/preview/`** that the preview build has no page for is served production's `404.html`, so it opens production's Memories at `/`.
