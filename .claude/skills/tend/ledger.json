@@ -2,7 +2,7 @@
   "lastT": 82,
   "lastG": 20,
   "balance": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "days": 14,
     "slicesGrown": [
       "BC",
@@ -16,10 +16,9 @@
       "EI",
       "HK",
       "JP",
-      "MA",
       "MC",
       "MD",
-      "OJ",
+      "OF",
       "PL",
       "PO",
       "PS",
@@ -31,7 +30,6 @@
       "RY",
       "SF",
       "SG",
-      "SW",
       "TF",
       "TI",
       "WB",
@@ -39,9 +37,9 @@
       "YH"
     ],
     "commits": {
-      "growth": 84,
-      "refinement": 535,
-      "other": 470
+      "growth": 74,
+      "refinement": 521,
+      "other": 457
     },
     "areas": {
       "rough": [
@@ -105,7 +103,7 @@
     "states": {
       "navigation": "settling: one unrated [loop] item; its latest sweep was not whole",
       "replay": "rough: a change since its sweep added a screen or a control (d7d2a86, 678bfda, 3d7c93d)",
-      "walk-screen": "rough: a change since its sweep added a screen or a control (e2ef3fe, 85af994, 264773e, 5212633, 1b4d486, 0cee290)",
+      "walk-screen": "rough: two above low open (the latest sweep found no high and one medium, shipped no; DEFERRED: At 320 px the \"Add to this moment\" pill's five buttons wrap three and two (`03g-strip-paused-320.png`, `components/MomentBar.tsx`);; A photo whose save fails while a memo records is held for Retry apart from the memo:); waits on the owner: Open before the loop: \"`specs/v0.5-places/spec.md` l.341 (N11) still says \"What happened here (N)\"\"; a fix the loop may not make: \"`check:vision` does not catch a count put into a label by a template, `` `What happened here (${spot.here.captures.length})` `` (`tend walk-\"; two unrated [loop] items; its latest sweep was not whole; its log line cannot show that what it shipped was above low",
       "tabs": "rough: a change since its sweep added a screen or a control (0e9a2e0, 1b4d486)",
       "presence": "rough: two above low open (the latest sweep found no high and two medium, shipped no); waits on the owner: Open before the loop: \"`.claude/rules/presence.md` l.17 still says `ATLAS_CODE` (`a14.p4`)\"; its log line cannot show that what it shipped was above low",
       "explore": "rough: a change since its sweep added a screen or a control (db7c6ba, e51f4e9, d14f6fa)",
@@ -121,15 +119,15 @@
       "line": "more than half of the areas swept twice or more, and more than three (ROUGH_SHARE 0.5, LIMITS.rough 3; decision 0250)"
     },
     "open": {
-      "openT": 8,
-      "phoneT": 4,
+      "openT": 7,
+      "phoneT": 5,
       "openG": 4,
-      "unansweredT": 8
+      "unansweredT": 3
     },
     "inbox": {
-      "items": 94,
-      "unanswered": 67,
-      "phone": 4,
+      "items": 96,
+      "unanswered": 62,
+      "phone": 5,
       "bySection": {
         "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")": 3,
         "From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)": 6,
@@ -143,7 +141,7 @@
         "From /slice reaction-links": 1,
         "From /slice: the row under the line": 3,
         "Next evolutions": 4,
-        "Open before the loop": 57
+        "Open before the loop": 59
       }
     },
     "unattributed": [
@@ -154,7 +152,7 @@
       "The mention picker still runs under the keyboard.",
       "Medium, engineering:"
     ],
-    "unrated": 45,
+    "unrated": 51,
     "reading": "outgrowing its base",
     "propose": false,
     "why": "seven of the eight areas swept twice or more are rough",
@@ -163,15 +161,15 @@
       "days": 30,
       "byClass": {
         "G": {
-          "owner": 5,
-          "recommended": 4,
+          "owner": 6,
+          "recommended": 5,
           "other": 1,
           "reshape": 0,
           "no": 0
         },
         "T [owner]": {
-          "owner": 4,
-          "recommended": 4,
+          "owner": 9,
+          "recommended": 9,
           "other": 0,
           "reshape": 0,
           "no": 0
@@ -265,13 +263,13 @@
   },
   "declined": [],
   "compass": {
-    "date": "2026-11-28",
+    "date": "2026-12-02",
     "runs": 12,
     "shares": {
-      "first": null,
-      "second": 0.31
+      "first": 0.33,
+      "second": 0.25
     },
-    "trend": "none",
-    "verdict": "too few refinement findings to say: 0 and 16 in the halves, 3 each at least"
+    "trend": "flat",
+    "verdict": "the compass is not biting: tighten it"
   }
 }

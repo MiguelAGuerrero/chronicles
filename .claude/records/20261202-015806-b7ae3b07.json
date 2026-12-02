@@ -1,0 +1,103 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] On the web the Walkability note's `innerText` has a line break at the sample's inline box (\"...not read yet; \\nthe dashed line...\"), which a screen reader does not hear (tend walkability T71, the ux-reviewer's 2; low). Held by the journeys folding whitespace and the rule line that records it; optional: give the box `display: inline-block` with a vertical alignment so the text reads whole.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] The registry's `noteParts` shares its name with `noteParts` in `src/lib/refs.ts` (tend walkability T71, the auditor's 4; low, opinion). Different modules, no clash in a file today; not built: rename the registry's to `noteSplit` (its test and `LayersControl.tsx`).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] `readEdgeSample` accepts a look that gives a useless sample: a NaN, zero or negative width, an Infinity dash, or a dash longer than six of itself (tend walkability T71, the auditor's 3; low). Unreachable today: its only caller passes the constant `WALK_READ`. Not built: fall back to the solid line when a width or a dash is not a finite positive number, with a test of each.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] The T71 sample's source scans can pass on nothing and leave parts of the box unheld (tend walkability T71, the auditor's 2; low). `walkReadSample.test.ts`'s last test slices `layer-status-` from the source with `indexOf` (a `-1` passes), reads 300 characters by position, and the component scan checks the colour, width and dash but not the Svg's `width`, `height`, `x1`, `x2` or `y`, nor `strokeLinecap`, so the 4 px gap after the line and its butt cap are not held. Not built: name the status line's place in the syntax and fail when it finds nothing, and scan the Svg's props the way the line's are. `tend walkability audit` named for it when built.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [owner] The Walkability read's edge still says nothing about which side was read: plain ground on both sides of the dashed line looks the same where no hatch is near (the ux-reviewer's ux 2 of tend walkability T67, medium); `tend walkability T71` (the owner's yes, 2026-12-02) answered only the missing sample, by a dashed sample in the legend's note, and the owner's other shape, a one-sided mark on the line (ticks on the unread side), has no source but opinion and was not built. Ask the owner before drawing anything on the map's side of the line. (tend walkability T71)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Walkability (WK1-WK23, decision 0093)"
+      ],
+      "body": "- [ ] **Do:** turn Walkability on, open the walk's settings and Navigate's settings, and read the Walkability note under its row at the default text size and the largest, with VoiceOver and with TalkBack on. **Expect:** the note's dashed sample (`ReadEdgeSample`, `src/components/HatchSwatch.tsx`, tend walkability T71), a react-native-svg `View` inline in the note's `Text` between \"not read yet; \" and \"the dashed line is as far as it has read.\", sits level with the middle of the lower-case letters (the web draws it a half-height above the baseline; iOS and Android place an inline view on the baseline), is not cut or pushed off the row when the text wraps round it, and is skipped by both screen readers so the note is read once. A word joiner (U+2060, `LayersKey`) is the first character after the sample, so the sample stays on a line with \"the\": it must hold on iOS and Android (the sample should not end a line at 340 to 375 pt wide or at the largest text size) and draw no stray glyph or gap (some Android fonts draw U+2060 as a box). Pictured only on the web, at 320 and 390 px.\n"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **CG5's words after `tend walkability T71`** (Dec 2; the owner's yes in person to T71, \"Yes, add the sample (Recommended)\"; `specs/walkability-car-ground/spec.md`). The build draws a short dashed sample, from the map's own look for the read's edge (`WALK_READ`: its grey, its width, its dash), inside the legend's note, before its clause \"the dashed line is as far as it has read\"; a sample, not a row, no number, hidden from a screen reader; the loop never edits a spec. The wording for the spec (the repo's mirror and the doc): CG5, append \"Under the row its note ends with a short sample of the dashed line that marks the edge of what has been read, drawn as the map draws it, standing before the words that name it; it is a sample and not a row, it has no number, and a screen reader hears the note once.\" Also stale in the same spec: l.100 says the legend is \"in the Layers panel's drawer on Explore, Navigate and the walk\"; the key (`LayersKey`) is in the walk's and Navigate's settings drawers only, and the Layers panel over Explore's map carries the status line and no legend (the `walkability` journey pins it, \"the Layers panel on the map carries no legend\").\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "set",
+        "T82",
+        "--reason",
+        "tend walkability T71 folds the legend note's dashed sample into this [phone] entry: the same device pass, the largest text size and a narrow phone (the entry's own and the diff review's ruling, Dec 2)"
+      ],
+      "body": "- **T82 [phone] Walkability on a phone: the status line, and the legend's note with its dashed sample** (2026-12-02)\n  Area: walkability. Seen: not on a phone: the line shipped in `tend walkability T70` (the Walkability row's status line, `layerNotes`, `src/lib/layers/notes.ts`), pictured on the web at 320 and 390 px with the Explore panel (`t70-status-320`, `t70-status-390`); the largest text size cannot be pictured on web, and the ux-reviewer's 2 computed, not saw, that the Walk and Navigate-ready corner panel (minimum width 188 px, `src/lib/layers/layout.ts`) wraps the line to two lines at 320. And the legend's note in the walk's and Navigate's settings drawers, which since `tend walkability T71` holds a short dashed sample inside its text before \"the dashed line is as far as it has read\" (`ReadEdgeSample`, `src/components/HatchSwatch.tsx`), pictured on the web at 320 and 390 px (`t71-legend-320`, `t71-legend-390`); a `View` inline in a `Text` and its baseline on iOS and Android, the note at the largest text size, and the word joiner's hold on a phone, are not pictured. Rests on: the owner's yes in person, 2026-12-02 (T70, T71); `.claude/rules/ui-patterns.md`, \"Nothing wraps on a 320 px phone\" (no content lost, WCAG 1.4.4).\n  Do: on a phone with a Walkability read that cannot get a tile (switch the network off before opening the map in a place you have not read, then on again), switch Walkability on in the Layers panel of Explore, of a walk, and of Navigate's ready map; read the line at the default text size and at the largest; with VoiceOver, then TalkBack, switch it on and let the line come, then move far enough that the read changes. Then open the walk's settings and Navigate's settings (the drawer's \"On the map\"), read the Walkability note at the default and at the largest text size and on a narrow phone (a 340 to 375 pt wide screen), and with VoiceOver, then TalkBack, move through it.\n  Expect: \"Some ground here couldn’t be read\" under the Walkability row, whole at each text size (it may take two lines in the walk's and Navigate's corner panel at 320, with nothing cut), no number, nothing on the map; a screen reader says it once when it comes and does not say it again when the line flips between \"Reading…\" and the words as the tile set changes more than once for one failure; \"Not available now\" for a read that judges nothing. In the note, a short grey dashed line sits on the text's line (level with the middle of the lower-case letters, not above or below them) just before \"the dashed line is as far as it has read\", whole at each text size and never cut, wrapping with the words, and never left at the end of a line apart from \"the\" (a word joiner holds them; at the largest text size and at 340 to 375 pt wide the sample should not end a line); a screen reader reads the note once, as its words, and stops on nothing for the sample.\n  Precedent: none found for a map layer's status line read aloud or at the largest text size (`docs/research/adjacent-apps.md` records none); the rule is the app's own.\n",
+      "target": "sha256:2af917681eed4f3117466efea0f70de303b09afeeb3c1cd4eee34bd33949a070"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T71",
+        "--reason",
+        "the owner's yes in person, Dec 2, \"Yes, add the sample (Recommended)\"; built in tend walkability T71 and tend walkability audit 4. The \"which side was read\" half of the finding is not answered by that shape and stays open, filed [owner] in DEFERRED's Walkability section; the entry's \"build it with T69\" had no T69 in the inbox (T69's sentence on plain ground already shipped in the note); CG5's wording is filed as an open entry"
+      ],
+      "target": "sha256:f1e984afd4dd50a5181a0f7e21a267802f7186a237b0d52719619df9e4aeb3e3"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T71 yes** (2026-12-02, base 16a8b785, area walkability), `--deploy main`. The owner answered in person, Dec 2 (AskUserQuestion): T71 \"Yes, add the sample (Recommended)\", T78 \"Open Settings on the card (Recommended)\", T79 \"\\\"Explore\\\", two-line town (Recommended)\", T72 \"Draw it first, then decide (Recommended)\".\n  - Commits: `tend walkability T71` (the Walkability legend's note holds a short dashed sample, drawn from `WALK_READ`'s grey, width and dash, inside its text before \"the dashed line is as far as it has read\"; a sample and not a row, no number, hidden from a screen reader so the note is heard once; the note's words unchanged; the key is the walk's and Navigate's settings drawers, the Layers panel over a map carries only the status line), `tend walkability audit 4` (a word joiner binds the sample to \"the\", in the view), and an `expectations walkability` commit that moves only E-walkability-1's and -2's `Check:` to the checks that read the rendered map.\n  - Built one: T71. T78 and T79 wait for the next runs, their yeses noted (both change `explore.tsx`); T72's mock-up is the owner's alone, noted, not built. The \"which side was read\" half of T71 is not answered by the sample and stays open, filed `[owner]` in DEFERRED's Walkability section; its \"build it with T69\" had no T69 in the inbox.\n  - Review: the auditor and the ux-reviewer on the diff (mergeable, no high, no regression): one accepted (audit 4, the sample at a line's end), four `[loop]` lows to DEFERRED's Walkability section (the scans that can pass on nothing, looks that give a useless sample, the shared name `noteParts`, the inline box's line break in `innerText`), none rejected.\n  - Filed: CG5's wording and `specs/walkability-car-ground/spec.md` l.100 (it names an Explore drawer that has no legend) in \"Open before the loop\"; T82 [phone] now also holds the legend note's sample (largest text size, 340 to 375 pt wide, the joiner); a NATIVE_UNVERIFIED item for the inline view and the joiner.\n  - Journeys: `walkability` (41 ok), `headsup` (44 ok), `launch` (59 ok, after a run stopped on its known \"Past the sights\" click flake); `walkability` again after the rebase onto G18 (41 ok). Unit tests through `check:affected`.\n  - Balance: reading outgrowing its base; no `G` filed. Expectations: E-walkability-1, -2 and -3 still proposed and unanswered, judged provisionally, each met by its own check that passed in this run; none drafted. Lenses not run: a build runs lens 0 only.\n"
+    }
+  ]
+}
