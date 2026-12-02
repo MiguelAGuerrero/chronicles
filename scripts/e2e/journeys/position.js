@@ -282,7 +282,7 @@ async function journey(h) {
   });
   check(!!sel && sel.left >= 0 && sel.right <= 320, `current-position audit 9: with location refused the selected town's point and name are in view at 320 (${JSON.stringify(sel)})`);
   // tend explore T79 (the owner, in person, 2026-12-02: "\"Explore\", two-line town"): the town the list is around is named
-  // whole at 320, in the two lines a look's title takes, never cut to "Around Cran…".
+  // whole at 320 when it fits the two lines a look's title takes, never cut to "Around Cran…".
   const t320 = await pg.evaluate(() => {
     const e = document.querySelector('[data-testid=explore-area]');
     if (!e) return null;
@@ -292,6 +292,31 @@ async function journey(h) {
   });
   check(!!t320 && !!sel && t320.text === `Around ${sel.name}` && t320.lines <= 2 && !t320.cut && t320.right <= 320, `tend explore T79: refused, at 320 the title names the town whole in at most two lines, nothing cut (${JSON.stringify({ ...t320, town: sel?.name })})`);
   await shot(pg, 'yh-refused-title-320');
+  // tend explore audit 60 (the auditor's 1 and the ux-reviewer's 1): a name too long for the two lines is cut with "…" at the end
+  // of the second, as a look's title is (the owner's shape; a third line is a look change, his). A copy of the title with a long
+  // name stands in (the harness lists no such town), and the card stays clear of the pill below it.
+  const long = await pg.evaluate((name) => {
+    const e = document.querySelector('[data-testid=explore-area]');
+    if (!e) return null;
+    const c = e.cloneNode(true);
+    c.removeAttribute('data-testid');
+    c.setAttribute('data-long-title', '1');
+    c.textContent = name;
+    e.style.display = 'none';
+    e.parentNode.appendChild(c);
+    return true;
+  }, 'Around Newcastle upon Tyne');
+  await pg.waitForTimeout(400);
+  const longM = long ? await pg.evaluate(() => {
+    const c = document.querySelector('[data-long-title]');
+    const card = document.querySelector('[data-testid=atlas-title-card]').getBoundingClientRect();
+    const pill = document.querySelector('[data-testid=outing-entry]')?.getBoundingClientRect();
+    const lh = parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize) * 1.25;
+    return { lines: Math.round(c.getBoundingClientRect().height / lh), cut: c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1, cardBottom: Math.round(card.bottom), pillTop: pill ? Math.round(pill.top) : null };
+  }) : null;
+  await shot(pg, 'yh-refused-long-320');
+  await pg.evaluate(() => { document.querySelector('[data-long-title]')?.remove(); const e = document.querySelector('[data-testid=explore-area]'); if (e) e.style.display = ''; });
+  check(!!longM && longM.lines === 2 && longM.cut && longM.pillTop != null && longM.cardBottom <= longM.pillTop, `tend explore audit 60: at 320 a name too long for two lines takes two and is cut at the end of the second, the card clear of the pill below it (${JSON.stringify(longM)})`);
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(600);
   // A town's page with no fix: no subtitle and no empty line.

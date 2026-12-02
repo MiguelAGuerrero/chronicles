@@ -128,8 +128,8 @@ export function exploreNamed(pos: PagePosition, lead: string | null): NamedLook 
 /**
  * The title and subtitle of the page that is neither a town's nor a look (tend explore T79, the owner, in person,
  * 2026-12-02: "\"Explore\", two-line town"): with a position, "Near you" over what the row holds (`nearSubtitle`); with
- * none and a town leading the list, "Around <town>" as a look's title says it, with the two lines a look's title takes so
- * the name is whole at 320 px; with none and no town, "Explore" and no subtitle, since no words place the reader where
+ * none and a town leading the list, "Around <town>" as a look's title says it, with the two lines a look's title takes (a
+ * name that does not fit two lines ends with "…" at the end of the second, as a look's does); with none and no town, "Explore" and no subtitle, since no words place the reader where
  * the app did not read them (YH5).
  */
 export function exploreHeading(pos: PagePosition, named: NamedLook | null, nearSubtitle: string): { title: string; subtitle: string; lines: 1 | 2 } {

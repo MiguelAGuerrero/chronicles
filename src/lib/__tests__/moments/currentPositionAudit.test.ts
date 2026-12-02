@@ -139,12 +139,12 @@ test('tend explore T79: with no fix and no town the title is "Explore" with no s
   assert.deepEqual(town, { title: 'Around Cranston', subtitle: '', lines: 2 }, 'a town named from the last listing: "Around <town>", two lines');
   const long = exploreHeading(none, exploreNamed(none, 'Saint-Jean-Pied-de-Port-et-les-Hautes-Collines'), 'Areas around you');
   assert.equal(long.title, 'Around Saint-Jean-Pied-de-Port-et-les-Hautes-Collines', 'a long name is the whole name, never shortened in the words');
-  assert.equal(long.lines, 2, 'and it has the two lines a look\'s title has, so 320 px cuts nothing');
+  assert.equal(long.lines, 2, 'and the two lines a look\'s title has: a name that does not fit two lines at 320 px is cut with "…" at the end of the second (tend explore audit 60)');
   assert.deepEqual(exploreHeading(here(FOX), null, 'Towns around you'), { title: 'Near you', subtitle: 'Towns around you', lines: 1 }, 'with a fix: unchanged');
   assert.equal(exploreHeading({ state: 'earlier', at: FOX, t: NOW, agoMs: 6 * MIN }, null, 'Areas around you').title, 'Near you', 'a held fix measures too, so it is unchanged');
 });
 
-test('tend explore T79: Explore draws the heading, whole, in the two lines a look\'s title takes', () => {
+test('tend explore T79: Explore draws the heading in the two lines a look\'s title takes', () => {
   const src = readFileSync(join(SRC, 'app', '(tabs)', 'explore.tsx'), 'utf8');
   assert.ok(/exploreHeading\(pos, nameless, words\.subtitle\)/.test(src), 'the title and subtitle come from exploreHeading');
   assert.ok(!/: 'Near you'\)/.test(src), 'no "Near you" typed in the screen');
@@ -183,4 +183,18 @@ test('current-position audit 13: the stand-in\'s line never takes the place of "
   const looking = src.indexOf(') : looking ? (');
   const line = src.indexOf(') : earlierLine ? (');
   assert.ok(looking > 0 && line > looking, `the overlay's order: a look in progress, then the stand-in's line (${looking}, ${line})`);
+});
+
+test('tend explore audit 60: what ships says the name is whole only when it fits two lines, and is cut at the end of the second otherwise', () => {
+  // The auditor's 1 and the ux-reviewer's 1 on `tend explore T79` (medium): two lines at 320 px hold about 13 characters each, so
+  // "Around Colorado Springs" ends "Colorado…". The owner's shape is the two lines a look's title takes ("\"Explore\", two-line
+  // town"); a third line is a look change, the owner's. The words that said "whole at 320 px" for every name said more than is true.
+  const rule = readFileSync(join(SRC, '..', '.claude', 'rules', 'explore-atlas.md'), 'utf8').split('\n').find((l) => l.includes('Since `tend explore T79`')) ?? '';
+  assert.ok(rule, 'the rule line that says what T79 ships');
+  assert.ok(!/so the name is whole at 320 px/.test(rule), 'it does not promise every name whole at 320 px');
+  assert.ok(/whole when it fits (the )?two lines/.test(rule) && /…/.test(rule) && /second line/.test(rule), 'it says the name is whole when it fits two lines and cut with "…" at the end of the second otherwise');
+  const front = readFileSync(join(SRC, 'lib', 'locate', 'front.ts'), 'utf8');
+  assert.ok(!/the name is whole at 320 px/.test(front), 'the heading\'s doc says no more than that');
+  const screen = readFileSync(join(SRC, 'app', '(tabs)', 'explore.tsx'), 'utf8');
+  assert.ok(/const titleLines = lookOn && !town \? 2 : town \? 1 : heading\.lines/.test(screen), 'a named town\'s title has the two lines a look\'s title has, no more');
 });
