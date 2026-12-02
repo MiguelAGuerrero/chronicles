@@ -5,7 +5,7 @@
 const INK = 'rgb(29, 36, 48)';
 
 async function run(h) {
-  const { navUrl, check, shot: takeShot, freshPage, snapWorld } = h;
+  const { navUrl, check, shot: takeShot, freshPage, snapWorld, start } = h;
   snapWorld.serve = true;
   // Each picture the journey takes, so XN9 can say which states it pictured.
   const taken = [];
@@ -83,6 +83,7 @@ async function run(h) {
 
     const zoomR0 = Number(await pg.locator('.maplibregl-map').first().getAttribute('data-zoom'));
     const centerR0 = (await camOf(pg)).split(',').map(Number);
+    await pic(pg, 'exploresheet-ready-closed-390');
     await raise(pg);
     const pillUp = await pg.evaluate(() => { const e = document.querySelector('[data-testid=explore-pill]'); return { bg: getComputedStyle(e).backgroundColor, label: e.getAttribute('aria-label'), expanded: e.getAttribute('aria-expanded') }; });
     check(pillUp.expanded === 'true' && pillUp.bg === INK && pillUp.label === 'Close Explore', `XN1: raised, the pill is ink, expanded and says "Close Explore" (${JSON.stringify(pillUp)})`);
@@ -186,8 +187,8 @@ async function run(h) {
     await pg.click(id('locate'));
     await pg.waitForSelector(id('explore-sheet'), { state: 'detached', timeout: 5000 }).catch(() => {});
     check((await pg.locator(id('explore-sheet')).count()) === 0, 'XN12: Locate lowers the sheet, then finds you');
-    // XN17: a raise and a lower leave the idle screen as it was.
-    await pg.waitForTimeout(1500);
+    // XN17: a raise and a lower leave the idle screen as it was (the map's fit back to its view has settled first).
+    await pg.waitForTimeout(3500);
     const p1 = await perf(pg);
     await pg.waitForTimeout(1500);
     const p2 = await perf(pg);
@@ -213,11 +214,15 @@ async function run(h) {
       check(tileText.every((t) => t.w <= t.cw + 1), `XN8: no card's words are cut at 320 (${JSON.stringify(tileText)})`);
     }
     const noteTop = note?.y ?? 0;
-    check([cam, mic, note, locate].every((b) => within(b, vw, vh)) && noteTop >= (pill?.b ?? 0) && cam.b <= sheet.y && layersBtn.b <= sheet.y,
+    check([cam, mic, note, locate].every((b) => within(b, vw, vh)) && noteTop >= (pill?.b ?? 0) && locate.y >= (pill?.b ?? 0) && cam.b <= sheet.y && layersBtn.b <= sheet.y,
       `XN13: at ${vw} x ${vh} camera, mic and note are wholly on screen, below the pill and above the sheet (${JSON.stringify({ pillB: pill?.b, note, sheetTop: sheet?.y, cam })})`);
-    const taps = await Promise.all(['moment-photo', 'moment-voice', 'moment-note'].map((t) => reachable(pg, id(t))));
-    check(taps.every(Boolean) && (await reachable(pg, id('explore-pill'))), `XN13: at ${vw} x ${vh} the three captures and the pill are each one tap (${JSON.stringify(taps)})`);
+    const taps = await Promise.all(['moment-photo', 'moment-voice', 'moment-note', 'locate'].map((t) => reachable(pg, id(t))));
+    check(taps.every(Boolean) && (await reachable(pg, id('explore-pill'))), `XN13, explore-in-navigate audit 3: at ${vw} x ${vh} the three captures, Locate and the pill are each one tap (${JSON.stringify(taps)})`);
     await pic(pg, `exploresheet-ready-row-${vw}x${vh}`);
+    if (vh === 700) {
+      await openCard(pg, (await names(pg))[1].name);
+      await pic(pg, 'exploresheet-ready-card-320');
+    }
     await c.close();
   }
 
@@ -245,6 +250,7 @@ async function run(h) {
     const minimize = await box(pg, id('walk-minimize'));
     const pill = await box(pg, id('explore-pill'));
     const note = await linesOf(pg, 'Walk started');
+    await pic(pg, 'exploresheet-walk-closed-390');
     check(!!minimize && !!pill && Math.abs((minimize.y + minimize.h / 2) - (pill.y + pill.h / 2)) <= 2 && pill.r >= 390 - 18 && pill.r <= 390 - 14 && minimize.r < pill.x,
       `XN1: walking, the pill sits level with Minimize at the right edge (${JSON.stringify({ minimize, pill })})`);
     check(!!note && note.lines <= 2, `XN16: the notice beside the pill wraps within two lines at 390 (${JSON.stringify(note)})`);
@@ -305,6 +311,14 @@ async function run(h) {
     const noticeLines = await linesOf(pg, 'No walking route found');
     if (bn) check(!!pillN && bn.y > pillN.b && !!noticeLines && noticeLines.lines <= 2, `XN16: a notice with an action sits under the row, whole (${JSON.stringify({ bn, pillB: pillN?.b, noticeLines })})`);
     await pic(pg, 'exploresheet-walk-notice-action-390');
+    // The sheet raised with that notice still up: the pill stays pinned and the notice sits under it.
+    await raise(pg);
+    const pillRaisedN = await box(pg, id('explore-pill'));
+    const bnRaised = await box(pg, id('banner-dismiss'));
+    check(!!pillRaisedN && !!bnRaised && bnRaised.y > pillRaisedN.b && (await reachable(pg, id('explore-pill'))), `XN16: raised with a notice up, the pill stays pinned and one tap, the notice under it (${JSON.stringify({ pillRaisedN, bnRaised })})`);
+    await pic(pg, 'exploresheet-walk-row-notice-390');
+    await pg.click(id('explore-pill'));
+    await pg.waitForSelector(id('explore-sheet'), { state: 'detached', timeout: 5000 }).catch(() => {});
     if (!(await pg.locator(id('nav-bar')).count())) {
       await pg.locator(id('banner-dismiss')).first().click().catch(() => {});
       await pg.click(id('nav-cancel')).catch(() => {});
@@ -353,18 +367,82 @@ async function run(h) {
 
   // ---- XN11: with no position the sheet's row is one status card, in the tab's words, never blank.
   if (on('nofix')) {
-    const { c, pg } = await open('exploresheet-nofix', 390, 844, { permissions: [] });
+    for (const [vw, vh] of [[390, 844], [320, 700]]) {
+      const { c, pg } = await open(`exploresheet-nofix-${vw}`, vw, vh, { permissions: [] });
+      await raise(pg);
+      const empty = await pg.locator(id('explore-sheet-empty')).first().innerText().catch(() => '');
+      check(/Find where you are to see the areas around you|Reading the map around you/.test(empty) && (await pg.locator(id('atlas-tile')).count()) === 0,
+        `XN11: with no position the row is one status card in the tab's words (${vw} px: ${JSON.stringify(empty)})`);
+      await pic(pg, vw === 390 ? 'exploresheet-ready-nofix-390' : 'exploresheet-ready-nofix-320');
+      await c.close();
+    }
+  }
+
+  // ---- explore-in-navigate audit 1: walking with the sheet up, the atlas's read position holds under about 100 m, so the reads are not restarted by every fix.
+  if (on('reads')) {
+    const { c, pg } = await open('exploresheet-reads', 390, 844);
+    await pg.click(id('start'));
+    await pg.waitForSelector(id('pause-walk'), { timeout: 30000 });
+    await pg.waitForTimeout(1500);
     await raise(pg);
-    const empty = await pg.locator(id('explore-sheet-empty')).first().innerText().catch(() => '');
-    check(/Find where you are to see the areas around you|Reading the map around you/.test(empty) && (await pg.locator(id('atlas-tile')).count()) === 0,
-      `XN11: with no position the row is one status card in the tab's words (${JSON.stringify(empty)})`);
-    await pic(pg, 'exploresheet-ready-nofix-390');
+    const counter = () => pg.evaluate(() => window.__perf?.['sheet:read-from'] ?? 0);
+    const before = await counter();
+    for (let k = 1; k <= 12; k++) {
+      await c.setGeolocation({ longitude: start[0] + k * 0.0002, latitude: start[1], accuracy: 6 });
+      await pg.waitForTimeout(1100);
+    }
+    const after = await counter();
+    check(after - before <= 3 && (await pg.locator(id('explore-sheet')).count()) === 1,
+      `explore-in-navigate audit 1: twelve fixes over 200 m with the sheet up move the atlas's read position at most three times, not twelve (${before} -> ${after})`);
+    await c.close();
+  }
+
+  // ---- The walk on a short phone, 320 x 568, with the navigation bar up: the row gives way to the whole riding column and to the top column (explore-in-navigate audit 3).
+  if (on('short')) {
+    const { c, pg } = await open('exploresheet-short', 320, 568);
+    await pg.click(id('start'));
+    await pg.waitForSelector(id('pause-walk'), { timeout: 30000 });
+    for (let k = 0; k < 12; k++) {
+      await c.setGeolocation({ longitude: h.walkPts[k][0], latitude: h.walkPts[k][1], accuracy: 6 });
+      await pg.waitForTimeout(1000);
+    }
+    await raise(pg);
+    const rowTaps = await Promise.all(['cap-photo', 'cap-voice', 'cap-note', 'explore-pill'].map((t) => reachable(pg, id(t))));
+    check(rowTaps.every(Boolean), `explore-in-navigate audit 3: walking at 320 x 568 the three captures and the pill are each one tap at the row's height (${JSON.stringify(rowTaps)})`);
+    await pic(pg, 'exploresheet-walk-row-320x568');
+    await pg.click(id('explore-pill'));
+    await pg.waitForSelector(id('explore-sheet'), { state: 'detached', timeout: 5000 }).catch(() => {});
+    await backRoute(pg);
+    await raise(pg);
+    const navTaps = await Promise.all(['nav-end', 'nav-handoff', 'explore-pill', 'cap-photo', 'cap-voice', 'cap-note'].map((t) => reachable(pg, id(t))));
+    check(navTaps.every(Boolean), `explore-in-navigate audit 3: walking at 320 x 568 with the navigation bar up, End, Open in Maps, the pill and the captures are each one tap at the row's height (${JSON.stringify(navTaps)})`);
+    await pic(pg, 'exploresheet-walk-navrow-320x568');
+    await openCard(pg, (await names(pg))[1].name);
+    const cardTaps = await Promise.all(['nav-end', 'explore-pill', 'cap-photo', 'cap-voice', 'cap-note'].map((t) => reachable(pg, id(t))));
+    check(cardTaps.every(Boolean), `explore-in-navigate audit 3: and at full height (${JSON.stringify(cardTaps)})`);
+    await pic(pg, 'exploresheet-walk-navcard-320x568');
+    await c.close();
+  }
+
+  // ---- XN11: the row's other status cards, while the atlas reads and when it cannot.
+  if (on('status')) {
+    const { c, pg } = await open('exploresheet-reading', 390, 844);
+    h.tiles.delayMs = 9000;
+    await pg.click(id('explore-pill'));
+    await pg.waitForSelector(id('explore-sheet'), { timeout: 10000 });
+    await pg.waitForTimeout(1500);
+    const reading = await pg.locator(id('explore-sheet-empty')).first().innerText().catch(() => '');
+    check(/Reading the map around you/.test(reading), `XN11: while the atlas reads the row is one status card, "Reading the map around you…" (${JSON.stringify(reading)})`);
+    await pic(pg, 'exploresheet-ready-reading-390');
+    h.tiles.delayMs = 0;
     await c.close();
   }
 
   // XN9: each state is pictured, ready and walking, the row and the card, at 390 and at 320 (and the short phones).
   const want = ['exploresheet-ready-row-390', 'exploresheet-ready-card-390', 'exploresheet-ready-row-320x700', 'exploresheet-ready-row-375x667', 'exploresheet-ready-row-320x568',
-    'exploresheet-walk-row-390', 'exploresheet-walk-card-390', 'exploresheet-walk-nav-card-390', 'exploresheet-walk-notice-320', 'exploresheet-ready-nofix-390'];
+    'exploresheet-walk-row-390', 'exploresheet-walk-card-390', 'exploresheet-walk-nav-card-390', 'exploresheet-walk-notice-320', 'exploresheet-ready-nofix-390',
+    'exploresheet-ready-closed-390', 'exploresheet-walk-closed-390', 'exploresheet-ready-card-320', 'exploresheet-ready-nofix-320', 'exploresheet-walk-row-notice-390',
+    'exploresheet-walk-row-320x568', 'exploresheet-walk-navrow-320x568', 'exploresheet-walk-navcard-320x568', 'exploresheet-ready-reading-390'];
   if (!only.length) check(want.every((n) => taken.includes(n)), `XN9: ready and walking, the row and the card, are each pictured at 390 and at 320 (${taken.length} pictures: ${want.filter((n) => !taken.includes(n)).join(', ') || 'all'})`);
 }
 

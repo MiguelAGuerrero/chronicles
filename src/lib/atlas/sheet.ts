@@ -1,5 +1,5 @@
 // @layer core
-import type { Bounds } from '../geo';
+import { distanceM, type Bounds } from '../geo';
 import type { LngLat } from '../types';
 import { areaPins, ATLAS_RULES, townReachM, type AreaPin, type AtlasArea, type Listed } from './atlas';
 import { rowOf } from './carousel';
@@ -47,8 +47,16 @@ export function sheetHeight(s: SheetState): 'row' | 'full' {
 }
 
 /** The pill's spoken name and its `aria-expanded` (XN1). */
-export function pillWords(raised: boolean): { label: string; expanded: boolean } {
-  return raised ? { label: 'Close Explore', expanded: true } : { label: 'Explore', expanded: false };
+export function pillWords(raised: boolean): { label: string; expanded: boolean; icon: 'compass' | 'compass-outline' } {
+  return raised ? { label: 'Close Explore', expanded: true, icon: 'compass' } : { label: 'Explore', expanded: false, icon: 'compass-outline' };
+}
+
+/** The inline card's top control, which closes the card back to the row (`Full-card.dc.html`: "Back to the row"); the tab's card says "Close". */
+export const BACK_TO_ROW = 'Back to the row';
+
+/** How far the card's body and footer keep from the screen's right edge: the capture column (its right inset and its width) and 16 pt, as the canvas draws. */
+export function cardClearRight(p: { right: number; cap: number }): number {
+  return p.right + p.cap + 16;
 }
 
 /**
@@ -122,12 +130,20 @@ export const topClear = (insetsTop: number): number => insetsTop + 4 + 44 + 8;
 /** The stack's reach above its own slot: 12 to the strip, three 56 pt buttons with 12 between, 12 above (`components/walk/layout.ts`: CAP 56, STACK_GAP 12). */
 export const STACK_REACH = 12 + 3 * 56 + 2 * 12 + 12;
 
+/** The edge buttons above the captures: the 16 lift, then two 44 pt slots (Locate or Recenter, Walk me back or the compass) with 12 between. */
+export const EDGE_REACH = 16 + 44 + 12 + 44;
+
+/** The least a row can be: its grabber and header, so the cards peek and scroll inside it. */
+export const MIN_ROW = 88;
+
 /**
- * The row's height (XN13, the owner's "The row gives"): its content's, never so tall that the capture stack riding above it would meet the pill's
- * row; a short phone scrolls the row inside.
+ * The row's height (XN13, the owner's "The row gives"; explore-in-navigate audit 3): its content's, never so tall that the whole riding column above it
+ * (the captures and the two edge slots) would meet the pill's row or the top column (a navigation bar, a notice, the pill under them); a short phone
+ * scrolls the row inside.
  */
-export function rowHeight(p: { contentH: number; screenH: number; barTop: number; topClear: number }): number {
-  return Math.max(0, Math.min(p.contentH, p.screenH - p.barTop - p.topClear - STACK_REACH));
+export function rowHeight(p: { contentH: number; screenH: number; barTop: number; topClear: number; topColBottom: number | null }): number {
+  const top = Math.max(p.topClear, p.topColBottom == null ? 0 : p.topColBottom + 8);
+  return Math.min(p.contentH, Math.max(MIN_ROW, p.screenH - p.barTop - top - STACK_REACH - EDGE_REACH));
 }
 
 /** The card's top at full height (XN14): the drawn 72 below the status bar, or below the top column's bottom (a navigation bar, the journey bar, a notice), 8 clear. */
@@ -159,4 +175,46 @@ export function statusWords(p: { hasPosition: boolean; listing: boolean; offline
   if (p.listing) return 'Reading the map around you…';
   if (p.offline) return 'Couldn’t read the map. It will try again in a moment.';
   return 'No towns are named on the map here.';
+}
+
+/** How far the walker goes before the sheet's reads follow them (explore-in-navigate audit 1). */
+export const HELD_M = 100;
+
+/**
+ * The position the sheet's atlas reads around (explore-in-navigate audit 1): the one it held, until the walker is 100 m from it, then the new fix. The
+ * keeper publishes a new array per fix, and the reads restart on any new one: holding the old one itself, not a copy, keeps them running. The live fix is
+ * still the walker's for the distances Walk to measures.
+ */
+export function heldFrom(held: LngLat | null, now: LngLat | null): LngLat | null {
+  if (!now) return held;
+  if (!held) return now;
+  return distanceM(held, now) >= HELD_M ? now : held;
+}
+
+type Fit = [number, number, number, number];
+
+/**
+ * The walking map's fit (explore-in-navigate audit 2): the sheet's while it is up, else a route preview's, the range ring's, a waiting restore's (the
+ * camera going back as the sheet was lowered), else none. Each has its own key; the map refits when the key changes, so the restore is kept only until
+ * its fit lands (`restoreAfter`): left behind, the end of a preview flipped the key to it and refitted the map to the old view.
+ */
+export function walkFit(p: {
+  draw: { bounds: Fit | null; key: number } | null;
+  previewFit: Fit | null;
+  previewKey: number;
+  ringFit: Fit | null;
+  ring: boolean;
+  ringKey: number;
+  restore: { bounds: Fit; key: number } | null;
+}): { bounds: Fit | null; key: number } {
+  if (p.draw) return p.draw;
+  if (p.previewFit) return { bounds: p.previewFit, key: p.previewKey };
+  if (p.ring) return { bounds: p.ringFit, key: p.ringKey };
+  if (p.restore) return p.restore;
+  return { bounds: null, key: p.ringKey };
+}
+
+/** The restore once the map reports a fit settled: gone when it is its own, kept otherwise. */
+export function restoreAfter(restore: { bounds: Fit; key: number } | null, settledKey: number): { bounds: Fit; key: number } | null {
+  return restore && restore.key === settledKey ? null : restore;
 }

@@ -353,6 +353,7 @@ export function useReady(props: {
       <MomentBar disabled={walkStart.starting} onMoment={onMoment} onError={onMomentError} onRecording={setMemoOn} focused={focused} />
 
       <ReadyBar
+        hideHandle={exploreUp}
         up={up}
         onUp={(u) => {
           // The drawer and the sheet are never up together (XN17).

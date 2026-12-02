@@ -3,7 +3,7 @@ import { Animated, BackHandler, PanResponder, Platform, Pressable, ScrollView, S
 import { focusOn } from '../../lib/focus';
 import { useReducedMotion } from '../../lib/motion';
 import { MOTION } from '../../lib/motionTokens';
-import { backDoes, fullTop, NO_RIDE, pillDisabled, pillWords, ride, rowHeight, topClear, Z_ORDER } from '../../lib/atlas/sheet';
+import { backDoes, cardClearRight, fullTop, NO_RIDE, pillDisabled, pillWords, ride, rowHeight, topClear, Z_ORDER } from '../../lib/atlas/sheet';
 import { sheetRide } from '../../lib/atlas/sheetRide';
 import { useExploreSheet, type ExploreSheetHost } from '../../lib/atlas/useExploreSheet';
 import { AtlasCard } from '../atlas/AtlasCard';
@@ -44,7 +44,7 @@ export const ExplorePill = forwardRef<PressableRef, { raised: boolean; held?: bo
       onLayout={props.onLayoutWidth ? (e) => props.onLayoutWidth?.(Math.round(e.nativeEvent.layout.width)) : undefined}
       style={({ pressed }) => [styles.pill, props.raised && styles.pillRaised, disabled && styles.dim, pressed && styles.pressed]}
     >
-      <Icon name="compass-outline" size={18} color={props.raised ? '#ffffff' : theme.ink} />
+      <Icon name={words.icon} size={18} color={props.raised ? '#ffffff' : theme.ink} />
       <Text style={[styles.pillText, props.raised && styles.pillTextRaised]} numberOfLines={1}>Explore</Text>
     </Pressable>
   );
@@ -92,7 +92,7 @@ export function ExploreSheet(props: SheetProps) {
   const { insetsTop, topColBottom, onClose, ...host } = props;
   const ex = useExploreSheet({ ...host, fitPadding: { top: clear, right: 24 + CAP, bottom: rowH + 16, left: 24 } });
   const full = !!ex.card;
-  const cap = rowHeight({ contentH: Number.MAX_SAFE_INTEGER, screenH: height, barTop: at.barTop, topClear: clear });
+  const cap = rowHeight({ contentH: Number.MAX_SAFE_INTEGER, screenH: height, barTop: at.barTop, topClear: clear, topColBottom });
 
   const hasCard = !!ex.card;
   const footer = ex.footer;
@@ -141,7 +141,7 @@ export function ExploreSheet(props: SheetProps) {
 
   const translateY = Animated.add(drag, slide.interpolate({ inputRange: [0, 1], outputRange: [0, 360] }));
   const top = full ? fullTop({ insetsTop, topColBottom }) : undefined;
-  const clearRight = at.right + CAP + 8;
+  const clearRight = cardClearRight({ right: at.right, cap: CAP });
 
   const row = ex.shown.length ? (
     <AtlasCarousel

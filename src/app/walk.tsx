@@ -111,7 +111,7 @@ import { useJourneyBar } from '../lib/outing/useJourneyBar';
 import { CaptureStack } from '../components/walk/CaptureStack';
 import { ExplorePill, ExploreSheet } from '../components/walk/ExploreSheet';
 import { ReadyBar } from '../components/walk/ReadyBar';
-import { sheetStep, viewBounds } from '../lib/atlas/sheet';
+import { restoreAfter, sheetStep, viewBounds, walkFit } from '../lib/atlas/sheet';
 import { sheetDraw } from '../lib/atlas/sheetRide';
 import { scaleInsetBottom } from '../lib/stackSlots';
 import { BAR_H, CAP, GUTTER, raisedHeight, SCALE_BOTTOM, STACK_GAP, useStackLayout } from '../components/walk/layout';
@@ -1497,6 +1497,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
   // What holds the screen lowers the sheet, and disables the pill while it is down (J8): a route found or previewed, a gap's way drawn, a stop, the
   // forgotten-stop ask. An adjustment made as it renders, never an effect, so no frame draws the sheet over them.
   const holdsScreen = navigation.finding || !!navigation.preview || isDrawing || stopping;
+  // The walking map's fit (the sheet's, a preview's, the ring's or a waiting restore's), chosen in core (explore-in-navigate audit 2).
+  const fit = walkFit({ draw: draw ? { bounds: draw.fitBounds ?? null, key: draw.fitKey ?? 0 } : null, previewFit, previewKey, ringFit, ring: !!ring, ringKey, restore });
   if (exploreUp && (holdsScreen || quiet)) setExploreUp(false);
   useEffect(() => {
     exploreAct.current = {
@@ -1623,8 +1625,9 @@ function WalkScreen(props: { onMinimize: () => void }) {
         areaPoints={draw?.areaPoints}
         ring={draw?.ring ?? ring}
         borders={draw?.borders ?? drawn.borders}
-        fitBounds={draw ? draw.fitBounds : previewFit ?? ringFit ?? restore?.bounds}
-        fitKey={draw ? draw.fitKey : previewFit ? previewKey : ring ? ringKey : restore?.key ?? ringKey}
+        fitBounds={fit.bounds}
+        fitKey={fit.key}
+        onFitSettled={(k: number) => setRestore((r) => restoreAfter(r, k))}
         fitPadding={draw?.fitPadding ?? (previewFit
           ? { top: insets.top + 24, bottom: cardAt.bottom + 300, left: 24, right: 24 }
           : { top: insets.top + 24, bottom: drawerH - BAR_H - insets.bottom + 16, left: 24, right: 24 })}
@@ -2079,6 +2082,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
           walk's options (decision 0220). Its buttons stay at its foot at every height. */}
       <ReadyBar
         idPrefix="walk"
+        hideHandle={exploreUp}
         up={options}
         onUp={raiseOptions}
         areaHeight={screenH}

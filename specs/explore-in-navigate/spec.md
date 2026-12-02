@@ -17,7 +17,8 @@ Walk to in place. Slice 2 (town pages and the Towns pill, search, Plan an outing
 Explore tab removed) are not this slice's; **the Explore tab stays exactly as it is** (`src/app/(tabs)/explore.tsx` is not touched).
 
 **Done when:** on a walk in progress, at 390 px, the owner can see the areas around them, open one and set it as where the walk goes,
-without minimizing the walk or leaving the walk screen; the walk's trace, the walker and the capture stack stay in view the whole time.
+without minimizing the walk or leaving the walk screen; at the row's height the walk's trace and the walker stay in view (an area's card at full
+height covers them, as the approved look draws it) and the capture stack stays in view and one tap at every height.
 
 ## Vision
 
@@ -97,7 +98,8 @@ The job: look at what is around you, pick a place and head for it, without leavi
 
 This shape follows the first two (one map, a card over it) and departs from the third. Where it departs from Apple's and Google's sheets: it
 never rises by itself and is raised by a control that says its word (the person on the move; "nothing raises it by itself"), and the
-captures ride above it (a Never line, "a capture behind a drawer").
+captures ride above it (a Never line, "a capture behind a drawer"). That those apps' sheets sit at a rest height and carry no capture controls
+is from memory, unverified: `docs/research/adjacent-apps.md` records neither.
 
 ## Every surface (decision 0167)
 

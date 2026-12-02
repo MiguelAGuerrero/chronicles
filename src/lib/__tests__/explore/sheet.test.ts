@@ -9,7 +9,7 @@ import ts from 'typescript';
 import { ATLAS_CODE, ATLAS_RULES, type AtlasArea, type Listed } from '../../atlas/atlas';
 import { nearWords, rowOf } from '../../atlas/carousel';
 import {
-  backDoes, DOWN, destinationFor, followWhile, frameM, fullTop, pillDisabled, pillWords, ride, rowHeight, sheetHeight, sheetMap, sheetRow, sheetStep,
+  backDoes, DOWN, destinationFor, followWhile, frameM, fullTop, heldFrom, restoreAfter, walkFit, STACK_REACH, EDGE_REACH, MIN_ROW, BACK_TO_ROW, cardClearRight, pillDisabled, pillWords, ride, rowHeight, sheetHeight, sheetMap, sheetRow, sheetStep,
   statusWords, topClear, viewBounds, Z_ORDER,
 } from '../../atlas/sheet';
 import type { LngLat } from '../../types';
@@ -38,8 +38,8 @@ test('XN1: the pill raises, a second tap, Back, Escape and a pull lower; a card 
   assert.equal(backDoes(card), 'close-card');
   assert.equal(sheetHeight(up), 'row');
   assert.equal(sheetHeight(card), 'full');
-  assert.deepEqual(pillWords(false), { label: 'Explore', expanded: false });
-  assert.deepEqual(pillWords(true), { label: 'Close Explore', expanded: true });
+  assert.deepEqual(pillWords(false), { label: 'Explore', expanded: false, icon: 'compass-outline' });
+  assert.deepEqual(pillWords(true), { label: 'Close Explore', expanded: true, icon: 'compass' });
   // J8: disabled only while lowered; raised, it always lowers.
   assert.equal(pillDisabled({ raised: false, held: true }), true);
   assert.equal(pillDisabled({ raised: false, held: false }), false);
@@ -109,14 +109,14 @@ test('XN13: the row gives way: the capture buttons stay below the pill row and a
   const barTop = 69;
   for (const [w, h] of [[375, 667], [320, 568], [390, 844], [320, 700]] as const) {
     const clear = topClear(0);
-    const rowH = rowHeight({ contentH: 340, screenH: h, barTop, topClear: clear });
+    const rowH = rowHeight({ contentH: 340, screenH: h, barTop, topClear: clear, topColBottom: null });
     const sheetTop = h - barTop - rowH; // from the screen's top
     const capsTop = sheetTop - 12 - 168 - 24; // the stack rides above the sheet: the note's top
     assert.ok(capsTop >= clear, `${w}x${h}: the note's top (${capsTop}) is below the pill row (${clear})`);
     assert.ok(rowH <= 340 && rowH >= 0);
   }
-  assert.equal(rowHeight({ contentH: 340, screenH: 844, barTop: 69, topClear: 56 }), 340, 'a tall phone keeps the row whole');
-  assert.ok(rowHeight({ contentH: 340, screenH: 568, barTop: 69, topClear: 56 }) < 340, 'a short one caps it');
+  assert.equal(rowHeight({ contentH: 340, screenH: 844, barTop: 69, topClear: 56, topColBottom: null }), 340, 'a tall phone keeps the row whole');
+  assert.ok(rowHeight({ contentH: 340, screenH: 568, barTop: 69, topClear: 56, topColBottom: null }) < 340, 'a short one caps it');
   assert.equal(topClear(47), 47 + 4 + 44 + 8, 'the pill row ends below the status bar');
 });
 
@@ -218,4 +218,87 @@ test('XN16: in the walk\'s top row the street chip is bounded between the chevro
   assert.ok(!bounded(src.replace('right: pillW + 8', 'right: 0')), 'the scan fails when the bound is taken out');
   assert.ok(!bounded(src.replace('numberOfLines={1}>On {onStrip}', '>On {onStrip}')), 'and when the chip\'s words may wrap');
   assert.ok(/notice && !navigation\.nav && !noticeUnder/.test(src) && /\(navigation\.nav \|\| noticeUnder\) && notice/.test(src) && /\|\| !!notice\.maps \|\| narrow\)/.test(src), 'a notice with an action, and any notice below 360 px, is drawn under the row');
+});
+
+test('explore-in-navigate audit 1: the sheet\'s read position holds while the walker moves under 100 m, and moves with them after', () => {
+  const held = O;
+  assert.equal(heldFrom(held, east(30)), held, '30 m on: the same position, so the atlas\'s reads are not restarted');
+  assert.equal(heldFrom(held, east(99)), held, 'under 100 m: held');
+  const moved = east(120);
+  assert.equal(heldFrom(held, moved), moved, 'past 100 m: the new fix');
+  assert.equal(heldFrom(null, east(5)) !== null, true, 'no position held: the first one');
+  assert.equal(heldFrom(held, null), held, 'no fix now: what was held');
+  // Each fix is a new array (the keeper publishes one per fix): identity is what the reads key on, so a fix under 100 m returns the held one itself.
+  for (let m = 1; m < 100; m += 7) assert.ok(heldFrom(held, [...east(m)] as LngLat) === held);
+});
+
+test('explore-in-navigate audit 2: a restore is cleared once its fit lands, so a later route preview\'s end never refits the map to the old view', () => {
+  const view = [1, 2, 3, 4] as [number, number, number, number];
+  const prev = [5, 6, 7, 8] as [number, number, number, number];
+  const none = { draw: null, previewFit: null, previewKey: 0, ringFit: null, ring: false, ringKey: 0, restore: null };
+  // Lowered the sheet walking: the restore is the camera's fit.
+  const restore = { bounds: view, key: 400001 };
+  assert.deepEqual(walkFit({ ...none, restore }), { bounds: view, key: 400001 });
+  // Its fit lands: cleared; the base's keys are back (no fit, key 0).
+  const cleared = restoreAfter(restore, 400001);
+  assert.equal(cleared, null);
+  assert.deepEqual(walkFit({ ...none, restore: cleared }), { bounds: null, key: 0 });
+  // A preview comes and goes: its key, then the base's key again, never the restore's.
+  assert.deepEqual(walkFit({ ...none, restore: cleared, previewFit: prev, previewKey: 300123 }), { bounds: prev, key: 300123 });
+  assert.equal(walkFit({ ...none, restore: cleared }).key, 0, 'the end of the preview returns to the base\'s key');
+  // A settle of another fit's key leaves a restore waiting; the sheet's own fit wins while it is up.
+  assert.equal(restoreAfter(restore, 300123), restore);
+  assert.deepEqual(walkFit({ ...none, restore, draw: { bounds: prev, key: 200003 } }), { bounds: prev, key: 200003 });
+  // The range ring's fit outranks a waiting restore.
+  assert.equal(walkFit({ ...none, restore, ringFit: prev, ring: true, ringKey: 100800 }).key, 100800);
+});
+
+test('explore-in-navigate audit 3: the row gives way to the whole riding column (Locate, Walk me back and the captures) and to the top column\'s bottom', () => {
+  const barTop = 69;
+  // The riding column's top is the sheet's top less its reach (the captures, then the two edge slots), less the 12 above it.
+  const columnTop = (screenH: number, rowH: number) => screenH - barTop - rowH - (STACK_REACH + EDGE_REACH) + 12;
+  for (const [w, h] of [[375, 667], [320, 568], [320, 700], [390, 844]] as const) {
+    const clear = topClear(0);
+    const rowH = rowHeight({ contentH: 340, screenH: h, barTop, topClear: clear, topColBottom: null });
+    assert.ok(columnTop(h, rowH) >= clear || rowH === MIN_ROW, `${w}x${h}: the top edge button (${columnTop(h, rowH)}) is below the pill's row (${clear})`);
+  }
+  // A navigation bar and the pill under it (the column's bottom at 160): the column starts below them.
+  for (const h of [667, 568, 844]) {
+    const rowH = rowHeight({ contentH: 340, screenH: h, barTop, topClear: topClear(0), topColBottom: 160 });
+    assert.ok(columnTop(h, rowH) >= 168 || rowH === MIN_ROW, `${h}: with the bar up the column starts below it (${columnTop(h, rowH)})`);
+  }
+  assert.equal(rowHeight({ contentH: 340, screenH: 844, barTop, topClear: 56, topColBottom: null }), 340, 'a tall phone keeps the row whole');
+  assert.equal(rowHeight({ contentH: 340, screenH: 480, barTop, topClear: 56, topColBottom: 300 }), MIN_ROW, 'never below the grabber and the header');
+  assert.ok(rowHeight({ contentH: 80, screenH: 844, barTop, topClear: 56, topColBottom: null }) <= 80, 'a short row stays its own height');
+});
+
+const src = (rel: string) => readFileSync(join(__dirname, '../../..', rel), 'utf8');
+
+test('explore-in-navigate audit 4: the raised pill wears the filled compass and keeps its word, as Main.dc.html draws it', () => {
+  assert.deepEqual(pillWords(false), { label: 'Explore', expanded: false, icon: 'compass-outline' });
+  assert.deepEqual(pillWords(true), { label: 'Close Explore', expanded: true, icon: 'compass' });
+  assert.ok(/name=\{words\.icon\}/.test(src('components/walk/ExploreSheet.tsx')) && />Explore<\/Text>/.test(src('components/walk/ExploreSheet.tsx')), 'the pill draws that glyph and the word "Explore"');
+});
+
+test('explore-in-navigate audit 5: the inline card\'s top control is named "Back to the row"; the tab\'s card is still "Close"', () => {
+  assert.equal(BACK_TO_ROW, 'Back to the row');
+  const card = src('components/atlas/AtlasCard.tsx');
+  assert.ok(/accessibilityLabel=\{inline \? BACK_TO_ROW : 'Close'\}/.test(card), 'the inline layout alone says it');
+  assert.ok(!/accessibilityLabel=\{inline \? BACK_TO_ROW : 'Close'\}/.test(card.replace('inline ? BACK_TO_ROW', 'inline ? X')), 'the scan fails when the label is taken out');
+});
+
+test('explore-in-navigate audit 6: the card\'s footer clears the capture column by 16 pt, as Full-card.dc.html draws it, with Walk to and Open in Maps side by side', () => {
+  // The canvas: the footer ends at x 302 on a 390 screen, the captures start at 318.
+  assert.equal(390 - cardClearRight({ right: 16, cap: 56 }), 302, 'the footer ends 16 pt short of the captures');
+  assert.equal(cardClearRight({ right: 16, cap: 56 }), 88);
+  const card = src('components/atlas/AtlasCard.tsx');
+  assert.ok(/props\.walkTo && inline \? \(/.test(card) && /styles\.footRow/.test(card), 'in the inline layout the footer\'s two buttons share a row');
+  assert.ok(/cardClearRight\(/.test(src('components/walk/ExploreSheet.tsx')), 'the sheet gives the card that clearance');
+});
+
+test('explore-in-navigate audit 7: the strip\'s handle is hidden while the sheet is up, as the raised boards draw no strip grabber', () => {
+  const bar = src('components/walk/ReadyBar.tsx');
+  assert.ok(/!props\.hideHandle && <View style=\{styles\.handle\}/.test(bar), 'the bar draws its handle unless told to hide it');
+  assert.ok(/hideHandle=\{exploreUp\}/.test(src('app/walk.tsx')), 'the walk\'s strip hides it');
+  assert.ok(/hideHandle=\{exploreUp\}/.test(src('components/walk/useReady.tsx')), 'the ready strip hides it');
 });

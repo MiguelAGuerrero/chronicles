@@ -42,6 +42,8 @@ export function ReadyBar(props: {
   actions: ReactNode;
   /** Prefix of the test ids: `ready-bar`, `ready-grip`, `ready-summary`. */
   idPrefix?: 'ready' | 'walk';
+  /** The Explore sheet is up: its own grabber is the one drawn, so this handle is not (the drag stays). */
+  hideHandle?: boolean;
   /** Mid-memo nothing raises the bar: a drag or a tap is refused before it moves it (audit 4). */
   locked: boolean;
   /** The raised panel's heading ("Walk settings", "This walk"): pinned with Done above the settings (tend walk-screen audit 35). */
@@ -175,7 +177,7 @@ export function ReadyBar(props: {
         importantForAccessibility="no-hide-descendants"
         style={[styles.grip, { height: GRIP_UP, paddingTop: up ? 12 : 3 }]}
       >
-        <View style={styles.handle} />
+        {!props.hideHandle && <View style={styles.handle} />}
       </View>
       {/* Above the grip, but only its numbers and Start take a touch: the rest falls through to the grip. */}
       <View pointerEvents="box-none" style={[styles.foot, { paddingBottom: 10 + at.insets.bottom }]}>

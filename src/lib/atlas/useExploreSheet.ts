@@ -12,13 +12,14 @@ import type { Find } from '../explore/explore';
 import { boundsOf, distanceM as metresBetween, type Bounds } from '../geo';
 import { getLastFix } from '../lastFix';
 import { useLayers } from '../layers/useLayers';
+import { perfCount } from '../perfCount';
 import { exploreFront } from '../locate/front';
 import type { Waypoint } from '../nav/types';
 import { walkToChoice } from '../startPlan';
 import type { LngLat } from '../types';
 import { canWalkTo, familiarity, findsIn, nextDoor, storefrontsOf, waitingMarks, walkTarget, type Familiarity } from './atlas';
 import { firstSelection, nearWords } from './carousel';
-import { destinationFor, frameM, sheetMap, sheetRow, statusWords } from './sheet';
+import { destinationFor, frameM, heldFrom, sheetMap, sheetRow, statusWords } from './sheet';
 import { sheetDraw } from './sheetRide';
 import { useAtlas } from './useAtlas';
 
@@ -64,11 +65,20 @@ export function useExploreSheet(o: ExploreSheetHost) {
   // A fix read this visit or held under thirty minutes is "here"; an older one stands in; none, no distance (AT1, YH5).
   const [last] = useState(() => getLastFix());
   const [lastFresh] = useState(() => (last ? exploreFront({ state: 'here', at: last.at, t: last.t }, Date.now()).state === 'here' : false));
-  const from = o.here ?? last?.at ?? null;
+  // The live fix (the walker's, for distances) and the position the atlas reads around, held until the walker is 100 m on (audit 1).
+  const live = o.here ?? last?.at ?? null;
+  const [held, setHeld] = useState<LngLat | null>(live);
+  const next = heldFrom(held, live);
+  if (next !== held) setHeld(next);
+  const from = held;
   // Walking, the live fix is here; on the ready screen the fix the screen read or held is here while it is under thirty minutes old.
   const position: 'here' | 'earlier' | 'none' = !from ? 'none' : (o.walkOpen && o.here) || lastFresh ? 'here' : 'earlier';
-  const youAt = position === 'none' ? null : from;
+  const youAt = position === 'none' ? null : live;
 
+  // Counted for the e2e: how often the atlas's read position moves while the sheet is up.
+  useEffect(() => {
+    perfCount('sheet:read-from');
+  }, [from]);
   const fresh = useAtlas(o.focused, from, null, false);
   const shown = useMemo(() => sheetRow({ neighborhoods: fresh.neighborhoods, towns: fresh.towns, townsListed: fresh.townsListed, position }), [fresh.neighborhoods, fresh.towns, fresh.townsListed, position]);
   const order = useMemo(() => shown.map((l) => l.area.key), [shown]);

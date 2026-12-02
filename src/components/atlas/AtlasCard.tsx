@@ -21,6 +21,7 @@ import { cardCanOpenInMaps, rowActions } from '../../lib/atlas/mapsButton';
 import { STOREFRONTS_WHAT } from '../../lib/layers/registry';
 import { COMPLEX_TARGET_MIN, SEE_MORE, SEE_MORE_LABEL } from '../../lib/complexes/lines';
 import { useAreaWords } from '../../lib/walk/useAreaWords';
+import { BACK_TO_ROW } from '../../lib/atlas/sheet';
 import { hideTabs } from '../../lib/tabsHidden';
 import type { LngLat } from '../../lib/types';
 import { COLORS, HOTSPOT } from '../map/types';
@@ -249,7 +250,7 @@ export function AtlasCard(props: {
               {props.unplaced ? null : <Text style={styles.muted}> · {props.fromYou ? distanceWords(props.distanceM, props.here, fmt).replace(/ away$/, ' from you') : distanceWords(props.distanceM, props.here, fmt)}</Text>}
             </View>
           </View>
-          <Pressable testID="atlas-card-close" accessibilityRole="button" accessibilityLabel="Close" onPress={props.onClose} style={styles.close}>
+          <Pressable testID="atlas-card-close" accessibilityRole="button" accessibilityLabel={inline ? BACK_TO_ROW : 'Close'} onPress={props.onClose} style={styles.close}>
             <Icon name="close" size={20} color={theme.ink} />
           </Pressable>
         </View>
@@ -467,6 +468,15 @@ export function AtlasCard(props: {
               </View>
               {props.onMaps && cardCanOpenInMaps({ here: !!props.here, asking: false }) ? <OpenInMapsButton testID="atlas-card-maps" variant="button" target={{ at: props.walkTo.at, label: props.walkTo.label, kind: 'area', mode: travelMode(props.distanceM ?? null) }} onOpen={props.onMaps} style={styles.mapsFoot} /> : null}
             </>
+          ) : props.walkTo && inline ? (
+            // Inside the Explore sheet (Full-card.dc.html): Walk to and Open in Maps side by side, 48 high, the words of the way under them.
+            <>
+              <View style={styles.footRow}>
+                <Button ref={walkRef} testID="atlas-walk" label={`Walk to ${props.walkTo.label}`} onPress={() => props.walkTo && walkTo(props.walkTo.at, props.walkTo.label, props.onWalk)} busy={props.starting} busyLabel="Starting…" style={styles.footBtn} />
+                {props.onMaps && cardCanOpenInMaps({ here: !!props.here, asking: false }) ? <OpenInMapsButton testID="atlas-card-maps" variant="button" target={{ at: props.walkTo.at, label: props.walkTo.label, kind: 'area', mode: travelMode(props.distanceM ?? null) }} onOpen={props.onMaps} style={styles.footBtn} /> : null}
+              </View>
+              {props.walkTo.via ? <Text style={styles.via} testID="atlas-walk-via">{walkViaLine(props.walkTo.via)}</Text> : null}
+            </>
           ) : props.walkTo ? (
             <>
               <Button ref={walkRef} testID="atlas-walk" label={`Walk to ${props.walkTo.label}`} onPress={() => props.walkTo && walkTo(props.walkTo.at, props.walkTo.label, props.onWalk)} busy={props.starting} busyLabel="Starting…" tall />
@@ -583,6 +593,9 @@ const styles = StyleSheet.create({
   howBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
   // OM4: Open in Maps under the walk primary, as wide as it.
   mapsFoot: { alignSelf: 'stretch' },
+  // The Explore sheet's footer: the two buttons share a row (the canvas: 8 between, each half).
+  footRow: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
+  footBtn: { flex: 1, minWidth: 0 },
   storefrontText: { flexShrink: 1, flex: 1 },
   // ui 2: a row's two actions under its name, Walk to first.
   rowActionsLine: { flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' },
