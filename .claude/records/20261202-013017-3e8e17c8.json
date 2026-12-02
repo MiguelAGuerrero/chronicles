@@ -1,0 +1,21 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G18",
+        "--reason",
+        "the owner's yes in person (Nov 27, decision 0274), built in slice outing-far-start: \"Record from the start, my tap (Recommended)\", \"Start alone, outing page (Recommended)\", \"Start, waits for a fix (Recommended)\", \"As today, then DO18-DO23 (Recommended)\"; and, at the plan review, Dec 2: \"Footer says it first (Recommended)\""
+      ],
+      "target": "sha256:d08e8cf6abc431d4e6bd13977db492d3700698aac78161eae7e5bc090a5959a8"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G18 yes** (2026-12-02, base 6b5adb4f, area outing), `--deploy main`. The owner answered G18 in person, Nov 27 (decision 0274): \"Record from the start, my tap (Recommended)\", \"Start alone, outing page (Recommended)\", \"Start, waits for a fix (Recommended)\", \"As today, then DO18-DO23 (Recommended)\"; and at the plan's review, Dec 2: \"Footer says it first (Recommended)\".\n  - Built one: G18 as slice `outing-far-start` (OF1-OF4, test-first by history, 4 of 4): on Plan an outing a far journey's footer is Start alone with a line over it saying where recording begins (\"from here\" with a position, \"toward <Town>\" with none, the recorder's own words when location is refused); \"When I get there\" and its two lines leave that page; `startFor` (core) decides what Start does with the first town (on foot within 2 km of a fix, otherwise the session records with the plan and no way on foot, a near town with no fix too, nothing for an outing around here with no fix); with the page's position none Start reads no fix of its own and begins at once; Explore's card, tiles and pressed spot keep their ask. Five source files, no dependency, no migration, no derivation bump.\n  - Review: the steward on the plan (aligned with changes, 8 accepted into the spec and plan); the auditor and the ux-reviewer on the diff (one finding between them, high on the ux-reviewer's rubric): one accepted, `outing-far-start audit 1` (a refused Start closed the page and lost the journey; a regression of the build's own commit: the page now closes once the start has happened and says the recorder's words in place), seven deferred (five `[loop]` lows in DEFERRED's \"Plan an outing\", a note on the TownsOnTheWay item, one native item), none rejected. G19 waits for its own mock-up.\n  - Journeys: `journey` (116 checks: the far footer at 390 and 320 px, a page with no position, one with location refused, the arrival), `startfar`, `launch`, `outing`, all ok. Unit tests through `npm test`.\n  - Filed: DEFERRED `[loop]` lows (an aborted read taken as no fix, a hook test for `start(null)`, the same \"Location is off\" sentence twice, the destination field cut at 320 px, \"Drive there\" before a fix); NATIVE_UNVERIFIED (a session begun in the car, one begun with no fix, the footer's Settings on a phone); \"Open before the loop\": OJ28's and DO6's wording in the concept doc. No inbox entry filed.\n  - Expectations: E-outing-1, -3 and -4 judged provisionally, each met by its own check in `outing`; none drafted or amended.\n  - Nothing here has run on a phone.\n"
+    }
+  ]
+}
