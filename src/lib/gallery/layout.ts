@@ -103,10 +103,33 @@ function distinct<T>(xs: T[]): T[] {
 /** A walk's own title is never shortened to less than this many characters before its "…" (T73). */
 const MIN_TITLE = 12;
 
+/** Full-width and wide scripts (Hangul, CJK, kana, full-width forms, emoji): two letters wide. */
+const WIDE = [[0x1100, 0x115f], [0x2e80, 0xa4cf], [0xac00, 0xd7a3], [0xf900, 0xfaff], [0xfe30, 0xfe6f], [0xff00, 0xff60], [0xffe0, 0xffe6], [0x1f300, 0x1faff], [0x20000, 0x3fffd]] as const;
+
+/**
+ * A character's width in a day's place line, in lower-case Latin letters (T73; the unit `dayLineBudget` counts in).
+ * Core cannot measure text, so classes stand in for the font: capitals and "m", "w" are wider than the rest of the
+ * alphabet, digits a little, Greek and Cyrillic lower case wider, wide scripts twice. Narrow letters are not
+ * credited, to stay on the short side.
+ */
+export function charWidth(ch: string): number {
+  const c = ch.codePointAt(0) ?? 0;
+  if (WIDE.some(([lo, hi]) => c >= lo && c <= hi)) return 2;
+  if (ch === 'W' || ch === 'M') return 1.8;
+  if (ch === 'w' || ch === 'm') return 1.4;
+  if (ch !== ch.toLowerCase()) return 1.35;
+  if (c >= 0x370 && c <= 0x52f) return 1.3;
+  if (c >= 0x30 && c <= 0x39) return 1.1;
+  return 1;
+}
+
+/** A text's width in a day's place line, in lower-case letters (T73). */
+export const lineWidth = (text: string): number => [...text].reduce((w, ch) => w + charWidth(ch), 0);
+
 /**
  * A walk's own title shown shorter (T73): a whole-word prefix of at least twelve characters, then "…", the longest that
- * keeps the title within `max` characters, else the shortest there is. Its words and case are as typed; a title with
- * no such prefix (one long word, or a short one) is returned whole.
+ * keeps the title within `max` (a width, `lineWidth`), else the shortest there is. Its words and case are as typed; a
+ * title with no such prefix (one long word, or a short one) is returned whole.
  */
 export function shortTitle(title: string, max: number): string {
   const prefixes: string[] = [];
@@ -114,7 +137,7 @@ export function shortTitle(title: string, max: number): string {
     const prefix = title.slice(0, (m.index ?? 0) + m[0].length).replace(/[\s,;:.]+$/, '');
     if (prefix.length >= MIN_TITLE && prefix.length + 1 < title.length) prefixes.push(prefix);
   }
-  const fits = prefixes.filter((p) => p.length + 1 <= max);
+  const fits = prefixes.filter((p) => lineWidth(p) + 1 <= max);
   const pick = fits.length ? fits[fits.length - 1] : prefixes[0];
   return pick === undefined ? title : `${pick}…`;
 }
@@ -122,9 +145,10 @@ export function shortTitle(title: string, max: number): string {
 /**
  * A day's place line (MG6), from the tiles under it, in their order: its walks by name (three at most; with more, the
  * first two and the rest in words), and its loose moments by street once read. Where the walks part and the clause
- * after it, ", and outside a walk", are longer than `budget` characters (what the line's lines hold, `dayLineBudget`),
- * the longest walk titles that have words after them are shown shorter, so the clause is never cut off; a title that
- * ends the line, and the streets' list, are never measured (T73).
+ * after it, ", and outside a walk", are wider than `budget` (what the line's lines hold, `dayLineBudget`, in
+ * `lineWidth` units), the longest walk titles that have words after them are shown shorter, so the clause is not cut
+ * off, and only when that brings them within the budget; a title that ends the line, and the streets' list, are never
+ * measured (T73).
  */
 export function dayLine(tiles: Tile[], walks: ReadonlyMap<string, Walk>, streets: Streets, budget = Infinity): string {
   const walkIds = distinct(tiles.filter((t) => t.walkId && walks.has(t.walkId)).map((t) => t.walkId as string));
@@ -139,31 +163,33 @@ export function dayLine(tiles: Tile[], walks: ReadonlyMap<string, Walk>, streets
     const line = loose.length ? `${listed(items)}, ${OUTSIDE_A_WALK}${withStreets && streetList ? ` on ${streetList}` : ''}` : listed(items);
     return names[0].own ? line : capFirst(line);
   };
+  const widthOf = (texts: string[]): number => lineWidth(compose(texts, false));
   let texts = names.map((n) => n.text);
   // A title gives way only with words after it: another walk, the rest in words, or the clause.
   const followed = (k: number): boolean => k < shown - 1 || shown < names.length || loose.length > 0;
-  const order = texts.slice(0, shown).map((_, k) => k).filter((k) => names[k].own && followed(k)).sort((a, b) => texts[b].length - texts[a].length);
+  const order = texts.slice(0, shown).map((_, k) => k).filter((k) => names[k].own && followed(k)).sort((a, b) => lineWidth(texts[b]) - lineWidth(texts[a]));
   let cut = texts;
   for (const k of order) {
-    const over = compose(cut, false).length - budget;
+    const over = widthOf(cut) - budget;
     if (over <= 0) break;
-    cut = cut.map((t, i) => (i === k ? shortTitle(t, t.length - over) : t));
+    cut = cut.map((t, i) => (i === k ? shortTitle(t, lineWidth(t) - over) : t));
   }
   // A cut that does not bring the clause in is worse than none (a large text size): the titles stay whole.
-  if (compose(cut, false).length <= budget) texts = cut;
+  if (widthOf(cut) <= budget) texts = cut;
   return compose(texts, true);
 }
 
 /** A day header's side padding, the view's: the day's line has the width inside it (T73). */
 export const HEADER_PAD_X = 16;
-/** About how wide a character of a day's place line is, in ems: English in the system fonts, 0.44 to 0.5 (T73). A run of capitals is wider. */
+/** About how wide a lower-case letter of a day's place line is, in ems: English in the system fonts, 0.44 to 0.5 (T73). */
 const LINE_EM = 0.5;
-/** What a line loses at its end when a word wraps whole, in characters. */
-const WRAP_LOSS = 5;
+/** What a line loses at its end when a word wraps whole, in lower-case letters. */
+const WRAP_LOSS = 4;
 
 /**
- * About how many characters a day's place line holds in its lines at this width and text size, on the short side of
- * ordinary text, so the clause that ends the walks part is not cut (T73). Text is not measured here: the view draws it.
+ * About how much a day's place line holds in its lines at this width and text size, in `lineWidth` units (lower-case
+ * letters), on the short side of ordinary text, so the clause that ends the walks part is not cut (T73). Text is not
+ * measured here: the view draws it.
  */
 export function dayLineBudget(width: number, fontScale = 1): number {
   const perLine = Math.floor((width - 2 * HEADER_PAD_X) / (HEADER_TYPE.lineSize * LINE_EM * Math.max(1, fontScale)));
