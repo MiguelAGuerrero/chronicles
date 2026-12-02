@@ -58,7 +58,7 @@ Screens' building blocks
   Ticking.tsx                text that ticks itself every second so its parent doesn't re-render
   ScreenError.tsx            what a screen that threw shows instead of a blank page
   webStyles(.web).ts         web-only page fixes: pinned viewport, long-press guards (nothing on native)
-  pwa(.web).ts               web manifest and Apple home-screen tags, under the base path
+  pwa(.web).ts               web manifest and Apple home-screen tags, under the base path, from notify/pwaTags.ts's one list
 Replay ceremonies (decisions 0085, 0086)
   ceremony/Stage.tsx         draws the frame on stage over the map: the clock (dissolving across a break, not drawn while faded out) and the line under it, Paused, the last view's date, the scrim under a card, the overlays by kind (the pictures on the map under the scrim); renders when an overlay arrives or leaves
   ceremony/overlays.tsx      OVERLAYS: one view per overlay kind (the type fails the build until every kind has one); OVERLAY_ORDER
@@ -401,6 +401,7 @@ Deletion
 Notifications
   notify/core.ts             Notice, NoticeTransport, routeResponse: the contract
   notify/index.ts            notifier, the kind switches (meta `notify_off`, from notify/prefs.ts); builds from `db`, since `ports` imports it
+  notify/pwaTags.ts          the Home Screen app's head tags as one list (core; GROUND, the page's colour); pwa.web.ts adds them, public/index.html carries those that name no file (specs/own-ground)
   notify/transport.native.ts expo-notifications; transport.web.ts: the service worker (public/sw.js); webNotice.ts: its message and URL
   openers.ts                 stacked listeners for a tapped notification, newest first
 Motion (animation)
@@ -574,6 +575,15 @@ own code only where no Expo module covers the feature on web:
 - **Notifications:** a service worker (`public/sw.js`, through
   `notify/transport.web.ts`). expo-notifications has no web build. Local
   only; scheduled notices are page timers.
+- **The page's own ground and an unknown address** (decision 0282, specs/own-ground): `public/index.html`, a template that
+  Expo's `output: "single"` reads before its own default (`@expo/cli` `webTemplate.js`; it fills only `%LANG_ISO_CODE%` and
+  `%WEB_TITLE%`, and the export appends the script and style tags), is Expo's default markup plus `html, body` in the app's
+  `#f4f2ee` with `color-scheme: light` and the Home Screen tags that name no file. The manifest link and `apple-touch-icon`
+  name files under the base path, which a static page cannot follow, so `pwa.web.ts` still adds them once the script runs
+  (Add to Home Screen while the script loads gets a screenshot icon and no manifest). `dist/index.html` is still what
+  Pages serves as `404.html`, so the template is every unknown address's first page too. `src/app/+not-found.tsx` sends an
+  address that is no page to Chronicle at `/` (`router.dismissTo`, as `chronicle.tsx`), quietly. The colour is held in
+  `theme.bg`, `GROUND` (`notify/pwaTags.ts`), the template and the manifest's two colours; a test holds them equal.
 - **Audio mode:** `navigator.audioSession` (`audioMode.web.ts`). expo-audio's
   web `setAudioModeAsync` is an empty function, so `playsInSilentMode` never
   reached the web, and iPhone browsers played memos and videos silently. The

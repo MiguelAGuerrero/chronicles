@@ -38,6 +38,15 @@ The three tabs (Chronicle, Explore, Navigate), the home sheet and the home map's
   `leftForChronicle`, or its unmount would move to Chronicle). Reached from
   inside the app, the message and its button stay. A load that throws goes to
   the screen's `ScreenError` boundary, never "could not be found".
+- **An address that is no page opens Chronicle** (decision 0282, specs/own-ground OG1-OG10): `src/app/+not-found.tsx`
+  runs `router.dismissTo('/')` on focus and draws nothing, as `chronicle.tsx` does (a `<Redirect>` is a replace and stacks
+  a second set of tabs); the root layout names it with `headerShown: false`, or the Stack draws a header titled
+  "+not-found" for the frame before. Without the route Expo Router draws its "Unmatched Route", black in light mode too
+  (`expo-router/build/views/Unmatched.js:213`). Every literal `href` and `router` path in `src` must be a route file
+  (`tabs/ownGround.test.ts`), or the app itself lands people here. The page's own ground is `public/index.html`'s
+  (`#f4f2ee`, `color-scheme: light`), the same colour as `theme.bg`, `GROUND` and the manifest's two; the manifest link
+  and `apple-touch-icon` stay with `pwa.web.ts` because they need the base path. It does not answer a Home Screen page
+  that never came up (the owner's black screen after Wispr, "it stayed"): that is G22's and the watchdog's.
 - **Every route has a `ScreenError` boundary**, its own or its layout's: the tabs get
   theirs from `(tabs)/_layout.tsx`. With none, a throw unmounts the whole app and the
   web shows a white page (the owner's iPhone after Keep it, Nov 4; `fix ios-video 2`

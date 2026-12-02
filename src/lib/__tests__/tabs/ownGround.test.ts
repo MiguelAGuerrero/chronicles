@@ -8,7 +8,7 @@ import { test } from 'node:test';
 
 const ROOT = join(__dirname, '../../../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
-const TODO = { todo: 'test first' };
+
 
 /** The route files under src/app, as paths relative to it, with no navigator and no +not-found. */
 function routeFiles(dir = join(ROOT, 'src/app'), prefix = ''): string[] {
@@ -24,7 +24,7 @@ const patternOf = (file: string) => {
   return `/${segs.join('/')}`;
 };
 
-test('OG1: src/app/+not-found.tsx opens Chronicle at / when focused, draws nothing and has a ScreenError boundary; the layout hides its header', TODO, () => {
+test('OG1: src/app/+not-found.tsx opens Chronicle at / when focused, draws nothing and has a ScreenError boundary; the layout hides its header', () => {
   const src = read('src/app/+not-found.tsx');
   assert.match(src, /useFocusEffect/);
   assert.match(src, /router\.dismissTo\('\/'\)/, 'dismissTo, as chronicle.tsx: a Redirect is a replace and stacks a second set of tabs');
@@ -33,13 +33,13 @@ test('OG1: src/app/+not-found.tsx opens Chronicle at / when focused, draws nothi
   assert.match(read('src/app/_layout.tsx'), /<Stack\.Screen name="\+not-found" options=\{\{ headerShown: false \}\} \/>/);
 });
 
-test('OG2: the pages that exist are the ones there were, and +not-found is the only route added', TODO, () => {
+test('OG2: the pages that exist are the ones there were, and +not-found is the only route added', () => {
   const files = routeFiles().filter((f) => !/(^|\/)_layout\.tsx$/.test(f)).sort();
   const known = ['(tabs)/explore.tsx', '(tabs)/index.tsx', '(tabs)/navigate.tsx', '+not-found.tsx', 'chronicle.tsx', 'day/[key].tsx', 'into.tsx', 'replay/[id].tsx', 'walk.tsx', 'your-data.tsx'];
   assert.deepEqual(files, known.sort());
 });
 
-test('OG2: every literal href and router path in src is a page (a route file answers it), so nothing the app sends lands on +not-found', TODO, () => {
+test('OG2: every literal href and router path in src is a page (a route file answers it), so nothing the app sends lands on +not-found', () => {
   const patterns = routeFiles().filter((f) => !/(^|\/)_layout\.tsx$/.test(f) && !/^\+/.test(f)).map(patternOf);
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === '__tests__' ? [] : walk(join(dir, e.name))) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []));
   const found: string[] = [];
@@ -55,7 +55,7 @@ test('OG2: every literal href and router path in src is a page (a route file ans
   for (const p of found) assert.ok(patterns.some((pat) => matches(p.replace(/\/$/, '') || '/', pat)), `${p} is no page of the app`);
 });
 
-test('OG5: the template gives html and body the app\'s ground and color-scheme light, after the expo reset, and that ground is theme.bg and the manifest\'s', TODO, async () => {
+test('OG5: the template gives html and body the app\'s ground and color-scheme light, after the expo reset, and that ground is theme.bg and the manifest\'s', async () => {
   const html = read('public/index.html');
   const reset = html.indexOf('id="expo-reset"');
   assert.ok(reset > 0, 'the default reset style is kept');
@@ -73,7 +73,7 @@ test('OG5: the template gives html and body the app\'s ground and color-scheme l
   assert.equal(html.match(/%WEB_TITLE%/g)?.length, 1);
 });
 
-test('OG7: Pages still serves dist/index.html as 404.html, and the template is the page the export writes it from', TODO, () => {
+test('OG7: Pages still serves dist/index.html as 404.html, and the template is the page the export writes it from', () => {
   assert.match(read('.github/workflows/pages.yml'), /cp dist\/index\.html dist\/404\.html/);
   assert.match(read('public/index.html'), /<div id="root"><\/div>/, 'the root element the app mounts on');
 });

@@ -1,0 +1,26 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "open the app once online, switch on airplane mode"
+      ],
+      "body": "- [ ] **Do:** since G21 (decision 0282), in the Home Screen app on an iPhone, in light and then in dark appearance, close the app from the app switcher and open it again, watching the first frames; then open an address the app has no page for (a Notes or Safari link to `<the app's address>/wispr/return`, the app having been added from that address). **Expect:** the page's first colour is the warm off-white `#f4f2ee`, never white or black, from the moment the page loads (the phone's own splash before it may still be dark in dark appearance: no launch image was chosen, WebKit bug 311569); the unknown address opens Chronicle's Memories, with no \"Unmatched Route\" and no words. A web app has no URL another app can open it by (iOS has no link capturing), so the second part may show only in Safari. Never run on a phone. (G21, `specs/own-ground`, OG1, OG5)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "since G21 (decision 0282), in the Home Screen app"
+      ],
+      "body": "- [ ] **Do:** on the phone app (iOS or Android), open `chronicles://wispr/return` from Notes. **Expect:** Chronicle's Memories, with no \"Unmatched Route\" page (the same `+not-found` route; the web build is the model). Never run on a phone. (G21, `specs/own-ground`, OG1)\n"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const TODO = { todo: 'test first' };
+
 const template = () => readFileSync(join(__dirname, '../../../../public/index.html'), 'utf8');
 
 /** The meta and link tags of a page's head, as { tag, attrs }, in document order. */
@@ -17,7 +17,7 @@ function headTags(html: string) {
   }));
 }
 
-test('OG6: the list names the manifest link and the touch icon under the base path, empty and /chronicles, and five tags that name no file', TODO, async () => {
+test('OG6: the list names the manifest link and the touch icon under the base path, empty and /chronicles, and five tags that name no file', async () => {
   const { pwaHeadTags } = await import('../../notify/pwaTags');
   for (const base of ['', '/chronicles']) {
     const tags = pwaHeadTags(base);
@@ -26,7 +26,7 @@ test('OG6: the list names the manifest link and the touch icon under the base pa
   }
 });
 
-test('OG6: the template holds exactly the list\'s tags that name no file, each with its attributes, once, one theme-color, and no other Apple or manifest tag', TODO, async () => {
+test('OG6: the template holds exactly the list\'s tags that name no file, each with its attributes, once, one theme-color, and no other Apple or manifest tag', async () => {
   const { pwaHeadTags, namesNoFile } = await import('../../notify/pwaTags');
   const wanted = pwaHeadTags('').filter(namesNoFile);
   const page = headTags(template());
@@ -40,4 +40,11 @@ test('OG6: the template holds exactly the list\'s tags that name no file, each w
   const strays = page.filter((p) => /^(apple-|mobile-web-app|theme-color)/.test(p.attrs.name ?? '') && !asked.has(p.attrs.name));
   assert.deepEqual(strays, [], 'no Apple or manifest tag the script does not know');
   assert.equal(page.filter((p) => p.attrs.rel === 'manifest' || p.attrs.rel === 'apple-touch-icon').length, 0, 'the two that name a file stay with the script: a static page has no base path');
+});
+
+test('OG6: the script adds its tags from the same list the template is held to, with the build\'s base path', () => {
+  const src = readFileSync(join(__dirname, '../../../components/pwa.web.ts'), 'utf8');
+  assert.match(src, /import \{[^}]*pwaHeadTags[^}]*\} from '\.\.\/lib\/notify\/pwaTags'/);
+  assert.match(src, /for \(const t of pwaHeadTags\(base\)\) add\(t\)/);
+  assert.match(src, /const base = process\.env\.EXPO_BASE_URL \?\? ''/);
 });

@@ -107,6 +107,8 @@ export default function RootLayout() {
             <Stack.Screen name="day/[key]" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
             {/* The old Chronicle path, sent on to / (HC5). */}
             <Stack.Screen name="chronicle" options={{ headerShown: false }} />
+            {/* An address that is no page opens Chronicle (decision 0282); no header for the frame before it does. */}
+            <Stack.Screen name="+not-found" options={{ headerShown: false }} />
           </Stack>
           {covered && <View testID="launch-cover" style={[StyleSheet.absoluteFill, { backgroundColor: theme.bg }]} />}
         </OpenWalkProvider>

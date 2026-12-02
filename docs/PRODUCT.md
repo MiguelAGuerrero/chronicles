@@ -734,6 +734,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
 | Media gallery (Chronicle's fifth section: every photo, video and memo in a grid under day headers; Years, Months, Days; Sort, Show, Zoom, Square or Aspect; MG1-MG22) | Built (web verified by the e2e `gallery`; native unverified) |
 | Rides, clearing walks and moments, motion polish | Shipped, audited |
 | Navigation and tabs (three-tab layout, recording bar) | Shipped, two audit batches done |
+| The Home Screen app's own ground, and an address it does not know (an address that is no page opens Chronicle's Memories, quietly, in place of the black "Unmatched Route"; the page is the app's own `#f4f2ee` and carries the Home Screen tags that name no file before its script runs; OG1-OG10, decision 0282; it does not by itself answer the black screen after Wispr that "stayed", which G22 and the watchdog are for) | Built (web verified by the e2e `launch`; native unverified) |
 | Navigate, ready (Navigate is the walk screen, ready; the capture stack; the bar pulls up to the settings) | Shipped on web (native unverified) |
 | Quality of life: start and end markers, scale bar, Locate on Navigate and Explore | Shipped (web verified by the qol e2e; native unverified) |
 | Quality of life round 2: km or miles, time left while navigating, the "Not recording" chip with Open Settings and a retry on return | Shipped (web verified by the qol e2e; native unverified) |
