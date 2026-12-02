@@ -12,7 +12,8 @@
 // journey and spec claimed.
 //
 // A file may belong to more than one feature (walk.tsx is the walk screen and
-// a tab's route); a test folder, a journey and a rule belong to one.
+// a tab's route); a test folder, a journey and a rule belong to one. A feature whose rule was split by topic names
+// each file in a list (walk-screen, decision 0279); the others name the one.
 // Globs: `**` any depth, `*` within one folder, `{a,b}` either.
 
 // Each feature's `verbs` (VISION's "The three verbs"; specs/loop-budget, decision 0269) order `tend.js next`'s rotation:
@@ -121,7 +122,7 @@ const FEATURES = [
     name: 'walk-screen',
     verbs: ['Honour', 'Earn'], // decision 0261
     about: 'Navigate as the walk screen, ready or walking: the bar, the capture stack, the settings',
-    rule: 'walk-screen',
+    rule: ['walk-screen', 'walk-capture-stack', 'walk-strip-and-nav'], // decision 0279: the one rule file split by topic
     source: [
       'src/app/walk.tsx',
       'src/app/(tabs)/navigate.tsx',

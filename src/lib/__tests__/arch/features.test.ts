@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 // The feature map (specs/test-organization/spec.md): one list of features, held to the tree.
 
-type Feature = { name: string; about: string; rule: string; source: string[]; journeys: string[]; specs: string[] };
+type Feature = { name: string; about: string; rule: string | string[]; source: string[]; journeys: string[]; specs: string[] };
 type Features = {
   FEATURES: Feature[];
   RETIRED: Record<string, string[]>;
@@ -60,7 +60,7 @@ test('TG1 every feature has a name, a purpose, a rule file that exists, and sour
   for (const f of features.FEATURES) {
     assert.ok(/^[a-z][a-z-]*$/.test(f.name), `${f.name}: a folder name`);
     assert.ok(f.about.length > 10, `${f.name} says what it is`);
-    assert.ok(existsSync(join(ROOT, '.claude', 'rules', `${f.rule}.md`)), `${f.name}: .claude/rules/${f.rule}.md exists`);
+    for (const r of [f.rule].flat()) assert.ok(existsSync(join(ROOT, '.claude', 'rules', `${r}.md`)), `${f.name}: .claude/rules/${r}.md exists`);
     for (const g of f.source) {
       const re = features.globToRegExp(g);
       assert.ok(all.some((s) => re.test(s)), `${f.name}: the glob "${g}" matches no source file (moved or renamed?)`);
@@ -177,10 +177,10 @@ test('TG8 each feature\'s rule loads for its test folder', () => {
   for (const f of features.FEATURES) {
     const folder = join(TESTS, f.name);
     if (!existsSync(folder) || !statSync(folder).isDirectory()) continue;
-    const rule = readFileSync(join(ROOT, '.claude', 'rules', `${f.rule}.md`), 'utf8');
-    const globs = [...rule.matchAll(/^\s*-\s*"([^"]+)"\s*$/gm)].map((m) => m[1]);
+    const rules = [f.rule].flat();
+    const globs = rules.flatMap((r) => [...readFileSync(join(ROOT, '.claude', 'rules', `${r}.md`), 'utf8').matchAll(/^\s*-\s*"([^"]+)"\s*$/gm)].map((m) => m[1]));
     const probe = `src/lib/__tests__/${f.name}/x.test.ts`;
-    assert.ok(globs.some((g) => features.globToRegExp(g).test(probe)), `.claude/rules/${f.rule}.md does not load for ${probe}: add "src/lib/__tests__/${f.name}/**" to its paths`);
+    assert.ok(globs.some((g) => features.globToRegExp(g).test(probe)), `${rules.map((r) => `.claude/rules/${r}.md`).join(', ')} does not load for ${probe}: add "src/lib/__tests__/${f.name}/**" to the paths of one`);
   }
 });
 
