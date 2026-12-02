@@ -1,0 +1,127 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "The Walkability note says the map key third"
+      ],
+      "body": "- [loop] \"Some ground here couldn’t be read\" can name a tile about 2 km away, and the line outlasts the failure until the tile set changes (tend walkability T70, the auditor's 2 and the ux-reviewer's 1; low). Any tile within the read (a box 1.5 km each way, `tilesAround`) that failed says it, so a far corner off the screen at walking zoom does, as the owner's wording asked (\"any tile within the read\"); and the effect is keyed on the tile set, so once the failed tile's 2 min wait (`RETRY_MS`) is over nothing asks it again until the walker moves into another tile set or the layer is switched off and on. Not built: a retry or a narrower radius is a feature, the owner's call (a test, `a line that cleared once the failed tile came`, if it is ever built).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] The `headsup` journey's T70 step reads the status line right after `waitForSelector`, and \"Reading…\" also matches that selector, so a slow read can flake it; its negative check on the owner's scene (`count() === 0`) also passes while the layer is off (tend walkability T70, the auditor's 4; low). Not built: `waitForFunction` on the exact text, and the negative check asserting the layer is on first.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] A read that judges no cell now hands the map `draw: null`, so the web map's `data-walk` reads \"\" where it read `car:0|edges:0` for the empty drawing (tend walkability T70, the auditor's 3; low). Harmless: the journeys wait for a non-empty `data-walk` with a catch, and an off layer and an all-failed read already gave \"\". Not built: a note in `.claude/rules/walkability.md` that `data-walk` is empty for a read that judged nothing.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] The T70 pictures show the dashed ring and the hatch beside the line, not the walking-zoom plain map the entry rests on, and no journey step asserts the line's text where the walker stands inside an unread tile (tend walkability T70, the ux-reviewer's 6; low). Not built: a second picture at zoom 16 inside the unread tile of the `headsup` journey's `t67-hole` scene, and a step asserting `layer-status-walkability`'s text there.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Walkability (specs/walkability, decision 0093)",
+        "--after",
+        "Above about 53° N"
+      ],
+      "body": "- [loop] The Walkability status line starts about 5 px left of the row's icon above it, while the code's comment says it \"lines up with the row's icon\" (tend walkability T70, the ux-reviewer's 5; low). It is the old lines' inset (`noteInset` over `styles.legend`, `src/components/LayersControl.tsx`), unchanged. Not built: match the inset to the icon or correct the comment, shown by a picture at 320 and 390.\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [phone] Walkability: \"Some ground here couldn’t be read\" on a phone** (2026-12-02)\n  Area: walkability. Seen: not on a phone: the line shipped in `tend walkability T70` (the Walkability row's status line, `layerNotes`, `src/lib/layers/notes.ts`), pictured on the web at 320 and 390 px with the Explore panel (`t70-status-320`, `t70-status-390`); the largest text size cannot be pictured on web, and the ux-reviewer's 2 computed, not saw, that the Walk and Navigate-ready corner panel (minimum width 188 px, `src/lib/layers/layout.ts`) wraps the line to two lines at 320. Rests on: the owner's yes in person, 2026-12-02 (T70); `.claude/rules/ui-patterns.md`, \"Nothing wraps on a 320 px phone\" (no content lost, WCAG 1.4.4).\n  Do: on a phone with a Walkability read that cannot get a tile (switch the network off before opening the map in a place you have not read, then on again), switch Walkability on in the Layers panel of Explore, of a walk, and of Navigate's ready map; read the line at the default text size and at the largest; with VoiceOver, then TalkBack, switch it on and let the line come, then move far enough that the read changes.\n  Expect: \"Some ground here couldn’t be read\" under the Walkability row, whole at each text size (it may take two lines in the walk's and Navigate's corner panel at 320, with nothing cut), no number, nothing on the map; a screen reader says it once when it comes and does not say it again when the line flips between \"Reading…\" and the words as the tile set changes more than once for one failure; \"Not available now\" for a read that judges nothing.\n  Precedent: none found for a map layer's status line read aloud or at the largest text size (`docs/research/adjacent-apps.md` records none); the rule is the app's own.\n",
+      "number": "T82"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T70",
+        "--reason",
+        "the owner's yes in person, Dec 2, \"Yes, amend UF19 (Recommended)\"; built in tend walkability T70"
+      ],
+      "target": "sha256:c3864471a39eb71cc09cd7fd66ea386361c54cb4f93a31c0cb4a564c9da955eb"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "T71"
+      ],
+      "body": "  The owner's yes in person, Dec 2 (AskUserQuestion), \"Yes, add the sample (Recommended)\"; built in a later `/tend inbox` run (one build per run; T70 was built first).\n",
+      "target": "sha256:20198c724aeddc941059c7d25d525f62ccb40abe40723c97874a4a6c8bb677b8"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "T78"
+      ],
+      "body": "  The owner's yes in person, Dec 2 (AskUserQuestion), \"Open Settings on the card (Recommended)\"; built in a later `/tend inbox` run: it changes `src/app/(tabs)/explore.tsx`, which a G18 run holds, so it waits for that run to land.\n",
+      "target": "sha256:aa829e841a3a43372f26d1899984b6f91ca7a432efa77e7b81b4d5d2384bb906"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "T79"
+      ],
+      "body": "  The owner's yes in person, Dec 2 (AskUserQuestion), \"Explore\", two-line town (Recommended); built in a later `/tend inbox` run: it changes `src/app/(tabs)/explore.tsx`, which a G18 run holds, so it waits for that run to land.\n",
+      "target": "sha256:0ecf4610d70f02c2299905aa93bfb18d93bdc9d5b6857b2067de8d2bddb5f624"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "T72"
+      ],
+      "body": "  The owner's answer in person, Dec 2 (AskUserQuestion), \"Draw it first, then decide (Recommended)\": a mock-up of the named-once-a-screen look, the owner's alone; not built, and the entry stays until it is drawn and decided.\n",
+      "target": "sha256:a7a7f927349ee569d911cb2962cdc3d6e37c9b200167d9a14dd759f7898cfdde"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **UF19's words after `tend walkability T70`** (Dec 2; the owner's yes in person to T70, \"Yes, amend UF19 (Recommended)\"; `specs/walkability-urban-form/spec.md`). The build says \"Some ground here couldn’t be read\" in the Walkability row while a tile within the read failed but cells were judged, and \"Not available now\" for a read that judges no cell, which showed as ready before; the loop never edits a spec. The wording for the spec (the repo's mirror and the doc): UF19, \"Failure says what it could not read. If the tiles can't be read, or no cell is judged, nothing is drawn for it and the Walkability row's status says \"Not available now\"; if some tile within the read could not be read but cells were judged, the status says \"Some ground here couldn’t be read\". Words only, never a count; nothing else changes (WK3).\" `specs/map-layers/spec.md` l.103 (\"Not available now\" when nothing could be had) and `specs/walkability-urban-form/spec.md` l.121 (the status lines \"Reading…\", \"Not available now\") name the same lines and want the new one beside them.\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T70 yes** (2026-12-02, base 0a6bebb9, area walkability), `--deploy main`. The owner answered in person, Dec 2 (AskUserQuestion): T70 \"Yes, amend UF19 (Recommended)\", T71 \"Yes, add the sample (Recommended)\", T78 \"Open Settings on the card (Recommended)\", T79 \"\\\"Explore\\\", two-line town (Recommended)\", T72 \"Draw it first, then decide (Recommended)\".\n  - Commits: `tend walkability T70` (the Walkability row says \"Some ground here couldn’t be read\" while any tile within the read failed, a new `WalkStatus` member `partial`; a read that judges no cell draws nothing and says \"Not available now\", which wins when both hold; words only, no count, nothing on the map; `layerNotes`'s signature unchanged, so `explore.tsx`, `walk.tsx` and `useReady.tsx` are untouched) and `tend walkability audit 3` (the hook's all-failed read goes through `resultOf`, held by a source scan of the hook).\n  - Built one: T70. T71, T78 and T79 wait for the next runs, their yeses noted (T78 and T79 change `explore.tsx`, which a G18 run holds); T72's mock-up is the owner's alone, noted, not built.\n  - Review: the auditor and the ux-reviewer on the diff (Ship, no high, no regression): one accepted (audit 3), five items to DEFERRED's Walkability section (the far-corner tile and the line that outlasts the failure, the note's inset, a walking-zoom picture and step, `data-walk` empty for a no-cell read, the journey's exact-text wait), the corner panel's wrap and the live region's re-announcing into the [phone] entry T82, the line's absence from the panel's closed state rejected as opinion, and UF19's words answered in the open entry.\n  - Filed: T82 [phone] (the line at the largest text size, in the corner panel at 320 and with a screen reader); an \"Open before the loop\" entry for UF19's rewording.\n  - Journeys: `headsup`, `walkability`, `launch`, all ok. Unit tests through `check:affected`.\n  - Expectations: E-walkability-1, -2 and -3 still proposed and unanswered, judged provisionally; E-3 met by its own check, E-1 and E-2 by `data-walk` and `data-route-car` counts handed to the map. None drafted.\n  - Nothing here has run on a phone.\n"
+    }
+  ]
+}
