@@ -1,0 +1,200 @@
+/// <reference types="node" />
+// Explore in Navigate, slice 1 (specs/explore-in-navigate, XN1-XN17): the sheet's decisions, pure. Written first, as todos
+// (check:test-first); each id is the spec's. The view and the journey (`exploresheet`) hold what a screen shows.
+import assert from 'node:assert/strict';
+import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import ts from 'typescript';
+import { ATLAS_CODE, ATLAS_RULES, type AtlasArea, type Listed } from '../../atlas/atlas';
+import { nearWords, rowOf } from '../../atlas/carousel';
+import {
+  backDoes, DOWN, destinationFor, followWhile, frameM, fullTop, pillDisabled, pillWords, ride, rowHeight, sheetHeight, sheetMap, sheetRow, sheetStep,
+  statusWords, topClear, viewBounds, Z_ORDER,
+} from '../../atlas/sheet';
+import type { LngLat } from '../../types';
+
+const O: LngLat = [-71.4, 41.812];
+const east = (m: number, from: LngLat = O): LngLat => [from[0] + m / (111320 * Math.cos((from[1] * Math.PI) / 180)), from[1]];
+const area = (name: string, at: LngLat, level: AtlasArea['level'] = 'neighborhood', reachM = 1000): AtlasArea => ({
+  key: name, level, name, at, reachM, build: 'b1', code: ATLAS_CODE, listed_at: 1, read_at: null, failed_at: null, profile: null,
+});
+const listed = (name: string, m: number, level: AtlasArea['level'] = 'neighborhood', here = false): Listed => ({ area: area(name, east(m), level), distanceM: m, here });
+const keys = (l: Listed[]) => l.map((x) => x.area.key);
+
+test('XN1: the pill raises, a second tap, Back, Escape and a pull lower; a card closes first; nothing raises it', { todo: 'test first' }, () => {
+  const up = sheetStep(DOWN, 'pill');
+  assert.deepEqual(up, { raised: true, card: null }, 'a tap raises');
+  assert.deepEqual(sheetStep(up, 'pill'), DOWN, 'a second tap lowers');
+  for (const e of ['back', 'escape', 'pull'] as const) assert.deepEqual(sheetStep(up, e), DOWN, `${e} lowers the row`);
+  const card = sheetStep(up, { open: 'Fox Point' });
+  assert.deepEqual(card, { raised: true, card: 'Fox Point' });
+  for (const e of ['back', 'escape', 'pull'] as const) assert.deepEqual(sheetStep(card, e), up, `${e} closes the card first`);
+  assert.deepEqual(sheetStep(card, 'pill'), DOWN, 'the pill lowers it all');
+  // Nothing raises it by itself: no event but the pill raises, and a card opens only in a raised sheet.
+  for (const e of ['back', 'escape', 'pull', 'lower', 'close-card', { open: 'x' }] as const) assert.deepEqual(sheetStep(DOWN, e), DOWN, `${JSON.stringify(e)} leaves it down`);
+  assert.equal(backDoes(DOWN), 'none');
+  assert.equal(backDoes(up), 'lower');
+  assert.equal(backDoes(card), 'close-card');
+  assert.equal(sheetHeight(up), 'row');
+  assert.equal(sheetHeight(card), 'full');
+  assert.deepEqual(pillWords(false), { label: 'Explore', expanded: false });
+  assert.deepEqual(pillWords(true), { label: 'Close Explore', expanded: true });
+  // J8: disabled only while lowered; raised, it always lowers.
+  assert.equal(pillDisabled({ raised: false, busy: true }), true);
+  assert.equal(pillDisabled({ raised: false, busy: false }), false);
+  assert.equal(pillDisabled({ raised: true, busy: true }), false, 'a raised sheet is never left with a dead pill');
+});
+
+test('XN2: the row is rowOf\'s over the sheet\'s places; with no position nothing is "here" and no distance is said', { todo: 'test first' }, () => {
+  const hoods = [listed('Fox Point', 100, 'neighborhood', true), listed('College Hill', 400)];
+  const towns = [listed('Cranston', 5000, 'town'), listed('Providence', 6000, 'town', true)];
+  const input = { neighborhoods: hoods, towns, townsListed: true };
+  assert.deepEqual(keys(sheetRow({ ...input, position: 'here' })), keys(rowOf({ ownTown: null, ...input })), 'the tab\'s order');
+  assert.deepEqual(keys(sheetRow({ ...input, position: 'here' })), ['Providence', 'Cranston']);
+  const earlier = sheetRow({ ...input, position: 'earlier' });
+  assert.ok(earlier.every((l) => !l.here && !l.unplaced), 'an aged fix says no "You\'re here"');
+  const none = sheetRow({ ...input, position: 'none' });
+  assert.ok(none.every((l) => !l.here && l.unplaced), 'no position: no "here" and no distance (AT1, YH5)');
+  assert.deepEqual(keys(none), keys(rowOf({ ownTown: null, ...input })), 'the order stays');
+});
+
+test('XN3: a neighborhood draws its ring, a town its tinted border, one name only', { todo: 'test first' }, () => {
+  const hoods = [listed('Fox Point', 100, 'neighborhood'), listed('College Hill', 400), listed('Elmhurst', 900)];
+  const n = sheetMap({ shown: hoods, selected: 'College Hill' });
+  assert.deepEqual(n.ring, { center: hoods[1].area.at, radiusM: ATLAS_RULES.ringM });
+  assert.equal(n.litKey, null);
+  assert.deepEqual(n.pins.filter((p) => p.name).map((p) => p.name), ['College Hill'], 'only the selected is named');
+  assert.equal(n.pins.length, 3, 'the others are dots');
+  const towns = [listed('Providence', 100, 'town', true), listed('Cranston', 5000, 'town')];
+  const t = sheetMap({ shown: towns, selected: 'Cranston' });
+  assert.equal(t.ring, null, 'a town has its border, no ring');
+  assert.equal(t.litKey, 'Cranston');
+  assert.deepEqual(t.pins.filter((p) => p.name).map((p) => p.name), ['Cranston']);
+  assert.deepEqual(sheetMap({ shown: [], selected: null }), { ring: null, litKey: null, pins: [] });
+});
+
+test('XN4: selecting frames the area by its level; the camera does not follow while raised; the ready view comes back within a zoom level', { todo: 'test first' }, () => {
+  assert.equal(frameM(area('Fox Point', O, 'neighborhood')), ATLAS_RULES.ringM, 'a neighborhood: its ring in view');
+  assert.ok(frameM(area('Providence', O, 'town', 5000)) > ATLAS_RULES.ringM, 'a town: more of its reach');
+  assert.equal(followWhile({ raised: true, following: true }), false, 'raised, nothing follows the walker');
+  assert.equal(followWhile({ raised: false, following: true }), true, 'lowered, it follows again');
+  assert.equal(followWhile({ raised: false, following: false }), false, 'a map the walker panned stays where it is until they follow');
+  const b = viewBounds({ center: O, zoom: 16 }, { width: 390, height: 700 });
+  assert.ok(b && b[0] < O[0] && b[2] > O[0] && b[1] < O[1] && b[3] > O[1], 'the saved view is around its centre');
+  const wide = viewBounds({ center: O, zoom: 12 }, { width: 390, height: 700 });
+  assert.ok(wide && wide[2] - wide[0] > (b as number[])[2] - (b as number[])[0], 'a lower zoom spans more');
+  assert.equal(viewBounds({ center: O, zoom: 16 }, { width: 0, height: 0 }), null, 'no size, no view');
+});
+
+test('XN5: the stack rides at the row\'s height, floats at full with the edges covered, and the strip never moves', { todo: 'test first' }, () => {
+  assert.deepEqual(ride({ raised: false, card: false, rowH: 340, footer: 0 }), { up: false, lift: 0, full: false, footer: 0 });
+  assert.deepEqual(ride({ raised: true, card: false, rowH: 340, footer: 90 }), { up: true, lift: 340, full: false, footer: 0 }, 'the row: its height above the strip');
+  assert.deepEqual(ride({ raised: true, card: true, rowH: 340, footer: 90 }), { up: true, lift: 0, full: true, footer: 90 }, 'the card: the stack stays at its own place, over it');
+});
+
+test('XN13: the row gives way: the capture buttons stay below the pill row and above the sheet on a short phone', { todo: 'test first' }, () => {
+  const barTop = 69;
+  for (const [w, h] of [[375, 667], [320, 568], [390, 844], [320, 700]] as const) {
+    const clear = topClear(0);
+    const rowH = rowHeight({ contentH: 340, screenH: h, barTop, topClear: clear });
+    const sheetTop = h - barTop - rowH; // from the screen's top
+    const capsTop = sheetTop - 12 - 168 - 24; // the stack rides above the sheet: the note's top
+    assert.ok(capsTop >= clear, `${w}x${h}: the note's top (${capsTop}) is below the pill row (${clear})`);
+    assert.ok(rowH <= 340 && rowH >= 0);
+  }
+  assert.equal(rowHeight({ contentH: 340, screenH: 844, barTop: 69, topClear: 56 }), 340, 'a tall phone keeps the row whole');
+  assert.ok(rowHeight({ contentH: 340, screenH: 568, barTop: 69, topClear: 56 }) < 340, 'a short one caps it');
+  assert.equal(topClear(47), 47 + 4 + 44 + 8, 'the pill row ends below the status bar');
+});
+
+test('XN14: at full height the card\'s top clears the top column: a navigation bar, the journey bar, a notice', { todo: 'test first' }, () => {
+  assert.equal(fullTop({ insetsTop: 0, topColBottom: null }), 72, 'as drawn with nothing in the column');
+  assert.equal(fullTop({ insetsTop: 47, topColBottom: null }), 47 + 72);
+  assert.equal(fullTop({ insetsTop: 0, topColBottom: 160 }), 168, 'below a 104 px bar and the pill under it');
+  assert.equal(fullTop({ insetsTop: 0, topColBottom: 40 }), 72, 'never above the drawn top');
+});
+
+test('XN15: the pills ride above the card, with its footer clear; the ride carries the footer', { todo: 'test first' }, () => {
+  assert.ok(Z_ORDER.aboveSheet > Z_ORDER.sheet, 'the stack and the pills are over the sheet');
+  const full = ride({ raised: true, card: true, rowH: 340, footer: 96 });
+  assert.equal(full.footer, 96, 'the card\'s measured footer reaches the layout, which lifts the pills over it');
+  assert.equal(ride({ raised: true, card: false, rowH: 340, footer: 96 }).footer, 0, 'at the row the pills ride above Layers as now');
+});
+
+test('XN6: Walk to by screen and distance: set the destination, ask, or route; the far place with a walk open offers no "When I get there"', { todo: 'test first' }, () => {
+  // Ready, near and fresh: set the destination (Silent 6). Far or aged: ask, Walk now starts in place, When I get there sets it.
+  assert.deepEqual(destinationFor({ walkOpen: false, choice: 'start' }), { askFirst: false, walk: 'set', later: true });
+  assert.deepEqual(destinationFor({ walkOpen: false, choice: 'ask' }), { askFirst: true, walk: 'start-here', later: true });
+  assert.deepEqual(destinationFor({ walkOpen: false, choice: 'far' }), { askFirst: true, walk: 'start-here', later: true });
+  // A walk open: route it (NV10), never ask, no "When I get there" (Silent 7: Open in Maps only for a far place).
+  for (const choice of ['start', 'ask', 'far'] as const) assert.deepEqual(destinationFor({ walkOpen: true, choice }), { askFirst: false, walk: 'route', later: false }, choice);
+});
+
+test('XN7: the sheet\'s words carry no count, and no source of the sheet or the card\'s sections renders a number of places, areas or finds', { todo: 'test first' }, () => {
+  for (const n of [0, 1, 5, 12]) {
+    const row = Array.from({ length: n }, (_, i) => listed(`Town ${i}`, 1000 * (i + 1), 'town'));
+    const w = nearWords(row);
+    assert.ok(!/\d/.test(`Near you ${w.subtitle} ${w.label}`), `no number in the sheet's words for ${n} areas`);
+  }
+  // A source scan (TypeScript's syntax tree): no JSX child draws a `.length` or a `.size`, or a template holding one, in the
+  // sheet's files or the card's sections; "Walked 3 times" in words (familiarityWords) is the card's own and allowed.
+  const counted = (file: string): string[] => {
+    const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const found: string[] = [];
+    const bad = (n: ts.Node): boolean => {
+      let hit = false;
+      const walk = (m: ts.Node) => {
+        if (ts.isPropertyAccessExpression(m) && (m.name.text === 'length' || m.name.text === 'size')) hit = true;
+        ts.forEachChild(m, walk);
+      };
+      walk(n);
+      return hit;
+    };
+    const visit = (n: ts.Node) => {
+      if (ts.isJsxExpression(n) && n.expression && !ts.isJsxAttribute(n.parent)) {
+        const e = n.expression;
+        // `cond && <Jsx />` and `cond ? <A /> : <B />` decide, they draw nothing themselves.
+        const decides = ts.isBinaryExpression(e) || ts.isConditionalExpression(e) || ts.isCallExpression(e);
+        if (!decides && bad(e)) found.push(n.getText(src));
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(src);
+    return found;
+  };
+  for (const f of ['ExploreSheet.tsx', '../atlas/AtlasCard.tsx']) {
+    assert.deepEqual(counted(join(__dirname, '../../../components/walk', f)), [], `${f} draws no count`);
+  }
+  // The scan is shown to find what it looks for (a count drawn, written two ways), and to pass what only decides.
+  const tmp = join(__dirname, 'sheetScanSample.tsx');
+  const sampleOf = (body: string) => {
+    writeFileSync(tmp, `export const A = () => (<View>${body}</View>);`);
+    try { return counted(tmp); } finally { unlinkSync(tmp); }
+  };
+  assert.equal(sampleOf('<Text>{items.length}</Text>').length, 1, 'a drawn count is found');
+  assert.equal(sampleOf('<Text>{`${items.length} places`}</Text>').length, 1, 'a count in a template is found');
+  assert.equal(sampleOf('{items.length > 0 && <Text>x</Text>}').length, 0, 'a condition draws nothing');
+});
+
+test('XN11: the status words, one state each, in the tab\'s own words', { todo: 'test first' }, () => {
+  assert.equal(statusWords({ hasPosition: false, listing: false, offline: false }), 'Find where you are to see the areas around you.');
+  assert.equal(statusWords({ hasPosition: true, listing: true, offline: false }), 'Reading the map around you…');
+  assert.equal(statusWords({ hasPosition: true, listing: false, offline: true }), 'Couldn’t read the map. It will try again in a moment.');
+  assert.equal(statusWords({ hasPosition: true, listing: false, offline: false }), 'No towns are named on the map here.');
+});
+
+test('XN12: lowered, everything resets; leaving the screen lowers; raised again it starts at the row', { todo: 'test first' }, () => {
+  const card = { raised: true, card: 'Fox Point' };
+  assert.deepEqual(sheetStep(card, 'lower'), DOWN, 'leaving the screen lowers the card with it');
+  assert.deepEqual(sheetStep(sheetStep(card, 'lower'), 'pill'), { raised: true, card: null }, 'raised again: the row, no card');
+});
+
+test('XN17: the z-order of the sheet against the walk screen\'s other layers, and nothing under it overlaps it', { todo: 'test first' }, () => {
+  const z = Z_ORDER;
+  assert.ok(z.sheet > z.cards && z.sheet > z.drawer && z.sheet > z.layers, 'over the cards, the drawer and Layers');
+  assert.ok(z.aboveSheet > z.sheet, 'the stack and the pills over it');
+  assert.ok(z.quietAsk >= z.aboveSheet && z.gapDraw > z.aboveSheet, 'the quiet ask and a gap\'s drawing are over it, and lower it when they open');
+  // Raising the sheet lowers the drawer and the cards; the drawer's raise lowers the sheet: never up together (the hook's rule).
+  assert.deepEqual(sheetStep({ raised: true, card: null }, 'lower'), DOWN);
+});
