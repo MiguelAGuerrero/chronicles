@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "G15"
+      ],
+      "body": "  The owner's answers at the plan's review (in person, 2026-12-02; the steward's Silent questions; decision 0282): \"The row gives (Recommended)\"; \"Pill stays, others give (Recommended)\"; \"Keep 'Explore' as drawn (Recommended)\"; \"Same as the tab (Recommended)\"; \"Ride above the card (Recommended)\"; \"Set the destination only (Recommended)\"; \"Hide it in the sheet (Recommended)\".\n",
+      "target": "sha256:8ef3a94eedc365d4473379d14982bd41f13713224bec44f4eca81fcff6e670be"
+    }
+  ]
+}

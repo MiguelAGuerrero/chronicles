@@ -4,6 +4,52 @@ Written Dec 2, 2026, under `/tend inbox G15 yes`; read by the steward, not held 
 The mock-up is approved as drawn (`docs/mockups/explore-in-navigate/`, "Approve as drawn (Recommended)", Nov 22); where this plan draws
 something the canvas does not, it is a judgment call (J1-J12 below) put to the reviewers.
 
+## The plan as the steward's review and the owner's answers left it (Dec 2)
+
+The steward's review (`reviews/tend-explore-g15-20261202-plan-steward.md`: gate aligned if reshaped; four high, four medium, four low) and the owner's
+seven answers (spec, "Decisions"; decision 0284) change the plan below as follows. Where this section and a later one disagree, this section wins.
+
+- **Nothing runs while the sheet is down (steward 6, XN17).** The atlas reads and every derived value live in `ExploreSheet`'s child hook,
+  `useExploreSheet`, which exists only while raised; `WalkScreen` holds only `raised` (one `useState`) and reads a `sheetDraw` store. The hook writes
+  `sheetDraw` (the map's area points, ring, border, fit) and `sheetRide` (the stack's lift) from effects and clears both on unmount; while down the
+  map's merged props are `undefined`, so they never move and `render:map` does not. `useAtlas` is never called while down (its mount-time
+  `loadSettings` is the reason).
+- **The stack gives way, the row gives (steward 1, Silent 1, XN13).** `sheetGeometry` caps the row: `rowH = min(contentH, H - barTop - topClear - reach)`,
+  `topClear = insets.top + 4 + 44 + 8`, `reach = STACK_GAP + 3 CAP + 2 STACK_GAP + STACK_GAP` (216); the header and the row scroll inside it (a vertical
+  scroll over the carousel). At 568 high the row is about 227.
+- **The full-height top clears the top column (steward 2, XN14).** `top = max(insets.top + 72, topColBottom + 8)`, from the column's measured bottom
+  (walking: `topColH`, now kept while the sheet is up too; ready: `useReady` reports its `top` view's height while the sheet is up).
+- **The pills ride above the card (steward 4, Silent 5, XN15).** `useStackLayout`'s `pills` carries a `zIndex` above the sheet while it is up (the hosts
+  spread `at.pills`, so no host changes), and at full height its bottom is `barTop + footerH + 8`, `footerH` the card's measured footer
+  (`AtlasCard`'s `onFooterHeight`), so the footer is clear; at the row they ride above Layers as now. The stack's root takes the same `zIndex`.
+- **The pill and the top row (steward 3, Silent 2, XN16).** Plain walking row: the pill is `minRow`'s last child (pinned right, `flexShrink: 0`, measured
+  once for its width); `chipCell` is bounded `left: 52, right: pillW + 8`, the chip `maxWidth: '100%'` and its text one line, ellipsized; a notice that
+  carries an action (`openSettings`, `maps`) renders under the row (`noticeBelow`, as while navigating) and any other stays in the row beside the pill
+  and wraps (measured: if "Walk started · recording" takes three lines at 320 the build puts every notice under the row and says so). While the
+  navigation bar or the journey bar holds the row, the pill is the column's last child, right-aligned (J1, with XN14).
+- **The pill is disabled only while lowered (steward 7, J8).** Raised, it always lowers (a route found, a preview, a stop close the sheet instead:
+  an effect on `quiet`, `navigation.finding`, `navigation.preview`, `isDrawing`, `stopping` lowers it). Mid-memo it works.
+- **Z-order (steward 8, XN17).** Sheet 4; the top column (none; the sheet's top clears it); the walk's cards 2; Layers' button and panel 3 (never
+  overlapping the sheet: lifted above it, covered at full); the options drawer 3 (never up with the sheet: raising either lowers the other); the quiet ask 5
+  (the sheet lowers when it opens); GapDraw 6 (the sheet lowers when drawing begins); the capture stack and the pills 5 while the sheet is up. A unit
+  test pins the table (`SHEET_Z` and the others by name) and that nothing the table puts under the sheet overlaps it.
+- **Wiring (steward 9).** No tile foot (`AtlasTile` gets no `walk`, `onWalk` or `onMaps`: the canvas draws none). `destinationFor({ walking, walkOpen, choice,
+  far })` names every route of the card: `onWalk` and `onWalkAt` (the footer, a storefront street, a complex), `askFirst`, `onLater`, `onStartFar`.
+  Ready: near with a fresh fix, set the destination (`chooseDest`); far or aged, ask (Walk now = `startTo`, When I get there = set it); no `onStartFar`.
+  Walking: route (`goTo`) and never ask; `onLater` and `onStartFar` are undefined, and `AtlasCard` draws "When I get there" only when `onLater` is given, so a
+  far place with a walk open offers Open in Maps only (Silent 7). `startTo(dest)` is `useReady`'s own `start` with the destination (`onStarting`,
+  `walkStart.start(dest, { inPlace: true })`, `onStarted(params)`), so the screen becomes the walk.
+- **Focus (steward 12, XN17's sibling in XN1).** Raising moves focus to the sheet's header (`focusOn`), lowering gives it back to the pill; the sheet is not a
+  trap (no `useFocusTrap`), as a non-modal surface should not be.
+- **The camera back, said as it is (steward 10).** XN4's words now say "within a zoom level".
+- **Precedent (steward 11).** The Apple and Google lines in the actions table below are marked unverified or "not yet recorded" (only the search card over one
+  map is recorded, verified); "no adjacent app has the captures riding" is a claim from memory, unverified; the matrix rows are the sheet rows (24, 23) and
+  row 22 for the stack, and rows 11 are not claimed for a card row.
+- **Files.** Still nine source files and one script: the z-index rides in `useStackLayout`, so `AddToMomentPill.tsx` and the hosts of `at.pills` are not touched;
+  `sheetRide.ts` holds two stores. The tripwire (about twelve) holds.
+- **The tab's AtlasCard path stays as it is**: `onLater` is always given by the tab, `onPlan` always given, `onFooterHeight` unused, layout kinds
+  `sheet` and `side` unchanged.
+
 ## What it builds, in one paragraph
 
 A sheet over the walk screen's one map. An "Explore" pill beside the chevron (ready) or Minimize (walking) raises it; it holds "Near you" and
@@ -129,10 +175,9 @@ opens its card and frames the area's ring; nothing selects by itself but the fir
   question, "Walk now" starting the walk in place toward it, "When I get there" setting it. Walking: no question (the tab's own rule with a walk open).
 - **J5 The ready map returns to "where it was" by a fit to the saved view's bounds**, at the ready padding: within a zoom level, not the
   exact camera (the renderers expose no set-camera, only fit and showPoint).
-- **J6 The pills (Undo, Add to this moment) are under the card at full height**; they ride with the stack at the row. A discarded memo's
-  pill stays until used (T48), so it is there when the card closes.
+- **J6 (resolved by the owner's Silent 5, "Ride above the card (Recommended)")** The pills ride above the card at full height, in the stack's own column and z-order, with the footer clear.
 - **J7 Pins, memories, places and the long press are inert while the sheet is up**; a tap on the map closes Layers only.
-- **J8 The pill is disabled while a route is found or previewed, a gap's way is drawn, or the walk stops; a forgotten-stop ask closes first.**
+- **J8 The pill is disabled only while lowered** (a route found or previewed, a gap's way drawn, the walk stopping); raised, it always lowers, and those states lower the sheet.
 - **J9 The hook is its own**, not lifted out of `explore.tsx` (above).
 - **J10 The sheet springs in and unmounts at once on lowering**; no exit animation.
 - **J11 The scale bar rides up with the stack** (`at.lift` added to its inset), so it stays above the sheet, and Layers above it (the canvas
@@ -193,10 +238,10 @@ Back handler order with the sheet and the drawer. Items in `docs/NATIVE_UNVERIFI
 |---|---|---|---|---|
 | See the areas around me without leaving the walk | a few times a walk, standing or walking slowly | the "Explore" pill, top right | 24 (a quick, scoped sub-task without losing context: a sheet with a grabber, one at a time; iOS's sits at a rest height, this one is raised by a labelled control) | Apple's search card over one map; Google's Explore sheet |
 | Lower it and get back to the walk | after each look | the pill again, Back, Escape, a pull down | 23 (dismiss a sheet: a button, the system's Back, a swipe down) | Apple, Google: drag down |
-| Pick an area | each look | a card in the row (a tap or its swipe) | 11 (a related item, in a row of cards; swipe along the row) | Apple's result cards |
-| Read an area | some looks | a tap on the selected card, full height | 24 (a larger detent) | Apple's place card |
-| Head for it | the aim of the look | "Walk to" in the card's footer (accent, the one primary action) | 11 (a related item: the destination the person sets) | Apple's Directions button |
-| Capture while it is up | any time | the stack, riding above the sheet | 22 (the primary action on a screen used while walking: one prominent, 44 pt or more) | none (their sheets cover the controls) |
+| Pick an area | each look | a card in the row (a tap or its swipe) | none claimed (a card in a row: the sheet rows' own) | Apple's results card (not yet recorded) |
+| Read an area | some looks | a tap on the selected card, full height | 24 (a larger detent) | Apple's place card (not yet recorded) |
+| Head for it | the aim of the look | "Walk to" in the card's footer (accent, the one primary action) | none claimed (a card's primary action) | Apple's Directions button (not yet recorded) |
+| Capture while it is up | any time | the stack, riding above the sheet | 22 (the primary action on a screen used while walking: one prominent, 44 pt or more) | none known (from memory, unverified: their sheets sit over the map's own controls) |
 
 **Where the owner will look first:** the top right, mirroring the chevron, where the pill is drawn; what they see is the word "Explore" and the
 compass, and on a tap the sheet from the bottom with their map still above it. **Defaults that make a control quieter:** none; the pill is
