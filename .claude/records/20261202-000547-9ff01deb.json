@@ -1,0 +1,14 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T81",
+        "--reason",
+        "the owner's yes, 2026-12-01"
+      ],
+      "target": "sha256:82c7c561fc5fd730c466230f124f41da51d9e4646e2192af63f2f610bb152491"
+    }
+  ]
+}

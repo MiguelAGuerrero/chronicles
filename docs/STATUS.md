@@ -267,11 +267,6 @@ Answer with `/tend inbox T3 yes, G2 yes, T4 no: <reason>`.
   Recommended: with no fix and no town, the title says "Explore" with no subtitle; "Around <town>" takes the two lines a look's title already takes, so the town's name is whole at 320 px. /vision: aligned (Earn; upholds YH5 and "Restraint": no words place you where the app did not read you).
   Precedent: Google Maps shows a gray dot at the last location and says it cannot find you (verified, `docs/research/adjacent-apps.md`, "Know where you are when a screen lists or plans from it"); for a title with no position, none found. Mock-up: not needed (words, and an existing two-line title).
   Otherwise: "Near you" kept with no subtitle, or leave it.
-- **T81 [owner] Walk screen: its rule file is past the warning size and wants splitting by topic** (2026-12-01)
-  Area: walk-screen. Seen: `npm run check:docs` warns that `.claude/rules/walk-screen.md` is 21,102 characters, past the 20,000 warning (it fails at 40,000); the loop only adds to a rule file (decision 0135), so it cannot split one, and decision 0173 is the precedent for a split by topic. Rests on: decision 0173 (rule files are focused by topic, each with narrowed `paths:`) and the slice skill's "split it by topic".
-  Recommended: split into three by topic, each keeping its lines as they stand: the ready bar and its drawer (the bar, grip, Done, the settings), the capture stack and the memo (the stack, pills, Add to this moment, the discarded pill), and Stop, the strip and the navigation bar (the strip's actions, the quiet ask, the bar, notices); `scripts/features.js` `walk-screen`'s `rule:` then names each. No wording changes and no new rule. /vision: no surface (engineering a user never sees).
-  Precedent: none found (repository housekeeping; decision 0173 split the Explore file the same way).
-  Otherwise: leave it until it nears 40,000.
 
 ### From the road engine's audit (2026-11-18)
 
