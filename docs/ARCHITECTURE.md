@@ -579,7 +579,7 @@ own code only where no Expo module covers the feature on web:
   phone so a launch or a reload with no line is local. A web exception: a phone's app is its binary, a web app is its files.
   `scripts/shell-list.js` (run by `pages.yml` after the export and the one-bundle check) lists the page, the one entry script,
   the styles, the fonts, the manifest, the icons and the map's worker by pattern, hashes each and writes the list into
-  `dist/sw.js` in place of its marker line (`const SHELL = null; // @shell-list`); unbuilt, the worker keeps nothing. Caches are named
+  the built `sw.js` in place of its marker line (`const SHELL = null; // @shell-list`); unbuilt, the worker keeps nothing. Caches are named
   `chronicles-shell|<scope>|<version>` and complete only with their marker written last; a keep fetches past the browser's cache
   and only the files whose bytes changed, checks each against the list and fails whole on a byte that differs. A navigation is
   answered with the kept page only when page, script and style are all kept; otherwise the network answers and the shell is kept

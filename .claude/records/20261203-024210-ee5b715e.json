@@ -1,0 +1,50 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "set",
+        "open the app once online, switch on airplane mode",
+        "--reason",
+        "built in offline-shell (G22): the check now says what to do and what to expect"
+      ],
+      "body": "- [ ] **Do:** in the Home Screen app on an iPhone, open the app once online and wait a few seconds, switch on airplane mode, close the app from the app switcher and open it again; then reload it (pull to refresh is not a reload here: close it and open it once more) and do a Wispr round trip as above. **Expect:** Chronicle's Memories comes up from the phone with no network, with the open line, the camera and the microphone, the tiles and Explore's reads empty as offline; a note written there is kept with its place and time; with a walk open the walk screen comes up the same way. The first launch after adding the app has nothing kept and uses the network (decision 0283, G22, `specs/offline-shell`, KS1, KS4). Never run on a phone; the `shell` journey is Chromium's service worker, not WebKit's.\n",
+      "target": "sha256:00e146fb6e35766f35977975ba1a113c89ab544f4c3eaa748a91272eb9f50a58"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "open the app once online"
+      ],
+      "body": "- [ ] **Do:** in the Home Screen app on an iPhone, after a deploy, open the app (the old build runs, whole), leave it for a minute so the new files are fetched, close it from the app switcher and open it again; then switch to another app and back after five minutes or more. **Expect:** the second open runs the new build (the page, its script and its style are of one build, never half of two), and a return to the front after five minutes asks for the new files quietly, with nothing drawn on screen; the launch right after a deploy shows the old build once, and Explore's busy-areas read may compute on the page itself, as 0160 says, until the launch after. Never run on a phone (decision 0283, G22, KS3, KS11).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "after a deploy, open the app (the old build runs"
+      ],
+      "body": "- [ ] **Do:** in the Home Screen app on an iPhone, with the app left in the background for a day or more and the line off, open it. **Expect:** the page comes up from the phone and not as a black screen, or if the phone has dropped what it kept (WebKit may purge the origin's storage under pressure), the next online launch loads from the network and keeps the shell again; a black screen that stays on a page that never mounted is the watchdog's, the slice after this one (decision 0283, G22, KS4; the e2e cannot show WebKit's cache purge).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "set",
+        "open the app once online and wait a few seconds",
+        "--reason",
+        "wording: no claim about pull to refresh"
+      ],
+      "body": "- [ ] **Do:** in the Home Screen app on an iPhone, open the app once online and wait a few seconds, switch on airplane mode, close the app from the app switcher and open it again; then do a Wispr round trip as above. **Expect:** Chronicle's Memories comes up from the phone with no network, with the open line, the camera and the microphone, the tiles and Explore's reads empty as offline; a note written there is kept with its place and time; with a walk open the walk screen comes up the same way. The first launch after adding the app has nothing kept and uses the network (decision 0283, G22, `specs/offline-shell`, KS1, KS4). Never run on a phone; the `shell` journey is Chromium's service worker, not WebKit's.\n",
+      "target": "sha256:eda0acef2e67a40f75756660a36628dc8716c2a7fdf8a9977a423038b4ab5502"
+    }
+  ]
+}
