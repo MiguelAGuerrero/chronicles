@@ -120,6 +120,38 @@ source.
 - **Day One**: links entry to entry from selected text (2026.13); no backlinks documented. Source:
   https://dayoneapp.com/guides/tips-and-tutorials/linking-journal-entries/ . **Verified**.
 
+### Show something while a moment's video loads (Return)
+
+- **Apple, Human Interface Guidelines, Loading**: "Show something as soon as possible. If you make people wait for
+  loading to complete before displaying anything, they can interpret the lack of content as a problem with your app or
+  game. Instead, consider showing placeholder text, graphics, or animations as content loads, replacing these elements
+  as content becomes available." Progress indicators are for loading that "takes more than a moment or two". Source:
+  https://developer.apple.com/design/human-interface-guidelines/loading.md , read Dec 3, 2026. **Verified**.
+- **Nielsen Norman Group, skeleton screens**: used "exclusively for full-page loads" and for waits under 10 seconds;
+  under a second a skeleton or spinner "isn't necessary"; a pulsing skeleton "can potentially be distracting,
+  annoying, or even create accessibility problems"; a skeleton that is only a frame with nothing in it risks users
+  assuming "the page isn't working because the screen is mostly blank". Source:
+  https://www.nngroup.com/articles/skeleton-screens/ , read Dec 3, 2026. **Verified** (a page's load, not a single
+  video's; its caution on motion and on a bare frame is the part that carries over).
+- **HTML `<video>`, MDN**: `poster` is "an image to be shown while the video is downloading. If this attribute isn't
+  specified, nothing is displayed until the first frame is available, then the first frame is shown as the poster
+  frame"; `preload` is "a mere hint" and its default differs per browser. Source:
+  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video , read Dec 3, 2026. **Verified**.
+- **WebKit, iOS Safari** (the engine under a Home Screen web app): "we don't even begin loading media data until play()
+  is called" (a WebKit engineer, bug 234743, status NEW); a poster image disappears on `play()` and the video "doesn't
+  show frames until enough data has loaded", leaving the element blank; a suggested workaround is to call `load()`
+  first and wait for `canplaythrough` before playing, which reporters say reduces the blink but does not remove it.
+  Source: https://bugs.webkit.org/show_bug.cgi?id=234743 , read Dec 3, 2026; the 2016 policy post says Safari honours
+  `preload="metadata"` only (https://webkit.org/blog/6784/new-video-policies-for-ios/). **Verified** (an open bug
+  report, not a specification: current iOS behaviour is for the phone to say).
+- **Apple Photos** (iOS), **Google Photos** (Android), **Instagram**: a video's tile or story shows its still frame,
+  often with a small spinner over it, until the first frame plays. Source: from memory, unverified. **Unverified**.
+- **Day One**: a video in an entry shows its thumbnail under a play mark until it is tapped. Source: from memory,
+  unverified. **Unverified**.
+
+What they share: the moment's own picture, or a plain field where the product has none, stands where the video will
+be; a bare blank frame is the failure all of them name, and the pulse is the part most often warned against.
+
 ### A feed, resurfacing, "a year ago today" (Return)
 
 - **Day One**: List under date headings; On This Day (from More or a Calendar date; excludes today; off per journal;
