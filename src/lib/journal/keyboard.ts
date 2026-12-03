@@ -9,6 +9,18 @@ export function keyboardLift(layoutHeight: number, visualHeight: number, visualT
 }
 
 /**
+ * How far down the layout viewport the part of the page the person can see begins (fix notes-expand-keyboard): iOS
+ * scrolls the layout viewport to keep a focused field above the keyboard, so the visual viewport's top is below it
+ * (`offsetTop`) and whatever is pinned to the layout viewport's top, the note page's head, is drawn that far above the
+ * screen, under the status bar. With `keyboardLift` it fits a pinned page into what shows. Never negative (a rubber
+ * band's overscroll); nothing while the page is zoomed, as the lift is.
+ */
+export function viewportTop(visualTop: number, scale = 1): number {
+  if (scale > 1.01) return 0;
+  return Math.max(0, Math.round(visualTop));
+}
+
+/**
  * How far the open line rises for a keyboard (audit 1): what the keyboard covers above whatever sits between the
  * line and the screen's foot (the tab bar, the recording bar), which the keyboard covers first.
  */

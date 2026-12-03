@@ -1,0 +1,33 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] The other pages pinned to the layout viewport do not shift for `visualViewport.offsetTop` (fix notes-expand-keyboard, the owner's iPhone, Dec 2): the note page now starts at `useViewportTop()` (`lib/threads/useKeyboardHeight.web.ts`, `viewportTop` in `lib/journal/keyboard.ts`) and so is whole when iOS scrolls the layout viewport for the keyboard; Add to a thread's card (`AddToThread.tsx`, `overlayTop`), the journal's open line sheet (`OpenLine.tsx`) and the recording bar still place their tops by the layout viewport, so with the page scrolled they can draw part of their head above the screen. Not seen on a phone; the note page's emulation (the `notepage` journey, \"fix notes-expand-keyboard\") is the model: stub `visualViewport.height` and `offsetTop`, translate the outermost fixed boxes up by `offsetTop`. Test: a check per surface in its journey with that stub (fix notes-expand-keyboard, scope note, Dec 3, low)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] The `notepage` journey's walk block is red on `main`'s own export (found by fix notes-expand-keyboard, Dec 3, 3 of 3 runs at the base, red before any change of that fix): \"fix note-camera-photo: on a walk, the page's camera photo is a moment of the open walk, drawn as its picture on the page and in the viewer\" reads `readerPic3:false, reader:\"\"` (the page draws the picture, the viewer opened from the note's pin shows none) and \"fix note-camera-photo audit 6\" reads `wordsAbove:false` (the body is `On the walk @[…|A photo]`, the typed words before the camera are not above the picture); the journey throws at the first, so every step after it, including later ones in the file, goes unrun. Not known whether the app or the session's clock (the pictures say Dec 3, 1:03 AM) is at fault: reproduce with `E2E_ONLY=notepage npm run e2e:web` on an export of `main` (low)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Capture from Chronicle and the journal (HC1-HC15, decision 0112; JN1-JN24, decision 0155)",
+        "--after",
+        "fix keyboard-accessory"
+      ],
+      "body": "- [ ] **Do:** in the Home Screen app on an iPhone, once with Wispr Flow's keyboard and once with the system's, tap Memories' open line, then Open as a page (the \"expand\" icon), and tap into the page; then the same from a walk's pencil and from Respond's Note. **Expect:** \"Done\" is whole, below the status bar, and the page's head (the day and its line) reads from the top of the visible screen, with nothing of the page drawn above it; the bar's Format, Mention, Reaction and Camera are whole, above the keyboard's own floating row (previous, next, a tick), never under it; Done lowers the keyboard and the page is where it was. `visualViewport.offsetTop` is what moves the page's top (`useViewportTop`) and the 56 under the bar is read off a screenshot (`ACCESSORY_ROOM`); whether Wispr's keyboard reports `visualViewport` as the system's does is not known. Never run on a device; the web build's check emulates iOS. (fix notes-expand-keyboard)\n"
+    }
+  ]
+}

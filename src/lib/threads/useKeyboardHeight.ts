@@ -16,3 +16,13 @@ export function useKeyboardHeight(): number {
   }, []);
   return height;
 }
+
+/** Nothing on a phone: the system moves the page for the keyboard (the web's `visualViewport` shift, `useKeyboardHeight.web.ts`). */
+export function useViewportTop(): number {
+  return 0;
+}
+
+/** Nothing on a phone: the keyboard has no floating row over the app (`useKeyboardHeight.web.ts`). */
+export function useAccessoryRoom(_keyboard: number): number {
+  return 0;
+}

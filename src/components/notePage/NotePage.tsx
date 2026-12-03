@@ -8,7 +8,7 @@ import type { NoteHead } from '../../lib/notePage/head';
 import { fits, roomOfCount } from '../../lib/notePage/room';
 import type { BodyFormat } from '../../lib/notePage/schema';
 import { refLabel } from '../../lib/threads/lines';
-import { useKeyboardHeight } from '../../lib/threads/useKeyboardHeight';
+import { useAccessoryRoom, useKeyboardHeight, useViewportTop } from '../../lib/threads/useKeyboardHeight';
 import type { CapturePatch } from '../../lib/captureBus';
 import type { Faced } from '../../lib/moment';
 import { signLabel, type ReactionId, type ReactionSet } from '../../lib/reactions/core';
@@ -178,6 +178,10 @@ export const NotePage = forwardRef<NotePageHandle, {
 }>(function NotePage(props, ref) {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
+  // Pinned to the layout viewport, which iOS scrolls for the keyboard: the page starts where the screen does and keeps
+  // its foot's controls clear of the keyboard's floating row (fix notes-expand-keyboard).
+  const shift = useViewportTop();
+  const accessory = useAccessoryRoom(keyboard);
   const editor = useRef<JournalHandle>(null);
   const save = useAutosave(props.store, props.body);
   const [formats, setFormats] = useState<Formats>(NONE);
@@ -251,7 +255,7 @@ export const NotePage = forwardRef<NotePageHandle, {
   const camera = props.onCamera;
   const bottom = Platform.OS === 'web' ? keyboard : 0;
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[StyleSheet.absoluteFill, styles.page]} testID="note-page">
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[StyleSheet.absoluteFill, styles.page, shift > 0 && { top: shift }]} testID="note-page">
       <View style={[styles.top, { paddingTop: insets.top + 6 }]} testID="note-top">
         <View style={styles.topBtn} />
         <Text style={[styles.short, save.failed && styles.failed]} numberOfLines={1} testID="note-short" accessibilityLiveRegion="polite">
@@ -338,7 +342,7 @@ export const NotePage = forwardRef<NotePageHandle, {
         // A choice keeps the panel open, so a second family is one more tap (RX5); the tool, a tap on the page or the next character closes it.
         <ReactionPanel set={props.reaction.set} onPick={props.reaction.onPick} moment={props.reaction.moment} />
       ) : null}
-      <View style={[styles.bar, { paddingBottom: (keyboard && Platform.OS !== 'ios' ? 0 : insets.bottom) + 6, marginBottom: bottom }]} testID="note-bar" accessibilityRole="toolbar">
+      <View style={[styles.bar, { paddingBottom: (keyboard && Platform.OS !== 'ios' ? 0 : insets.bottom) + 6, marginBottom: bottom + accessory }]} testID="note-bar" accessibilityRole="toolbar">
         <Tool testID="note-format" label="Format" caption="Format" on={panel} onPress={() => { setTypePanel(false); setPanel((p) => !p); }}>
           <Text style={styles.glyph}>Aa</Text>
         </Tool>

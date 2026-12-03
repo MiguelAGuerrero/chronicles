@@ -100,7 +100,7 @@ The journal (specs/chronicle-journal, JN1-JN24, decision 0155): Memories as one 
   journal/blocks.ts          noteBlocks (a page-written note's Markdown as blocks the sheet draws natively, mentions kept), sheetBlocks (the first twelve, and that it goes on)
   journal/rest.ts            blankHeight (the empty page's height, so the sheet's end shows the entry the page opened on under its date, and the stack since), anchorOf, peekStart (which rows that is)
   journal/bar.ts             footRoom: what the sheet keeps free under the journal's toolbar (JN41, decision 0178)
-  journal/keyboard.ts        keyboardLift: how far a browser's keyboard hides the foot (used by threads/useKeyboardHeight.web)
+  journal/keyboard.ts        keyboardLift, viewportTop: how far a browser's keyboard hides the foot, how far iOS scrolled the layout viewport (used by threads/useKeyboardHeight.web)
   components/journal/        JournalPage (the sheet: opens at the foot, older entries added above), Entry (dateline and pieces, no card; a page-written note as native blocks), Slip (the resurfaced moment), OpenLine (the field, camera and mic; runs the pen through useCaptures; Open as a page hands the entry to the note's page), type (the owner's serif)
 Media gallery (specs/media-gallery, MG1-MG22, decision 0139)
   gallery/types.ts           Show, Order, Zoom, Size, Shape, GalleryView (what is kept)
@@ -115,7 +115,7 @@ Owner threads (decision 0104)
   threads/timeline.ts        buildTimeline: oldest first, a reply under what it answers
   threads/responses.ts       responsesOf (every moment that answers a moment or its responses, from moment_link only), responseRows (the sheet's entries, RT4)
   threads/lines.ts           every sentence: size words from a fixed set, since March, answering, context, a heading
-  threads/useKeyboardHeight(.web).ts  how far the keyboard reaches up: Keyboard events on phones, visualViewport on web (the note editor rises above it)
+  threads/useKeyboardHeight(.web).ts  how far the keyboard reaches up: Keyboard events on phones, visualViewport on web (the note editor rises above it); `useViewportTop` and `useAccessoryRoom` (web only; 0 on a phone)
   threads/shell.ts           createThreads(ports, { schedule }): startThread, addToThread, removeFromThread, rename, deleteThread (Undo), reply, moments
   threads/index.ts           the app instance (the Undo window is `deletions`); useThreads.ts the view hook
   threads/                   (components/) ReplyDock (the viewer's toolbar: Respond, Edit, the Respond menu), AddToThread, MyThreads, OwnThreadScreen (a note as a NoteBubble, read in place), ThreadMomentMenu, ThreadMark (the made/found icon, decision 0105), ResponsesSheet and ResponseEntry (a moment's responses in a SheetFrame inside the viewer, decision 0131), useMomentPool (every kept moment; `every` adds a walk still open)
@@ -600,6 +600,8 @@ own code only where no Expo module covers the feature on web:
 - **The keyboard's height** (Respond's note, fix respond-bottom): `threads/useKeyboardHeight.web.ts` reads
   `visualViewport`. react-native-web's `Keyboard` reports nothing and its `KeyboardAvoidingView` does nothing, and
   `#root` is pinned, so a field near the foot was left under the keyboard.
+  The same file's `useViewportTop` reads `visualViewport.offsetTop`: iOS scrolls the layout viewport for the keyboard and
+  what is pinned to its top (the note page's head) is drawn that far above the screen (fix notes-expand-keyboard).
 - **Can it buzz** (the pocket alert's switch): `canBuzz.web.ts` asks
   whether the pointer is coarse and `navigator.vibrate` exists. iPhone Safari has no
   vibrate and its switch haptic needs a tap, not a location update, so it is not offered (decision 0138);
