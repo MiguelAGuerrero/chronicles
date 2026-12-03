@@ -12,7 +12,7 @@ It lands on a black screen, and I'm not sure what's causing this or how that red
 "Yes, plan it next."
 
 The brief is `docs/research/wispr-redirect-black-screen.md` (what was reproduced, the causes ranked, `file:line` references
-and the owner's four calls); this slice builds G22's eight criteria and the two states the plan adds, and no more.
+and the owner's four calls); this slice builds G22's eight criteria, the two states the plan added and the one the owner added at the plan pause (KS11), and no more.
 
 ## What this slice answers, and what it does not
 
@@ -28,10 +28,32 @@ Said plainly, because the entry says it and the owner should not have to find it
   download was cut). It does not touch a page the phone froze, or ended in a way a reload does not mend, and it does not
   watch for a page whose root never mounts. The watchdog is the rest (a later `S` entry, filed once this is built and the
   owner has looked on the phone, `docs/research/wispr-redirect-black-screen.md`, "The recommendation").
-- **What it costs.** A deploy reaches an installed app one launch late (the owner's call, decision 0283): the launch that finds
-  a new build fetches it in the background and runs the old one; the next launch runs the new one. The first launch after the
-  app is added, and the first after each deploy, are network launches. Two builds' files (about 7 MB each) sit on the phone for
-  the moment between a deploy's fetch and its activation.
+- **What it costs** (said here because the owner chose it, decision 0283, and should not have to find it out on the phone).
+  - **A deploy reaches an installed app one launch late.** The launch that finds a new build runs the old one, from the
+    phone, and fetches the new one in the background; the next launch runs the new one. A reload of an open page does the
+    same: it serves the old build once, so two reloads get the new one. A broken build, and the fix for it, each arrive
+    one launch late.
+  - **The first launch after a deploy is not a network launch** (it runs the old build locally). What is networked is the
+    background fetch: the files whose bytes changed, in practice the entry script (about 5.7 MB; Metro names it by its hash, so
+    every deploy changes it) and `index.html`, fetched with `cache: 'reload'` so the browser's own HTTP cache is bypassed; files
+    whose hash is unchanged (the icon font, the icons, the map's worker) are reused from the previous build's copy on the
+    phone, not fetched again. A fetch that fails, or brings bytes the build did not list, fails the install whole and the
+    old build stays in use; the next update check tries again, at each launch and, once the app returns to the front, at that
+    return (KS11).
+  - **Two builds stay on the phone** (about 7.2 MB each) from a deploy's activation until the next one's: an open page of the
+    old build still asks for its own script and style and gets them from the phone, because Pages has only the new build
+    (KS3).
+  - **The first launch after the app is added**, and the first after the phone clears its storage, are network launches:
+    nothing is kept yet. The install then runs beside the page's own start-up requests (the worker is registered when the
+    bundle loads, `transport.web.ts:30`), on a slow line competing with them for about 7 MB; it is not moved.
+  - **The read's web worker file (`compute-*.js`) is not kept** (the owner's call, "Keep it out, as 0283 says"): the busy and
+    ring reads' worker is fetched on demand, by the name of the build the page was loaded from. The launch after a deploy runs
+    the old build's script, which asks for the old worker's file; Pages has only the new one, so the page takes decision
+    0160's fallback and computes the read on the main thread, against the gazetteer pack of the new build (the pack's name is
+    fixed and never kept). The format of the pack must stay readable by the page before it, as it already must for a page
+    left open across a deploy (`docs/ARCHITECTURE.md`, the pack trap).
+  - **The owner cannot see which build runs.** Nothing says so on a screen (restraint, and no version is shown anywhere
+    today); the kept version is the name of the worker's cache, visible in the browser's developer tools only.
 - **Never seen on a phone:** a service worker in the Home Screen app, a launch with no signal and a reload after the page was
   ended are all new. The web build in Chromium is the model (`docs/NATIVE_UNVERIFIED.md`).
 
@@ -43,8 +65,8 @@ Verb: honour (the capture in the middle of being made arrives whole: the app is 
 Touches: Always, "Capture is one tap away on every screen you walk or capture from" (an open walk's screen comes up from the phone) and "Moments and the trace are truth" (nothing of a walk or a moment is cached: the worker keeps the app's own files only); Never, "Data leaving the device without a tap" kept (the app's own files, no data, no new host); decisions 0283 (amends 0033: the worker also keeps the shell), 0033 (the worker as the notices' transport), 0005 (nothing leaves the device), 0160 (the worker's page-side fallback: the read's worker file is never kept), fix stale-chunk (one bundle: stands), NT2 and NT8 (the cold-open URL: unchanged).
 Verdict: aligned
 Shape: as filed: G22 (the shell kept on the phone, a deploy used one launch late), the watchdog after. The honest line the entry carries: it takes the network out of a relaunch, and does not by itself answer the black screen that stayed.
-Precedent: web.dev caches "a minimum set of assets when the service worker is installed" and leaves updating to the code; Workbox precaches "critical assets" (the shell, the global script and style) and says "err on the side of precaching less rather than more" (both Verified); WebKit exempts "the first-party domain of home screen web applications" from its 7-day cap on service worker storage (Verified). A native app is installed whole, so its relaunch never waits on a download (from memory, unverified). Departs: none caches nothing of the app's own files; the deploy-freshness cost is the owner's call.
-Criteria: KS1-KS8: G22's eight, and KS9-KS10, two states the plan adds.
+Precedent: web.dev caches "a minimum set of assets when the service worker is installed" and leaves updating to the code; Workbox precaches "critical assets" (the shell, the global script and style) and says "err on the side of precaching less rather than more" (both Verified); WebKit exempts "the first-party domain of home screen web applications" from its 7-day cap on service worker storage (Verified). A native app is installed whole, so its relaunch never waits on a download (from memory, unverified). Departs: it goes beyond them in two ways, `skipWaiting` only after the whole new build is kept (the previous build's copy stays until the next activation) and a check of each file's bytes against the build's list before any is kept; the deploy-freshness cost is the owner's call.
+Criteria: KS1-KS8: G22's eight; KS9-KS10, two states the plan adds; KS11, the quiet check on return the owner added at the plan pause.
 Open: none. (The watchdog's second-failure words are that entry's.)
 ```
 
@@ -57,6 +79,16 @@ owner's calls"), words verbatim:
   deploy freshness; the app's files only, never data): "Yes, plan it next".
 - **What the black screen showed:** "Black, nothing at all, it stayed".
 - **The cap:** "Extend the cap to build G21 and G22" (2026-12-03).
+
+The owner's calls at the plan pause, in person, 2026-12-03, words verbatim:
+
+- **Files the loop may not edit:** "Allow both, with a lease (Recommended)": `scripts/shell-list.js` (new) and the one added step
+  in `.github/workflows/pages.yml`, held by the lease `offline-shell` (taken and pushed to `main` before the edit).
+- **Does `compute-*.js` join the shell?** "Keep it out, as 0283 says (Recommended)". The cost is in "What this slice answers".
+- **Two builds on the phone and the background download:** "Yes, but fetch only the files that changed (Recommended)": the
+  previous build's copy stays until the next activation, and a file whose hash is unchanged is reused from it, not fetched.
+- **A new-build check when the app returns to the front:** "Yes, one quiet check on return (Recommended)": KS11.
+- **E-notify-4's area:** "Under notify for now (Recommended)".
 
 Chosen as engineering, not the owner's (decision 0283): the order (the shell before the watchdog), and that the worker is
 registered at launch on the web, not only when notices are asked for (see KS6: it already is, by the notices' module; the
@@ -86,9 +118,12 @@ installed web app", "Keeping a web app's shell on the device").
   Screen app stays; the same page in Safari may lose it after a week unused.)
 - **A native app** is installed whole, so its relaunch never waits on a download. From memory, **Unverified**.
 
-Where this departs: none caches nothing of the app's own files, so no departure. The deploy-freshness cost (the new build is
-used one launch after it was fetched) is the shape web.dev and Workbox describe ("served from the cache later until the service
-worker is updated") and the owner's call.
+Where this departs: from none of them in shape (a minimal shell at install, a new version used on a later load, the new
+worker's files used after the old are done with). It goes beyond them in two ways: `skipWaiting` runs only after the whole new
+build is kept and verified, with the previous build's copy left until the next activation, so a page already open never asks
+for a file that is gone; and each file's bytes are checked against the build's list before any is kept, because a Pages deploy
+can land mid-fetch. The deploy-freshness cost (the new build is used one launch after it was fetched) is the shape web.dev
+and Workbox describe ("served from the cache later until the service worker is updated") and the owner's call.
 
 ## Every surface (decision 0167)
 
@@ -96,6 +131,8 @@ From the code and the export (`ls public`, `grep -rn "serviceWorker\|sw.js" src 
 
 - **The worker** (`public/sw.js`, scope the base path: `/` on the root build, `/chronicles/` on Pages): shows notices and
   hands a tap back; today it keeps nothing. It gains the shell and a `fetch` handler (KS1-KS4, KS9, KS10).
+- **The page's return to the front** (`document` `visibilitychange`, `src/lib/notify/transport.web.ts`): one quiet ask for a new
+  worker (KS11).
 - **Its registration** (`src/lib/notify/transport.web.ts`, line 30: `registration()` runs when the module loads; the module
   is imported at launch through `src/lib/ports/index.ts`, which the layout's first import, `src/lib/transcript`, reaches): it registers `sw.js` at the base path with the base path as its scope.
   No permission is asked by registering (a notice asks from a tap, NT5). The brief read it as running only when notices are
@@ -123,6 +160,8 @@ I come back after dictating, the app is there", has no new control, so nothing i
 
 1. **KS1** After a first launch online, a reload and a launch with the network off bring up the app, Chronicle's Memories or an
    open walk's screen, from the phone (the e2e's `setOffline`); the tiles and Explore's reads are empty as they are offline today.
+   Offline, Memories shows the stack's three kinds (note, photo, voice note) and a note written there is kept with its place
+   and time as it is with a line: the app is there to capture into.
 2. **KS2** The worker keeps only the shell, the list a build step writes from `dist/` by hash (the page, the one entry script,
    its style, the files they name); no tile, places-archive, gazetteer-pack (`PACK_FILE`, whose fixed name must reach the
    network), `compute-*.js` or any other request is answered from it (a unit test of the list over a fixture `dist/`; the e2e's
@@ -130,9 +169,12 @@ I come back after dictating, the app is there", has no new control, so nothing i
 3. **KS3** A deploy: the new worker fetches the new shell in the background and the page already open keeps its own files; the
    next launch runs the new ones, never the old script with the new style (a unit test of the versioning; an e2e that serves a
    second build, relaunches once and again). A file that arrives other than the build listed (a deploy landing mid-fetch) fails
-   that install whole: the old shell stays in use.
+   that install whole: the old shell stays in use. The previous build's copy stays on the phone until the next activation, so a
+   page of the old build that asks for its own script or style after the new build is active is answered from it; a file
+   whose hash is unchanged is reused from it, never fetched again.
 4. **KS4** A launch with nothing kept (the first, or after the phone cleared it) loads from the network as today; it keeps the
-   shell for the next launch.
+   shell for the next launch, each file checked against the build's list and none put in the cache on a mismatch. A page is
+   answered from the phone only when the page, its script and its style are all kept (a half-kept cache is no cache).
 5. **KS5** The notices are unchanged: a tap with no window opens the scope with `?notice=` and the app reads it once
    (`notifications` journey).
 6. **KS6** The worker is registered at launch on the web, not only when notices are asked for, and registering raises no
@@ -141,10 +183,13 @@ I come back after dictating, the app is there", has no new control, so nothing i
    out the entry script; the one-bundle check stands.
 8. **KS8** `docs/ARCHITECTURE.md`'s pack trap and the notices and web rule files say what the worker now keeps;
    `public/sw.js`'s header no longer says "no caching".
-9. **KS9** A worker keeps, answers and clears only its own scope: the production worker never answers a navigation under
-   `preview/` with its page, and a worker's activation never deletes another scope's kept files.
+9. **KS9** A worker keeps, answers and clears only its own scope: the production worker never answers a navigation to
+   `preview` or under `preview/` with its page, and a worker's activation never deletes another scope's kept files.
 10. **KS10** A worker the build step did not list (a preview, a development build) keeps nothing, answers nothing, and clears
     what an earlier build of its own scope kept.
+11. **KS11** When the app returns to the front the registration asks the app's own host for a new worker once, quietly: no screen,
+    no word, no data sent. One ask per 5 minutes at most (the launch's own registration counts as an ask), so a quick return does not
+    ask twice. A new build the check finds is fetched and used as KS3 says.
 
 Done when (G22): on the web build, after one launch online, with the network switched off the page reloads to Chronicle's
 Memories from the phone (the e2e's `setOffline`, then a reload), and after a deploy the new files are used from the launch after
@@ -157,15 +202,21 @@ they were fetched, never half of two builds.
 - **A launch with no signal reading anything of the owner's data beyond what is on the device already**: the tiles and Explore's
   reads are empty offline, as they are today; no offline map.
 - **Launch images**, **dark mode** (not chosen, deferred); **a word on a failed start** (the watchdog's `Open:`).
-- **An update prompt** ("a new version is ready"): the owner chose one launch late, quietly.
+- **An update prompt** ("a new version is ready"), or a way to see which build runs: the owner chose one launch late, quietly.
 
 ## Tests
 
-Unit: `src/lib/__tests__/notify/shellList.test.ts` (the build step over a fixture `dist/`: KS2's list, KS7's failures, the
-`pages.yml` step's place, KS8's words) and `src/lib/__tests__/notify/shellWorker.test.ts` (`public/sw.js` run in a `node:vm`
-with a fake `self`, `caches`, `fetch` and `clients`: KS2's answers, KS3's versioning and hash check, KS4, KS5's tap, KS9,
-KS10). The journey `shell` (new: KS1, KS3, KS4, KS5, KS6 and KS2's request log, on a copy of the export that the build step has
-processed, served beside the harness's own). `launch` and `notifications` are run, not changed.
+Unit: `src/lib/__tests__/notify/shellList.test.ts` (the build step over a fixture `dist/`, at the root and under `/chronicles`: KS2's
+list and its denials, KS7's failures, the `pages.yml` step's place, KS8's words), `src/lib/__tests__/notify/shellWorker.test.ts`
+(`public/sw.js` run in a `node:vm` with a fake `self`, `caches`, `fetch`, `clients` and `crypto`: KS2's answers, KS3's versioning, hash
+check and previous build, KS4, KS5's tap, KS9, KS10) and `src/lib/__tests__/notify/updateCheck.test.ts` (KS11's when-to-ask decision
+and its wiring read from `transport.web.ts`). The journey `shell` (new: KS1, KS3, KS4, KS5, KS6, KS9 and KS11, and KS2's request
+log, on a copy of the export that the build step has processed, served beside the harness's own; KS6 in a browser of its own).
+`launch` and `notifications` are run, not changed.
+
+The journey's honesty: it proves "from the phone" by the server's own request log and by the server refusing every request during
+the offline steps, not only by Playwright's `setOffline`, whose reach over a service worker's own fetches is not relied on. It is
+Chromium; Safari's Home Screen worker has not run it (`docs/NATIVE_UNVERIFIED.md`).
 
 ## Record
 
