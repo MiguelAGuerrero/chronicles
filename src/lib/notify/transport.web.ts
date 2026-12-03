@@ -1,5 +1,6 @@
 // @layer adapter
 import type { NoticeResponse, NoticeTransport, Permission } from './core';
+import { shouldAskForUpdate } from './updateCheck';
 import { noticeFromUrl, SW_MESSAGE, swOptions } from './webNotice';
 
 /*
@@ -28,6 +29,21 @@ function registration(): Promise<ServiceWorkerRegistration | null> {
 }
 // Registered on load (NT2); a browser without service workers loses notifications only.
 registration();
+
+// A return to the front asks the app's own host for a new worker, quietly and not twice in five minutes (offline-shell KS11): a Home
+// Screen app the phone keeps alive is not reloaded, so a deploy would otherwise wait for the next launch. The launch's own check counts.
+if (typeof document !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  let askedAt: number | null = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const now = Date.now();
+    if (!shouldAskForUpdate(askedAt, now)) return;
+    askedAt = now;
+    registration()
+      .then((r) => r?.update())
+      .catch(() => {});
+  });
+}
 
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const hidden = () => typeof document !== 'undefined' && document.visibilityState !== 'visible';

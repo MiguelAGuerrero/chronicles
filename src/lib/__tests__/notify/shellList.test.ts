@@ -142,7 +142,7 @@ test('KS7: node scripts/shell-list.js <dist> exits 0 on a good build and 1, sayi
   bad.done();
 });
 
-test('KS7: pages.yml runs the step after the export and the one-bundle check, before 404.html is copied and the site uploaded', TODO, () => {
+test('KS7: pages.yml runs the step after the export and the one-bundle check, before 404.html is copied and the site uploaded', () => {
   const y = read('.github/workflows/pages.yml');
   const at = (s: string, from = 0) => { const i = y.indexOf(s, from); assert.ok(i >= 0, `pages.yml has ${s}`); return i; };
   const exp = at('npx expo export --platform web');
