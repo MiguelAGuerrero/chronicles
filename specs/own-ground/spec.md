@@ -180,4 +180,29 @@ the export's own file count in CI.
 
 ## Record
 
-To be written when the slice is built.
+Built 2026-12-03 under `/tend inbox G21 yes`: OG1-OG10, tests first (`check:test-first` 10 of 10: the todos at 3b1d526d, the code
+at 2361abf2).
+
+- **Tested:** unit, `src/lib/__tests__/tabs/ownGround.test.ts` (the route, its layout line, the pages that exist, every
+  literal `href` and `router` path in `src` a route file, the template's ground and its equality with `theme.bg`, `GROUND` and
+  the manifest, `404.html`) and `src/lib/__tests__/notify/pwaTags.test.ts` (the one list; the template holds exactly its
+  tags that name no file, one `theme-color`; the script reads the list). Each seen failing with its wiring undone (the route,
+  the layout line, a tag, the ground rule, the scheme meta). The journey `launch`'s block (OG1-OG10) green on the plain and the
+  `/chronicles` builds (76 checks each); seen failing with the route, its layout line and the template removed (OG1, OG4,
+  OG5, OG6, OG8, OG9, OG10 red; OG2 and OG3 stay green, as guards of what exists). OG3's "notice read once" is
+  `notify.test.ts`'s existing `noticeFromUrl` tests: `/` is a page, so nothing here reaches it.
+- **Measured first (the plan's ruling):** `router.dismissTo('/')` from `+not-found` leaves one tab bar and *replaces* the
+  unknown address in the history (the entries before it stand): on a cold launch Back leaves the app, and from inside the app
+  it goes to the page before.
+- **The export's diff** (`dist/index.html` against `origin/main`'s): only additions, the five tags, the `color-scheme` meta and
+  the `own-ground` style, and the entry script's hash; one entry script on both builds (`tabs/oneBundle.test.ts`, the export's
+  own file count); `pages.yml` is untouched, so `404.html` is still `dist/index.html`.
+- **Other journeys:** `reload` (HC2) and `tabs` green; `capturehome` fails HC10 ("a note from Memories with a walk minimized
+  belongs to the walk, kept unplaced with a stale fix and no location read", fix age about 810 ms) in 3 of 3 runs here and 2 of
+  2 on `origin/main` (70cb998f): not this slice's.
+- **Left tabs, notify and web no rougher:** `node scripts/tend.js base --here tabs notify web`: tabs still reads "a change since
+  its sweep added a screen or a control" (not this slice's: no control was added), notify and web unseen.
+- **Native, never run on a device:** two items in `docs/NATIVE_UNVERIFIED.md`, "Navigation and tabs" (the first paint before the
+  script in the Home Screen app, light and dark; `chronicles://wispr/return` on the phone app).
+- **The owner's calls at the plan pause** are in "Decisions" and under decision 0282: OG6 narrowed (with its cost) and the
+  stray `/chronicles/preview/` address opening production's Memories.

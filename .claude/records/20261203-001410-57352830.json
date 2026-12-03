@@ -1,0 +1,21 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| The Home Screen app's own ground, and an address it does not know (an address that is no page opens Chronicle's Memories at `/`, quietly, in place of the black \"Unmatched Route\": no words, no new screen, one tab bar, the open walk still first; the page is the app's own `#f4f2ee` with `color-scheme: light` and the five Home Screen tags that name no file before its script runs, the manifest link and touch icon staying with the script because they need the base path; OG1-OG10, G21, decision 0282; it does not by itself answer the black screen after Wispr that \"stayed\", which G22 and the watchdog are for) | aligned; no mock-up needed (no screen, control or word is added; before and after pictures at 390 and 320 px, light and dark) | built 2026-12-03 under `/tend inbox G21 yes`, test-first by history (10 of 10): unit tests (`tabs/ownGround.test.ts`, `notify/pwaTags.test.ts`), the `launch` journey's block (OG1-OG10 on the plain and the `/chronicles` builds, seen failing with the route and the template removed), `reload` (HC2), `tabs`; `capturehome` HC10 is red on main too (2 of 2 runs at 70cb998f); `npm test` 4473 of 4474 (one todo elsewhere), typecheck clean; native never run on a device (2 items) | `specs/own-ground/spec.md` | not audited |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "The Home Screen app's own ground"
+      ],
+      "target": "sha256:9a045fb089a6f92f83e1fa183c8ca4534f70053fdf9882615866969c5672eff8"
+    }
+  ]
+}

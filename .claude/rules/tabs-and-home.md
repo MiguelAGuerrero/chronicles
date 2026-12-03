@@ -42,7 +42,7 @@ The three tabs (Chronicle, Explore, Navigate), the home sheet and the home map's
   runs `router.dismissTo('/')` on focus and draws nothing, as `chronicle.tsx` does (a `<Redirect>` is a replace and stacks
   a second set of tabs); the root layout names it with `headerShown: false`, or the Stack draws a header titled
   "+not-found" for the frame before. Without the route Expo Router draws its "Unmatched Route", black in light mode too
-  (`expo-router/build/views/Unmatched.js:213`). Every literal `href` and `router` path in `src` must be a route file
+  (`node_modules/expo-router/build/views/Unmatched.js:213`). Every literal `href` and `router` path in `src` must be a route file
   (`tabs/ownGround.test.ts`), or the app itself lands people here. The page's own ground is `public/index.html`'s
   (`#f4f2ee`, `color-scheme: light`), the same colour as `theme.bg`, `GROUND` and the manifest's two; the manifest link
   and `apple-touch-icon` stay with `pwa.web.ts` because they need the base path. It does not answer a Home Screen page

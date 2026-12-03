@@ -642,7 +642,6 @@ const RENAMED = {
 };
 
 const IN_PROGRESS = {
-  'own-ground': { branch: 'tend/g21-redirect', since: '2026-12-02' },
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
