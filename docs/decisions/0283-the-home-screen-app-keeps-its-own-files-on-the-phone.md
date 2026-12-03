@@ -13,7 +13,7 @@ The owner, Dec 2, in person, asked whether he would have the app keep its own fi
 - Chosen as engineering, not the owner's: the order (the shell kept first; a watchdog that reloads a page that never mounted is the slice after it), and that the worker is registered at launch on the web, not only when notices are asked for.
 
 ## Consequences
-`public/sw.js`, a build step that lists the shell (`scripts/`, run by `.github/workflows/pages.yml`), the worker's registration at launch (`src/components/pwa.web.ts`, `transport.web.ts`), the notices rule file and `docs/ARCHITECTURE.md`'s pack trap reworded. Kept in the Home Screen app, WebKit's seven-day cap on script-written storage does not apply to it (it does to the same page in Safari, `docs/research/adjacent-apps.md`). A deploy reaches an installed app one launch late. Never run on an iPhone: a launch with no network, and a reload after the page is ended.
+`public/sw.js`, a build step that lists the shell (`scripts/`, run by `.github/workflows/pages.yml`), the worker's registration, which `src/lib/notify/transport.web.ts` already makes at module load (`src/components/pwa.web.ts` does not register it: it adds the manifest link and the touch icon), and the quiet check on return beside it, the notices rule file and `docs/ARCHITECTURE.md`'s pack trap reworded. Kept in the Home Screen app, WebKit's seven-day cap on script-written storage does not apply to it (it does to the same page in Safari, `docs/research/adjacent-apps.md`). A deploy reaches an installed app one launch late. Never run on an iPhone: a launch with no network, and a reload after the page is ended.
 
 ## Built as (G22, `specs/offline-shell`, 2026-12-03)
 

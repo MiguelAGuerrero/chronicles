@@ -141,16 +141,55 @@ test('KS7: node scripts/shell-list.js <dist> exits 0 on a good build and 1, sayi
   bad.done();
 });
 
-test('KS7: pages.yml runs the step after the export and the one-bundle check, before 404.html is copied and the site uploaded', () => {
-  const y = read('.github/workflows/pages.yml');
-  const at = (s: string, from = 0) => { const i = y.indexOf(s, from); assert.ok(i >= 0, `pages.yml has ${s}`); return i; };
+/** The workflow's steps in order, as text, comments left out: a step begins at a line `      - ` (six spaces) and runs to the next one. */
+function steps(yml: string): string[] {
+  const out: string[] = [];
+  for (const line of yml.split('\n')) {
+    if (/^\s*#/.test(line)) continue;
+    if (/^ {6}- /.test(line)) out.push(line);
+    else if (out.length && (/^ {6,}\S/.test(line) || line.trim() === '')) out[out.length - 1] += `\n${line}`;
+    else if (/^\S/.test(line) || /^ {0,5}\S/.test(line)) out.push('');
+  }
+  return out.filter(Boolean);
+}
+/** What is wrong with the workflow's offline-shell step: absent, or not between the one-bundle check and the copy of 404.html, or one that may fail quietly. */
+function stepProblems(yml: string): string[] {
+  const all = steps(yml);
+  const at = (needle: string) => all.findIndex((st) => st.includes(needle));
   const exp = at('npx expo export --platform web');
   const bundle = at('The web export is one bundle');
-  const shell = at('node scripts/shell-list.js dist', bundle);
-  const copy = at('cp dist/index.html dist/404.html', bundle);
-  const upload = at('actions/upload-pages-artifact', bundle);
-  assert.ok(exp < bundle && bundle < shell && shell < copy && copy < upload, 'in that order');
+  const shell = all.findIndex((st) => /^ {6}- (name: .*\n {8})?run: node scripts\/shell-list\.js dist\s*$/m.test(st) || /\n {8}run: node scripts\/shell-list\.js dist\s*$/.test(st));
+  const copy = at('cp dist/index.html dist/404.html');
+  const upload = at('actions/upload-pages-artifact');
+  const problems: string[] = [];
+  if (shell < 0) return ['no step runs `node scripts/shell-list.js dist` (a comment does not count)'];
+  if (!(exp >= 0 && exp < bundle && bundle < shell && shell < copy && copy < upload)) problems.push('the step is not after the export and the one-bundle check and before 404.html is copied and the site uploaded');
+  if (/continue-on-error|\|\| *true|\bif:|set \+e/.test(all[shell])) problems.push('the step may fail quietly (continue-on-error, `|| true`, `if:` or `set +e`)');
+  return problems;
+}
+
+test('KS7: pages.yml runs the step after the export and the one-bundle check, before 404.html is copied and the site uploaded, and the step cannot fail quietly', () => {
+  const y = read('.github/workflows/pages.yml');
+  assert.deepEqual(stepProblems(y), []);
   assert.match(y, /CHRONICLES_BASE_URL: \/chronicles/);
+});
+
+test('offline-shell audit 3: the workflow scan fails on a commented step, one that may fail quietly, and one out of order', () => {
+  const y = read('.github/workflows/pages.yml');
+  const line = '        run: node scripts/shell-list.js dist';
+  assert.ok(y.includes(line));
+  const mutations: [string, string, RegExp][] = [
+    ['commented', y.replace(`      - name: The offline shell's list\n${line}`, `      # - name: The offline shell's list\n      #   run: node scripts/shell-list.js dist`), /no step runs/],
+    ['continue-on-error', y.replace(line, `        continue-on-error: true\n${line}`), /fail quietly|no step runs/],
+    ['|| true', y.replace(line, `${line} || true`), /fail quietly|no step runs/],
+    ['if:', y.replace(`      - name: The offline shell's list\n`, `      - name: The offline shell's list\n        if: false\n`), /fail quietly|no step runs/],
+    ['after the copy', y.replace(`      - name: The offline shell's list\n${line}\n`, '').replace('      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll\n', `      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll\n      - name: The offline shell's list\n${line}\n`), /not after the export/],
+    ['absent', y.replace(`      - name: The offline shell's list\n${line}\n`, ''), /no step runs/],
+  ];
+  for (const [what, m, re] of mutations) {
+    assert.notEqual(m, y, `${what}: the mutation changed the file`);
+    assert.match(stepProblems(m).join('\n'), re, what);
+  }
 });
 
 test('KS6: the worker is registered when the notices module loads, which the layout reaches at launch, not only when a notice is asked for', () => {

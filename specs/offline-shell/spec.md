@@ -45,7 +45,7 @@ Said plainly, because the entry says it and the owner should not have to find it
     (KS3).
   - **The first launch after the app is added**, and the first after the phone clears its storage, are network launches:
     nothing is kept yet. The install then runs beside the page's own start-up requests (the worker is registered when the
-    bundle loads, `transport.web.ts:30`), on a slow line competing with them for about 7 MB; it is not moved.
+    bundle loads, the `registration();` call in `transport.web.ts`), on a slow line competing with them for about 7 MB; it is not moved.
   - **The read's web worker file (`compute-*.js`) is not kept** (the owner's call, "Keep it out, as 0283 says"): the busy and
     ring reads' worker is fetched on demand, by the name of the build the page was loaded from. The launch after a deploy runs
     the old build's script, which asks for the old worker's file; Pages has only the new one, so the page takes decision
@@ -136,7 +136,7 @@ From the code and the export (`ls public`, `grep -rn "serviceWorker\|sw.js" src 
 - **Its registration** (`src/lib/notify/transport.web.ts`, line 30: `registration()` runs when the module loads; the module
   is imported at launch through `src/lib/ports/index.ts`, which the layout's first import, `src/lib/transcript`, reaches): it registers `sw.js` at the base path with the base path as its scope.
   No permission is asked by registering (a notice asks from a tap, NT5). The brief read it as running only when notices are
-  asked for (`transport.web.ts:19-20`); the call at module load (line 30) is what runs it at launch, and the `launch` journey's
+  asked for (`transport.web.ts:19-20`); the call at module load (`registration();`) is what runs it at launch, and the `launch` journey's
   active-worker check (NT2) already depends on it. KS6 pins that it stays so.
 - **The page as served** (`dist/index.html`; Pages' `404.html` is a copy, `pages.yml`): the worker answers a navigation in
   scope from the kept copy of this page, so an address Pages would answer with `404.html` (an unknown path, a route the app
