@@ -779,3 +779,36 @@ What they share: an installed web app cannot be addressed by URL from another ap
 phone brings it back is the phone's own decision (a screenshot or a splash) followed by the page's first paint; the
 page's colours and its launch images are what it controls.
 
+
+### Show a photo whole or filled in a small frame (Return)
+
+(`/investigate` replay-pictures, Dec 3: the replay's card, the pictures standing on its map and its stack fill their frames and cut what
+does not fit. Nothing here was seen running; every line below is a lead, not a model, until a page is read.)
+
+- **Apple Photos** (iOS): the grid has two shapes, **Square Photo Grid** (a photo fills its square, cropped) and **Aspect Ratio
+  Grid** ("to view each thumbnail in its captured dimension"), under View Options; the full-screen viewer shows a photo whole.
+  The model for a choice between filled and whole, and the app's own default is the filled square. Source: a search result's
+  quotation of Apple's iPhone guide ("Customize the Photos app on iPhone",
+  https://support.apple.com/en-gw/guide/iphone/iph4efb36f5c/ios ), the page itself read through the fetcher without its
+  grid section. **Unverified**.
+- **Relive** (iOS, Android): a route replayed as a video, rendered 16:9. Its support text, as a search result gave it: a 4:3
+  photo "will be displayed with black bars on the sides", a vertical photo "always" shows them, and there is no setting: the
+  fix it offers is to shoot horizontally. The nearest to a replay that shows photos whole: bars, never a crop, never a blur.
+  Source: https://support.relive.com/kb/guide/en/full-screen-photos-in-my-video-iiwAIXKbGq/Steps/3669594 (the page
+  returned 404 to the fetcher; the wording is the search result's). **Unverified**.
+- **Instagram Stories** (iOS, Android): a photo of another shape is shown with blurred or black bars, or cropped to fill,
+  depending on the source; the blurred fill is the usual workaround. Sources were marketing blogs that disagree on the
+  default (https://www.lilachbullock.com/which-aspect-ratio-works-best-for-instagram-stories/ ,
+  https://instasize.com/blog/why-are-my-instagram-stories-big). A blurred fill is decoration, a counter-example to
+  VISION.md's restraint; recorded as the one way a mat is made of the photo itself. **Unverified**.
+- **Chronicles' own gallery** (this repo, MG21, decision 0139, `src/components/gallery/GalleryTile.tsx`): Square Photo Grid is the
+  default, where a photo fills its cell cropped, or Aspect Ratio Grid, where it shows whole inside its square cell on the tile's
+  ground. The same two fits (`Picture`'s `fit`) the replay's pictures would use. Source: the code and spec, read Dec 3, 2026.
+  **Verified** (in this repo).
+- **iMovie** (iOS, Mac): a photo placed in a project is "Fit" (whole, with bars), "Crop to Fill" or "Ken Burns", chosen by the
+  maker, per clip; people ask for whole vertical photos and get bars or a crop. Source: Apple Community answers surfaced
+  by a search (https://discussions.apple.com/thread/255672939 and its neighbours), not read. **Unverified**.
+
+What they share: where a person looks at a photo as the subject (a viewer, a replay of a trip) the whole photo is shown, with
+bars where its shape differs; where a picture is a small marker in a grid, filling the square is the default and whole is
+the opt-in.
