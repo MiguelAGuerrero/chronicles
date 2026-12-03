@@ -5,6 +5,7 @@ import { NOTE_SAVE_PAUSE } from '../../lib/motionTokens';
 import { NOTE_MAX } from '../../lib/noteEdit';
 import { closable, startSave, stepSave, type SaveEffect, type SaveEvent } from '../../lib/notePage/autosave';
 import type { NoteHead } from '../../lib/notePage/head';
+import { noteAccessoryRoom } from '../../lib/journal/keyboard';
 import { fits, roomOfCount } from '../../lib/notePage/room';
 import type { BodyFormat } from '../../lib/notePage/schema';
 import { refLabel } from '../../lib/threads/lines';
@@ -181,7 +182,15 @@ export const NotePage = forwardRef<NotePageHandle, {
   // Pinned to the layout viewport, which iOS scrolls for the keyboard: the page starts where the screen does and keeps
   // its foot's controls clear of the keyboard's floating row (fix notes-expand-keyboard).
   const shift = useViewportTop();
-  const accessory = useAccessoryRoom(keyboard);
+  const floatRoom = useAccessoryRoom(keyboard);
+  // The room for the floating row never takes the writing field under its floor (audit 1): the field is measured, and what
+  // it would be with none of the room is what is judged (so the room taken does not feed back into the judging).
+  const [fieldH, setFieldH] = useState<number | null>(null);
+  const roomTaken = useRef(0);
+  const accessory = noteAccessoryRoom({ room: floatRoom, field: fieldH });
+  useEffect(() => {
+    roomTaken.current = accessory;
+  });
   const editor = useRef<JournalHandle>(null);
   const save = useAutosave(props.store, props.body);
   const [formats, setFormats] = useState<Formats>(NONE);
@@ -265,7 +274,7 @@ export const NotePage = forwardRef<NotePageHandle, {
           <Text style={[styles.topText, styles.done]}>Done</Text>
         </Pressable>
       </View>
-      <View style={styles.body}>
+      <View style={styles.body} onLayout={(e) => setFieldH(Math.round(e.nativeEvent.layout.height) + roomTaken.current)}>
         <JournalEditor
           ref={editor}
           dom={{ style: { flex: 1 }, keyboardDisplayRequiresUserAction: false } as never}

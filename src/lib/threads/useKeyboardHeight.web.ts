@@ -16,7 +16,10 @@ export function useKeyboardHeight(): number {
     const read = () => setHeight(keyboardLift(window.innerHeight, vv.height, vv.offsetTop, vv.scale));
     vv.addEventListener('resize', read);
     vv.addEventListener('scroll', read);
+    // A page that mounts with the keyboard already up hears no event: read once, a frame on (never setState in the effect body).
+    const frame = requestAnimationFrame(read);
     return () => {
+      cancelAnimationFrame(frame);
       vv.removeEventListener('resize', read);
       vv.removeEventListener('scroll', read);
     };
@@ -37,7 +40,9 @@ export function useViewportTop(): number {
     const read = () => setTop(viewportTop(vv.offsetTop, vv.scale));
     vv.addEventListener('resize', read);
     vv.addEventListener('scroll', read);
+    const frame = requestAnimationFrame(read);
     return () => {
+      cancelAnimationFrame(frame);
       vv.removeEventListener('resize', read);
       vv.removeEventListener('scroll', read);
     };

@@ -1,0 +1,50 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "note",
+        "fix notes-expand-keyboard"
+      ],
+      "body": "  Measure it (the auditor's F1): with Wispr's keyboard and with the system's, the gap between the bottom of the bar's tools and the top of the keyboard's floating row. If there is a band, the 56 is too much for that keyboard (the owner's screenshot suggests about 39 px of dead band with Wispr's, estimated, not measured). The room is clamped to keep the writing field at 180 (`FIELD_FLOOR`, fix notes-expand-keyboard audit 1).\n",
+      "target": "sha256:abe03d57d452bbf318a1609b0e69b4d158cc592885a7569a869183d24aecb936"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] The note page's keyboard journey checks are one-sided and cover one host (fix notes-expand-keyboard, the auditor's F4, Dec 3, low): the \"fix notes-expand-keyboard\" checks in `scripts/e2e/journeys/notepage.js` assert the tools end at least 48 px above the visible foot, so a page lifted too far (an over-lift, a doubled room) still passes; and they open the page from Memories' open line only, not from the walk's pencil, Navigate's pencil, Respond's Note or the viewer's Edit (`walk.tsx`, `MomentBar.tsx`, `ReplyDock.tsx`, `CaptureView.tsx`). Fix: also assert the gap above the floating row is at most the room plus a few px, and open the page from each host once under the emulation. Test: `fix notes-expand-keyboard: every host's page fits the visible part` (e2e)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] A negative or fractional `visualViewport.offsetTop` is clamped for the page's top but not for its lift (fix notes-expand-keyboard, the auditor's F5, Dec 3, low): `viewportTop` (`lib/journal/keyboard.ts`) returns 0 for a rubber-band overscroll (offsetTop below 0) and rounds, while `keyboardLift` in the same file takes `layoutHeight - visualHeight - visualTop` unclamped, so with offsetTop -3 the foot lifts 3 px more than the page's top gives, and with a fractional one the sum is 1 px off. Fix: one core function that returns the top and the lift together from the same clamped `offsetTop`. Test: `fix notes-expand-keyboard: the head's shift and the foot's lift fit the visible part for a negative and a fractional offsetTop` (unit)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] The note page re-renders on every viewport event while it is open (fix notes-expand-keyboard, the auditor's F6, Dec 3, low, inferred, not measured): `useKeyboardHeight` and `useViewportTop` (`lib/threads/useKeyboardHeight.web.ts`) each set state on every `visualViewport` resize and scroll, and iOS sends scroll events continuously while the layout viewport settles, so `NotePage` (and its mention cards and format panel) renders per event; `setState` with an unchanged value bails out, a changed `offsetTop` does not. Fix: read both in one hook with one state and an equality check, or throttle the scroll to a frame. Harness: count `NotePage` renders under 60 scroll events with `PERF`-style stubs before and after\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] The room kept for the keyboard's floating row rests on arithmetic, not a measure (fix notes-expand-keyboard, the ux-reviewer's U3 and U4, Dec 3, low): the 56 px (`ACCESSORY_ROOM`) matches the owner's screenshot (the pill and its gap from the pill's top to the keyboard's top) but is tight, and the clearance of the bar's tools above the row in every state is derived from it, from `FIELD_FLOOR` (180, from the head's and two lines' estimated heights) and from the 57 px of the top bar and the bar, none read off a phone. Landscape on a phone (844 x 390, keyboard 200) leaves the field 76 px whatever the room: the screen has no more, the page scrolls to the caret (pictured in the e2e, `np-keys-04-landscape`). Fix: read the floating row's real height and the keyboard's top from a device run (NATIVE_UNVERIFIED, \"fix notes-expand-keyboard\") and replace the constants, or measure the row in the page\n"
+    }
+  ]
+}

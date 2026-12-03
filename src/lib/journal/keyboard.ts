@@ -52,6 +52,22 @@ export function accessoryRoom(o: { keyboard: number; floating: boolean }): numbe
 }
 
 /**
+ * What the note page's writing field keeps at the least (fix notes-expand-keyboard audit 1): the head's own space, its
+ * day over two lines at 320 px wide with its line and padding (about 116 px), and two lines of writing (about 52).
+ */
+export const FIELD_FLOOR = 180;
+
+/**
+ * The room the note page's bar keeps for the keyboard's floating row, clamped so the writing field keeps `FIELD_FLOOR`
+ * (the auditor's F3: at 320 x 568 the whole 56 left the field no height). `room` is `accessoryRoom`'s; `field` is the
+ * height the field would have with none of it, null before it is measured.
+ */
+export function noteAccessoryRoom(o: { room: number; field: number | null }): number {
+  if (o.field === null) return o.room;
+  return Math.max(0, Math.min(o.room, Math.round(o.field - FIELD_FLOOR)));
+}
+
+/**
  * The room above a card drawn over a screen (Add to a thread; fix picker-keyboard audit 1, 4): what is left of the top
  * safe-area inset once the host's own top (`at`, in the window) has cleared it, then a margin, smaller while the keys are
  * up so the rows get the room. Chronicle's section bar already clears the inset in Memories; the viewer's Modal does not.

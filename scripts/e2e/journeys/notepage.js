@@ -601,7 +601,8 @@ async function run(h) {
   // fix notes-expand-keyboard (the owner, Dec 2, an iPhone's Home Screen app with a third-party keyboard): the page opened
   // with the keyboard up must not draw its head above the screen or its bar under the keyboard's floating row. Headless has
   // no keyboard, so iOS is emulated: the visual viewport reports the keyboard (its height) and the scroll iOS gives the
-  // layout viewport (its offsetTop), and everything pinned to the layout viewport is drawn that far up, as iOS draws it.
+  // layout viewport (its offsetTop), and everything pinned to the layout viewport is drawn that far up, as iOS draws it
+  // (a page opened later is drawn up too: the pinned boxes are found again every 30 ms).
   {
     const { c: c4, pg } = await freshPage('notepage-keys');
     const there = (sel, timeout = 6000) => pg.waitForSelector(sel, { timeout }).then(() => true, () => false);
@@ -616,59 +617,103 @@ async function run(h) {
       Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => 5 });
       const supports = CSS.supports.bind(CSS);
       CSS.supports = (q, v) => (typeof q === 'string' && v === undefined && q.startsWith('anchor-name') ? true : supports(q, v));
+      window.__e2eScroll = 0;
+      const fixed = (e) => getComputedStyle(e).position === 'fixed';
+      const outer = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (fixed(p)) return false; return true; };
+      setInterval(() => {
+        const t = window.__e2eScroll;
+        for (const e of document.querySelectorAll('body *')) if (fixed(e) && outer(e) && e.dataset.e2ePinned === undefined) e.dataset.e2ePinned = e.style.transform;
+        for (const e of document.querySelectorAll('[data-e2e-pinned]')) {
+          const want = t ? `translateY(${-t}px)` : e.dataset.e2ePinned;
+          if (e.style.transform !== want) e.style.transform = want;
+        }
+      }, 30);
     });
-    await pg.click('[data-testid=bar-compose]');
-    await pg.click('[data-testid=line-page]');
-    await there('[data-testid=note-page] [data-testid=note-input]');
-    await pg.waitForTimeout(800);
-    const emulate = async (keys, scrolled) => {
-      await pg.evaluate(([k, t]) => {
+    const emulate = async (keys, scrolled, events = true) => {
+      await pg.evaluate(([k, t, ev]) => {
         const vv = window.visualViewport;
         Object.defineProperty(vv, 'height', { configurable: true, get: () => window.innerHeight - k - t });
         Object.defineProperty(vv, 'offsetTop', { configurable: true, get: () => t });
-        // What is pinned to the layout viewport (#root, a Modal's fixed layer) is drawn `t` up: the outermost fixed boxes.
-        const fixed = (e) => getComputedStyle(e).position === 'fixed';
-        const outer = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (fixed(p)) return false; return true; };
-        const pinned = [...document.querySelectorAll('body *')].filter((e) => fixed(e) && outer(e));
-        for (const e of pinned) {
-          if (e.dataset.e2ePinned === undefined) e.dataset.e2ePinned = e.style.transform;
+        window.__e2eScroll = t;
+        if (ev) {
+          vv.dispatchEvent(new Event('resize'));
+          vv.dispatchEvent(new Event('scroll'));
         }
-        for (const e of document.querySelectorAll('[data-e2e-pinned]')) e.style.transform = t ? `translateY(${-t}px)` : e.dataset.e2ePinned;
-        vv.dispatchEvent(new Event('resize'));
-        vv.dispatchEvent(new Event('scroll'));
-      }, [keys, scrolled]);
+      }, [keys, scrolled, events]);
       await pg.waitForTimeout(400);
     };
     const frame = () => pg.evaluate(() => {
       const r = (sel) => { const b = document.querySelector(`[data-testid=note-page] [data-testid=${sel}]`)?.getBoundingClientRect(); return b ? { top: Math.round(b.top), bottom: Math.round(b.bottom) } : null; };
       return { top: r('note-top'), done: r('note-done'), bar: r('note-bar'), format: r('note-format'), vv: Math.round(window.visualViewport.height), at: Math.round(window.visualViewport.offsetTop) };
     });
-    const rest = await frame();
+    const field = (f) => (f.top && f.bar ? f.bar.top - f.top.bottom : -1);
+    // The floor the writing field keeps (fix notes-expand-keyboard audit 1): the head and two lines.
+    const FLOOR = 180;
+    const open = async () => {
+      // The composer may still be open from the page before: its tool is there, the toolbar's field is not.
+      if (await pg.locator('[data-testid=bar-compose]').isVisible().catch(() => false)) await pg.click('[data-testid=bar-compose]');
+      await pg.click('[data-testid=line-page]');
+      await there('[data-testid=note-page] [data-testid=note-input]');
+      await pg.waitForTimeout(800);
+    };
+    const leave = async () => {
+      await pg.click('[data-testid=note-done]');
+      await gone('[data-testid=note-page]');
+    };
     const KEYS = 336;
     const SCROLLED = 30;
+    // Audit 2 (the auditor's F2, the owner's own scene): the keyboard is already up, and the layout viewport already
+    // scrolled, when the page opens: it reads them as it mounts, no event comes after.
     await emulate(KEYS, SCROLLED);
+    await open();
+    await emulate(KEYS, SCROLLED, false);
     await shot(pg, 'np-keys-01-390');
     const up = await frame();
     // The visual viewport shows 0 to its height on the screen: Done is whole on it, and the bar's tools end above the floating row.
     check(!!up.top && !!up.done && up.top.top >= 0 && up.done.top >= 0 && up.done.bottom <= up.vv,
       `fix notes-expand-keyboard: with the keyboard up and the page scrolled by iOS, the head and Done are on the screen, not above it (${JSON.stringify(up)})`);
-    check(!!up.bar && !!up.format && up.format.bottom <= up.vv - 48 && up.bar.bottom <= up.vv - 48,
-      `fix notes-expand-keyboard: the bar's tools end above the keyboard's floating row, which an iPhone draws over the page's foot (${JSON.stringify(up)})`);
+    check(!!up.bar && !!up.format && up.format.bottom <= up.vv - 48 && up.bar.bottom <= up.vv - 48 && field(up) >= FLOOR,
+      `fix notes-expand-keyboard: the bar's tools end above the keyboard's floating row, which an iPhone draws over the page's foot, and the field keeps its floor (${JSON.stringify(up)}, field ${field(up)})`);
+    check(!!up.top && up.top.top >= 0 && up.at === SCROLLED && !!up.bar && up.bar.bottom <= up.vv,
+      `fix notes-expand-keyboard audit 2: a page that opens with the keyboard already up and the viewport already scrolled starts shifted and lifted, with no event after it (${JSON.stringify(up)})`);
+    await leave();
+    // Audit 1 (the auditor's F3, the first fix's regression): a short screen gives the floating row no room that would
+    // take the field under its floor. 375 x 667 with a keyboard 300 up keeps the room and the floor.
+    await pg.setViewportSize({ width: 375, height: 667 });
+    await emulate(300, 10);
+    await open();
+    await shot(pg, 'np-keys-03-375');
+    const se = await frame();
+    check(!!se.format && se.format.bottom <= se.vv - 48 && field(se) >= FLOOR && !!se.done && se.done.top >= 0,
+      `fix notes-expand-keyboard audit 1: at 375 x 667 with the keyboard 300 up the tools clear the floating row and the field keeps its floor (${JSON.stringify(se)}, field ${field(se)})`);
+    await leave();
+    // 320 x 568 with 300 up: the field is under the floor before any room, so none is taken from it.
     await pg.setViewportSize({ width: 320, height: 568 });
-    await pg.waitForTimeout(500);
     await emulate(300, 20);
+    await open();
     await shot(pg, 'np-keys-02-320');
     const narrow = await frame();
-    check(!!narrow.done && narrow.done.top >= 0 && !!narrow.format && narrow.format.bottom <= narrow.vv - 48,
-      `fix notes-expand-keyboard: the same at 320 px wide (${JSON.stringify(narrow)})`);
+    const before = narrow.vv - (narrow.top ? narrow.top.bottom - narrow.top.top : 0) - (narrow.bar ? narrow.bar.bottom - narrow.bar.top : 0);
+    check(!!narrow.done && narrow.done.top >= 0 && field(narrow) >= Math.min(FLOOR, before) - 1,
+      `fix notes-expand-keyboard audit 1: at 320 x 568 with the keyboard 300 up the field keeps what the screen left it, no room taken from it (${JSON.stringify(narrow)}, field ${field(narrow)}, ${before} before any room)`);
+    await leave();
+    // A phone on its side: the same rule.
+    await pg.setViewportSize({ width: 844, height: 390 });
+    await emulate(200, 0);
+    await open();
+    await shot(pg, 'np-keys-04-landscape');
+    const side = await frame();
+    const sideBefore = side.vv - (side.top ? side.top.bottom - side.top.top : 0) - (side.bar ? side.bar.bottom - side.bar.top : 0);
+    check(!!side.done && side.done.top >= 0 && field(side) >= Math.min(FLOOR, sideBefore) - 1,
+      `fix notes-expand-keyboard audit 1: on its side, 844 x 390 with the keyboard 200 up, the field keeps what the screen left it (${JSON.stringify(side)}, field ${field(side)}, ${sideBefore} before any room)`);
+    await leave();
     await pg.setViewportSize({ width: 390, height: 844 });
-    await pg.waitForTimeout(500);
     await emulate(0, 0);
+    await open();
     const down = await frame();
-    check(!!down.top && down.top.top === rest.top?.top && down.bar?.bottom === rest.bar?.bottom,
-      `fix notes-expand-keyboard: with the keyboard down the page is where it was (${JSON.stringify({ rest, down })})`);
-    await pg.click('[data-testid=note-done]');
-    await gone('[data-testid=note-page]');
+    check(!!down.top && down.top.top === 0 && !!down.bar && down.bar.bottom === 844,
+      `fix notes-expand-keyboard: with the keyboard down the page is where it was (${JSON.stringify(down)})`);
+    await leave();
     await c4.close();
   }
 
