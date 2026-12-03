@@ -8,7 +8,6 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const ROOT = join(__dirname, '../../../..');
-const TODO = { todo: 'test first' };
 const core = () => require('../../notify/updateCheck') as { shouldAskForUpdate: (lastAskedAt: number | null, now: number) => boolean; UPDATE_ASK_MIN_MS: number };
 
 test('KS11: the app asks for a new worker on a return, but not twice inside the throttle (5 minutes), and never on a clock that went backwards', () => {

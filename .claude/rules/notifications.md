@@ -49,6 +49,12 @@ Local notifications on both platforms (`lib/notify`): the contract, kinds and sw
     prompts; turning Pause reminder off cancels a pending one; `show` resolves
     whether it showed, so the test never says "Sent." for nothing; a failed
     service-worker registration is retried. The switches save as they change.
+  - **The worker also keeps the shell** (offline-shell, G22, decision 0283): `public/sw.js` answers the page and
+    the files `scripts/shell-list.js` lists from the phone, and nothing else (no tile, pack, `compute-*.js`, other host), so
+    a reload with no line is local. The notices are unchanged (`notificationclick`, the cold-open URL, KS5). It is registered at
+    module load (KS6), keeps nothing unbuilt (KS10), leaves `preview/` to the network (KS9), and a return to the front asks
+    for a new one at most every five minutes (`updateCheck.ts`, KS11). **Trap:** a change to what `index.html` names
+    that the step's patterns do not list fails the deploy by design; add the pattern, not a bypass.
   - **Shared origin:** GitHub Pages serves every project of the account from one
     origin, so they share notification permission (and IndexedDB). A crafted
     `?notice=` link can only name capture ids, which can't be guessed.

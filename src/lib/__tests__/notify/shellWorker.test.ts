@@ -1,5 +1,4 @@
 /// <reference types="node" />
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // specs/offline-shell (G22, decision 0283): the service worker keeps the app's own files on the phone. `public/sw.js` is run as it
 // ships, in a node:vm with a fake self, caches, fetch and clients. Written before the code: each is a todo until its wiring lands.
 import assert from 'node:assert/strict';
@@ -11,7 +10,6 @@ import vm from 'node:vm';
 
 const ROOT = join(__dirname, '../../../..');
 const SW = readFileSync(join(ROOT, 'public/sw.js'), 'utf8');
-const TODO = { todo: 'test first' };
 const sha = (b: string) => createHash('sha256').update(b).digest('hex');
 const H = (c: string) => c.repeat(32); // a Metro-style 32-hex hash
 
@@ -101,7 +99,7 @@ function boot(w: World, source: string) {
     activate: () => wait((e) => handlers.activate(e)),
     /** A GET (a navigation by default) raised as the browser would: was it answered, with what, and what ran behind it. */
     async get(url: string, o: { mode?: string; method?: string } = {}) {
-      let answer: Promise<Response> | null = null;
+      let answer = null as Promise<Response> | null;
       const background: Promise<unknown>[] = [];
       handlers.fetch({ request: { url, method: o.method ?? 'GET', mode: o.mode ?? 'navigate', cache: 'default' }, respondWith: (p: Promise<Response>) => { answer = p; }, waitUntil: (p: Promise<unknown>) => background.push(p) });
       const res = answer ? await answer : null;

@@ -409,7 +409,7 @@ const FEATURES = [
     about: 'notifications: reminders, the pause nudge, the service worker, openers',
     rule: 'notifications',
     source: ['src/lib/notify/**', 'src/components/pwa*.ts', 'src/components/NotificationSettings.tsx', 'src/lib/openers.ts'],
-    journeys: ['notifications'],
+    journeys: ['notifications', 'shell'],
     specs: ['v1-discovery', 'offline-shell'],
   },
   {

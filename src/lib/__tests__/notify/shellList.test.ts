@@ -11,7 +11,6 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 const ROOT = join(__dirname, '../../../..');
-const TODO = { todo: 'test first' };
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 const step = () => require(join(ROOT, 'scripts/shell-list.js')) as {
   build: (dist: string, o?: { beforeVerify?: () => void }) => { ok: boolean; problems: string[]; list: { version: string; page: string; needs: string[]; files: { url: string; hash: string }[] } | null };
@@ -154,12 +153,12 @@ test('KS7: pages.yml runs the step after the export and the one-bundle check, be
   assert.match(y, /CHRONICLES_BASE_URL: \/chronicles/);
 });
 
-test('KS6: the worker is registered when the notices module loads, which the layout reaches at launch, not only when a notice is asked for', TODO, () => {
+test('KS6: the worker is registered when the notices module loads, which the layout reaches at launch, not only when a notice is asked for', () => {
   assert.match(read('src/lib/notify/transport.web.ts'), /^registration\(\);$/m);
   assert.match(read('src/lib/transcript/index.ts'), /ports/, 'the layout\'s first import reaches the ports, and through them the transport');
 });
 
-test('KS8: sw.js\'s header and the docs say what the worker keeps, and no longer that it keeps nothing', TODO, () => {
+test('KS8: sw.js\'s header and the docs say what the worker keeps, and no longer that it keeps nothing', () => {
   const sw = read('public/sw.js');
   assert.doesNotMatch(sw.split('\n').slice(0, 12).join('\n'), /no caching/i);
   assert.match(sw.split('\n').slice(0, 12).join('\n'), /shell/i);

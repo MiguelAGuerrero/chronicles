@@ -80,6 +80,11 @@ UI code on both platforms: React Compiler lint rules, react-native-web differenc
   **The one exception is the read's web worker** (`compute-<hash>.js`, `landing/compute.worker.ts`; the owner's call,
   Nov 13, decision 0160): an open page that can't load it after a deploy computes the read on the page itself
   (`offPage`'s fallback, explore-dense-city DC8). The deploy's "one bundle" step allows it and nothing else.
+  **The service worker keeps the one script, with a limit** (offline-shell, G22, decision 0283): the Home Screen app's service
+  worker keeps the shell (the page, the one entry script, its style, fonts, manifest, icons, the map's worker) listed by
+  `scripts/shell-list.js`, so the step needs exactly one entry script and fails the deploy on two. A deploy runs on the launch
+  after it is kept, with the previous build's copy kept for a page still open. `compute-*.js` is not kept: the launch after a
+  deploy runs the old script against the new read's worker, which falls back to the main thread when it cannot load (0160).
 
 - **A sheet that closes and opens a field in the same tap loses the caret on the web** (tend chronicle 13): our `Modal`
   unmounts at once, and react-native-web's focus trap gives focus back to what opened the sheet in a passive cleanup,

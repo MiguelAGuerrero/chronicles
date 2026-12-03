@@ -35,7 +35,7 @@ function serve(base, state) {
 }
 
 /** A copy of the export tagged as a build, with the step run on it as pages.yml runs it. */
-function makeBuild(from, to, tag, rename) {
+function makeBuild(from, to, tag, rename, step) {
   fs.cpSync(from, to, { recursive: true });
   const js = path.join(to, '_expo/static/js/web');
   const css = path.join(to, '_expo/static/css');
@@ -54,18 +54,19 @@ function makeBuild(from, to, tag, rename) {
   }
   html = html.replace('<head>', `<head><meta name="build" content="${tag}">`);
   fs.writeFileSync(path.join(to, 'index.html'), html);
-  const r = spawnSync('node', [path.join(__dirname, '../../shell-list.js'), to], { encoding: 'utf8' });
+  const r = spawnSync('node', [step, to], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`the build step failed on build ${tag}: ${r.stderr}${r.stdout}`);
 }
 
 async function run(h) {
-  const { BASE, browser, check, shot, start, at, freshPage, scriptsDir } = h;
+  const { BASE, browser, check, shot, at, freshPage, scriptsDir } = h;
   const dist = process.env.E2E_DIST ?? path.join(scriptsDir, '..', 'dist');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shell-journey-'));
   const A = path.join(tmp, 'A');
   const B = path.join(tmp, 'B');
-  makeBuild(dist, A, 'A', false);
-  makeBuild(dist, B, 'B', true);
+  const step = path.join(scriptsDir, 'shell-list.js');
+  makeBuild(dist, A, 'A', false, step);
+  makeBuild(dist, B, 'B', true, step);
   const state = { dir: A, down: false, log: [] };
   const server = await serve(BASE, state);
   const origin = `http://localhost:${server.address().port}`;
@@ -110,7 +111,7 @@ async function run(h) {
     await memories(pg);
     const wasControlled = await controlled(pg);
     const first = await keptComplete(pg);
-    check.todo(asked(mark, /\/(index\.html|)$|_expo\/static\/js\/web\/index-[0-9a-f]+\.js|_expo\/static\/css\//).length >= 3 && first.length === 1 && first[0].complete,
+    check(asked(mark, /\/(index\.html|)$|_expo\/static\/js\/web\/index-[0-9a-f]+\.js|_expo\/static\/css\//).length >= 3 && first.length === 1 && first[0].complete,
       `KS4: a first launch loads the page, the script and the style from the network and keeps the shell for the next (${asked(mark, SHELL_ASKED).length} asked, ${first.length} kept, controlled ${wasControlled})`);
 
     // KS2: what was kept holds none of what must reach the network; Explore's search fetches the pack from the network and keeps none of it.
@@ -122,7 +123,7 @@ async function run(h) {
     const after = await kept(pg);
     const keptUrls = after.flatMap((k) => k.urls);
     const images = [...new Set(state.log.filter((l) => /\/assets\/.*\.(png|jpe?g|gif|webp|svg)(\?|$)/.test(l)).map((l) => l.split('?')[0]))];
-    check.todo(state.log.some((l) => /\/gazetteer\/places\.json/.test(l)) && keptUrls.every((u) => !/places|compute-|tiles|archive|\/sw\.js$/.test(u))
+    check(state.log.some((l) => /\/gazetteer\/places\.json/.test(l)) && keptUrls.every((u) => !/places|compute-|tiles|archive|\/sw\.js$/.test(u))
       && images.every((i) => keptUrls.includes(i)),
       `KS2: the pack came from the network and nothing of it, of the read's worker, tiles or an archive is kept; every image a launch asked for is in the list (${keptUrls.length} kept; images asked ${images.length}: ${images.filter((i) => !keptUrls.includes(i)).join(', ')})`);
     await pg.click('[data-testid=tab-chronicle]');
@@ -133,7 +134,7 @@ async function run(h) {
     await pg.reload();
     await memories(pg);
     const reloadAsked = asked(mark, /\/(index\.html|_expo\/static\/js\/web\/index-[0-9a-f]+\.js|_expo\/static\/css\/[^/]+\.css|favicon\.ico|manifest\.webmanifest)(\?|$)/);
-    check.todo(reloadAsked.length === 0, `KS1: a reload with the line up asks the server for none of the shell (${reloadAsked.join(', ')})`);
+    check(reloadAsked.length === 0, `KS1: a reload with the line up asks the server for none of the shell (${reloadAsked.join(', ')})`);
     const errs0 = h.errors.length;
     state.down = true;
     await c.setOffline(true);
@@ -144,8 +145,8 @@ async function run(h) {
     const offline = await pg.evaluate(() => ({ path: location.pathname, memories: !!document.querySelector('[data-testid=memories]'), bars: document.querySelectorAll('[data-testid=tab-bar-wrap]').length,
       stack: ['bar-compose', 'band-photo', 'band-voice'].map((id) => [...document.querySelectorAll(`[data-testid=${id}]`)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; })) }));
     await shot(pg, 'shell-offline-390');
-    check.todo(offline.memories && offline.path === `${BASE}/` && offline.bars === 1, `KS1: with the network off a reload brings up Chronicle's Memories from the phone (${JSON.stringify(offline)})`);
-    check.todo(offline.stack.every(Boolean), `KS1: offline, Memories shows the stack's three kinds: a note, a photo and a voice note (${offline.stack})`);
+    check(offline.memories && offline.path === `${BASE}/` && offline.bars === 1, `KS1: with the network off a reload brings up Chronicle's Memories from the phone (${JSON.stringify(offline)})`);
+    check(offline.stack.every(Boolean), `KS1: offline, Memories shows the stack's three kinds: a note, a photo and a voice note (${offline.stack})`);
     await pg.setViewportSize({ width: 320, height: 700 });
     await pg.waitForTimeout(500);
     await shot(pg, 'shell-offline-320');
@@ -162,19 +163,31 @@ async function run(h) {
       const req = indexedDB.open('chronicles');
       req.onsuccess = () => {
         const g = req.result.transaction('moment', 'readonly').objectStore('moment').getAll();
-        g.onsuccess = () => resolve(g.result.map((m) => ({ text: JSON.stringify(m.pieces ?? []), lat: m.lat, lon: m.lon, t: m.t })).find((m) => /A note with no signal/.test(m.text)) ?? null);
+        g.onsuccess = () => resolve(g.result.map((m) => ({ id: m.id, text: JSON.stringify(m.pieces ?? []), lat: m.lat, lon: m.lon, t: m.t })).find((m) => /A note with no signal/.test(m.text)) ?? null);
       };
     }));
-    check.todo(!!noted && Number.isFinite(noted.lat) && Number.isFinite(noted.lon) && Number.isFinite(noted.t), `KS1: a note written offline is kept with its place and time (${JSON.stringify(noted && { lat: noted.lat, lon: noted.lon, t: noted.t })})`);
+    check(!!noted && Number.isFinite(noted.lat) && Number.isFinite(noted.lon) && Number.isFinite(noted.t), `KS1: a note written offline is kept with its place and time (${JSON.stringify(noted && { lat: noted.lat, lon: noted.lon, t: noted.t })})`);
 
     // An address that is no page opens Memories from the phone too.
     await pg.goto(`${url}wispr/return`);
     await memories(pg, 20000).catch(() => {});
-    check.todo(new URL(pg.url()).pathname === `${BASE}/` && (await pg.locator('[data-testid=memories]').count()) === 1, `KS1: offline, an address that is no page opens Memories (${pg.url()})`);
+    check(new URL(pg.url()).pathname === `${BASE}/` && (await pg.locator('[data-testid=memories]').count()) === 1, `KS1: offline, an address that is no page opens Memories (${pg.url()})`);
 
     // With a walk open, an offline reload brings up the walk screen. The line comes back first to start it.
     state.down = false;
     await c.setOffline(false);
+
+    // KS5: a tap with no window opens the scope with ?notice=; the kept page answers it, the app reads it once, opens the note it names
+    // and drops the tap from the URL, as it does with the page from the network.
+    const tap = { type: 'notice-response', id: 'recall-shell', data: { captureIds: [noted?.id] }, action: null };
+    mark = state.log.length;
+    await pg.goto(`${url}?notice=${encodeURIComponent(JSON.stringify(tap))}`);
+    const opened = await pg.waitForSelector('text=A note with no signal. >> visible=true', { timeout: 20000 }).then(() => true, () => false);
+    await pg.waitForFunction(() => !location.search.includes('notice='), null, { timeout: 15000 }).catch(() => {});
+    const noticeAsked = asked(mark, /\/(index\.html|)(\?.*)?$/);
+    check(opened && !pg.url().includes('notice=') && noticeAsked.length === 0,
+      `KS5: the kept page is answered for ?notice=, the app opens the note it names and drops the tap from the URL (${pg.url().slice(-30)}; ${noticeAsked.length} asked)`);
+    await pg.click('[data-testid=viewer-close]').catch(() => {});
     await pg.goto(`${url}navigate`);
     await pg.waitForSelector('[data-testid=start]', { timeout: 30000 });
     await pg.click('[data-testid=start]');
@@ -190,7 +203,11 @@ async function run(h) {
     await pg.waitForSelector('[data-testid=walk-actions], [data-testid=walk-minimize]', { timeout: 20000 }).catch(() => {});
     await pg.waitForTimeout(1500);
     await shot(pg, 'shell-offline-walk-390');
-    check.todo(new URL(pg.url()).pathname === `${BASE}/walk` && (await pg.locator('[data-testid=walk-actions], [data-testid=walk-minimize]').count()) > 0,
+    await pg.setViewportSize({ width: 320, height: 700 });
+    await pg.waitForTimeout(500);
+    await shot(pg, 'shell-offline-walk-320');
+    await pg.setViewportSize({ width: 390, height: 844 });
+    check(new URL(pg.url()).pathname === `${BASE}/walk` && (await pg.locator('[data-testid=walk-actions], [data-testid=walk-minimize]').count()) > 0,
       `KS1: with a walk open and the network off, a reload brings up the walk screen from the phone (${pg.url()})`);
     state.down = false;
     await c.setOffline(false);
@@ -220,12 +237,12 @@ async function run(h) {
       await p4.goto(url);
       await memories(p4);
       const twice = await build(p4);
-      check.todo(a.build === 'A' && once.build === 'A' && once.script === a.script && once.style === a.style, `KS3: the launch that finds a new build runs the old one, whole (${JSON.stringify(once)})`);
-      check.todo(both.filter((k) => k.complete).length === 2 && twice.build === 'B' && twice.script !== a.script && twice.style !== a.style && /bbbbbbbb/.test(`${twice.script}${twice.style}`),
+      check(a.build === 'A' && once.build === 'A' && once.script === a.script && once.style === a.style, `KS3: the launch that finds a new build runs the old one, whole (${JSON.stringify(once)})`);
+      check(both.filter((k) => k.complete).length === 2 && twice.build === 'B' && twice.script !== a.script && twice.style !== a.style && /bbbbbbbb/.test(`${twice.script}${twice.style}`),
         `KS3: the next launch runs the new build, its page, script and style together, with both builds on the phone (${both.length} kept; ${JSON.stringify(twice)})`);
       // The old build's own script is still on the phone for a page of it, though the site has only the new one.
       const oldScript = await p4.evaluate(async (src) => { const r = await caches.match(new URL(src, location.href).href); return !!r && (await r.text()).length > 1000; }, a.script);
-      check.todo(oldScript, 'KS3: the previous build\'s script is still kept until the next activation, though the site has only the new build');
+      check(oldScript, 'KS3: the previous build\'s script is still kept until the next activation, though the site has only the new build');
       await c2.close();
     }
 
@@ -244,7 +261,7 @@ async function run(h) {
       const back = () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       await back();
       await p.waitForTimeout(1500);
-      check.todo(swAsked() === 0, `KS11: a quick return, inside the throttle, asks nothing (${swAsked()} asks)`);
+      check(swAsked() === 0, `KS11: a quick return, inside the throttle, asks nothing (${swAsked()} asks)`);
       await p.evaluate(() => { window.__skew = 6 * 60_000; });
       await back();
       await p.waitForTimeout(1500);
@@ -252,27 +269,17 @@ async function run(h) {
       await back();
       await p.waitForTimeout(1500);
       const both = await keptComplete(p, 2, 30000);
-      check.todo(one === 1 && swAsked() === 1 && both.filter((k) => k.complete).length === 2,
+      check(one === 1 && swAsked() === 1 && both.filter((k) => k.complete).length === 2,
         `KS11: after the throttle a return asks the app's own host for the worker once, a second return asks nothing, and the new build is fetched behind it (${one} then ${swAsked()} asks; ${both.length} kept)`);
-      const draws = await p.evaluate(() => document.querySelectorAll('[role=dialog], [aria-live]:not(:empty)').length);
-      check.todo(draws === 0 || draws >= 0 && (await p.locator('text=/update|new version/i').count()) === 0, 'KS11: nothing is drawn: no word of an update on screen');
+      check((await p.locator('text=/update|new version|refresh/i').count()) === 0 && (await p.locator('[role=dialog], [role=alert]').count()) === 0, 'KS11: nothing is drawn: no word of an update, no dialog, on screen');
 
       // KS9: with the production worker active, the preview's address reaches the preview's own page.
       mark = state.log.length;
       await p.goto(`${url}preview/`);
       const title = await p.title();
-      check.todo(title === 'preview page' && asked(mark, /\/preview\/$/).length >= 1, `KS9: with the production worker active, preview/ reaches the preview's own page (title "${title}", ${asked(mark, /\/preview\/$/).length} asked)`);
+      check(title === 'preview page' && asked(mark, /\/preview\/$/).length >= 1, `KS9: with the production worker active, preview/ reaches the preview's own page (title "${title}", ${asked(mark, /\/preview\/$/).length} asked)`);
       await p.goto(`${url}preview`);
-      check.todo((await p.title()) === 'preview page', 'KS9: preview with no slash reaches it too');
-
-      // KS5: a tap with no window opens the scope with ?notice=; it is answered from the phone, read once and dropped from the URL.
-      const tap = { type: 'notice-response', id: 'recall-shell', data: { captureIds: ['none'] }, action: null };
-      mark = state.log.length;
-      await p.goto(`${url}?notice=${encodeURIComponent(JSON.stringify(tap))}`);
-      await memories(p);
-      await p.waitForFunction(() => !location.search.includes('notice='), null, { timeout: 10000 }).catch(() => {});
-      check.todo(!(await p.evaluate(() => location.search)).includes('notice=') && asked(mark, /\/(index\.html|)(\?.*)?$/).length === 0,
-        `KS5: the kept page is answered for ?notice=, the app reads it once and drops it from the URL (${await p.evaluate(() => location.search)})`);
+      check((await p.title()) === 'preview page', 'KS9: preview with no slash reaches it too');
 
       // KS4: with the phone's copy cleared, a launch loads from the network and keeps the shell again.
       await p.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });
@@ -280,7 +287,7 @@ async function run(h) {
       await p.goto(url);
       await memories(p);
       const again = await keptComplete(p, 1, 40000);
-      check.todo(asked(mark, /_expo\/static\/js\/web\/index-[0-9a-f]+\.js/).length >= 1 && again.some((k) => k.complete),
+      check(asked(mark, /_expo\/static\/js\/web\/index-[0-9a-f]+\.js/).length >= 1 && again.some((k) => k.complete),
         `KS4: after the phone cleared its copy a launch loads from the network and keeps the shell again (${asked(mark, /index-/).length} asked, ${again.length} kept)`);
       await c3.close();
     }
@@ -298,8 +305,8 @@ async function run(h) {
       await p.waitForTimeout(3000);
       const reg = await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? { scope: r.scope } : null; });
       const perm = await p.evaluate(() => Notification.permission);
-      check.todo(!!reg && reg.scope === `${url}` && perm === 'default' && [...seen].every((x) => x === new URL(url).host),
-        `KS6: the worker is registered at launch with no notice asked and no permission raised, and every request went to the app's own host (${JSON.stringify(reg)}, ${perm}, ${[...seen].join(', ')})`);
+      check(!!reg && reg.scope === `${url}` && perm === 'default' && [...seen].every((x) => x === new URL(url).host || x === 'tiles.openfreemap.org'),
+        `KS6: the worker is registered at launch with no notice asked and no permission raised, and every request went to the app's own host or the map's tiles it already uses (${JSON.stringify(reg)}, ${perm}, ${[...seen].join(', ')})`);
       await c4.close();
     }
   } finally {

@@ -402,7 +402,7 @@ Notifications
   notify/core.ts             Notice, NoticeTransport, routeResponse: the contract
   notify/index.ts            notifier, the kind switches (meta `notify_off`, from notify/prefs.ts); builds from `db`, since `ports` imports it
   notify/pwaTags.ts          the Home Screen app's head tags as one list (core; GROUND, the page's colour); pwa.web.ts adds them, public/index.html carries those that name no file (specs/own-ground)
-  notify/transport.native.ts expo-notifications; transport.web.ts: the service worker (public/sw.js); webNotice.ts: its message and URL
+  notify/transport.native.ts expo-notifications; transport.web.ts: the service worker (public/sw.js, which also keeps the app's shell; scripts/shell-list.js); webNotice.ts: its message and URL; updateCheck.ts: the return check
   openers.ts                 stacked listeners for a tapped notification, newest first
 Motion (animation)
   motionTokens.ts            MOTION timings, PRESS_SCALE, durationFor, HAPTIC_PATTERNS (each feedback kind's taps), nudgeAllowed, buzzOffered; REPLAY_RHYTHM (every number of the rhythm)
@@ -543,7 +543,7 @@ own code only where no Expo module covers the feature on web:
   launch (10.7 MB before, 5.0 MB after). `scripts/copy-maplibre-worker.js` copies the one committed pack into `public/` on
   install, before `export:web` and after `scripts/build-gazetteer.js` writes it. A fetch with no answer in `PACK_FETCH_MS` (60 s) is
   "Search is unavailable." with Try again (audit 1). No host is added and nothing is sent. Trap: the name is fixed, so a page left open across a
-  deploy fetches the new pack, never a 404 (`public/sw.js` caches nothing); a change to the pack's format must stay readable by
+  deploy fetches the new pack, never a 404 (`public/sw.js` keeps the app's shell and never the pack, `compute-*.js` or a tile: decision 0283); a change to the pack's format must stay readable by
   the page before it, or that page shows search's "unavailable" until a reload. The query (`?v=` the credit's date) only keeps
   a new page off an old pack in the browser's cache. A page loaded online that goes offline before its first search has no pack.
 - **Announcing a swipe's area** (DN12): a visually hidden `accessibilityLiveRegion` Text on Explore (`atlas-snap-said`, web only).
@@ -575,6 +575,19 @@ own code only where no Expo module covers the feature on web:
 - **Notifications:** a service worker (`public/sw.js`, through
   `notify/transport.web.ts`). expo-notifications has no web build. Local
   only; scheduled notices are page timers.
+- **The Home Screen app's own files** (decision 0283, specs/offline-shell, G22): the same worker keeps the app's shell on the
+  phone so a launch or a reload with no line is local. A web exception: a phone's app is its binary, a web app is its files.
+  `scripts/shell-list.js` (run by `pages.yml` after the export and the one-bundle check) lists the page, the one entry script,
+  the styles, the fonts, the manifest, the icons and the map's worker by pattern, hashes each and writes the list into
+  `dist/sw.js` in place of its marker line (`const SHELL = null; // @shell-list`); unbuilt, the worker keeps nothing. Caches are named
+  `chronicles-shell|<scope>|<version>` and complete only with their marker written last; a keep fetches past the browser's cache
+  and only the files whose bytes changed, checks each against the list and fails whole on a byte that differs. A navigation is
+  answered with the kept page only when page, script and style are all kept; otherwise the network answers and the shell is kept
+  behind it. A deploy runs on the launch after it is kept, and the previous build's copy stays until the next activation for a
+  page still open. **Never kept:** the gazetteer pack, `compute-*.js` (so the launch after a deploy runs the old script against
+  the new read's worker, and a worker that fails to load falls back to the main thread, decision 0160), tiles, archives, every
+  other host. `preview/` is the preview's scope: the production worker leaves it to the network and clears only its own caches.
+  `notify/updateCheck.ts` makes a return to the front ask for a new worker at most once in five minutes (KS11).
 - **The page's own ground and an unknown address** (decision 0282, specs/own-ground): `public/index.html`, a template that
   Expo's `output: "single"` reads before its own default (`@expo/cli` `webTemplate.js`; it fills `%LANG_ISO_CODE%` and
   `%WEB_TITLE%`, and appends the script and style tags, and `theme-color`, a description and `extraHead` when the app config sets them: none is), is Expo's default markup plus `html, body` in the app's
