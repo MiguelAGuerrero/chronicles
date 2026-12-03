@@ -26,8 +26,8 @@ no `public/index.html`: a `<head>` with a charset, `httpEquiv`, a viewport, the 
 { height: 100% }`, `body { overflow: hidden }`, `#root { display: flex; height: 100%; flex: 1 }`), the favicon and the css
 link Expo adds; a `<body>` with a `<noscript>`, `<div id="root">` and the one entry script, `defer`. The kept copy of
 today's page is `scratchpad/g21/index.base.html`; the new export is diffed against it after the template is written and the
-diff is in the report. `expo`'s `webTemplate.js` reads `public/index.html` first and fills only `%LANG_ISO_CODE%` and
-`%WEB_TITLE%`; the script and style tags are appended by `appendScriptsToHtml`/`appendLinkToHtml`. So the template keeps the
+diff is in the report. `expo`'s `webTemplate.js` reads `public/index.html` first and fills `%LANG_ISO_CODE%` and
+`%WEB_TITLE%` (and appends `theme-color`, a description and `extraHead` when the config sets them: none is); the script and style tags are appended by `appendScriptsToHtml`/`appendLinkToHtml`. So the template keeps the
 default's markup verbatim and adds to it.
 
 ## Files (source: five or six of the 8 tripwire; the template and the tests do not count)
@@ -96,7 +96,7 @@ unchanged: this slice does not touch it.
 
 ## Surfaces added at the plan pause
 
-The preview at `/chronicles/preview/` is served production's `404.html`: a stray address there opens production's Memories (the owner accepted it, "Accept, say it in the spec"). Pages' own static files are unaffected.
+The preview at `/chronicles/preview/`: when a preview is deployed, `scripts/preview-pages.js` rewrites `dist/404.html` so that an address under `/chronicles/preview/` is sent to the preview build's own page and reaches the preview build's router (the preview's Memories if the preview has this slice, Expo's "Unmatched Route" if it predates it); production's Memories is reached only when no preview is deployed (corrected at the diff pause; the plan said production's Memories, the owner accepted it on that premise, "Accept, say it in the spec"). Pages' own static files are unaffected.
 
 ## Deferred
 

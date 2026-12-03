@@ -576,8 +576,8 @@ own code only where no Expo module covers the feature on web:
   `notify/transport.web.ts`). expo-notifications has no web build. Local
   only; scheduled notices are page timers.
 - **The page's own ground and an unknown address** (decision 0282, specs/own-ground): `public/index.html`, a template that
-  Expo's `output: "single"` reads before its own default (`@expo/cli` `webTemplate.js`; it fills only `%LANG_ISO_CODE%` and
-  `%WEB_TITLE%`, and the export appends the script and style tags), is Expo's default markup plus `html, body` in the app's
+  Expo's `output: "single"` reads before its own default (`@expo/cli` `webTemplate.js`; it fills `%LANG_ISO_CODE%` and
+  `%WEB_TITLE%`, and appends the script and style tags, and `theme-color`, a description and `extraHead` when the app config sets them: none is), is Expo's default markup plus `html, body` in the app's
   `#f4f2ee` with `color-scheme: light` and the Home Screen tags that name no file. The manifest link and `apple-touch-icon`
   name files under the base path, which a static page cannot follow, so `pwa.web.ts` still adds them once the script runs
   (Add to Home Screen while the script loads gets a screenshot icon and no manifest). `dist/index.html` is still what

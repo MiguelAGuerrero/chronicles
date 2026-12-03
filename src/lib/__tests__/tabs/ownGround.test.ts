@@ -39,15 +39,33 @@ test('OG2: the pages that exist are the ones there were, and +not-found is the o
   assert.deepEqual(files, known.sort());
 });
 
+/**
+ * The app's own literal paths in a source text, with the query and the hash cut off: a string or template literal given to
+ * router.push/replace/navigate/dismissTo or to an `href`, and a `pathname:` literal (`{ pathname: '/walk', params }`).
+ * A path built another way (a variable, a concatenation) is out of reach of a scan; a `${...}` stands for a segment.
+ */
+const LITERAL_PATH = /(?:router\.(?:push|replace|navigate|dismissTo)\(\s*|href=\{?\s*|pathname:\s*)(['"`])(\/[^'"`]*)\1/g;
+function literalPaths(text: string): string[] {
+  return [...text.matchAll(LITERAL_PATH)].map((m) => m[2].replace(/\$\{[^}]*\}/g, 'x').replace(/[?#].*$/, ''));
+}
+
+test('own-ground audit 1: the scan of literal paths reads a path with a query and a { pathname } literal, and cuts the query before matching', () => {
+  assert.deepEqual(literalPaths("router.push(`/replay/${id}?ceremony=0`)"), ['/replay/x']);
+  assert.deepEqual(literalPaths("router.navigate('/your-data?from=ready')"), ['/your-data']);
+  assert.deepEqual(literalPaths("router.push(params ? { pathname: '/walk', params } : '/walk')"), ['/walk']);
+  assert.deepEqual(literalPaths("<Link href=\"/explore#top\" />"), ['/explore']);
+  assert.deepEqual(literalPaths("router.push({ pathname: '/nowhere' })"), ['/nowhere']);
+  // Out of reach, said in the rule: a variable or a concatenation.
+  assert.deepEqual(literalPaths("router.push(path)"), []);
+});
+
 test('OG2: every literal href and router path in src is a page (a route file answers it), so nothing the app sends lands on +not-found', () => {
   const patterns = routeFiles().filter((f) => !/(^|\/)_layout\.tsx$/.test(f) && !/^\+/.test(f)).map(patternOf);
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === '__tests__' ? [] : walk(join(dir, e.name))) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []));
   const found: string[] = [];
-  for (const f of walk(join(ROOT, 'src'))) {
-    const text = readFileSync(f, 'utf8');
-    for (const m of text.matchAll(/(?:router\.(?:push|replace|navigate|dismissTo)\(\s*|href=\{?\s*)(['"`])(\/[^'"`?#]*)\1/g)) found.push(m[2].replace(/\$\{[^}]*\}/g, 'x'));
-  }
+  for (const f of walk(join(ROOT, 'src'))) found.push(...literalPaths(readFileSync(f, 'utf8')));
   assert.ok(found.length > 0, 'the scan finds the app\'s own paths');
+  assert.ok(found.some((p) => p.startsWith('/replay/')), 'it reaches the paths written with a query');
   const matches = (path: string, pat: string) => {
     const a = path.split('/'), b = pat.split('/');
     return a.length === b.length && b.every((s, i) => s === '*' || s === a[i]);

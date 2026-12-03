@@ -55,9 +55,8 @@ The owner's calls, in person, 2026-12-02 (decision 0282, amending 0112; `docs/re
 - **The narrower OG6** (asked at the plan pause): "Accept, record it in 0282 (Recommended)". The five tags that name no file go
   in the template; the manifest link and `apple-touch-icon` stay with the script. Its cost: someone who taps Add to Home
   Screen while the script is still loading gets a screenshot icon and no manifest. Recorded under decision 0282.
-- **The stray preview address** (asked at the plan pause): "Accept, say it in the spec (Recommended)". An address under
-  `/chronicles/preview/` that the preview build has no page for is served production's `404.html`, so it opens production's
-  Memories at `/`. See "Every surface".
+- **The stray preview address** (asked at the plan pause): "Accept, say it in the spec (Recommended)". A stray address under
+  `/chronicles/preview/`: when a preview is deployed, `scripts/preview-pages.js` rewrites `dist/404.html` so that an address under `/chronicles/preview/` is sent to the preview build's own page and reaches the preview build's router (the preview's Memories if the preview has this slice, Expo's "Unmatched Route" if it predates it); production's Memories is reached only when no preview is deployed. (The owner's call was made on the premise that it opens production's Memories; the premise was narrower than said: it holds only with no preview deployed. The call, "say it in the spec", stands.) See "Every surface".
 - **The cap:** "Extend the cap to build G21 and G22" (2026-12-02): G21 is built in this run; G22 follows in a run of its own
   and touches `public/sw.js`, `pages.yml` and a build step, none of which this slice does.
 
@@ -108,9 +107,12 @@ From the code and the export (`ls src/app`, `public/`, `.github/workflows/pages.
   this same page, so an unknown path reaches the app with the path intact, and its ground is this page's (OG1, OG5, OG7).
 - **The root build and the `/chronicles` build** (`CHRONICLES_BASE_URL`, `app.config.js`): the base path reaches the script
   through `EXPO_BASE_URL`; a static page cannot follow it (see OG6). The `/chronicles/preview/` build is made the same way
-  (decision 0206) and wears the same template. It is served production's `404.html`, so an address under
-  `/chronicles/preview/` that the preview build has no page for opens production's Memories at `/` (the owner accepted it:
-  "Accept, say it in the spec"); the preview's own pages are real files and unaffected.
+  (decision 0206) and wears the same template. Pages serves production's `404.html` for an address it has no file for, but with a preview
+  deployed `scripts/preview-pages.js` rewrites `dist/404.html` to send any path under `/chronicles/preview/` to the preview's
+  own page, so a stray address there reaches the preview build's own router: the preview's Memories if it has this slice,
+  "Unmatched Route" if it predates it. Production's Memories is reached only when no preview is deployed. The owner accepted the
+  stray address ("Accept, say it in the spec") on the narrower premise that it opens production's Memories; the preview's own
+  pages are real files and unaffected.
 - **Pages' own static files** (`/chronicles/manifest.webmanifest`, `icon-*.png`, `sw.js`, `gazetteer/places.json`,
   `_expo/…`): files Pages has, so never the fallback; unaffected.
 - **A reminder's tap** (`public/sw.js`, `src/lib/notify/transport.web.ts`): opens a window on the scope's root with
@@ -143,7 +145,7 @@ found: no finding criterion.
    bar style, and one `theme-color`. The entry's words: "The manifest link, the Apple tags (`apple-mobile-web-app-capable`,
    its title and status bar style, `apple-touch-icon`) and `theme-color` are in the page as served, equal to those
    `pwa.web.ts` adds, with the base path on the `/chronicles` build; a unit test holds the two lists the same." Expo's
-   template fills only the language and the title, so a static page cannot know the base path: the manifest link and
+   template fills only the language and the title placeholders (it appends the script and style tags, and `theme-color`, a description and `extraHead` when the app config sets them: none is set), so a static page cannot know the base path: the manifest link and
    `apple-touch-icon` name files under it and stay with `pwa.web.ts`, which adds them with the base path once the script runs,
    as today. That matters only to someone who taps Add to Home Screen while the script is still loading (seconds on a slow
    line): they get a screenshot icon and no manifest. One list (`lib/notify/pwaTags`) is both; a unit test holds the page's
@@ -205,4 +207,4 @@ at 2361abf2).
 - **Native, never run on a device:** two items in `docs/NATIVE_UNVERIFIED.md`, "Navigation and tabs" (the first paint before the
   script in the Home Screen app, light and dark; `chronicles://wispr/return` on the phone app).
 - **The owner's calls at the plan pause** are in "Decisions" and under decision 0282: OG6 narrowed (with its cost) and the
-  stray `/chronicles/preview/` address opening production's Memories.
+  stray `/chronicles/preview/` address (with a preview deployed it reaches the preview's own router; production's Memories only with none).

@@ -1,6 +1,6 @@
 # Wispr's return to the Home Screen app, and the black screen: investigation (2026-12-02)
 
-From: the owner's /investigate, 2026-12-02: "when using Wispr AI, I notice that the redirect doesn't land back into the PWA. It lands on a black screen, and I'm not sure what's causing this or how that redirect works. It should be standard, as in how traditional apps use that feature. It requires you to go to the Wispr app, and it will navigate back to the app. However, there's a layer of indirection here." Queued as G21 and G22. Status: G21 built in own-ground (specs/own-ground, OG1-OG10; it does not by itself answer the black screen that stayed); G22 queued.
+From: the owner's /investigate, 2026-12-02: "when using Wispr AI, I notice that the redirect doesn't land back into the PWA. It lands on a black screen, and I'm not sure what's causing this or how that redirect works. It should be standard, as in how traditional apps use that feature. It requires you to go to the Wispr app, and it will navigate back to the app. However, there's a layer of indirection here." Queued as G21 and G22. Status: queued.
 
 ## What the owner saw
 

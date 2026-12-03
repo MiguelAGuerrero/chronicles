@@ -1,0 +1,68 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "since G21 (decision 0282), in the Home Screen app on an iPhone, in light"
+      ],
+      "body": "- [ ] **Do:** since G21 (decision 0282), in Safari on an iPhone on a slow line, tap Add to Home Screen while the page's script is still loading, then open the new icon. **Expect:** the icon may be a screenshot of the page and the app may open without the manifest's name (the manifest link and `apple-touch-icon` are added by the script once it runs, because they need the base path; the narrower OG6, decision 0282 \"Built as\"); once the script has run, adding it again gives the app's icon. Never run on a phone. (G21, `specs/own-ground`, OG6; auditor)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "open `chronicles://wispr/return` from Notes"
+      ],
+      "body": "- [ ] **Do:** since G21 (decision 0282), on the phone app on Android, open `chronicles://wispr/return` from Notes and press the system Back during the frame before Chronicle shows; then do it again with a walk recording. **Expect:** the app lands on Chronicle's Memories (or the walk screen with a walk open), never on a blank frame, and Back from there leaves the app, as with the old `/chronicle`. `+not-found` calls `router.dismissTo('/')` on focus and draws nothing, as `chronicle.tsx` does; whether expo-router 58 leaves a single tab bar and one history entry on a phone is the web build's model only. Never run on a phone. (G21, `specs/own-ground`, OG1, OG4, OG8; auditor)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Tabs and the recording bar",
+        "--top"
+      ],
+      "body": "- [loop] Nothing tests that the page's static Home Screen tags are not doubled by the script. `pwa.web.ts`'s `add` skips a tag the page already holds (`selectorOf` in `lib/notify/pwaTags.ts`), which is why the template's five tags and the script's seven end as seven in the head; `tabs/pwaTags.test.ts`'s check on `pwa.web.ts` is a source scan, so a `selectorOf` that stopped matching, or an `add` that stopped skipping, would leave two `theme-color`, two `apple-mobile-web-app-capable` and so on and no test would fail. The same check would also catch the comment's and ARCHITECTURE's claim about what Expo's template adds going stale. Fix: a launch journey check that, on an unblocked page after the script ran, counts each tag of `pwaHeadTags('')`/`pwaHeadTags(base)` in `document.head` (one each, the manifest link and `apple-touch-icon` with the base path); or a unit test of `selectorOf` over the list. Test: `own-ground audit 3: the head holds each Home Screen tag once after the script ran` (e2e, `launch`) (the review of own-ground, auditor 3 and 5, medium, test that cannot fail; specs/own-ground OG6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Tabs and the recording bar",
+        "--top"
+      ],
+      "body": "- [loop] OG10 never asserts that Chronicle's Memories is mounted behind the launch cover before the open-walk read returns. The journey holds the read back 1.5 s and checks that no frame shows Chronicle in front of the walk once it opens; it does not check that the redirect from `+not-found` had already settled Memories behind the cover, so a change that left the unknown address on `+not-found` until the read returned (the redirect waiting on it) would still pass. Fix: in the slowed-read run of `ownGround` (`scripts/e2e/journeys/launch.js`), sample `window.__og` before the read returns and require a frame with `memories` or `tabs` set behind the cover. Test: `own-ground audit 4: the redirect settles on Memories behind the cover before the open walk's read returns` (e2e, `launch`) (the review of own-ground, auditor 4, low; specs/own-ground OG10)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Tabs and the recording bar",
+        "--top"
+      ],
+      "body": "- [loop] An address that is no page counts as \"the app went elsewhere\" in `lib/launchRoute` and `chronicleSection`. `launchRoute.note` records every path the app opens on and a later replay or day reads `isLaunch` from it; an unknown first path is not a replay or a day, so it is noted like any other, and a replay opened later from inside the app is judged as reached from inside it (the message and its button stay, as intended). The only effect is for an unknown address that the app itself produced, which no code does (the OG2 scan holds the literal paths; a built path is out of its reach). Fix: none needed unless the scan finds an app-made path that lands on `+not-found`; then name it and add its page, or make `launchRoute.note` ignore `+not-found`. Test: `own-ground audit 7: a replay opened after an unknown first address is read as reached from inside the app` (unit, `lib/launchRoute`) (the review of own-ground, auditor 7, low; specs/own-ground OG2)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "set",
+        "Nothing tests that the page's static Home Screen tags",
+        "--reason",
+        "own typo in my own just-added entry: the test file is notify/pwaTags.test.ts"
+      ],
+      "body": "- [loop] Nothing tests that the page's static Home Screen tags are not doubled by the script. `pwa.web.ts`'s `add` skips a tag the page already holds (`selectorOf` in `lib/notify/pwaTags.ts`), which is why the template's five tags and the script's seven end as seven in the head; `notify/pwaTags.test.ts`'s check on `pwa.web.ts` is a source scan, so a `selectorOf` that stopped matching, or an `add` that stopped skipping, would leave two `theme-color`, two `apple-mobile-web-app-capable` and so on and no test would fail. The same check would also catch the comment's and ARCHITECTURE's claim about what Expo's template adds going stale. Fix: a launch journey check that, on an unblocked page after the script ran, counts each tag of `pwaHeadTags('')`/`pwaHeadTags(base)` in `document.head` (one each, the manifest link and `apple-touch-icon` with the base path); or a unit test of `selectorOf` over the list. Test: `own-ground audit 3: the head holds each Home Screen tag once after the script ran` (e2e, `launch`) (the review of own-ground, auditor 3 and 5, medium, test that cannot fail; specs/own-ground OG6)\n",
+      "target": "sha256:f3d1c9900f613fa4bb9f4fb146cf1faa3c61ca698e823b2a0f19ec32e062b714"
+    }
+  ]
+}

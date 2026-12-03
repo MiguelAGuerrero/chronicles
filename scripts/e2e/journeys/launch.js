@@ -777,6 +777,7 @@ async function ownGround(h) {
     {
       const p2 = await c.newPage();
       p2.on('console', (m) => m.type() === 'error' && h.errors.push(`og-cold-${scheme}: ${m.text()}`));
+      await p2.emulateMedia({ colorScheme: scheme });
       await p2.goto(`${url}wispr/return`);
       await settleOn(p2);
       const frames = await p2.evaluate(() => window.__og);
@@ -786,7 +787,7 @@ async function ownGround(h) {
       await p2.goBack().catch(() => {});
       await p2.waitForTimeout(1000);
       check(blank.length === 0 && bars === 1 && p2.url() === 'about:blank',
-        `OG8: after a cold launch on an unknown address there is one tab bar and no blank +not-found frame, and Back leaves the app (${bars} bars, ${blank.length} blank frames of ${frames.length}, then ${p2.url()})`);
+        `OG8: (${scheme} appearance) after a cold launch on an unknown address there is one tab bar and no blank +not-found frame, and Back leaves the app (${bars} bars, ${blank.length} blank frames of ${frames.length}, then ${p2.url()})`);
     }
     await c.close();
   }
