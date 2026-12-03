@@ -69,7 +69,10 @@ function world(scope = SCOPE) {
   const fetchImpl = async (input: any) => {
     const url = typeof input === 'string' ? input : input.url;
     net.log.push({ url, cache: typeof input === 'string' ? 'default' : (input.cache ?? 'default') });
-    const body = url.startsWith(scope) ? net.site[url.slice(scope.length)] : undefined;
+    const rel = url.startsWith(scope) ? url.slice(scope.length).split('?')[0] : '';
+    const body = url.startsWith(scope) ? net.site[rel] : undefined;
+    // Pages answers an address with no file with its 404.html, the page, and a 404 status: an address (no extension) is that page here.
+    if (body === undefined && url.startsWith(scope) && !/\.[a-z0-9]+$/.test(rel) && net.site['index.html'] !== undefined) return new Response(net.site['index.html'], { status: 404 });
     return body === undefined ? new Response('missing', { status: 404 }) : new Response(body, { status: 200 });
   };
   return { scope, store, net, caches, fetchImpl };
@@ -122,11 +125,11 @@ async function seed(w: World, source: string, files: Files, o: { marker?: boolea
   return shell.version as string;
 }
 
-test('KS7: public/sw.js has the one marker line the build step replaces, and unbuilt it keeps nothing', TODO, () => {
+test('KS7: public/sw.js has the one marker line the build step replaces, and unbuilt it keeps nothing', () => {
   assert.equal((SW.match(/^const SHELL = null; \/\/ @shell-list$/gm) ?? []).length, 1);
 });
 
-test('KS10: a worker the step did not list keeps nothing, answers nothing and clears this scope\'s kept files, and only this scope\'s', TODO, async () => {
+test('KS10: a worker the step did not list keeps nothing, answers nothing and clears this scope\'s kept files, and only this scope\'s', async () => {
   const w = world();
   await w.caches.open(NAME('old'));
   await w.caches.open(NAME('older'));
@@ -143,7 +146,7 @@ test('KS10: a worker the step did not list keeps nothing, answers nothing and cl
   assert.equal((await a.get(urlOf('_expo/static/js/web/index-x.js'), { mode: 'cors' })).handled, false);
 });
 
-test('KS2: a built worker answers the page and the files it keeps from the phone, and nothing else', TODO, async () => {
+test('KS2: a built worker answers the page and the files it keeps from the phone, and nothing else', async () => {
   const w = world();
   const A = build('a');
   w.net.site = { ...A, 'gazetteer/places.json': 'pack', [`_expo/static/js/web/compute-${H('c')}.js`]: 'read worker' };
@@ -165,7 +168,7 @@ test('KS2: a built worker answers the page and the files it keeps from the phone
   assert.ok(kept.every((u) => !/places|compute|tiles|archive/.test(u)), `the cache holds none of them (${kept.join(', ')})`);
 });
 
-test('KS3: a deploy is fetched by hash and with the network, the old build keeps serving until the new one is whole, and its copy outlives the activation', TODO, async () => {
+test('KS3: a deploy is fetched by hash and with the network, the old build keeps serving until the new one is whole, and its copy outlives the activation', async () => {
   const w = world();
   const A = build('a', { [`assets/only-a.${H('1')}.png`]: 'a-only image' });
   const B = build('b');
@@ -205,7 +208,7 @@ test('KS3: a deploy is fetched by hash and with the network, the old build keeps
   assert.ok(!keyList(w).includes(NAME(JSON.parse(/const SHELL = (\{.*\});/.exec(bake(A))![1]).version)));
 });
 
-test('KS3: a file that arrives other than the build listed fails that install whole and leaves the old build in use', TODO, async () => {
+test('KS3: a file that arrives other than the build listed fails that install whole and leaves the old build in use', async () => {
   const w = world();
   const A = build('a');
   const B = build('b');
@@ -229,7 +232,7 @@ test('KS3: a file that arrives other than the build listed fails that install wh
   assert.equal(keyList(w).length, 2, 'the next try keeps it whole');
 });
 
-test('KS4: a launch with nothing kept loads from the network and keeps the shell for the next, each file checked', TODO, async () => {
+test('KS4: a launch with nothing kept loads from the network and keeps the shell for the next, each file checked', async () => {
   const w = world();
   const A = build('a');
   w.net.site = A;
@@ -243,7 +246,7 @@ test('KS4: a launch with nothing kept loads from the network and keeps the shell
   assert.equal(w.net.log.length, 0, 'the next one is from the phone');
 });
 
-test('KS4: a cache with no marker, one missing its script or its style, or a keep that sees another build is no cache: the network answers and nothing half-kept is served', TODO, async () => {
+test('KS4: a cache with no marker, one missing its script or its style, or a keep that sees another build is no cache: the network answers and nothing half-kept is served', async () => {
   for (const damage of ['marker', 'script', 'style'] as const) {
     const w = world();
     const A = build('a');
@@ -264,7 +267,7 @@ test('KS4: a cache with no marker, one missing its script or its style, or a kee
   assert.deepEqual(keyList(w), [], 'a keep that sees other bytes puts nothing in the cache');
 });
 
-test('KS5: a tap with no window opens the scope with the tap in ?notice=, and with a window focuses it and posts the message', TODO, async () => {
+test('KS5: a tap with no window opens the scope with the tap in ?notice=, and with a window focuses it and posts the message', async () => {
   const w = world();
   const a = boot(w, SW);
   await a.click({ tag: 'recall-1', data: { captureIds: ['m1'] } });
@@ -280,7 +283,7 @@ test('KS5: a tap with no window opens the scope with the tap in ?notice=, and wi
   assert.equal(a.seen.opened.length, 1);
 });
 
-test('KS9: the production worker leaves `preview` and everything under it to the network and touches only its own scope\'s files', TODO, async () => {
+test('KS9: the production worker leaves `preview` and everything under it to the network and touches only its own scope\'s files', async () => {
   const w = world();
   const A = build('a');
   w.net.site = A;
