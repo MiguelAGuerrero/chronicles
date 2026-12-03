@@ -229,6 +229,40 @@ bar; a long wait gets the bar or the progress of what has been done, and a stati
 rules of ours that pull against that are the replay's "no progress bar" (RR19, RC45, decision 0203) and "no spinner" for
 its skeleton (decision 0087).
 
+### Read a long note while the replay plays (Return)
+
+The job: words shown for a few seconds over something that keeps moving, when there are more words than the room or the
+time holds. Chronicles' own precedent is its video and memo (a long clip holds its card for its whole length, decision
+0264) and the journal's "The entry goes on; open it to read the rest" (`journal/blocks.ts`).
+
+- **W3C WCAG 2.2, 2.2.2 Pause, Stop, Hide (Level A)**: moving, blinking or scrolling information that starts
+  automatically, lasts more than five seconds and sits beside other content needs "a mechanism for the user to pause,
+  stop, or hide it", unless the movement is essential. Source: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide
+  (read 2026-12-03). **Verified**. Auto-scrolling a note is moving text for more than five seconds; the replay's Pause
+  is the mechanism, so it must hold the scroll too.
+- **W3C WCAG technique SCR36** (moving text in a small window): "Scrolling the text in a small text window makes the
+  content available for users who can read quickly enough"; the remedy is "a mechanism to stop the movement and make the
+  entire block of text available statically", in a separate window or a larger section. Source:
+  https://www.w3.org/WAI/WCAG22/Techniques/client-side-script/SCR36 (read 2026-12-03). **Verified**. An example
+  technique, not a requirement: the evidence against a scrolling window as the only way to read.
+- **Netflix timed text style guide (English)**: subtitles for adult programs "up to 20 characters per second", at most
+  42 characters a line and two lines a subtitle. Source:
+  https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-Timed-Text-Style-Guide (read 2026-12-03).
+  **Verified**. The reading rate for timed words over moving picture: a dwell is sized by the characters shown, and
+  the text is cut to a few short lines instead of shown whole.
+- **Apple Journal** (iOS): "Nothing happens if you tap an entry"; the items inside an entry open full screen when
+  tapped. Source: https://www.macstories.net/reviews/apples-journal-app-journaling-for-all/ (read 2026-12-03).
+  **Verified** for the tap, and the review says nothing of how a long entry is cut in the timeline. A counter-example to
+  a note that opens on a tap.
+- **Google Photos** (Android): a memory advances on a tap and pauses on touch-and-hold (the entry under "Replay a walk"
+  above), so a hold is already how a viewer stops a timed telling to read. **Verified** (that entry's source).
+- **Instagram** (iOS, Android): a feed caption is cut with "more" after about 125 characters and opens in place; Stories
+  have no caption field, their text is drawn on the picture, and advice for long Story text is to split it across Stories
+  or lengthen its display time (the default is 5 seconds). Source: a search's summaries of marketing blogs (not
+  Instagram's own pages, which redirected), from memory, unverified. **Unverified**.
+- **Day One** (iOS): a timeline entry cut to a preview with a tap to the whole entry. Source: from memory, unverified.
+  **Unverified**.
+
 ### Come back to a place you marked, from anywhere (Return)
 
 - **Google Maps** (Android, iOS): a place saved to a list (Favorites, Want to go, Starred places) is found again under the

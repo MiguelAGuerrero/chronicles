@@ -1,0 +1,20 @@
+# 0288. A long note on the replay is told in pages beside the walk, four at most
+
+Date: 2026-12-03 · Status: accepted, waits on G26's build · Area: replay · Amends: [0085](0085-the-replay-flows.md) (RR9's "a bubble shows up to six lines" and "each leaves after 9 s"), [0203](0203-the-replay-takes-its-time.md) (RY7's dwell for a long note; RY5 is kept) · From: the owner's `/investigate`, Dec 3, in person · Brief: `docs/research/replay-long-notes.md`
+
+## Context
+The owner, Dec 3: "long messages on the replay screen, like really long notes, get truncated. Either we show the entire thing or show an auto-scrolling sort of behavior." Measured on the web build: a note's bubble is cut at its sixth line with "…" and no sign of more (about 36 words at 390 px, 29 at 320), and stays up at most 9 s whatever its length, while a note may be 20,000 characters. Tapping it holds the replay and opens the whole note in the viewer, which is the only way to the rest. RR9 (0085) chose six lines and nine seconds; 0203's RY7 says a note is never taken away before it could be read.
+
+## Decision
+The owner's answers, in person, Dec 3:
+- **How a long note is told: "In pages (Recommended)".** The bubble keeps its size, place and look and its six lines. A note that needs more than six lines is shown in order, a page of whole lines of its own words at a time, each page for its reading time (20 characters a second, about today's nine seconds at 390 px), turning by the bubble's own fade (a step with reduce motion). Nothing marks the pages: no number, dots or bar. Not chosen: a continuous scroll, a taller bubble with the whole text, six lines with a "goes on" line.
+- **The wait, in the owner's own words (not one of the options offered):** "For longer notes, we can just keep resuming the walk and just have the notes just push up as normal so it provided enough time as the pass for enough of the content of the note to be presented so think about like a live feed." So the walker does not stand at a long note, and the replay keeps its length; the pages run beside the walk. RY5 (the walker's wait, at most 5 s) is kept. The reading of these words (the bubble stays up by its reading time, newer bubbles pushing it up as they do today) is put back to the owner as an `Open:` on G26, and so is what a note still on its pages yields to a fourth bubble, a break or the last view.
+- **The ceiling: "Four pages, then 'The note goes on' (Recommended)".** After the fourth page the note ends on "The note goes on; open it to read the rest" (the words NP10 and the journal already use), never a bare "…". Four pages are about 720 characters at 390 px and about 570 at 320, since a page is what six lines hold on the screen.
+
+What this amends: RR9's "up to six lines" becomes "six lines at a time" and its nine-second life becomes the pages' time for a note of more than six lines (a note of six lines or fewer is shown exactly as today); RY7's dwell, "1.5 s plus 0.3 s a word of the lines it shows", becomes the pages' time for a long note, never less than today's. A tap still holds the replay and opens the note whole. RY5, 0203's "nothing shrinks to fit a total" and "a note is never taken away before it could be read", and 0085's "nothing waits for a tap" stand.
+
+## Consequences
+- G26 carries it: `src/lib/ceremony/rhythm.ts` (the bubble's life by reading time, in core), `types.ts`, `motionTokens.ts`, `components/ceremony/Bubbles.tsx`, `layout.ts`, the `replay` journey. The specs `replay-rhythm` (RR9) and `replay-pace` (RY7) are the owner's Claude Docs mirror: the amendment is the builder's to carry into the spec the `/slice` writes.
+- The screen reader's step cuts a note at 300 characters (NP10, steward S7): a builder's note on G26, not the owner's call.
+- Not drawn yet: the pages are a transition between states of the bubble, so G26 waits on the owner's approval of a drawn page (`mockup.md`).
+- Native unverified: the page's pose through `useLiveStyle`'s native path, the line-count measure, the largest text size.
