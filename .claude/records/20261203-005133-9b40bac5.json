@@ -1,0 +1,21 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G21 yes** (2026-12-03, base 70cb998f, area tabs), `--deploy main`. The owner answered in person, Dec 2: an unknown address \"Open Chronicle, quietly (Recommended)\"; the launch ground \"Yes, the page's own ground (Recommended)\"; no launch image; decision 0282 amends 0112; \"Extend the cap to build G21 and G22\". At the plan's review: \"Accept, record it in 0282 (Recommended)\" (the narrower OG6) and \"Accept, say it in the spec (Recommended)\" (the stray preview address).\n  - Built one: G21 as `specs/own-ground` (OG1-OG10), five or six source files (`src/app/+not-found.tsx`, `src/app/_layout.tsx`, `src/components/pwa.web.ts`, `src/lib/notify/pwaTags.ts`, `scripts/features.js`, and the `public/index.html` template). An address that is no page opens Chronicle's Memories at `/` quietly (`router.dismissTo('/')` on focus, one tab bar, the unknown address replaced in history; an open walk still comes first); the page's own ground `#f4f2ee` with `color-scheme: light` and the Home Screen tags that name no file are in the page as served. G22 not started; `public/sw.js`, `pages.yml`, any build step and the entry script untouched. It does not by itself answer the black screen after Wispr that \"stayed\" (a page that did not come up: G22 and the watchdog). Commits: the spec and plan (twice, after the steward), tests first (10 of 10 by history), the build, `own-ground audit 1`, the review round's record corrections, the run's record.\n  - Review: the steward at the plan (3 medium, 6 low, all applied), then the auditor at the diff (0 high, 0 regression, 3 medium, 4 low). Accepted 1 as `own-ground audit 1` (the scan of literal paths now reads a path with a query and a `{ pathname }` literal); the preview-address premise (auditor 2: with a preview deployed `scripts/preview-pages.js` sends a stray address to the preview's own router, production's Memories only with none), decision 0282's Decision and Status, the dark loop's OG8 and the template-comment sentence corrected as record text; 3 filed `[loop]` (auditor 3 and 5 medium, 4 low, 7 low). The research brief's Status edit reverted (the loop never edits `docs/research/`).\n  - Filed: DEFERRED \"Tabs and the recording bar\" (3 items); NATIVE_UNVERIFIED \"Navigation and tabs\" (4 items, two of them the auditor's). Journeys: `launch` (plain and `/chronicles` builds, 76 checks), `reload`, `tabs` green; `capturehome` red at HC10 on `origin/main` too (not this slice's).\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G21",
+        "--reason",
+        "the owner's answers (in person, 2026-12-02): an unknown address: \"Open Chronicle, quietly (Recommended)\"; the launch ground: \"Yes, the page's own ground (Recommended)\" (no launch image; decision 0282 amends 0112); \"Extend the cap to build G21 and G22\"; at the plan's review: \"Accept, record it in 0282 (Recommended)\" and \"Accept, say it in the spec (Recommended)\"; built in tend tabs G21 as specs/own-ground"
+      ],
+      "target": "sha256:4e2f61722f82dbf8fdade0904ca074e8c314f46545dda704e43c41247c2c445d"
+    }
+  ]
+}
