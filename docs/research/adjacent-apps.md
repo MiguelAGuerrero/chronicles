@@ -814,6 +814,30 @@ phone brings it back is the phone's own decision (a screenshot or a splash) foll
 page's colours and its launch images are what it controls.
 
 
+### Reach a page's menu without a row of its own (Return)
+
+Recorded for the Contents button on Chronicle's Memories page (`docs/research/chronicle-contents-strip.md`).
+
+- **Day One** (iOS): a journal's other views and its journals are not a row of their own. "The view options are along
+  the top of the app. Each one is a tap away" (List, Calendar, Media, Map); the Journal Drawer opens from "the
+  hamburger menu (three horizontal lines) in the top-left corner, or [a] swipe from left to right". One icon in the top
+  bar, no word, no line to itself. Source: https://dayoneapp.com/guides/tips-and-tutorials/journal-views-in-day-one-for-ios/
+  and https://dayoneapp.com/?p=2068 , read Dec 3, 2026. **Verified** (the quoted wording; the pages do not say whether the
+  views share a row with other buttons).
+- **Apple Journal** (iOS 26): the journal's search and its other choices are buttons of the bar above the entries: "Tap
+  the Search button, then choose a category such as Photos or Reflections"; "Tap the More button, tap Sort By"; "To see
+  only bookmarked entries, tap the Search button, then tap Bookmarked". The filter button sits "in the top-right corner".
+  Source: https://support.apple.com/en-ng/guide/iphone/iph6257be047/26/ios/26 and
+  https://www.macrumors.com/how-to/use-apple-journal-app , read Dec 3, 2026. **Verified** (wording and the corner; not
+  a picture of the bar).
+- **Apple's title menu** (iOS 16 and later, UIKit and SwiftUI): the screen's own title in the navigation bar can open a
+  menu ("a menu that can be presented by tapping the navigation title"), so a page's choices ride on its name rather
+  than a row. Source: a search result quoting SwiftUI's `ToolbarTitleMenu` documentation, page not read; whether the
+  title wears a chevron is not confirmed. **Unverified**.
+- **Apple Notes** (iOS): inside a folder, the More button (three dots) at the top right holds sort, gallery view,
+  select, rename and share; the list's own title is not a row of buttons. Source: search results quoting Apple's
+  support pages, page not read. **Unverified**.
+
 ### Show a photo whole or filled in a small frame (Return)
 
 (`/investigate` replay-pictures, Dec 3: the replay's card, the pictures standing on its map and its stack fill their frames and cut what
