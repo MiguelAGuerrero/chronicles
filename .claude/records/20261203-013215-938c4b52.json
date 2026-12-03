@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| The Home Screen app keeps its own files on the phone (the service worker keeps the shell: the page, the one entry script, its style and the files they name, listed at deploy by their hashes; a reload or a launch with no signal is local; a deploy is used one launch after it was fetched; nothing of a walk or a moment is kept; KS1-KS10, decision 0283, G22) | `tend/offline-shell-20261203` | specced 2026-12-03 under `/tend inbox G22 yes`, `specs/offline-shell/spec.md`; stopped at the plan on three files the loop's rules put outside it (`.github/workflows/pages.yml`, `scripts/shell-list.js`, `scripts/features.js`) |\n"
+    }
+  ]
+}

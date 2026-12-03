@@ -410,7 +410,7 @@ const FEATURES = [
     rule: 'notifications',
     source: ['src/lib/notify/**', 'src/components/pwa*.ts', 'src/components/NotificationSettings.tsx', 'src/lib/openers.ts'],
     journeys: ['notifications'],
-    specs: ['v1-discovery'],
+    specs: ['v1-discovery', 'offline-shell'],
   },
   {
     name: 'reminders',
@@ -646,6 +646,7 @@ const IN_PROGRESS = {
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-11-28' },
+  'offline-shell': { branch: 'tend/offline-shell-20261203', since: '2026-12-03' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
