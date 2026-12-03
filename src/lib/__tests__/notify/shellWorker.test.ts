@@ -306,10 +306,9 @@ test('KS9: the production worker leaves `preview` and everything under it to the
   assert.ok(!keyList(w2).includes(NAME('p1', PREVIEW_SCOPE)), 'an unbuilt preview worker clears its own scope\'s');
 });
 
-const TODO = { todo: 'test first' };
 const versionOf = (src: string): string => JSON.parse(/const SHELL = (\{.*\});/.exec(src)![1]).version;
 
-test('offline-shell audit 1: a reinstall of the same list (a deploy that changes only sw.js) leaves the live cache in place and fetches nothing', TODO, async () => {
+test('offline-shell audit 1: a reinstall of the same list (a deploy that changes only sw.js) leaves the live cache in place and fetches nothing', async () => {
   const w = world();
   const A = build('a');
   w.net.site = A;
@@ -328,7 +327,7 @@ test('offline-shell audit 1: a reinstall of the same list (a deploy that changes
   assert.equal((await again.get(urlOf('walk'))).body, '<page A>', 'the page is answered from the phone throughout');
 });
 
-test('offline-shell audit 2: a first install that cannot keep still installs, so the page\'s `ready` resolves; an update whose keep fails still fails whole', TODO, async () => {
+test('offline-shell audit 2: a first install that cannot keep still installs, so the page\'s `ready` resolves; an update whose keep fails still fails whole', async () => {
   const w = world();
   const A = build('a');
   w.net.site = { ...A, [scriptOf(A)]: 'script of another deploy' };
@@ -372,7 +371,7 @@ test('offline-shell audit 3b: a marker is later than the previous build\'s even 
   assert.ok(keyList(w).includes(NAME(versionOf(bake(B)))));
 });
 
-test('offline-shell audit 7: a navigation to the pack, the worker, 404.html or a kept file reaches the network, and only an address is the page', TODO, async () => {
+test('offline-shell audit 7: a navigation to the pack, the worker, 404.html or a kept file reaches the network, and only an address is the page', async () => {
   const w = world();
   const A = build('a');
   w.net.site = { ...A, 'gazetteer/places.json': 'pack', 'sw.js': 'the worker', '404.html': 'not found' };

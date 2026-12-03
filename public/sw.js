@@ -109,7 +109,19 @@ async function whole() {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(keep().then(() => self.skipWaiting()));
+  event.waitUntil(
+    (async () => {
+      try {
+        // The same list kept already (a deploy that changed only this file) is left as it is: the live cache is never deleted to be rebuilt.
+        if (!(await whole())) await keep();
+      } catch (e) {
+        // An update whose keep fails fails whole and leaves the older build in use. A first install does not: it installs with nothing
+        // kept, so the page's `ready` resolves and the notices work, and the first launch's miss path keeps the shell later.
+        if (self.registration.active) throw e;
+      }
+      await self.skipWaiting();
+    })(),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -131,8 +143,10 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || !req.url.startsWith(scope)) return;
   const rel = req.url.slice(scope.length).split(/[?#]/)[0];
   if (req.mode === 'navigate') {
-    // The preview is its own scope under this one: its pages are the network's.
-    if (/^preview(\/|$)/.test(rel)) return;
+    // The preview is its own scope under this one: its pages are the network's. So is any address that names a file: the pack, the
+    // worker, 404.html, the manifest. Only an address with no file is the page (KS2, KS9).
+    if (/^preview(\/|$)/.test(rel) || DENIED.test(rel)) return;
+    if (rel !== 'index.html' && SHELL.files.some((f) => f.url === rel)) return;
     event.respondWith(
       (async () => {
         const cache = await whole();
