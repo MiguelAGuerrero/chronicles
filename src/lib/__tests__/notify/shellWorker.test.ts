@@ -78,11 +78,11 @@ function world(scope = SCOPE) {
 type World = ReturnType<typeof world>;
 
 /** A worker booted from `source`, with the events its page and the browser raise. */
-function boot(w: World, source: string) {
+function boot(w: World, source: string, o: { active?: boolean } = {}) {
   const handlers: Record<string, (e: any) => void> = {};
   const seen = { skipped: 0, claimed: 0, opened: [] as string[] };
   const self = {
-    registration: { scope: w.scope },
+    registration: { scope: w.scope, active: o.active ? {} : null },
     addEventListener: (t: string, f: (e: any) => void) => { handlers[t] = f; },
     skipWaiting: () => { seen.skipped += 1; },
     clients: { claim: async () => { seen.claimed += 1; }, matchAll: async () => w.net.windows, openWindow: async (u: string) => { seen.opened.push(u); } },
@@ -216,13 +216,13 @@ test('KS3: a file that arrives other than the build listed fails that install wh
   await a.activate();
   const before = keyList(w);
   w.net.site = { ...B, [scriptOf(B)]: 'script B, another deploy landed' };
-  const b = boot(w, bake(B));
+  const b = boot(w, bake(B), { active: true });
   await assert.rejects(b.install(), /./);
   assert.deepEqual(keyList(w), before, 'nothing of B stays');
   assert.equal(b.seen.skipped, 0, 'the worker does not take over');
   assert.equal((await a.get(urlOf('walk'))).body, '<page A>');
   w.net.site = { ...B, 'index.html': undefined as any };
-  const b2 = boot(w, bake(B));
+  const b2 = boot(w, bake(B), { active: true });
   await assert.rejects(b2.install(), /./, 'a 404 is no file');
   w.net.site = B;
   const b3 = boot(w, bake(B));
@@ -304,4 +304,85 @@ test('KS9: the production worker leaves `preview` and everything under it to the
   await pre.activate();
   assert.ok(keyList(w2).some((k) => k.startsWith(`chronicles-shell|${SCOPE}|`)), 'and the production worker\'s are not the preview\'s');
   assert.ok(!keyList(w2).includes(NAME('p1', PREVIEW_SCOPE)), 'an unbuilt preview worker clears its own scope\'s');
+});
+
+const TODO = { todo: 'test first' };
+const versionOf = (src: string): string => JSON.parse(/const SHELL = (\{.*\});/.exec(src)![1]).version;
+
+test('offline-shell audit 1: a reinstall of the same list (a deploy that changes only sw.js) leaves the live cache in place and fetches nothing', TODO, async () => {
+  const w = world();
+  const A = build('a');
+  w.net.site = A;
+  const a = boot(w, bake(A));
+  await a.install();
+  await a.activate();
+  const deleted: string[] = [];
+  const del = w.caches.delete;
+  w.caches.delete = async (n: string) => { deleted.push(n); return del(n); };
+  w.net.log.length = 0;
+  const again = boot(w, `${bake(A)}\n// a later worker, the same list`, { active: true });
+  await again.install();
+  assert.deepEqual(deleted, [], 'the live cache is never deleted');
+  assert.equal(w.net.log.length, 0, 'and nothing is fetched');
+  assert.equal(again.seen.skipped, 1);
+  assert.equal((await again.get(urlOf('walk'))).body, '<page A>', 'the page is answered from the phone throughout');
+});
+
+test('offline-shell audit 2: a first install that cannot keep still installs, so the page\'s `ready` resolves; an update whose keep fails still fails whole', TODO, async () => {
+  const w = world();
+  const A = build('a');
+  w.net.site = { ...A, [scriptOf(A)]: 'script of another deploy' };
+  const first = boot(w, bake(A));
+  await first.install();
+  assert.equal(first.seen.skipped, 1, 'the first worker takes over with nothing kept');
+  assert.deepEqual(keyList(w), [], 'nothing half-kept stays');
+  await first.activate();
+  assert.equal((await first.get(urlOf('walk'))).body, '<page A>', 'the network answers');
+  w.net.site = A;
+  const next = boot(w, bake(A), { active: true });
+  await next.install();
+  assert.equal(next.seen.skipped, 1);
+  const B = build('b');
+  w.net.site = { ...B, [scriptOf(B)]: 'script of another deploy' };
+  const upd = boot(w, bake(B), { active: true });
+  await assert.rejects(upd.install(), /./, 'with an older build active a failed keep fails the install');
+  assert.equal(upd.seen.skipped, 0);
+});
+
+test('offline-shell audit 3b: a marker is later than the previous build\'s even when the clock went back, so the previous build is the one kept', async () => {
+  const w = world();
+  const A = build('a');
+  const B = build('b');
+  const C = build('c');
+  w.net.site = A;
+  const srcA = bake(A);
+  await seed(w, srcA, A, { at: Date.now() + 1e12 }); // a build kept by a phone whose clock was ahead
+  w.net.site = B;
+  const b = boot(w, bake(B), { active: true });
+  await b.install();
+  await b.activate();
+  const markerOf = async (src: string) => JSON.parse(await (await w.caches.match(urlOf('shell-complete.json'), { cacheName: NAME(versionOf(src)) }))!.text()).at as number;
+  const atA = await markerOf(srcA);
+  assert.equal(await markerOf(bake(B)), atA + 1, 'B is made later than A');
+  w.net.site = C;
+  const c = boot(w, bake(C), { active: true });
+  await c.install();
+  await c.activate();
+  assert.ok(!keyList(w).includes(NAME(versionOf(srcA))), 'A, the oldest, is the one cleared; B stays as the previous build');
+  assert.ok(keyList(w).includes(NAME(versionOf(bake(B)))));
+});
+
+test('offline-shell audit 7: a navigation to the pack, the worker, 404.html or a kept file reaches the network, and only an address is the page', TODO, async () => {
+  const w = world();
+  const A = build('a');
+  w.net.site = { ...A, 'gazetteer/places.json': 'pack', 'sw.js': 'the worker', '404.html': 'not found' };
+  const a = boot(w, bake(A));
+  await a.install();
+  await a.activate();
+  w.net.log.length = 0;
+  for (const rel of ['gazetteer/places.json', 'sw.js', '404.html', 'manifest.webmanifest', `_expo/static/js/web/compute-${H('c')}.js`]) {
+    assert.equal((await a.get(urlOf(rel))).handled, false, `${rel} is the network's`);
+  }
+  assert.deepEqual(await a.get(urlOf('index.html')), { handled: true, body: '<page A>' }, 'the page itself is the page');
+  assert.equal((await a.get(urlOf('replay/1'))).handled, true);
 });
