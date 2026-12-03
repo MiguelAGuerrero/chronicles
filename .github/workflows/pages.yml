@@ -95,6 +95,11 @@ jobs:
             find dist/_expo/static/js/web -name '*.js'
             exit 1
           fi
+      # The Home Screen app keeps its own files on the phone (offline-shell, G22, decision 0283): list the shell, hash it, and write
+      # the list into dist/sw.js. The step fails on a bad list (no marker, not one entry script, a file the page names left out, over
+      # the size ceiling); it must run before 404.html is copied from the page and the site is uploaded.
+      - name: The offline shell's list
+        run: node scripts/shell-list.js dist
       # Pages has no fallback for app routes: serve the app for unknown paths,
       # so a reload on /chronicles/walk resumes the walk instead of a 404.
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
