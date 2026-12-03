@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Lease: offline-shell | `tend/offline-shell-20261203` | holds `.github/workflows/pages.yml` (the one added step that runs scripts/shell-list.js, G22, the owner's \"Allow both, with a lease (Recommended)\", 2026-12-03), from 2026-12-03T02:00Z, lease offline-shell |\n"
+    }
+  ]
+}
