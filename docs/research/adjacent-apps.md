@@ -160,6 +160,43 @@ source.
   numbers and kudos are counter-examples (Never: fitness numbers, likes). Source: from memory, unverified.
   **Unverified**.
 
+### Say a read is under way while nothing can be touched: the replay's "Reading the streets" (Return)
+
+- **Apple, Human Interface Guidelines, "Loading"**: "If you make people wait for loading to complete before displaying
+  anything, they can interpret the lack of content as a problem with your app"; "consider showing placeholder text,
+  graphics, or animations as content loads"; "you use a *determinate* progress indicator when you know how long loading
+  will take, and you use an *indeterminate* progress indicator when you don't". Source:
+  https://developer.apple.com/design/human-interface-guidelines/loading.md , read Dec 3, 2026. **Verified**.
+- **Apple, Human Interface Guidelines, "Progress indicators"**: "People tend to associate a stationary indicator with a
+  stalled process or a frozen app"; indeterminate is for "unquantifiable tasks, such as loading or synchronizing complex
+  data"; "Showing 90 percent completion in five seconds and the last 10 percent in 5 minutes can make people wonder if
+  your app is still working and can even feel deceptive"; "Avoid vague terms like *loading*"; "When it's feasible, let
+  people halt processing" (a Cancel). Source: https://developer.apple.com/design/human-interface-guidelines/progress-indicators.md
+  , read Dec 3, 2026. **Verified**.
+- **Nielsen Norman Group, "Progress Indicators Make a Slow System Less Insufferable"**: a looped animation "should be
+  reserved for actions that take between 2-10 seconds" (the conclusion says 2-9; the article is not consistent); "we
+  don't recommend looped animation for actions that take longer than 10 seconds"; "percent-done progress indicators
+  should be used for longer processes that take 10 or more seconds". Source: https://nngroup.com/articles/progress-indicators
+  , read Dec 3, 2026. **Verified** (a 1990s-era article restated; its cutoffs are rules of thumb).
+- **Strava** (the developer API, an upload): "Uploading to Strava is an asynchronous process"; the activity "will not appear
+  in other API requests until it has finished processing"; status is polled and says "Your activity is still being
+  processed." with a null id until it is done; the mean processing time is "under 2 seconds". It gives a state in words and
+  no percentage. Source: https://developers.strava.com/docs/uploads/ , read Dec 3, 2026. **Verified** (the API's
+  behaviour, not the phone app's screen).
+- **Our own, Go here** (`app/walk.tsx`, "Finding a route"): a pill over the map with a system spinner, a line of words and
+  Cancel, while the map is covered and the camera steps through views. No percentage. Source: observed in the code, Dec 3,
+  2026. **Verified** (code read; never seen on a phone).
+- **Apple Maps, Google Maps** (iOS, Android): a base map draws tile by tile as it arrives, the streets coming in over a
+  blank ground; no bar. A counter-example to covering the map while it is read, not a model for the replay, which keeps its
+  cover so the camera's steps are never seen. Source: from memory, unverified. **Unverified**.
+- **Relive** (iOS, Android): a finished route is "processing" before its video plays, a state in words with a bar. Source:
+  from memory, unverified. **Unverified**. (Its video and its bar are counter-examples elsewhere in this file; RR19.)
+
+What they share: a wait of a few seconds gets a sign that something is happening and, where the work can be counted, a
+bar; a long wait gets the bar or the progress of what has been done, and a stationary screen reads as frozen. The two
+rules of ours that pull against that are the replay's "no progress bar" (RR19, RC45, decision 0203) and "no spinner" for
+its skeleton (decision 0087).
+
 ### Come back to a place you marked, from anywhere (Return)
 
 - **Google Maps** (Android, iOS): a place saved to a list (Favorites, Want to go, Starred places) is found again under the
