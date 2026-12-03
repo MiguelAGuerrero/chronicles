@@ -1,0 +1,94 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders and notifications"
+      ],
+      "body": "- [loop] A failed install of the shell is retried with no backoff: the worker's install and a navigation that finds nothing whole (after the 60 s `failedAt` pause, which holds back the miss path only) run `keep()` again, fetching up to about 5.8 MB each time. Reopen when an install is seen to keep failing (a changed file under an unchanged name, a Pages deploy half published); then back the retry off by attempts. (Offline shell, G22, `public/sw.js`; auditor 4)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders and notifications"
+      ],
+      "body": "- [loop] The `shell` journey proves less than its wording in three places: the harness's tile route answers while the network is \"off\", so it does not show tiles unreachable; its \"asked none\" check names few shell files (a regex over the page, script and style); and no journey runs `launch`, `notifications` or `reload` against a built worker (the harness's own export is unbuilt and keeps nothing). Reopen when a built-worker regression gets past `shell`: run those journeys over a stepped dist (`scripts/shell-list.js`) and widen the asked-none check to every listed file. (Offline shell, G22, `scripts/e2e/journeys/shell.js`; auditor 6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders and notifications"
+      ],
+      "body": "- [loop] Three small costs of the offline shell, not measured or not closed: a cache with no marker yet (a keep in flight) can serve the new build's non-hashed subresources (the manifest, the icons, the favicon) to a page still of the old build; the worker's fetch handler runs on every request, whose cost at start-up is unmeasured; and `scripts/shell-list.js` assumes a 10 MB ceiling and an entry script named `index-*.js` (an edit under `scripts/`, so it needs a lease on a path the loop does not edit). Reopen with a measured launch on a phone, or when the export's naming changes. (Offline shell, G22, `public/sw.js`, `scripts/shell-list.js`; auditor 7)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reminders and notifications"
+      ],
+      "body": "- [loop] A `?notice=` address that names no capture can leave `notice=` in the URL for several seconds while the router moves between `/` and `/?notice=...`: read from the code, not reproduced, as the existing router plus `transport.web.ts`'s `history.replaceState` (an id that opens nothing reaches `router.navigate('/')`), not the service worker, which answers the same page the network would. Reopen if a person is seen to keep a stale `?notice=` in the address bar: reproduce it with and without a built worker, then drop the parameter in the router's own state. (Offline shell, G22; auditor 5)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "Unit tests of the web transport"
+      ],
+      "body": "  Reopened (G22, `specs/offline-shell`): the return check's wiring in `transport.web.ts` is now read from the syntax tree (`notify/updateCheck.test.ts`, \"offline-shell audit 3\"); the transport's other effects (registration, `show`, `schedule`) still have no unit test.\n",
+      "target": "sha256:46d5fd2a5a88ddd199925ed3992d67d104504fb9bc9c9dacd543f52e27e7fda4"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "with the app left in the background for a day"
+      ],
+      "body": "- [ ] **Do:** in the Home Screen app on an iPhone on a slow line (or with Low Data Mode on), add the app and open it for the first time, watching how long the page takes to come up, then close it and open it again. **Expect:** the first launch is no slower to come up than it was before the shell was kept (the install fetches about 6.6 MB beside the page's own requests and may be cut short when the app is left; if it is, the next launch tries again), and the next launch brings the page up from the phone. Never run on a phone; the e2e's line is the harness's, not a slow one (decision 0283, G22, KS4; auditor).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "with the app left in the background for a day"
+      ],
+      "body": "- [ ] **Do:** on an iPhone, open the Home Screen app after a deploy and again after the app has been closed for an hour, and read the time the first frame takes on each. **Expect:** no longer than before the worker had a fetch handler: the worker starts on a launch and sees every request, though it answers only the shell's files (the cost of a handler on every request was not measured, not on WebKit and not on a slow phone). Never run on a phone (decision 0283, G22, `public/sw.js`; auditor).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "with the app left in the background for a day"
+      ],
+      "body": "- [ ] **Do:** on an iPhone, after a deploy that changes only a shell file, open the Home Screen app, leave it in the background for a few minutes, bring it back to the front, and look at what the app is running (the next launch is when the new build runs). **Expect:** the return asks the app's own host for its worker (Web Inspector's network list on a Mac shows a request for `sw.js` on the return, at most one in five minutes) and WebKit sees the new bytes even though Pages sends `sw.js` with `max-age=600` (whether WebKit's `update()` bypasses that is not known); and a return to the front from another app raises `visibilitychange` in the Home Screen app at all (it may not). Never run on a phone (decision 0283, G22, KS11; auditor).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigation and tabs",
+        "--after",
+        "with the app left in the background for a day"
+      ],
+      "body": "- [ ] **Do:** on an iPhone, open the Home Screen app offline after a deploy (the old build's page, script and style are what the phone has), and open Explore's search and a replay. **Expect:** the page comes up from the phone with its script and style, whole: WebKit hands the cached copy's body back without replaying the original response's `Content-Encoding` header (the kept files are the decoded bytes, put as new responses with the original headers; a browser that replays a gzip header on a decoded body would show a broken page). Never run on a phone (decision 0283, G22, `public/sw.js`'s `keep()`; auditor).\n"
+    }
+  ]
+}
