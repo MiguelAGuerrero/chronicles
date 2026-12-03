@@ -1,0 +1,46 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "Lease: offline-shell"
+      ],
+      "target": "sha256:5d36a8bca1cffa3ebda8564a2262118c84a1412ec7cf7ceef83dfb9e8d0a616e"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "The Home Screen app keeps its own files on the phone (the service worker keeps the shell"
+      ],
+      "target": "sha256:97d625f49939e6af0f824b78e95899fb3b85584e6719cff722138c8273d4c95d"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| The Home Screen app keeps its own files on the phone (the service worker keeps the shell: the page, the one entry script, its style, the fonts, the manifest, the icons and the map's worker, listed at deploy by `scripts/shell-list.js` with their hashes; a reload or a launch with no signal is local; a deploy fetches only the files that changed and is used on the launch after it is kept, the previous build's copy kept for a page still open; nothing of a walk or a moment, no tile, no places pack, no `compute-*.js` is kept; a return to the front asks for a new worker quietly, at most every five minutes; KS1-KS11, G22, decision 0283; it does not by itself answer the black screen after Wispr that \"stayed\", which the watchdog after it is for) | aligned; no mock-up needed (no screen, control or word is added; offline pictures at 390 and 320 px) | built 2026-12-03 under `/tend inbox G22 yes`, test-first by history (11 of 11): unit tests (`notify/shellWorker.test.ts`, `shellList.test.ts`, `updateCheck.test.ts`), the `shell` journey (21 checks, Chromium: two builds through the step, the server's request log, connections refused as well as `setOffline`; seen failing with the worker's fetch handler off), `launch`, `notifications`, `reload` unmoved against the harness's own (unbuilt) export; the pages.yml step under the lease `offline-shell`; native never run on a device (three Home Screen items and four more from the audit) | `specs/offline-shell/spec.md` | audited at the diff (0 high, 3 medium, 4 low): 4 accepted as `offline-shell audit 1`, `2`, `3`, `7`, 3 deferred `[loop]` |\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G22",
+        "--reason",
+        "the owner's yes, built in offline-shell (G22, decision 0283). The owner's words: \"Yes, plan it next\"; at the plan's review \"Allow both, with a lease (Recommended)\", \"Keep it out, as 0283 says (Recommended)\", \"Yes, but fetch only the files that changed (Recommended)\", \"Yes, one quiet check on return (Recommended)\", \"Under notify for now (Recommended)\"; and \"Extend the cap to build G21 and G22\""
+      ],
+      "target": "sha256:7749d03e8b1e8100b6ba9c8b6f3cf4eab949160a505e19d0c446d81b9b219fad"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G22 yes** (2026-12-03, base b9eb7081, area notify), `--deploy main`. The owner's answers in person, Dec 2-3: \"Yes, plan it next\" (0283); at the plan's review \"Allow both, with a lease (Recommended)\", \"Keep it out, as 0283 says (Recommended)\", \"Yes, but fetch only the files that changed (Recommended)\", \"Yes, one quiet check on return (Recommended)\", \"Under notify for now (Recommended)\"; and \"Extend the cap to build G21 and G22\".\n  - Built one: G22 as `specs/offline-shell` (KS1-KS11), four counted source files (`scripts/shell-list.js`, `scripts/features.js`, `src/lib/notify/updateCheck.ts`, `src/lib/notify/transport.web.ts`) plus `public/sw.js` and the pages.yml step under the lease `offline-shell`. The service worker keeps the app's shell on the phone by hash (and nothing else: no tile, pack, `compute-*.js` or other host), so a reload or a launch with no signal is local; a deploy fetches only the changed files and runs on the launch after; a return to the front asks for a new worker at most every five minutes. It does not by itself answer the owner's black screen that \"stayed\": the watchdog after it is the rest. Never run on an iPhone.\n  - Review: steward at the plan (10 findings taken), auditor at the diff (0 high, 3 medium, 4 low): accepted 4 as `offline-shell audit 1`, `2`, `3`, `7` (a same-list reinstall kept the live cache; a first install that cannot keep still installs; the guards that could not fail now read from the syntax tree and the workflow's steps; a navigation to a file is the network's), 3 filed `[loop]` (4, 5, 6; 7's other bullets with them), one docs correction. Lens 0: E-notify-1 to 4 drafted, proposed, tested provisionally; the steward's rewordings could not be applied (`amend` refuses a proposed line) and go to the owner.\n  - Filed: DEFERRED \"Reminders and notifications\" (4 items and a note); NATIVE_UNVERIFIED \"Navigation and tabs\" (3 items from the build, 4 from the audit). Journeys: `shell` (21), `launch` (76), `notifications`, `reload` green.\n"
+    }
+  ]
+}
