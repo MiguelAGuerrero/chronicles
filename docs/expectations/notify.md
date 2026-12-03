@@ -16,6 +16,6 @@ owner. Changed only through `npm run expectations`; a line's words, status and a
   Grounds: VISION "Who it is for"; adjacent-apps "A reminder that arrives while you are busy" (iPhone Notification Center: one leaves when the person acts on it; verified)
   Serves: Return
 - E-notify-4 [proposed] A person who goes out to notice, using the Home Screen app, would reasonably expect it to open with no signal, on their memories, as it opened the last time they had one.
-  Check: pending "the app reloads to Chronicle's Memories from the phone with the network off after one launch online (journey shell)"
+  Check: shell:"KS1: with the network off a reload brings up Chronicle's Memories from the phone ("
   Grounds: VISION "Who it is for"; adjacent-apps "Open or resume an installed web app" (web.dev and Workbox keep a minimal shell on the device; WebKit exempts the Home Screen app from its 7-day cap on it; verified); not yet recorded (a native app is installed whole, from memory)
   Serves: Honour; upholds "Capture is one tap away on every screen you walk or capture from": the app is there to capture into with or without a line

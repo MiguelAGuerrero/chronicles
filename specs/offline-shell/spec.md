@@ -220,4 +220,11 @@ Chromium; Safari's Home Screen worker has not run it (`docs/NATIVE_UNVERIFIED.md
 
 ## Record
 
-(Filled at the slice's close.)
+Built 2026-12-03 under `/tend inbox G22 yes`, test-first by history (11 of 11 criteria: `npm run check:test-first offline-shell`).
+
+- **Unit tests** (`src/lib/__tests__/notify/`): `shellWorker.test.ts` runs `public/sw.js` as shipped in a `node:vm` (KS2, KS3 twice, KS4 twice, KS5, KS7's marker, KS9, KS10; eight of nine fail against the old worker, KS5 guards the unchanged tap); `shellList.test.ts` (the step: KS2 three, the ceiling, the written marker line, the failures, the exit codes; `pages.yml`'s order; KS6's source read; KS8's words); `updateCheck.test.ts` (KS11).
+- **The `shell` journey** (Chromium, `scripts/e2e/journeys/shell.js`, 21 checks): two builds through the step, the server's request log, connections refused as well as `setOffline`. It fails at KS1 when the worker's fetch handler is switched off in the built `sw.js`. Pictures at 390 and 320 (`E2E_SHOTS`): Memories offline with the stack, and the walk screen offline.
+- **Measured**: a launch asks for no image under `assets/`, so `ASSET_IMAGES` in `scripts/shell-list.js` is empty; the shell is 10 files, 6.60 MB (the script is most of it; the step's ceiling is 10 MB).
+- **Unmoved**: `launch` (76 checks), `notifications` (167), `reload` (13), each against the harness's own export, whose worker the step has not touched (unbuilt, keeps nothing: KS10).
+- **Never run on an iPhone** (`docs/NATIVE_UNVERIFIED.md`, three Home Screen items). The journey is Chromium's service worker.
+- **Does not by itself answer** the owner's black screen that "stayed": a page that never came up is the watchdog's (a later S entry).
