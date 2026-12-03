@@ -49,7 +49,7 @@ function dist(base: string, o: { tag?: string; noMarker?: boolean; second?: bool
 }
 const urls = (l: { files: { url: string }[] } | null) => (l?.files ?? []).map((f) => f.url).sort();
 
-test('KS2: the list holds the page, its script and style, the font, the icons, the manifest and the map\'s worker, relative to the scope, at / and under /chronicles', TODO, () => {
+test('KS2: the list holds the page, its script and style, the font, the icons, the manifest and the map\'s worker, relative to the scope, at / and under /chronicles', () => {
   for (const base of ['', '/chronicles']) {
     const d = dist(base);
     const { ok, list, problems } = step().build(d.dir);
@@ -63,7 +63,7 @@ test('KS2: the list holds the page, its script and style, the font, the icons, t
   }
 });
 
-test('KS2: the pack, the read\'s worker, tiles, archives, the worker itself, 404.html, metadata and an image no launch asks for are never listed', TODO, () => {
+test('KS2: the pack, the read\'s worker, tiles, archives, the worker itself, 404.html, metadata and an image no launch asks for are never listed', () => {
   const d = dist('/chronicles');
   const { list } = step().build(d.dir);
   for (const u of urls(list)) assert.ok(!/gazetteer|places|compute-|tiles|archive|^sw\.js|404|metadata|unmatched/.test(u), `${u} is not the shell`);
@@ -72,7 +72,7 @@ test('KS2: the pack, the read\'s worker, tiles, archives, the worker itself, 404
   d.done();
 });
 
-test('KS2: each file is listed with the SHA-256 of its bytes, and the version changes with any of them', TODO, () => {
+test('KS2: each file is listed with the SHA-256 of its bytes, and the version changes with any of them', () => {
   const a = dist('', { tag: 'a' });
   const b = dist('', { tag: 'b' });
   const la = step().build(a.dir).list!;
@@ -87,7 +87,7 @@ test('KS2: each file is listed with the SHA-256 of its bytes, and the version ch
   b.done();
 });
 
-test('KS2: a list over the size ceiling fails the step', TODO, () => {
+test('KS2: a list over the size ceiling fails the step', () => {
   const d = dist('');
   d.put('assets/big.ttf', Buffer.alloc(step().CEILING + 1));
   const { ok, problems } = step().build(d.dir);
@@ -96,7 +96,7 @@ test('KS2: a list over the size ceiling fails the step', TODO, () => {
   d.done();
 });
 
-test('KS7: the step writes the list into dist/sw.js and touches nothing else in dist/', TODO, () => {
+test('KS7: the step writes the list into dist/sw.js and touches nothing else in dist/', () => {
   const d = dist('/chronicles');
   const before = readFileSync(join(d.dir, 'index.html'), 'utf8');
   const { list } = step().build(d.dir);
@@ -109,7 +109,7 @@ test('KS7: the step writes the list into dist/sw.js and touches nothing else in 
   d.done();
 });
 
-test('KS7: the step fails when the marker is missing, when there is no entry script or two, when the page names a file the list leaves out, and when a listed file is gone', TODO, () => {
+test('KS7: the step fails when the marker is missing, when there is no entry script or two, when the page names a file the list leaves out, and when a listed file is gone', () => {
   const cases: [string, ReturnType<typeof dist>, RegExp, (() => void)?][] = [
     ['no marker', dist('', { noMarker: true }), /marker/],
     ['no entry script', dist('', { noScript: true }), /entry script/],
@@ -130,7 +130,7 @@ test('KS7: the step fails when the marker is missing, when there is no entry scr
   d.done();
 });
 
-test('KS7: node scripts/shell-list.js <dist> exits 0 on a good build and 1, saying why, on a bad one', TODO, () => {
+test('KS7: node scripts/shell-list.js <dist> exits 0 on a good build and 1, saying why, on a bad one', () => {
   const good = dist('/chronicles');
   const ok = spawnSync('node', [join(ROOT, 'scripts/shell-list.js'), good.dir], { encoding: 'utf8' });
   assert.equal(ok.status, 0, ok.stderr);
