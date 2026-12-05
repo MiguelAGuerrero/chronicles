@@ -1,0 +1,29 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [owner] (medium) A brought-back slip's reason can restate its own date: whenever `labelFor` gives the moment's day in words (`whenLine`: \"Yesterday\", a weekday, \"Last week\", \"Three weeks ago\", and for a moment two or more years back \"<Month>, two years ago\", `src/lib/resurface/lines.ts`), the slip's reason, the context line's day part (`dayPartLine`, \"Three weeks ago, evening\", the arrival line every card draws) and, since `brought-back-date` (BD1), the slip's date heading say the same day, and the slip's spoken name says it three times (found by the steward at the plan pause of G28, Dec 5; the owner's call 2 kept the reason's words, so the build left both; BD2's unit test pins today's repeat as known). Proposed shape: drop the reason when it restates the date (an anniversary, a month a year back and a thread keep theirs). The words are the owner's.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [owner] (medium) A moment already on the journal's page is brought back too: the slip repeats an entry that stands at its own date on the same page (`src/lib/journal/page.ts`, the slip row after today's heading; `docs/research/feed-surface.md`, reason 5), and since `brought-back-date` the date is said in full twice for it (the day heading above its entry, and the slip's head), so the journal's \"the date in full once\" (JN2, E-journal-2) does not hold for that moment. The owner's call 4 kept the page and the slip as they were; whether a moment on the page may be brought back is the owner's (found by the steward at the plan pause of G28, Dec 5). Proposed shape: leave it; or pick, as the feed does for eligibility, from the moments the page does not draw.\n"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **JN4's and JN20's words after `brought-back-date`** (Dec 5; the owner's yes in person to G28, \"Drop the mock-up, build it (Recommended)\" and its four calls; `specs/chronicle-journal/spec.md`, `.claude/rules/journal.md`). What ships: the slip under today's date wears the moment's own date as a small heading in the app's sans, in the ink (15/20, weight 500), above the reason in the muted app voice; its words stay in the serif. Still saying the old: JN4 (\"the day's heading in the ink, as drawn, and the rest in the muted ink\") and JN20 (\"the reason in the app's voice with the moment's own date and place\"). The loop never edits a spec. The wording for the spec (the repo's mirror and the doc): JN4, \"the day's heading and a brought-back slip's own date in the ink, and the rest in the muted ink\"; JN20, \"the slip's head is the moment's own date, in the day heading's words, a small heading in the app's sans, with the reason beneath it in the muted app voice, then the moment's own words or picture\". The slice reworded the rule file's \"Two voices\" line to say the same, and the spec `specs/brought-back-date/spec.md` states it as the loop's proposal.\n"
+    }
+  ]
+}

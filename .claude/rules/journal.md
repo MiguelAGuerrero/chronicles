@@ -11,7 +11,7 @@ Memories is a journal page (decision 0155): one sheet in book order, opening at 
 
 ## What it must stay
 
-- **Two voices.** The owner's words are in the platform's serif (`components/journal/type.ts`; no font is bundled); everything the app says is in its sans, muted. No sentence the app composed is ever set in the serif.
+- **Two voices.** The owner's words are in the platform's serif (`components/journal/type.ts`; no font is bundled); everything the app says is in its sans, muted, but for the day's heading and a brought-back slip's own date, which are in the ink (`brought-back-date`, G28). No sentence the app composed is ever set in the serif.
 - **Typographic, never a costume.** No paper, binding, page turn or accent colour; no card around an entry.
 - **The journal starts no walk and no trace.** An entry reads one fix when it begins (0036); with a walk open it reads none and is placed from the trace.
 - **The past is fixed.** New entries land at the end; nothing inserts on a past page. A response is a new entry.

@@ -25,16 +25,17 @@ The slip (`Slip.tsx`) today, top to bottom: the reason (13/18 muted), the words 
 context line (13/18 muted), between two hairlines, with More (a 44 square target) at the right. After:
 
 1. **The date** (new, `resurfaced-date`): the moment's own day in the day heading's words, `dayHeading(m.t, now)` ("Friday, November 7";
-   a past year adds the year: "Wednesday, September 24, 2025"), in the app's sans, `theme.ink`, 15/20, weight 600, wrapping to a second
+   a past year adds the year: "Wednesday, September 24, 2025"), in the app's sans, `theme.ink`, 15/20, weight 500 (600 only if the 390 picture shows 500 no heavier than the serif words; both are pictured and the report says which shipped), wrapping to a second
    line when the longest date meets 320 px. Not a control: it is inside the slip's one open button. `accessibilityRole` is left off it:
    a header role inside a button is not reached by a screen reader.
 2. **The reason** (`resurfaced-label`, unchanged words and style): beneath the date, muted 13/18.
 3. The words, the picture and the context line, as they are.
-4. The hairlines, the 14 px above, 4 below, More and the target: as they are.
+4. The hairlines, the 14 px above, 4 below, More and the target: as they are; a 6 px gap between the date and the reason.
 
-The head's text is a core line, `slipHead(t, now)` in `lib/resurface/lines.ts` (`// @layer core`), which reuses `dayHeading` from
-`lib/journal/lines.ts` (core importing core). The spoken name is a core line too, `slipSpoken(head, label, moment)`: "<date>.
-<reason>. <the moment's own line>. Open" (today's name with the date first), so BD4 is a unit test and not a guess about the view.
+The head's text is a core line, `slipHead(t, now)`, and the spoken name another, `slipSpoken(head, label, line)`, both in `lib/journal/lines.ts`
+(`// @layer core`, beside `dayHeading` which `slipHead` reuses; the steward's finding 4: `lib/resurface/lines.ts` says no digit ever
+reaches the screen from it and RM22 reads it, so a date does not go there). `slipSpoken` takes the reason as an argument and returns
+"<date>. <reason>. <the moment's own line>. Open" (today's name with the date first), so BD4 is a unit test and not a guess about the view.
 
 `JournalPage.tsx` is not changed: the slip's row after today's heading, its `onLayout` and the held date's edge are as they were, and
 the 14 px the slip stands clear of the date is `chronicle-journal ui 10`'s check. If the pictures show the date over the held date's
@@ -42,7 +43,8 @@ edge badly, the finding is this plan's to take; nothing is changed pre-emptively
 
 ### Defaults taken that make something quieter, named so the owner can overrule them
 
-- The date is the page's ink but 15/20, not the day's 22/28: a small heading, not a second day.
+- The date is the page's ink but 15/20 at weight 500, not the day's 22/28 at 600: a small heading, not a second day (the steward's
+  ruling at the plan pause; a second ink date in the held date's column amends JN4, which the spec proposes in words, `Open before the loop`).
 - The hairlines stay (no card, no ground: the journal's rule, `.claude/rules/journal.md`).
 - The reason stays muted and small, as the owner's call has it ("the reason beneath in muted grey").
 - Nothing says "Brought back": the date over the reason is the whole telling.
@@ -54,16 +56,18 @@ cannot (the journal is one sheet, decision 0155, and the owner kept the place, c
 is from. A reason a person reads as a date ("Four weeks ago") does not by itself say "brought back"; the heading naming a day that
 is not today is the telling.
 
-### A judgment call for the steward to rule on
+### The judgment call, ruled (the steward, the plan pause)
 
-For a moment under five weeks old the reason is its day in words ("Four weeks ago") and the context line already says "Paterson ·
-Four weeks ago, night · …" (`dayPartLine`, the one arrival line every card draws). With the date above, "Four weeks ago" is said
-twice. The owner's calls keep the reason's words (criterion 2: "words ... unchanged"), and the context line is shared with the
-moment cards (changing it is a change elsewhere), so the plan leaves both and files the repeat in `docs/DEFERRED.md` for the owner.
+For a reason that is the moment's day in words (`whenLine`: "Yesterday", a weekday, "Last week", "Three weeks ago", and "<Month>,
+two years ago" for a moment two or more years back) the reason, the context line's day part (`dayPartLine`, the arrival line every
+card draws) and now the date say the same day; the spoken name says it three times. Ruling: leave both lines this slice (the owner's call
+keeps the reason's words, and the context line is shared with the moment cards). A `[owner]` item in `docs/DEFERRED.md` names every
+case and the proposed shape (drop the reason when it restates the date); BD2's unit test pins today's repeat as known, so the day
+it changes the test says so. A second question for the owner, a moment already on the page being brought back, is filed the same way.
 
 ## Files
 
-Source counted by `book:files` (`src/` and `scripts/`): `src/components/journal/Slip.tsx`, `src/lib/resurface/lines.ts`,
+Source counted by `book:files` (`src/` and `scripts/`): `src/components/journal/Slip.tsx`, `src/lib/journal/lines.ts`,
 `scripts/features.js` (IN_PROGRESS and the spec's place): three, of about eight allowed. Beside them: the spec and plan, the unit test,
 the journeys `journal`, `resurface` and `threads`, `.claude/rules/journal.md` (one line), `docs/PRODUCT.md`,
 `docs/research/feed-surface.md` (its `Status:`), and the record documents through `npm run records`. `JournalPage.tsx` is named by the entry and
@@ -77,9 +81,9 @@ None: no truth, no cache, no migration, no derivation rule, no host, no native m
 
 | Id | Test | Name |
 |---|---|---|
-| BD1 | unit, `src/lib/__tests__/resurface/slipHead.test.ts`: `slipHead` is the day heading's words for the moment's day, the year added for a past year and not for this year's, the longest date whole. Journey `resurface`: the slip holds `resurfaced-date` with that date, above the reason and the words, under today's date, in the sans, smaller than the day's heading; at 320 px the longest date is whole (a second journey seed: a moment of Wednesday, September 24, 2025) | `BD1: ...` |
+| BD1 | unit, `src/lib/__tests__/journal/slipHead.test.ts`: `slipHead` is the day heading's words for the moment's day, the year added for a past year and not for this year's, the longest date whole. Journey `resurface`: the slip holds `resurfaced-date` with that date, above the reason and the words, under today's date, in the sans, smaller than the day's heading, not a `day-heading` (JN2's count is unchanged) and `resurfaced-label` the reason alone; every position is measured from the held date above the slip, not the screen's top; at 320 px the longest date is whole (a second journey seed: a moment of Wednesday, September 24, 2025) | `BD1: ...` |
 | BD2 | unit: `labelFor`'s four reasons unchanged and digit-free (RM6, RM22 beside it); the head's only digits are the date's. Journey: the reason is beneath the date, muted, 13 px; the words are in the serif (the `italicOk` check is kept) | `BD2: ...` |
-| BD3 | unit (source-read): `Slip.tsx` draws two `Pressable`s and the date is a plain `Text` of the open button. Journey: one `resurfaced`, two buttons (JN20's check), Another in More, the head changes with the moment after Another, the page rests on the last entry (JN1, JN31-JN33's checks stay green) | `BD3: ...` |
+| BD3 | unit (source-read): `Slip.tsx` draws two `Pressable`s and the date is a plain `Text` of the open button. Journey `resurface`: one `resurfaced`, two buttons (JN20's check), Another in More, the head changes with the moment after Another. Journey `journal`: with the longest date and a three-line moment at 320 px the empty page (JN31) takes at least a third of the screen; the page rests on the last entry (JN1, JN31-JN33's checks stay green) | `BD3: ...` |
 | BD4 | unit: `slipSpoken` puts the date first, then the reason, then the moment's line, and ends "Open". Journey: the slip's button is named with the date and a click on it opens the moment; JN23's order check stays green | `BD4: ...` |
 | BD5 | journeys `journal`, `resurface`, `threads` green; pictures `shot()` at 390 and at 320 (`setViewportSize`, as `atlas` does): the year-ago slip, a past year's date, the longest date, a thread reason, today with an entry (the page at rest) and without one | `BD5: ...` |
 
@@ -112,8 +116,8 @@ Where the owner will look for it first: the slip under today's date. What they s
 
 ## Deferred
 
-The repeat of a reason and the context line's day for a moment under five weeks old (filed `[owner]` in `docs/DEFERRED.md`: it is
-wording); a visible Another and a short run of slips (the owner's calls 3, brief options 4, 5).
+The repeat of a reason and the context line's day, in every `whenLine` case, and a moment already on the page being brought back (each
+filed `[owner]` in `docs/DEFERRED.md`: wording and a product question); a visible Another and a short run of slips (the owner's calls 3, brief options 4, 5).
 
 ## Native paths that will not run on a device
 
@@ -122,5 +126,6 @@ The serif (`Georgia` on iOS) and the heading, at 320 pt and at the largest text 
 
 ## Lens 0 (the expectation, decision 0236)
 
-`npm run expectations -- due journal` names the area with no line. Five lines are drafted for the steward (the prompt lists them); two
-of them (JN1's rest and JN2's dates) name journey checks that exist, one names the slice's own (pending, then BD1's), two name JN4 and JN20.
+`npm run expectations -- due journal` names the area with no line. Five lines, drafted with the steward's rewordings (its report: 1 without the open-line clause, serving Return; 2 reworded about the date said in
+full once against the slip's own date; 3 "name its own day, so it is not taken for something written today", the check pending until BD1's;
+4 serving Return, not Honour; 5 kept). Proposed, used provisionally, put to the owner; never ratified by the run.
