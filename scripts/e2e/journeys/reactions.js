@@ -412,7 +412,7 @@ async function run(h) {
   check(!!behind21 && behind21.connected && behind21.n === 2, `RX21: a change of reaction shows on the same pin behind the viewer at once (${JSON.stringify(behind21)})`);
 
   // Reaction links (specs/reaction-links, RL1-RL3, RL5, RL6, RL9).
-  await pg.click('[data-testid=section-memories]').catch(() => {});
+  await pg.click('[data-testid=section-memories][aria-selected=false]', { timeout: 3000 }).catch(() => {});
   await there(entries, 15000);
   await pg.waitForTimeout(1500);
   // RL6 (a marked entry's sign) went with the sign on entries: they react from the row, and the reactions stay spelled under the dateline (SW19, SW20, decision 0197).

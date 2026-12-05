@@ -51,7 +51,7 @@ test('reminders audit 6: every label the screen sets is listed, so a test can re
   const L = await lines();
   assert.equal(L.BACK_WORD, 'Journal');
   assert.equal(L.CONTENTS_LABEL, 'Contents: threads, reactions, reminders, hidden, bring moments back and your data');
-  for (const l of [L.BACK_WORD, L.CONTENTS_LABEL, L.BACK_LABEL]) assert.ok((L.REMINDER_LABELS as string[]).includes(l), l);
+  for (const l of [L.BACK_WORD, L.CONTENTS_LABEL, L.BACK_LABEL, L.MEMORIES_PILL_LABEL, L.CONTENTS_HINT]) assert.ok((L.REMINDER_LABELS as string[]).includes(l), l);
 });
 
 test('RA21: no to-do, remainder or urging word in any line or label', async () => {

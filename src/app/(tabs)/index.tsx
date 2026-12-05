@@ -8,6 +8,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area
 import { MemoriesScreen } from '../../components/chronicle/MemoriesScreen';
 import { SectionBar } from '../../components/chronicle/SectionBar';
 import { MediaScreen } from '../../components/gallery/MediaScreen';
+import { memoriesContents } from '../../lib/resurface/contentsStore';
 import { chronicleSection } from '../../lib/resurface/sectionStore';
 import { sectionOfSheet, sheetForSection, type Section } from '../../lib/resurface/section';
 import { useStore } from '../../lib/useStore';
@@ -538,6 +539,8 @@ const styles = StyleSheet.create({
 export default function Chronicle() {
   const insets = useSafeAreaInsets();
   const section = useStore(chronicleSection.store, (s) => s);
+  // Contents is on offer while Memories is read and no sub-screen is up: the Memories pill opens it (contents-pill).
+  const offered = useStore(memoriesContents.store, (c) => c.offered);
   const map = useRef<ChronicleMapHandle>(null);
   // The bar names the section and, with the map up, has the sheet show it (SB2); a press on Memories or Media, or with
   // no map yet, only names it, and a map that mounts opens on it.
@@ -548,7 +551,7 @@ export default function Chronicle() {
   return (
     <View style={styles.screen}>
       <View style={{ paddingTop: insets.top, backgroundColor: theme.bg }}>
-        <SectionBar section={section} onChange={choose} />
+        <SectionBar section={section} onChange={choose} contents={{ offered, onOpen: memoriesContents.open }} />
       </View>
       <View style={styles.body}>
         {section === 'memories' ? (

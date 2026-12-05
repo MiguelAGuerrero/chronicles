@@ -31,9 +31,15 @@ export const BACK_WORD = 'Journal';
 export const BACK_LABEL = 'Return to the journal';
 export const SCREEN_LABEL = REMINDERS;
 export const RETRY_LABEL = TRY_AGAIN;
-/** The contents button's spoken name, which names this list among the others (RA1). */
-export const CONTENTS_LABEL = 'Contents: threads, reactions, reminders, hidden, bring moments back and your data';
-export const REMINDER_LABELS: readonly string[] = [BACK_WORD, BACK_LABEL, SCREEN_LABEL, RETRY_LABEL, CONTENTS_LABEL];
+/** What the contents hold, in the words the name and the hint share (RA1). */
+export const CONTENTS_LIST = 'threads, reactions, reminders, hidden, bring moments back and your data';
+/** The contents' own spoken name, which names this list among the others (RA1). */
+export const CONTENTS_LABEL = `Contents: ${CONTENTS_LIST}`;
+/** The selected Memories pill's spoken name while it opens the contents (contents-pill CPB4): it is the button now, and says so. */
+export const MEMORIES_PILL_LABEL = 'Memories, opens contents';
+/** Its hint: what it opens, the list (contents-pill CPB4). */
+export const CONTENTS_HINT = `${CONTENTS_LIST.charAt(0).toUpperCase()}${CONTENTS_LIST.slice(1)}`;
+export const REMINDER_LABELS: readonly string[] = [BACK_WORD, BACK_LABEL, SCREEN_LABEL, RETRY_LABEL, CONTENTS_LABEL, MEMORIES_PILL_LABEL, CONTENTS_HINT];
 
 /** Every line the screen and the contents row write, for the tests that read them all (RA7, RA21, RA22). */
 export const REMINDER_LINES: readonly string[] = [

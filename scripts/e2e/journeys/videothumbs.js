@@ -184,7 +184,7 @@ async function run(h) {
   await pg.waitForTimeout(600);
 
   // VS3, VS4: Memories' Lately card shows the still, marked.
-  await pg.click('[data-testid=section-memories]');
+  await pg.click('[data-testid=section-memories][aria-selected=false]', { timeout: 3000 }).catch(() => {});
   const card = '[data-testid=moment-card]';
   await there(card, 15000);
   const cardMark = await pg.waitForSelector(`${card} [data-testid=video-mark]`, { timeout: 15000 }).then(() => true, () => false);

@@ -152,7 +152,8 @@ async function checks(h) {
       check(shown && line8 === null, `tend tabs 16: with no walk open, Chronicle's error screen says nothing of a walk (${JSON.stringify({ shown, line8 })})`);
       dropGlErrors(from);
       // Back to Memories, where the launch's later checks expect Chronicle to open.
-      if (await page.locator('[data-testid=section-memories]').filter({ visible: true }).count()) await page.click('[data-testid=section-memories]');
+      // Only when it is not the selected one: a press on the selected Memories pill opens the Contents (contents-pill).
+      if (await page.locator('[data-testid=section-memories][aria-selected=false]').filter({ visible: true }).count()) await page.click('[data-testid=section-memories][aria-selected=false]');
       await page.waitForTimeout(400);
     }
     await page.goto(`${url}explore`);

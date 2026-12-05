@@ -381,7 +381,7 @@ async function checks(h) {
       // Memories' "What's on your mind?" opens the composer with the caret in its field (JN47): the bars fold under it.
       if (!(await page.locator('[data-testid=bar-compose] >> visible=true').count())) {
         await page.click('[data-testid=tab-chronicle]');
-        await page.click('[data-testid=section-memories]').catch(() => {});
+        await page.click('[data-testid=section-memories][aria-selected=false]', { timeout: 3000 }).catch(() => {});
       }
       await page.click('[data-testid=bar-compose] >> visible=true', { timeout: 10000 });
       await page.waitForTimeout(500);
@@ -424,7 +424,7 @@ async function checks(h) {
       await page.waitForSelector('[data-testid=recording-return]', { timeout: 10000 });
       if (!(await page.locator('[data-testid=moment-open] >> visible=true').count())) {
         await page.click('[data-testid=tab-chronicle]');
-        await page.click('[data-testid=section-memories]').catch(() => {});
+        await page.click('[data-testid=section-memories][aria-selected=false]', { timeout: 3000 }).catch(() => {});
       }
       await page.waitForSelector('[data-testid=moment-open] >> visible=true', { timeout: 10000 }).catch(() => {});
       await page.locator('[data-testid=moment-open] >> visible=true').first().click().catch(() => {});

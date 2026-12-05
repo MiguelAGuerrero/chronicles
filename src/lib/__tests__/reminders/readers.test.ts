@@ -14,6 +14,8 @@ const ALLOWED = new Set([
   'lib/reminders/lens.ts', 'lib/reminders/lines.ts', 'lib/reminders/shell.ts', 'lib/reminders/index.ts',
   'components/reminders/RemindersScreen.tsx',
   'components/chronicle/MemoriesScreen.tsx', 'components/chronicle/MemoriesMenu.tsx',
+  // The Memories pill is the contents button (contents-pill, G27, the vision gate: aligned): it imports the contents' words only, never the list.
+  'components/chronicle/SectionBar.tsx',
 ]);
 const WORDS = /\b(reminderMoments|createReminders|RemindersScreen|REMINDER_LINES|walkAllowsLater|laterTarget|placedContext)\b|lib\/reminders|components\/reminders|\.\/reminders\//;
 const files = (dir: string): string[] =>
@@ -136,8 +138,11 @@ test('reminders audit 6: the screen sets no label or text outside lib/reminders/
   assert.deepEqual(literalsIn(read('components/reminders/RemindersScreen.tsx')), []);
   assert.deepEqual(literalsIn('<><Pressable testID="menu-reminders"><Text>Reminders</Text></Pressable></>', 'menu-reminders'), ['text "Reminders"'], 'scoped to the row');
   assert.deepEqual(literalsIn(read('components/chronicle/MemoriesMenu.tsx'), 'menu-reminders'), [], 'the contents row\'s words come from lines');
-  const screen = read('components/chronicle/MemoriesScreen.tsx');
-  assert.ok(/accessibilityLabel=\{CONTENTS_LABEL\}/.test(screen), 'the contents button\'s label comes from lines');
+  // The contents button is the Memories pill now (contents-pill CPB4): its name and hint come from lines.
+  const bar = read('components/chronicle/SectionBar.tsx');
+  assert.ok(/accessibilityLabel=\{[^}]*MEMORIES_PILL_LABEL/.test(bar), 'the pill\'s name comes from lines');
+  assert.ok(/accessibilityHint=\{[^}]*CONTENTS_HINT/.test(bar), 'the pill\'s hint comes from lines');
+  assert.ok(!/CONTENTS_LABEL/.test(read('components/chronicle/MemoriesScreen.tsx')), 'the screen draws no button of its own');
 });
 
 test('reminders ui 4: landing brings a row into view and marks nothing (RA23b)', () => {

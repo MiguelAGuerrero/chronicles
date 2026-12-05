@@ -11,7 +11,7 @@ import { ReactionsScreen } from '../reactions/ReactionsScreen';
 import { LensScreen } from '../reactions/LensScreen';
 import { reminders } from '../../lib/reminders';
 import { landing, laterTarget, reminderMoments, walkAllowsLater } from '../../lib/reminders/lens';
-import { CONTENTS_LABEL, KEEP_FAILED, WHEN_I_GET_THERE, goNote } from '../../lib/reminders/lines';
+import { KEEP_FAILED, WHEN_I_GET_THERE, goNote } from '../../lib/reminders/lines';
 import { RemindersScreen } from '../reminders/RemindersScreen';
 import type { Faced } from '../../lib/moment';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
@@ -28,6 +28,7 @@ import { useResurface } from '../../lib/resurface/useResurface';
 import type { PrefsChange } from '../../lib/resurface/prefs';
 import type { MomentView, Thread } from '../../lib/resurface/types';
 import { onRecallOpen, recallWaiting, takeRecallOpen } from '../../lib/discovery/recallCheck';
+import { memoriesContents } from '../../lib/resurface/contentsStore';
 import { chronicleSection } from '../../lib/resurface/sectionStore';
 import { useOpenWalkInfo } from '../OpenWalk';
 import { UndoToast } from '../UndoToast';
@@ -148,7 +149,9 @@ export function MemoriesScreen() {
     }
     return m;
   };
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The contents sheet's state lives in a store so the section bar's Memories pill can open it (contents-pill CPB2).
+  const menuOpen = useStore(memoriesContents.store, (c) => c.open);
+  const setMenuOpen = (on: boolean) => (on ? memoriesContents.open() : memoriesContents.close());
   const [hiddenOpen, setHiddenOpen] = useState(false);
   // Reactions in the contents (RX22-RX26): the list, a lens, and the lens's own viewer. Each is read fresh when shown.
   const [reactionsOpen, setReactionsOpen] = useState(false);
@@ -709,6 +712,11 @@ export function MemoriesScreen() {
 
   // Reactions, reminders and a lens are sub-screens too: Contents leaves while they are up (reactions audit 4).
   const subScreen = ready && (reactionsOpen || remindersOpen || !!thread || !!own || threadsOpen || hiddenOpen);
+  // Contents is on offer while the page is read and no sub-screen is up (CPB3); the pill reads it, and taking it back closes the sheet.
+  useEffect(() => {
+    memoriesContents.offer(ready && !subScreen);
+    return () => memoriesContents.offer(false);
+  }, [ready, subScreen]);
   const lineRef = useRef<OpenLineHandle>(null);
   const [typeOpen, setTypeOpen] = useState(false);
   const journal = (line: { field: ReactNode; writing: boolean; entryOpen: boolean }) => (
@@ -741,13 +749,6 @@ export function MemoriesScreen() {
 
   return (
     <View style={styles.screen} testID="memories">
-      {ready && !subScreen && (
-        <View style={styles.bar}>
-          <Pressable testID="memories-menu" accessibilityRole="button" accessibilityLabel={CONTENTS_LABEL} onPress={() => setMenuOpen(true)} style={styles.menuBtn}>
-            <Text style={styles.menuText}>Contents</Text>
-          </Pressable>
-        </View>
-      )}
       {/* First after the options button, so a screen reader reaches the band before the feed (HC8); drawn at the foot.
           Inside a thread or Hidden, after the screen, so its Back and heading come first (audit 9). */}
       {/* The open line owns the bar at the foot and the field; the page takes the field as its last line (JN28), and a
@@ -973,9 +974,6 @@ const styles = StyleSheet.create({
   threads: { gap: 22 },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, alignSelf: 'flex-start', paddingRight: 12 },
   backText: { color: theme.ink, fontSize: 16, fontWeight: '600' },
-  bar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  menuBtn: { minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  menuText: { color: theme.ink, fontSize: 15, fontWeight: '600' },
   hint: { color: theme.muted, fontSize: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.line, borderRadius: 14, padding: 12 },
   quiet: { paddingVertical: 8, gap: 14, alignItems: 'flex-start' },
   quietText: { color: theme.ink, fontSize: 16, lineHeight: 23 },

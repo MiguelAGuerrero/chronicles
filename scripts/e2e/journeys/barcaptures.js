@@ -541,7 +541,8 @@ async function run(h) {
   await step('bc1 Memories', async () => {
     await tabTo(pg, 'chronicle', 'memories');
     // tabTo leaves Chronicle on the section it was last on; Memories is chosen by its own button.
-    if (await shown('[data-testid=section-memories]')) await pg.click('[data-testid=section-memories]');
+    // A press on the selected Memories pill opens the Contents now (contents-pill): press it only when it is not the selected one.
+    if (await shown('[data-testid=section-memories][aria-selected=false]')) await pg.click('[data-testid=section-memories][aria-selected=false]');
     await pg.waitForTimeout(1500);
     const none = !(await shown('[data-testid=recording-bar] [data-testid=bar-photo]')) && !(await shown('[data-testid=recording-bar] [data-testid=bar-voice]'))
       && !(await shown('[data-testid=recording-bar] [data-testid=bar-note]'));

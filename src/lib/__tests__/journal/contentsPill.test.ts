@@ -58,7 +58,7 @@ const styleRule = (src: string, name: string): string | null => {
   return found;
 };
 
-test('CPB1: Memories draws no row of its own for Contents: the screen has no Contents button, word or row style', { todo: 'test first' }, () => {
+test('CPB1: Memories draws no row of its own for Contents: the screen has no Contents button, word or row style', () => {
   const els = elements(SCREEN);
   assert.equal(els.filter((e) => e.attrs.testID?.includes('memories-menu') && !e.attrs.testID?.includes('memories-menu-')).length, 0, 'no memories-menu on the screen');
   assert.equal(styleRule(SCREEN, 'menuBtn'), null, 'no menuBtn style');
@@ -68,7 +68,7 @@ test('CPB1: Memories draws no row of its own for Contents: the screen has no Con
   assert.ok(!/CONTENTS_LABEL/.test(SCREEN), 'the screen no longer names the button');
 });
 
-test('CPB2: the selected Memories pill, with Contents on offer, opens it; every other press selects', { todo: 'test first' }, () => {
+test('CPB2: the selected Memories pill, with Contents on offer, opens it; every other press selects', () => {
   for (const pill of SECTIONS) {
     for (const current of SECTIONS) {
       for (const offered of [true, false]) {
@@ -80,7 +80,7 @@ test('CPB2: the selected Memories pill, with Contents on offer, opens it; every 
   }
 });
 
-test('CPB2: the bar draws the chevron and opens the sheet by the one decision, and the chevron carries memories-menu', { todo: 'test first' }, () => {
+test('CPB2: the bar draws the chevron and opens the sheet by the one decision, and the chevron carries memories-menu', () => {
   const els = elements(BAR);
   const chevron = els.find((e) => e.tag === 'Icon' && /chevron-down/.test(e.attrs.name ?? ''));
   assert.ok(chevron, 'an Icon, chevron-down');
@@ -92,7 +92,7 @@ test('CPB2: the bar draws the chevron and opens the sheet by the one decision, a
   assert.ok(tab, 'the pill stays a tab, testID section-<key>');
 });
 
-test('CPB2: index.tsx gives the bar the store\'s offer and its open', { todo: 'test first' }, () => {
+test('CPB2: index.tsx gives the bar the store\'s offer and its open', () => {
   const bar = elements(INDEX).find((e) => e.tag === 'SectionBar');
   assert.ok(bar?.attrs.contents, 'SectionBar gets `contents`');
   assert.match(bar!.attrs.contents, /offered/);
@@ -100,19 +100,23 @@ test('CPB2: index.tsx gives the bar the store\'s offer and its open', { todo: 't
   assert.ok(calls(INDEX, 'useStore').some((c) => /memoriesContents\.store/.test(c)), 'the offer is read with useStore');
 });
 
-test('CPB2: the chevron\'s width is reserved on the Memories pill always, so the pills do not change width when it appears', { todo: 'test first' }, () => {
+test('CPB2: the chevron\'s width is reserved on the Memories pill always, so the pills do not change width when it appears', () => {
   const icons = elements(BAR).filter((e) => e.tag === 'Icon');
   assert.equal(icons.length, 1, 'one Icon, drawn whether or not it shows');
-  assert.match(icons[0].attrs.color, /transparent|showsChevron|shown|on/, 'its colour is what hides it, not its absence');
+  const wrap = elements(BAR).find((e) => e.tag === 'View' && /styles\.chevron/.test(e.attrs.style ?? ''));
+  assert.ok(wrap, 'the glyph sits in its own view');
+  assert.match(wrap!.attrs.style, /styles\.hidden/, 'what hides it is a style (opacity), not its absence');
+  assert.match(styleRule(BAR, 'hidden') ?? '', /opacity:\s*0/);
+  assert.ok(!/showsChevron\([^)]*\)\s*\?\s*<|chevron\s*&&\s*</.test(BAR), 'no conditional render of the glyph');
 });
 
-test('CPB3: Memories offers Contents only while it is read and no sub-screen is up, and takes the offer back on leaving', { todo: 'test first' }, () => {
+test('CPB3: Memories offers Contents only while it is read and no sub-screen is up, and takes the offer back on leaving', () => {
   assert.ok(calls(SCREEN, 'memoriesContents.offer').some((c) => /ready && !subScreen/.test(c)), 'offer(ready && !subScreen)');
   assert.ok(calls(SCREEN, 'memoriesContents.offer').some((c) => /offer\(false\)/.test(c)), 'the effect\'s cleanup offers nothing');
   assert.match(SCREEN, /const subScreen = ready && \([^)]*reactionsOpen/, 'a sub-screen is as reactions audit 4 had it');
 });
 
-test('CPB3 and CPB7: the contents store opens only while it is on offer, closes when the offer goes, and a press before the read opens nothing', { todo: 'test first' }, () => {
+test('CPB3 and CPB7: the contents store opens only while it is on offer, closes when the offer goes, and a press before the read opens nothing', () => {
   const c = createMemoriesContents();
   assert.deepEqual(c.store.get(), { offered: false, open: false });
   c.open();
@@ -132,7 +136,7 @@ test('CPB3 and CPB7: the contents store opens only while it is on offer, closes 
   assert.equal(c.store.get().open, false);
 });
 
-test('CPB3: the store tells a subscriber only when something changed', { todo: 'test first' }, () => {
+test('CPB3: the store tells a subscriber only when something changed', () => {
   const c = createMemoriesContents();
   let told = 0;
   c.store.subscribe(() => { told += 1; });
@@ -144,7 +148,7 @@ test('CPB3: the store tells a subscriber only when something changed', { todo: '
   assert.equal(told, 1);
 });
 
-test('CPB4: the side padding tightens from 6 px to 3 px below 360 px wide, and a pill is at least 44 wide', { todo: 'test first' }, () => {
+test('CPB4: the side padding tightens from 6 px to 3 px below 360 px wide, and a pill is at least 44 wide', () => {
   assert.equal(pillPad(390), 6);
   assert.equal(pillPad(360), 6);
   assert.equal(pillPad(359), 3);
@@ -152,12 +156,12 @@ test('CPB4: the side padding tightens from 6 px to 3 px below 360 px wide, and a
   assert.equal(PILL_MIN, 44);
   const tab = styleRule(BAR, 'tab') ?? '';
   assert.match(tab, /minWidth:\s*44|minWidth:\s*PILL_MIN/, 'minWidth 44 on a pill');
-  assert.match(tab, /minHeight:\s*44/);
+  assert.match(tab, /minHeight:\s*(44|PILL_MIN)/);
   assert.ok(calls(BAR, 'pillPad').length >= 1, 'the bar takes its padding from pillPad');
   assert.ok(calls(BAR, 'useWindowDimensions').length >= 1, 'of the window\'s width');
 });
 
-test('CPB4: the Memories pill\'s name says it opens contents and its hint is the list; the web says it opens a popup', { todo: 'test first' }, () => {
+test('CPB4: the Memories pill\'s name says it opens contents and its hint is the list; the web says it opens a popup', () => {
   assert.equal(MEMORIES_PILL_LABEL, 'Memories, opens contents');
   assert.equal(CONTENTS_HINT, 'Threads, reactions, reminders, hidden, bring moments back and your data');
   assert.equal(CONTENTS_LABEL, `Contents: ${CONTENTS_LIST}`, 'the sheet\'s own name is as it was');
@@ -169,14 +173,14 @@ test('CPB4: the Memories pill\'s name says it opens contents and its hint is the
   assert.ok(!/\d/.test(MEMORIES_PILL_LABEL + CONTENTS_HINT), 'no count in the name or the hint');
 });
 
-test('CPB5: the sheet is as it was: MemoriesMenu is not touched by the pill and the screen still opens it from the store\'s open', { todo: 'test first' }, () => {
+test('CPB5: the sheet is as it was: MemoriesMenu is not touched by the pill and the screen still opens it from the store\'s open', () => {
   const menu = elements(SCREEN).find((e) => e.tag === 'MemoriesMenu');
   assert.ok(menu, 'the screen draws MemoriesMenu');
   assert.match(menu!.attrs.open, /menuOpen/, 'open is the store\'s');
   assert.match(SCREEN, /const menuOpen = useStore\(memoriesContents\.store/);
 });
 
-test('CPB7: the page\'s band stays unfocused while the sheet is up, as before, so a press on the pill changes nothing but the sheet', { todo: 'test first' }, () => {
+test('CPB7: the page\'s band stays unfocused while the sheet is up, as before, so a press on the pill changes nothing but the sheet', () => {
   assert.match(SCREEN, /const bandFocused = [^;]*!menuOpen;/);
   assert.match(SCREEN, /const setMenuOpen = /);
 });
