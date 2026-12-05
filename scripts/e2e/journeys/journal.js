@@ -1524,6 +1524,26 @@ async function longDateSlip(h) {
     return { card: !!card, slipBefore: !!card && !!slip && !!(slip.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING), onScreen: !!card && card.getBoundingClientRect().bottom <= innerHeight && card.getBoundingClientRect().top >= 0 };
   });
   check(rests.card && rests.slipBefore && rests.onScreen, `BD3: with an entry kept today the page still rests on the last entry and the slip stays above it (${JSON.stringify(rests)})`);
+  // BD5: the slip above today's entry, scrolled into view, at 390 and 320 (the page rests on the entry, so the slip is above the fold until the person scrolls back).
+  const above = async () => {
+    await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await pg.waitForTimeout(500);
+    return pg.evaluate(() => {
+      const s = document.querySelector('[data-testid=resurfaced]');
+      const d = s?.querySelector('[data-testid=resurfaced-date]');
+      const r = (e) => e?.getBoundingClientRect();
+      const card = [...document.querySelectorAll('[data-testid=moment-card]')].find((e) => /river this morning/.test(e.innerText));
+      return { date: d?.innerText ?? '', inView: !!s && r(s).top >= 0 && r(s).bottom <= innerHeight, whole: !!d && d.scrollWidth <= d.clientWidth + 1 && r(d).right <= innerWidth && r(d).left >= 0, entryBelow: !!card && !!s && r(card).top >= r(s).bottom - 1, width: innerWidth };
+    });
+  };
+  const a390 = await above();
+  await shot(pg, 'bd-09-longdate-slip-above-entry-390');
+  await pg.setViewportSize({ width: 320, height: 844 });
+  await pg.waitForTimeout(600);
+  const a320 = await above();
+  await shot(pg, 'bd-10-longdate-slip-above-entry-320');
+  check([a390, a320].every((a) => a.date === expected && a.inView && a.whole && a.entryBelow),
+    `BD5: with an entry kept today the slip scrolled into view above it shows its date whole at 390 and 320 (${JSON.stringify({ a390, a320 })})`);
   await c.close();
 }
 

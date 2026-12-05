@@ -36,3 +36,10 @@ test('brought-back-date audit 3: BD1 asserts the date in the ink at weight 500, 
   assert.match(RESURFACE, /const INK = 'rgb\(29, 36, 48\)'/);
   assert.match(RESURFACE, /labelFamily: cs\(l\)\?\.fontFamily/);
 });
+
+test('brought-back-date audit 2: with an entry kept today, the slip is scrolled into view above it and pictured at 390 and 320', () => {
+  const scene = JOURNAL.slice(JOURNAL.indexOf('async function longDateSlip'));
+  for (const name of ['bd-09-longdate-slip-above-entry-390', 'bd-10-longdate-slip-above-entry-320']) assert.ok(scene.includes(`'${name}'`), name);
+  assert.match(scene, /BD5: with an entry kept today the slip scrolled into view above it shows its date whole at 390 and 320/);
+  assert.ok(scene.indexOf("'bd-10-") > scene.indexOf("'bd-08-"), 'after the page at rest');
+});
