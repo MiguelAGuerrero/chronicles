@@ -1,0 +1,14 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "note",
+        "on a phone, open Chronicle's Memories with something kept on an earlier day"
+      ],
+      "body": "  Also on a phone (the diff review of `brought-back-date`, Dec 5): VoiceOver and TalkBack read the date first, then the reason, the moment's line and \"Open\", as one button; and Another, which can change the slip's height, does not make the page jump or lose its place. Nothing here has run on an iPhone or an Android phone; the web build only.\n",
+      "target": "sha256:571d5e29a29b62bd543395f733b0b5b1b5d05ba0f27c42e364ee0d19d54e7ee0"
+    }
+  ]
+}

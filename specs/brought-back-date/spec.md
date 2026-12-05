@@ -68,7 +68,7 @@ The owner's calls, in person, 2026-12-05 (`docs/research/feed-surface.md`, "The 
 Chosen as the build's own (the owner pushes back on the pictures): the heading is `theme.ink`, 15/20, weight 500 (the steward's
 ruling at the plan pause: 600 only if the 390 picture shows 500 no heavier than the serif words), a 6 px gap to the reason, so it
 is heavier than the muted lines and lighter than the day's 22/28; the two hairlines stay; the heading sits above the reason; the
-reason, the words and the context line keep their sizes. The report says which weight shipped, with both pictures.
+reason, the words and the context line keep their sizes. The owner saw both pictures (500, `bd-05`; 600, `bd-05b`) and chose "500, the lighter (Recommended)" (Dec 5): 500 shipped.
 
 ## Mock-up
 
@@ -128,7 +128,7 @@ glance is BD1's picture.
 4. **BD4** The slip's spoken name carries the date and still opens the moment (JN23's order for a screen reader: contents, the
    toolbar, the slip, the entries).
 5. **BD5** The `journal`, `resurface` and `threads` journeys pass and their pictures at 390 and 320 px show the heading (a past
-   year's date adding the year; the longest date; a thread reason; "A year ago today"; today with and without an entry). The
+   year's date adding the year; the longest date; a thread reason; "A year ago today"; today without an entry, and with one: the page at rest on it, `bd-07` and `bd-08`, and the slip scrolled into view above it, `bd-09` at 390 and `bd-10` at 320). The
    geometry checks are relative to the held date above the slip, not to the screen's top (G27 will move the page 44 px).
 
 Done when (G28's, with one word changed, as the steward found it promises more than a date can: "so it names its own day and is not
