@@ -167,6 +167,27 @@ be; a bare blank frame is the failure all of them name, and the pulse is the par
   https://support.apple.com/guide/iphone/build-a-journaling-habit-iph70107aec2/27/ios/27 (teardown section 2).
   **Verified**.
 
+Recorded for the brought-back slip that reads as one of the owner's own entries (`docs/research/feed-surface.md`): how
+adjacent apps set a resurfaced item apart from what the person wrote.
+
+- **Day One** (iOS, Android, Mac): the resurfaced past is a view of its own, not a row among the entries. On This Day
+  "surfaces more of your past moments in a cleaner, more immersive layout", reached from the More tab (iOS), the Sidebar
+  or More button (Android) or the Journal pane (Mac), and at the bottom of the Today view opened from a Calendar date; it
+  reads "the entries you've written on a day over the years"; "Show in On This Day" is a per-journal switch (Advanced,
+  Hiding options). Source: https://dayoneapp.com/guides/tips-and-tutorials/on-this-day-view/ , read Dec 5, 2026.
+  **Verified** (the quoted wording; the page does not say how the entries are listed or grouped).
+- **Google Photos** (Android): memories are "a single featured memories carousel at the top of the Photos view", "above
+  the photo grid": set apart from the library, one memory at a time; "Tap or swipe right or left" moves within a memory,
+  "Swipe up or down" goes to another; "Featured memories are updated frequently"; the page gives no count. Hide a whole
+  memory, a photo, a date or people from More. Source:
+  https://support.google.com/photos/answer/9454489?hl=en&co=GENIE.Platform%3DAndroid , read Dec 5, 2026. **Verified**
+  (wording; no count is stated).
+- **Apple Photos** (iOS 14 guide): Memories are opened from the For You tab, and "In the top right of the screen is a See
+  All button, which shows you all your Memories"; favourites are under See All. The page does not say whether the For
+  You tab shows them as a list or a carousel, or how many. Source:
+  https://support.apple.com/en-kg/guide/iphone/view-memories-iphd4f70e68f/14.0/ios , read Dec 5, 2026. **Verified**
+  (wording only).
+
 ### Replay a walk; moments on a map (Return)
 
 - **Day One**: a Map view; "Tap on the pins to view the entries associated with those locations"; long press on the
