@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| The brought-back moment wears its own date (the slip under today's date shows the moment's own day as a small sans heading with the reason beneath it, its words still in the serif; one slip, Another in More, the page at rest unchanged; BD1-BD5, G28, the owner's call of 2026-12-05) | `tend/feed-surface-20261205` | started 2026-12-05 under `/tend inbox G28 yes`: spec and plan written, test-first next; no mock-up (decision 0259); never seen on a phone |\n"
+    }
+  ]
+}
