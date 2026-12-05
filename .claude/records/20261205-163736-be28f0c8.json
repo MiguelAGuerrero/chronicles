@@ -1,0 +1,79 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The threads journey spells \"In September\""
+      ],
+      "body": "- [loop] (low) **Brought-back date** (brought-back-date audit 5, the auditor, Dec 5): the longest date (\"Wednesday, September 24, 2025\") sits about 0 to 1 px from wrapping at 320 px on this build's sans (bd-06 draws it on one line, ending near x 264 against More at about 285), so the wrapped case, a two-line date beside the 44 pt More, is in no picture and BD1's `lines <= 2` passes on one line; a wider face (Roboto Medium) or larger text wraps it. Reopen with a picture at 280 px or at 130% text. Test if built: `brought-back-date audit 5: at 280 px or 130% text the longest date wraps whole beside More`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The threads journey spells \"In September\""
+      ],
+      "body": "- [loop] (low) **Brought-back date** (brought-back-date audit 6, the auditor, Dec 5): BD3's \"a third of the room above the toolbar\" check in the long-date scene restates `blankHeight`'s own floor (`lib/journal/rest.ts`, never under a third of the room or 160 px), so a taller slip cannot turn it red; the real effect of a tall slip is that more of the resting entry is cut under the held date (in bd-06 its words are gone and only its action row shows). Fix: measure that the entry the page rests on keeps its first line in view with the longest-date slip, or drop the claim. Test if built: `brought-back-date audit 6: the entry the page rests on keeps its first line in view with the longest-date slip`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The threads journey spells \"In September\""
+      ],
+      "body": "- [owner] (low) **Brought-back date** (the ux-reviewer U4, Dec 5): at 320 px the slip cuts its moment mid-sentence at the three-line cap the journal spec gives it (JN20, unchanged by `brought-back-date`), so with a long date above it the moment reads as a fragment (bd-02, bd-06); whether the slip keeps three lines, or gives a line back when the date takes two, is the owner's.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The threads journey spells \"In September\""
+      ],
+      "body": "- [loop] (low) **Brought-back date** (the ux-reviewer U5, Dec 5): a faded fragment shows under the held date at the top of the slip pictures, probably the existing four-band edge of the held date (audit 52), not the slip's; confirm on a phone.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The threads journey spells \"In September\""
+      ],
+      "body": "- [loop] (low) **Brought-back date**: states no picture covers (the diff review, Dec 5): a slip whose moment is a photo or video (the 56 px picture beside the words, the date above both), the slip with the keyboard raised, and the slip at larger text. The unit and journey checks read the date's place and width only; reopen with a picture of each at 390 and 320.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "A moment already on the journal's page is brought back too"
+      ],
+      "body": "  New evidence, Dec 5 (the diff review of `brought-back-date`, the auditor F7, the ux-reviewer U1): the pictures bd-05 and bd-06 show the same string, \"Wednesday, September 24, 2025\", as the day heading and about 200 px below as the slip's head, with the context line saying \"September last year\" under it; a small or young library meets this on most opens, since the pick is almost always within the latest entries the page draws. The owner's answer stands.\n",
+      "target": "sha256:f4e05f8b6c52dc42fc4263470c8070d92123ace01e8b71022f4cff137e2f0851"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "A brought-back slip's reason can restate its own date"
+      ],
+      "body": "  New evidence, Dec 5 (the diff review, the ux-reviewer): in bd-01 \"Friday, December 5, 2025\" over \"A year ago today\" says the same day twice; the reviewers read it as a restatement and not as noise. The owner's answer stands.\n",
+      "target": "sha256:8c3c4d99349994c5a151f0660c8b3475d40ba5728d4540de18581382bcd2789c"
+    }
+  ]
+}
