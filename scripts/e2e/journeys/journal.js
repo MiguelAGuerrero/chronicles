@@ -1572,6 +1572,8 @@ async function contentsPill(h) {
   const viaGlyph = await open('[data-testid=memories-menu]');
   await close();
   check(viaBody && viaGlyph, `CPB2: a press on the selected Memories pill, on its body and on its chevron, opens the Contents sheet (${JSON.stringify({ viaBody, viaGlyph })})`);
+  // CPB6: the id the other journeys open the sheet by (resurface, reactions, reminders, backup) is the chevron's view, and a click on it opens the sheet.
+  check(viaGlyph, `CPB6: memories-menu is the chevron's view on the Memories pill and a click on it opens the sheet, as resurface, reactions, reminders and backup open it (they pass beside this one)`);
   check(sheet?.order === 'threads reactions reminders hidden | off | your-data | forget close' && sheet.digits === false,
     `CPB5: the sheet's rows, order and words are as they were, and no count is added to it (${JSON.stringify(sheet)})`);
   check(!/[0-9]/.test(g390.pills.map((p) => `${p.label ?? ''}${p.described ?? ''}`).join('')) && mem390.w >= 44,

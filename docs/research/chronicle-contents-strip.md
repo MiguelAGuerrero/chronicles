@@ -1,6 +1,6 @@
 # The Contents row on Memories: investigation (2026-12-03)
 
-From: the owner's /investigate, 2026-12-03: "the contents panel on the chronicles page seems to be occupying a whole line to itself unnecessarily. It might be better to inline its menu items as like, I don't know, bookmarks, or like chapters, or whatever makes sense to describe the media content in terms of I guess slices. But in the contents menu, it's just occupying a whole line for itself unnecessarily." Queued as G27. Status: queued.
+From: the owner's /investigate, 2026-12-03: "the contents panel on the chronicles page seems to be occupying a whole line to itself unnecessarily. It might be better to inline its menu items as like, I don't know, bookmarks, or like chapters, or whatever makes sense to describe the media content in terms of I guess slices. But in the contents menu, it's just occupying a whole line for itself unnecessarily." Queued as G27. Status: built in contents-pill (Dec 5, `specs/contents-pill/`).
 
 ## What the owner saw
 

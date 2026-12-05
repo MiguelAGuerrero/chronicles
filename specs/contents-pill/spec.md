@@ -168,4 +168,26 @@ as a function that now closes the store (the grep of `src` and `scripts` for `se
 
 ## Record
 
-Planned.
+Built 2026-12-05 under `/tend inbox G27 yes`, test first (`check:test-first` 6 of 7: CPB6's journey check, that `memories-menu` opens the sheet as the other journeys use it, was written after the code). Web only: nothing has run on a phone
+(`docs/NATIVE_UNVERIFIED.md`, Chronicle's Memories).
+
+- **Shipped:** CPB1-CPB7, with the owner's four calls as filed ("The row", "The Memories pill", "Keep behind one control", "Tighten
+  padding", each "(Recommended)"). The row of its own is gone and the page starts directly under the section bar at 390 and 320 px;
+  the selected Memories pill wears a 14 px chevron and a press on it opens the unchanged sheet; below 360 px the side padding is 3 px.
+- **Measured at 320 (the journal journey's CPB4):** pill widths 95.4, 51.6, 44.6, 44, 52.4, each 44 high, labels whole; room left with
+  growth off 8.8 px at 3 px padding and 2.8 px at 4 px (under the 6 px the plan asked for, so 3 px stays). At 390: 110.1, 66.3, 59.3,
+  55.2, 67.1. The widths are identical with the chevron on, off and with a sub-screen up (the width is reserved).
+- **Reviews:** the steward on the plan (nine rulings accepted into the spec and plan before the code); the diff (one round) by the
+  auditor and the ux-reviewer: no high; `contents-pill audit 1` (the chevron's glyph is text on the web: hidden from a screen reader,
+  the five pills' text bare words; the gallery journey's MG1 reads it so) and `contents-pill audit 2` (the chevron's box is a fixed
+  14 x 14, so the pills do not reflow when the icon font arrives; held by a source scan, no journey holds the font response) fixed; the
+  rest filed in `docs/DEFERRED.md` (Chronicle journal, cut 1): the cold find (`[owner]`), text scaling, the popup word, a double tap,
+  leftovers, the off-centre label, test gaps.
+- **A press on the selected pill while writing** (CPB7): on the web the composer is a modal sheet over the bar, so the press lands on
+  its scrim, which closes the composer and keeps the words; no Contents opens. With a voice note recording, a press opens Contents and
+  the recording goes on (a phone check).
+- **Amends the owner's spec lines** JN21, JN23 and ui 6 of `specs/chronicle-journal/spec.md` (the contents button is now the pill):
+  proposed in `docs/STATUS.md`, "Open before the loop"; the mirror is the owner's doc.
+- **Stale reds met, not this slice's:** `tend memories T53`'s Contents order (journal), `audit 12`'s 800 px (resurface), the thread
+  log's "In September" (threads) and the chronicle card's "passed as a low" (chronicle, red on `main`'s own export too); each patched
+  locally to run the rest, never committed.

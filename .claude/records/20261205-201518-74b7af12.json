@@ -1,0 +1,213 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| The Memories pill is the Contents button (G27: the row of its own that held the word \"Contents\" is gone and the page starts directly under the section bar; the selected Memories pill wears a 14 px chevron while Contents is on offer, and a press on it, body or chevron, opens the unchanged sheet; an unselected Memories pill and the other four only select; no chevron before the page is read or while a sub-screen is up; the chevron's width is reserved so the five pills keep their widths; the side padding is 3 px below 360 px wide; the pill is named \"Memories, opens contents\" with the list as its hint; the sheet, its rows, words and order are untouched; CPB1-CPB7) | aligned; no mock-up (decision 0259; the owner built and saw); departs from matrix row 13 (\"avoid mixing actions with selection\") as the owner's call, the four calls each \"(Recommended)\" | built 2026-12-05 under `/tend inbox G27 yes`, test-first by history: unit tests (`journal/contentsPill.test.ts`: the decisions, the store, the wiring read from the syntax tree, mutation-checked; `reminders/lines.test.ts`, `reminders/readers.test.ts`), the `journal` journey (a new scene: CPB1-CPB5 and CPB7 at 390 and 320 with pictures, the widths equal with the chevron on and off, 8.8 px spare at 320, the sheet's order), `launch`, `memories`, `reactions`, `reminders`, `backup`, `tabs`, `gallery` (MG1 reads the pills' words without the glyph), `resurface` and `chronicle` run past their stale reds (patched locally, never committed); `barcaptures` and `videothumbs` one-line edits; web build only, nothing has run on a phone | `specs/contents-pill/spec.md` | audited at the diff (0 high, 2 medium, 4 low and the ux-reviewer's): accepted as `contents-pill audit 1` (the chevron's glyph is text on the web: hidden from a screen reader, the pills' text bare words) and `2` (the chevron's box fixed); the cold find, text scaling, the popup word, a double tap, leftovers, the off-centre label, test gaps and two expectation gaps filed in DEFERRED |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "The Memories pill is the Contents button (the selected pill wears"
+      ],
+      "target": "sha256:ed9f1b31e0fcb362e57ff9299e82ee6b291b258bc1bf1bab05d8fcf2165cb212"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Chronicle's Memories (RM1-RM25, decision 0098)"
+      ],
+      "body": "- [ ] **Do:** on a phone 320 pt wide (an iPhone SE) and on one 390 pt wide, open Chronicle on Memories, then tap the selected Memories pill, then tap Media and tap Memories again. **Expect:** no Contents row under the section bar, the page starting directly under it; the five labels whole on one line, each pill a 44 pt target; the selected Memories pill wearing a chevron, a tap on it opening the Contents sheet, a tap on Memories while another section is up only selecting it and its chevron arriving without the other pills moving; no chevron on Walks, Days, Map or Media (contents-pill CPB1-CPB4, G27). The web build is the only look so far.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Chronicle's Memories (RM1-RM25, decision 0098)"
+      ],
+      "body": "- [ ] **Do:** with VoiceOver on, then TalkBack, swipe from the top of Chronicle's Memories page to the selected Memories pill, double-tap it, close the sheet, open Hidden from it and swipe to the pill again. **Expect:** the pill is found before the open line and the page, spoken \"Memories, opens contents\" as a selected tab, its hint the list (threads, reactions, reminders, hidden, bring moments back and your data); a double-tap opens the sheet; with Hidden up it is only \"Memories\", selected, and a double-tap opens nothing (contents-pill CPB3, CPB4).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Chronicle's Memories (RM1-RM25, decision 0098)"
+      ],
+      "body": "- [ ] **Do:** at 130% and at the largest text size on a phone 320 pt wide and on one 390 pt wide, open Chronicle on Memories. **Expect:** the five pill labels are one line each (`numberOfLines={1}`) and the bar is one row, so at 130% and 200% a label may be clipped or the row may overflow: the owner decides whether the pills' font scale is capped, a label shrinks or the bar grows; the chevron keeps its place and every pill stays a 44 pt target (contents-pill CPB4, the ux-reviewer's finding 2; the web cannot picture a larger size).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Chronicle's Memories (RM1-RM25, decision 0098)"
+      ],
+      "body": "- [ ] **Do:** start a voice note from the journal's toolbar and, while it records, tap the selected Memories pill; then close the sheet. **Expect:** the Contents sheet opens over the page, the recording goes on and is kept when stopped; with the composer open over the page a tap at the pill's place opens nothing (contents-pill CPB7).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Chronicle's Memories (RM1-RM25, decision 0098)"
+      ],
+      "body": "- [ ] **Do:** cold-launch the app (a fresh install, then after a force quit) on a phone, watch the section bar as Chronicle opens, then close Contents with its Close and with the scrim, and check where a screen reader's focus lands; on a phone near 360 pt wide (or by Display Zoom) check the pills' side padding either side of 360. **Expect:** the five pills do not move when the icon font arrives (the chevron's box is a fixed 14 x 14 pt); focus returns to the Memories pill when the sheet closes; below 360 pt the padding is 3 pt and from 360 up 6 pt, with the labels whole (contents-pill CPB2, CPB4; `useWindowDimensions` and the modal's focus return have never run on a device).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [loop] (low) **Journal expectations** (the auditor's lens 5 on `contents-pill`, Dec 5): E-journal-2 (a day's date in full once, no empty day) is not met by its check: `JN2: each day with an entry has its date in full once, today's last, and no empty day appears (` lists the headings but asserts no check that every heading has an entry under it; E-journal-5 is met only in part: `BD4` shows a click on the slip opens the moment, and nothing asserts \"it never leads\" (the slip is never above today's heading, the entry or the open line). The lines stay as drafted (proposed, awaiting the owner). Fix: a check that each heading has an entry under it, and one that the slip is under today's date and the first entry is the page's rest. Test if built: `journal: every day heading has an entry under it`; `journal: the slip never leads`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [loop] (low) **Contents pill** (the auditor, `contents-pill`, Dec 5): test gaps. The journal journey's CPB7 check does not assert that the composer closed after the press on its scrim (it reads that no Contents opened and the words are in the store). `contentsPill.test.ts`'s source scans pass three mutants: a conditionally rendered glyph written another way, an `offer` effect without its deps array, and a label or hint set whether or not the chevron shows. `section.ts`'s new unit tests live under `journal/`, so `npm run test:feature resurface` does not cover them. And `reactions/audit.test.ts` audit 4 no longer asserts that the Contents button leaves with a sub-screen (CPB3's tests hold it now). Test if built: `contents-pill: the composer is closed after the press on its scrim`; a scan per mutant, each shown to fail.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [owner] (low) **Contents pill** (the ux-reviewer 4 and 5, `contents-pill`, Dec 5): the selected pill is a tab on one screen and a menu on another (matrix rows 12 and 13), and a press on the selected pill differs across the pills (Memories opens Contents; Walks, Days, Map and Media reset their sheet); the owner took this knowingly in the four calls. The sheet does not say where it came from (no word \"Contents\" is drawn on the screen now) and the chevron does not turn when it is open. Recorded for the owner; nothing changes.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [loop] (low) **Contents pill** (the auditor 6 and the ux-reviewer 3, `contents-pill`, Dec 5): the reserved chevron width leaves the word of the unselected Memories pill, and of the selected one with a sub-screen up, off centre (about 13 px from the left, 29 px from the right at 390; pictures `contents-pill-bar-zoom-390.png`, `-320.png`). It is the owner's \"reserved always\" call, which keeps the five widths identical; the label could be centred while the chevron is absent (a margin that follows the glyph's presence, the width kept). Test if built: `contents-pill: the Memories label is centred in its pill when the chevron is absent`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [loop] (low) **Contents pill** (the auditor 5, `contents-pill`, Dec 5): three leftovers. `setMenuOpen(true)` in `MemoriesScreen.tsx` is a dead opener since the pill opens the sheet through the store (the name stays because `reactions/audit.test.ts` and `resurface/contentsSwitch.test.ts` read it). `CONTENTS_LABEL` is named by no screen now (it stays in `lines.ts`, the sheet's spoken name, read by tests). And the sheet closes when `ready` goes false (a failed refresh read takes the offer back, so an open sheet closes under the person). Fix: drop the opener and move the two scans to the store's `open`; keep the sheet up through a failed refresh. Test if built: `contents-pill: a refresh that fails leaves an open sheet up`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [owner] (low) **Contents pill** (the auditor 4, `contents-pill`, Dec 5): a quick double tap on the unselected Memories pill selects Memories and, with the second tap, opens Contents (the chevron arrives with the selection and the second press is a press on the selected pill). It follows from the owner's call that the selected Memories pill is also the control (matrix row 13, \"avoid mixing actions with selection\"); the owner weighs whether a press just after selecting should be held for a moment.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [loop] (low) **Contents pill** (the auditor 3, `contents-pill`, Dec 5): the pill carries `aria-haspopup=\"menu\"` on the web, and what opens is a modal sheet of buttons (a dialog), so a screen reader promises a menu with menu items; `aria-haspopup=\"dialog\"` says what it is. The name and the hint are right. Check with VoiceOver and TalkBack before changing it. Test if built: `contents-pill: the pill's popup word is the sheet's role`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [loop] (medium) **Contents pill** (the ux-reviewer, `contents-pill`, Dec 5): at 320 and 360 px a larger text size clips the five pill labels (each is `numberOfLines={1}`, the bar a single row) and the chevron spends most of the 8.8 px the row has left at 320 (about a 4% enlargement; at 360 about 17%); WCAG 1.4.4, Material at 200%. Web cannot picture it (the check is in `docs/NATIVE_UNVERIFIED.md`, Chronicle's Memories). Fix: cap the pills' font scale (`maxFontSizeMultiplier`) or let the label shrink (`minimumFontScale`) once a phone shows the clip. Test if built: `contents-pill: the five pill labels keep one line at the largest text size`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [owner] (medium) **Contents pill** (the ux-reviewer's cold find, `contents-pill`, Dec 5): the only way from the page to Threads, Reactions, Reminders, Hidden, the Bring-moments-back switch and Your data is a 14 px chevron on the selected Memories pill, a pill people tap to be on Memories, not to open a menu (`SectionBar.tsx`; the pictures `contents-pill-after-memories-390.png`, `-320.png`; `ui-patterns.md`, \"A control a person must find is drawn to be found\", decision 0167). Read cold, the reviewer found the Threads and Reactions late (the entry's own buttons first) and the switch and Your data not at all unless the chevron is tried. Inside the owner's four calls a larger or heavier glyph (16-18 px, or a filled caret-down) would help, but it spends the 8.8 px left at 320 and needs the phone check first; stronger fixes (a word on the pill, a hint on first use, a second control) are the owner's. The glyph was not changed in this run (the coordinator's ruling). The owner judges the cold find on a phone; the unverified reliance is Apple's title menu (`docs/research/adjacent-apps.md`).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "The weekly full pass on `d595ae95`"
+      ],
+      "body": "  Dec 5 (`contents-pill`, running `chronicle` on the head and on `main`'s own export `6074807f`): `the card keeps the place passed as a low, by name` stops the journey at its 164th ok check on both (1 of 1 on `main`, 2 of 2 on the head); with that one check patched locally and never committed, the rest ran to 210 ok, so nothing after it is this slice's.\n",
+      "target": "sha256:5fe1d1db96473b403185f058d8e097fd9e1937e2d0a900b7ec0b5a6a8ae7257f"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "**A 4,000-character note's entry is 836 px tall"
+      ],
+      "body": "  Dec 5 (`contents-pill`): still red on `main` (the card 836 px against 800); with that check's bound patched locally to 900 and never committed, `resurface` ran 57 ok.\n",
+      "target": "sha256:8d15ced227dee3a9a96dc2a3fe1c96eb61d52c03fd77b2b810d5bf5c09031b82"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **JN21's, JN23's and ui 6's words after `contents-pill`** (Dec 5; the owner's yes in person to G27, \"Build G27 (Recommended)\", and its four calls, \"The row (Recommended)\", \"The Memories pill (Recommended)\", \"Keep behind one control (Recommended)\", \"Tighten padding (Recommended)\"; `specs/chronicle-journal/spec.md`, `specs/contents-pill/spec.md`, `.claude/rules/journal.md`). What ships: the contents button is the selected Memories pill in the section bar, wearing a chevron and opening the same sheet (Threads, Reactions, Reminders, Hidden, the switch, Your data, Forget), with no word \"Contents\" drawn; its spoken name is \"Memories, opens contents\", the list its hint. Proposed for the owner's doc, in its words: JN21 \"A contents button at the top of the page labelled Contents\" becomes \"The selected Memories pill in the section bar opens a list: Threads ... (the rest as it is)\"; JN23 \"the contents button comes first\" becomes \"the Memories pill, which opens the contents, comes first\"; ui 6 \"the word Contents in ink\" becomes \"the selected Memories pill, with a chevron\". The repo's mirror is not edited (the doc wins); amend them in the doc.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "The journal journey's \"tend memories T53\""
+      ],
+      "body": "- [owner] (low) **A journal expectation for `contents-pill`, not drafted** (lens 0 of `contents-pill`, Dec 5): `npm run expectations -- draft journal` refused (\"journal has 5 lines in force and five at most stand: amend one instead\"; E-journal-1 to 5 are all proposed and await the owner). The line lens 0 found lacking, for the owner to weigh with those five: \"A person who goes out to notice, using the journal, would reasonably expect to reach what the journal keeps behind its menu (threads, reactions, reminders, hidden, their data) from the page they open on, by a press on a control in ink on the section bar, without a row of its own; whether a person who is not told finds that control cold is the ux-reviewer's judgment at a diff, and no check holds it.\" Check: journal `CPB2: a press on the selected Memories pill, on its body and on its chevron, opens the Contents sheet (`. Serves: Return; upholds \"Restraint in motion, colour and copy\". Grounds: Day One's one icon in the top bar and Apple Journal's More button (verified), Apple's title menu (unverified). Workflows it implicates: opening Chronicle on Memories and reaching Threads, Reactions, Reminders, Hidden, the switch and Your data.\n"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "set",
+        "The Memories pill is the Contents button (G27"
+      ],
+      "body": "| The Memories pill is the Contents button (G27: the row of its own that held the word \"Contents\" is gone and the page starts directly under the section bar; the selected Memories pill wears a 14 px chevron while Contents is on offer, and a press on it, body or chevron, opens the unchanged sheet; an unselected Memories pill and the other four only select; no chevron before the page is read or while a sub-screen is up; the chevron's width is reserved so the five pills keep their widths; the side padding is 3 px below 360 px wide; the pill is named \"Memories, opens contents\" with the list as its hint; the sheet, its rows, words and order are untouched; CPB1-CPB7) | aligned; no mock-up (decision 0259; the owner built and saw); departs from matrix row 13 (\"avoid mixing actions with selection\") as the owner's call, the four calls each \"(Recommended)\" | built 2026-12-05 under `/tend inbox G27 yes`, test-first by history (6 of 7: CPB6's check, a journey check that `memories-menu` opens the sheet as the other journeys use it, was added after the code): unit tests (`journal/contentsPill.test.ts`: the decisions, the store, the wiring read from the syntax tree, mutation-checked; `reminders/lines.test.ts`, `reminders/readers.test.ts`), the `journal` journey (a new scene: CPB1-CPB5 and CPB7 at 390 and 320 with pictures, the widths equal with the chevron on and off, 8.8 px spare at 320, the sheet's order), `launch`, `memories`, `reactions`, `reminders`, `backup`, `tabs`, `gallery` (MG1 reads the pills' words without the glyph), `resurface` and `chronicle` run past their stale reds (patched locally, never committed); `barcaptures` and `videothumbs` one-line edits; web build only, nothing has run on a phone | `specs/contents-pill/spec.md` | audited at the diff (0 high, 2 medium, 4 low and the ux-reviewer's): accepted as `contents-pill audit 1` (the chevron's glyph is text on the web: hidden from a screen reader, the pills' text bare words) and `2` (the chevron's box fixed); the cold find, text scaling, the popup word, a double tap, leftovers, the off-centre label, test gaps and two expectation gaps filed in DEFERRED |\n",
+      "target": "sha256:6dfc159353eec0ddc2496f723a06bf749eb9b7c74c2f56db65f938e642d4854c"
+    }
+  ]
+}
