@@ -1,0 +1,40 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, play a replay whose video has a kept still, then one with none, on a slow connection. **Expect:** the card shows the still (or a quiet field a tone off the card's ground, pulsing softly) from its first frame until the video's own first picture, never a flat slab and never going at the call to play. expo-video's `onFirstFrameRender` (`VideoView.swift`, `VideoView.kt`) fires on the first draw, and on Android the still stays under ExoPlayer's shutter (`useExoShutter`) until it does; on iOS the still stands under the player. (video loading VL1-VL3)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** in Safari on an iPhone (the web build), play a replay whose video is trimmed, then one that is not, over a slow connection. **Expect:** the card's still or field stays until the first picture (`loadeddata` after `loadstart`, `canplay`, or time moving past the kept part's start), never going at the `play` event; a trimmed video's first frame may be its frame 0 and not the still's frame (the still is taken at the trim's start), which shows as one small change at the swap and nothing else. Only Chromium has run this. (video loading VL1, VL3, VL9)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, with the network off or the video's file missing, play a replay with a video. **Expect:** the stage stops waiting about two seconds in and the card says \"This video has not loaded\" in plain words over the still or the field, the pulse stopped; if the video then loads, the words go and the picture stands. (video loading VL6, decision 0289)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** with VoiceOver and then TalkBack on, play a replay with a video on a slow connection. **Expect:** the card stays one accessible element named \"Video, <time>\" (its children's names are swallowed on native), so \"Loading\" and the words are heard on the web build alone; check whether the card's own name is enough on a phone. (video loading VL7)\n"
+    }
+  ]
+}

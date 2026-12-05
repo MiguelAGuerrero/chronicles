@@ -612,7 +612,8 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   Nothing waits for a tap: a tap (or Pause) pauses it, Skip to end goes to the card ("Skip" on a phone too narrow for the longer word), and **Next**, under it, goes to the
   next moment, saying how much later it is and any place passed on the way; it counts nothing and goes when no
   moment is left. Memos and videos always in full (a soft skeleton
-  stands in while one loads), and the screen stays awake while it plays. With a screen
+  stands in while one loads; a video's card keeps its own still, or a quiet field, until its first picture is on screen, and
+  says "This video has not loaded" in plain words if the stage gives up waiting), and the screen stays awake while it plays. With a screen
   reader, the moments one at a time instead. The card says distance, time,
   captures, new streets in words ("your first time down Elm Street"), finds by
   name, and the low ("Passed ... without stopping"). **Name it** sets the

@@ -128,6 +128,15 @@ A walk's replay and the day replay: the five beats, the story and its ceremonies
   its picture loads); still with reduce motion. The screen stays awake from reading the
   streets to the card (`useAwakeWhile`, expo-keep-awake), taken again on AppState
   `active`: the web's wake lock is let go whenever the page is hidden.
+  **A video's card** (video loading VL1-VL9, decisions 0286, 0289): until its first picture is on screen it stands on
+  `VideoStand`, not `Skeleton` alone: the video's own still (`thumb_path`, never asked for), or a field a tone lighter than
+  the card's ground (`Skeleton field`; `theme.line` on `theme.line` was invisible), in `VIDEO_FIT`, the one constant the player's
+  `contentFit` reads too. The first picture is decided in core per view (`firstPicture`, `framed`): `onFirstFrameRender`, the web's
+  `canplay`, or time moving strictly past the kept part's start; never the player's `play` (the web's fires at the call, before any
+  data). An edited video's view swap (plain to `VideoPicture`, a new `<video>`) puts the placeholder back until the new view's own
+  picture (`onFirstFrame`, the optional prop; the media editor passes none). When the stage stops waiting with no picture
+  (`trackWait.gaveUp`), the words "This video has not loaded" (`VIDEO_NOT_LOADED`) stand, true of a slow video as of a broken one;
+  no player `error` is read. The memo's waveform skeleton is unchanged.
 - **Picking a ceremony**: the route parameter `style` (`ceremonyFor(style)`); the walk
   replay's `ceremony=0` means a re-watch, not a ceremony (audit 25).
 - The walked line is revealed, never rebuilt (replay ceremony RC1): see "The engine" in `replay-ceremony.md`. A ride's dashed line is
