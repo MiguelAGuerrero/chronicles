@@ -98,7 +98,8 @@ test('EI5: each picture keeps the fit it had', () => {
     for (const p of drawn) {
       assert.ok(p.fit, `${host} names its fit`);
       if (fit === 'prop') assert.match(p.fit, /props\.fit|\bfit\b/, `${host} passes its own fit through`);
-      else assert.equal(p.fit, `"${fit}"`, `${host} keeps ${fit}`);
+      // A fit read from a constant the file sets to that fit is the same fit (video loading VL2: the player's and its still's).
+      else assert.equal(p.fit === '{VIDEO_FIT}' && new RegExp(`const VIDEO_FIT = '${fit}'`).test(read(host)) ? `"${fit}"` : p.fit, `"${fit}"`, `${host} keeps ${fit}`);
     }
   }
 });

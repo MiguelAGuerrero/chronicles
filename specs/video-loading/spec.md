@@ -200,6 +200,8 @@ slab and never going at the play call; with the load refused it says "This video
 
 Unit: `src/lib/__tests__/replay/videoLoading.test.ts` (VL1-VL3, VL6 and VL9 on the core decisions in `lib/ceremony/media.ts`:
 `firstPicture` per event order and per view, `videoStand`, `trackWait`'s `gaveUp`, the field's tones; VL6's words in `lib/quietLines.ts`; VL1, VL2,
-VL4, VL5 and VL7's wiring read from the syntax trees of `Cards.tsx`, `Skeleton.tsx` and `Bubbles.tsx`). Journeys: `replay` (VL1-VL4,
-VL6 and VL8: a late video with and without a kept still, a late photo, a refused fetch, at 390 and 320 px, pictured), `launch` as the
-smoke; `stacks` (videos in turn) stays green.
+VL4, VL5 and VL7's wiring read from the syntax trees of `Cards.tsx`, `Skeleton.tsx` and `Bubbles.tsx`). Journeys: `replay` (VL1, VL2,
+VL6, VL8 and VL9, in a block with its helper in the journey file: a video whose bytes are held back 4.5 s and then served, with and
+without a kept still, an edited one sampled every animation frame across its view swap, and the bytes refused, at 390 and 320 px,
+pictured; a late photo is not made late in the page, so VL4's photo half is carried by the wiring test), `launch` as the smoke;
+`stacks` (videos in turn) and the media editor's journey stay green.
