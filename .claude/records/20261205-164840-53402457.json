@@ -1,0 +1,29 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G28 yes** (2026-12-05, base 7dfd5ca1, area journal), `--deploy main`. The owner's answers in person, Dec 5, in an /investigate: \"It should read as the app's (Recommended)\", \"A page from then (Recommended)\", \"One, Another stays in More (Recommended)\", \"Stay (Recommended)\" and, on the mock-up, \"Drop the mock-up, build it (Recommended)\" (decision 0259); at the plan's pause \"Leave both, file it (Recommended)\" (a reason that only restates the date) and \"Not in this slice (Recommended)\" (a moment already on the page); at the diff \"500, the lighter (Recommended)\" (the date's weight, seeing both pictures).\n  - Built one: G28 as `specs/brought-back-date` (BD1-BD5), three counted source files (`src/lib/journal/lines.ts`, `src/components/journal/Slip.tsx`, `scripts/features.js`). The slip under today's date wears the moment's own date as a small heading in the app's sans, the ink, 15/20, weight 500, above the unchanged muted reason and the serif words (a past year adds the year); the slip's spoken name gains the date. No data, host, native module or new control; one slip, Another in More and the resting place unchanged. The web build only: nothing has run on a phone.\n  - Review: steward at the plan (8 findings taken), auditor and ux-reviewer at the diff (0 high, 1 medium, 5 low and the ux-reviewer's U1-U5): accepted 5 as `brought-back-date audit 1` (the slice's journey checks ahead of two checks red on main), `2` (the slip above an entry pictured), `3` (the ink and the weight asserted), `4` (the wiring read from the syntax tree), `7` (E-journal-5's evidence is the tap on the slip); 5 filed `[loop]`/`[owner]` (audit 5 and 6, U4, U5, the unpictured states); the repeated date noted on the two `[owner]` entries.\n  - Filed: DEFERRED \"Chronicle journal, cut 1\" (two `[owner]` items with the owner's answers, five `[loop]` lows from the review, one `[owner]` U4, and two `[loop]` lows for checks red on main: T53's Contents order, the threads journey's \"In September\"); NATIVE_UNVERIFIED \"Chronicle's Memories\" (one item, with the screen readers and the page after Another). Journeys: `resurface`, `journal` and `threads` held their changed checks (the slice's checks green; each stops later at a check red on main), `launch` green.\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "The brought-back moment wears its own date (the slip under today's date shows the moment's own day"
+      ],
+      "target": "sha256:c33854bb02e3c1558d8f848979e2b13fde1ccd31be536aad08f3a9430eded6c6"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G28",
+        "--reason",
+        "Built as specs/brought-back-date (BD1-BD5) under /tend inbox G28 yes. The owner, in person, Dec 5 (an /investigate): \"It should read as the app's (Recommended)\"; \"A page from then (Recommended)\"; \"One, Another stays in More (Recommended)\"; \"Stay (Recommended)\"; on the mock-up \"Drop the mock-up, build it (Recommended)\" (decision 0259); at the plan pause \"Leave both, file it (Recommended)\" and \"Not in this slice (Recommended)\"; at the diff, seeing both pictures, \"500, the lighter (Recommended)\"."
+      ],
+      "target": "sha256:4021e62ee4f1e7392c2e636c0923d376c1315b39c3524443f565fdbcb888782c"
+    }
+  ]
+}
