@@ -406,24 +406,6 @@ async function run(h) {
   // RM17, RM18: the page lists every moment, an entry opens the viewer.
   await toJournal(pg);
   check((await pg.locator('[data-testid=moment-card]').count()) === 7, 'RM17: the page lists the seven moments, the resurfaced one among them');
-  // Audit 12: a very long note leaves its card's buttons on screen. Audit 13: the rail is a list, the targets are 44 px.
-  const longCard = pg.locator('[data-testid=moment-card]:has-text("quiet quiet")').first();
-  await longCard.scrollIntoViewIfNeeded();
-  const lb = await longCard.boundingBox();
-  // Its actions are the quick-action row since SW19 took More off entries (decision 0197; fix resurface-journey).
-  const mb = await longCard.locator('[data-testid=quick-actions]').boundingBox({ timeout: 10000 }).catch(() => null);
-  // Each condition said apart, so a missing row is never read as a tall card (fix resurface-journey audit 2).
-  const rowIn = !!(lb && mb && mb.x >= 0 && mb.x + mb.width <= 390 && mb.y + mb.height <= lb.y + lb.height + 1);
-  check(lb && mb && lb.height < 800 && rowIn, `audit 12: a 4,000-character note keeps its card short and its actions in view (card ${Math.round(lb?.height ?? 0)} px; row ${mb ? `${Math.round(mb.x)},${Math.round(mb.y)} ${Math.round(mb.width)}x${Math.round(mb.height)}` : 'not drawn'}, inside the card ${rowIn})`);
-  const sb = await pg.locator('[data-testid=section-memories]').boundingBox();
-  await toThreads(pg);
-  check((await pg.locator('[data-testid=threads-rail] [role=listitem]').count()) === 1 && sb && sb.height >= 44, 'audit 13: the threads rail is a list, and the section tabs are 44 px tall');
-  await toJournal(pg);
-  await pg.locator('[data-testid=moment-open]').first().click();
-  check(await pg.waitForSelector('[data-testid=viewer-close]', { timeout: 10000 }).then(() => true, () => false), 'RM18: a card opens the moment in the viewer');
-  await pg.click('[data-testid=viewer-close]');
-  await pg.waitForSelector('[data-testid=viewer-close]', { state: 'detached', timeout: 10000 }).catch(() => {});
-
   // RM8: Another shows a different moment, and says it is a thread.
   await pg.locator('[data-testid=resurfaced]').scrollIntoViewIfNeeded();
   await pg.click('[data-testid=resurfaced-more]');
@@ -445,6 +427,24 @@ async function run(h) {
   await shot(pg, 'bd-04-thread-320');
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(300);
+
+  // Audit 12: a very long note leaves its card's buttons on screen. Audit 13: the rail is a list, the targets are 44 px.
+  const longCard = pg.locator('[data-testid=moment-card]:has-text("quiet quiet")').first();
+  await longCard.scrollIntoViewIfNeeded();
+  const lb = await longCard.boundingBox();
+  // Its actions are the quick-action row since SW19 took More off entries (decision 0197; fix resurface-journey).
+  const mb = await longCard.locator('[data-testid=quick-actions]').boundingBox({ timeout: 10000 }).catch(() => null);
+  // Each condition said apart, so a missing row is never read as a tall card (fix resurface-journey audit 2).
+  const rowIn = !!(lb && mb && mb.x >= 0 && mb.x + mb.width <= 390 && mb.y + mb.height <= lb.y + lb.height + 1);
+  check(lb && mb && lb.height < 800 && rowIn, `audit 12: a 4,000-character note keeps its card short and its actions in view (card ${Math.round(lb?.height ?? 0)} px; row ${mb ? `${Math.round(mb.x)},${Math.round(mb.y)} ${Math.round(mb.width)}x${Math.round(mb.height)}` : 'not drawn'}, inside the card ${rowIn})`);
+  const sb = await pg.locator('[data-testid=section-memories]').boundingBox();
+  await toThreads(pg);
+  check((await pg.locator('[data-testid=threads-rail] [role=listitem]').count()) === 1 && sb && sb.height >= 44, 'audit 13: the threads rail is a list, and the section tabs are 44 px tall');
+  await toJournal(pg);
+  await pg.locator('[data-testid=moment-open]').first().click();
+  check(await pg.waitForSelector('[data-testid=viewer-close]', { timeout: 10000 }).then(() => true, () => false), 'RM18: a card opens the moment in the viewer');
+  await pg.click('[data-testid=viewer-close]');
+  await pg.waitForSelector('[data-testid=viewer-close]', { state: 'detached', timeout: 10000 }).catch(() => {});
 
   // RM20, RM21: Show less like this, kept, with Undo.
   await pg.click('[data-testid=resurfaced-more]');

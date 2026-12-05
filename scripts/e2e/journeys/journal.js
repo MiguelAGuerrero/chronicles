@@ -69,6 +69,8 @@ const box = async (pg, sel) => {
 const same = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
 async function run(h) {
+  // The slice's own scene first (brought-back-date audit 1): a journey ends at its first red check, and the Contents-order check below is red on main.
+  await longDateSlip(h);
   const { url, BASE, check, shot, tabTo, iconOf } = h;
   const { c, pg } = await h.freshPage('journal', { permissions: ['geolocation', 'microphone'] });
   await c.addInitScript(INIT);
@@ -1390,7 +1392,6 @@ async function run(h) {
 
   await c.close();
   await placesLoading(h);
-  await longDateSlip(h);
 }
 
 // fix entry-jitter 2 (the owner's phone, Nov 14): a voice note at the foot jittered up and down on launch until its
