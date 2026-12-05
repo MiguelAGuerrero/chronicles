@@ -617,6 +617,7 @@ async function run(h) {
   });
   check(!!slip && slip.afterHeading && slip.beforeEntries && slip.label.length > 0 && slip.buttons === 2 && slip.focused !== 'line-input',
     `JN20: the resurfaced moment is a slip under today's date, above today's entries, with one tap to open and More (${JSON.stringify(slip)})`);
+  check.todo(false, 'BD3: with the longest date and a three-line moment at 320 px the slip leaves the empty page at least a third of the screen');
   const slipGap = await pg.evaluate(() => window.__slipGap);
   check(slipGap >= 12, `chronicle-journal ui 10: the slip's rule stands clear of the date above it, not under it like an underline (${slipGap} px)`);
   await shot(pg, 'journal-04-long-foot');

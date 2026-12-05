@@ -324,6 +324,12 @@ async function run(h) {
   check((await label()) === 'A year ago today' && /waiting for someone/.test(await pg.locator('[data-testid=resurfaced]').innerText()),
     'RM5, RM6: the top card is the moment from a year ago today, in its own words');
   check(!(await has('[data-testid=resurfaced]:has-text("Just now")')), 'RM7: a moment from the last day is not resurfaced');
+  // BD1-BD5 (specs/brought-back-date, G28): the slip wears its own date; written before the code.
+  check.todo(false, 'BD1: the slip wears the moment\'s own date as a small heading in the sans, above its reason and its words');
+  check.todo(false, 'BD2: the reason stays beneath the date, muted, its words unchanged; the words stay in the serif');
+  check.todo(false, 'BD3: still one slip with two buttons, Another in More, and the date follows the moment Another brings');
+  check.todo(false, 'BD4: the slip\'s name carries the date and a click on it opens the moment');
+  check.todo(false, 'BD5: at 320 px the slip with the longest date stays inside the screen, and its pictures are taken');
 
   // RM22: no number is a score; nothing on Memories holds a digit here.
   const text = (await pg.locator('[data-testid=memories]').innerText()).replace(/\b\d{1,2}:\d{2}\b/g, '').replace(/\b[A-Z][a-z]+ \d{1,2}(, \d{4})?\b/g, '');
