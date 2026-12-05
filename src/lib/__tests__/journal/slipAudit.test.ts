@@ -43,3 +43,14 @@ test('brought-back-date audit 2: with an entry kept today, the slip is scrolled 
   assert.match(scene, /BD5: with an entry kept today the slip scrolled into view above it shows its date whole at 390 and 320/);
   assert.ok(scene.indexOf("'bd-10-") > scene.indexOf("'bd-08-"), 'after the page at rest');
 });
+
+test('brought-back-date audit 7: E-journal-5\'s evidence taps the slip: BD4 opens the moment with one click and the line is not focused', () => {
+  const i = RESURFACE.indexOf('`BD4: the slip\'s name');
+  const bd4 = RESURFACE.slice(RESURFACE.lastIndexOf('const nameOk', i), i);
+  assert.match(bd4, /resurfaced-open/);
+  assert.match(bd4, /activeElement/);
+  assert.match(bd4, /line-input/);
+  assert.match(bd4, /check\(nameOk && opened && !keyboard/);
+  const exp = read('docs/expectations/journal.md');
+  assert.match(exp, /E-journal-5[\s\S]*?Check: resurface:"BD4: the slip's name is its date, its reason and its moment's line, then Open, and a click on it opens the moment \("/);
+});

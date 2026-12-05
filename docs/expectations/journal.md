@@ -20,6 +20,6 @@ owner. Changed only through `npm run expectations`; a line's words, status and a
   Grounds: VISION "Who it is for"; adjacent-apps "A feed, resurfacing, 'a year ago today'" (not yet recorded: how a journal app sets its own lines apart from the entry's)
   Serves: Return; upholds "Restraint in motion, colour and copy": two voices, no costume
 - E-journal-5 [proposed] A person who goes out to notice, using the journal, would reasonably expect a moment the app brings back to wait on the page: it never leads, never raises the keyboard and opens the moment it shows with one tap.
-  Check: journal:"JN20: the resurfaced moment is a slip under today's date, above today's entries, with one tap to open and More ("
+  Check: resurface:"BD4: the slip's name is its date, its reason and its moment's line, then Open, and a click on it opens the moment ("
   Grounds: VISION "Who it is for"; adjacent-apps "A feed, resurfacing, 'a year ago today'" (Day One keeps On This Day's notifications a separate setting; Apple Photos and Google Photos let a memory be featured less)
   Serves: Return; upholds "Restraint in motion, colour and copy": a brought-back moment waits to be looked at

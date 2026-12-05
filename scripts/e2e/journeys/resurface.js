@@ -371,9 +371,11 @@ async function run(h) {
   await shot(pg, 'bd-01-year-ago-390');
   await pg.click('[data-testid=resurfaced-open]');
   const opened = await pg.waitForSelector('[data-testid=viewer-close]', { timeout: 10000 }).then(() => true, () => false);
+  // E-journal-5: one tap opens the moment and the line is not focused, so no keyboard rises.
+  const keyboard = await pg.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'line-input');
   await pg.click('[data-testid=viewer-close]').catch(() => {});
   await pg.waitForSelector('[data-testid=viewer-close]', { state: 'detached', timeout: 10000 }).catch(() => {});
-  check(nameOk && opened, `BD4: the slip's name is its date, its reason and its moment's line, then Open, and a click on it opens the moment (${JSON.stringify(bd.name)})`);
+  check(nameOk && opened && !keyboard, `BD4: the slip's name is its date, its reason and its moment's line, then Open, and a click on it opens the moment (${JSON.stringify(bd.name)})`);
   // BD5: at 320 px the slip, with a long date, stays inside the screen; the pictures at 390 and 320.
   await pg.setViewportSize({ width: 320, height: 844 });
   await pg.waitForTimeout(500);
