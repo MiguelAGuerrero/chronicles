@@ -441,8 +441,9 @@ async function run(h) {
       await pg.waitForSelector('[data-testid=home-sheet]');
       await pg.waitForTimeout(1000);
       // tend tabs T38 (criterion 2): the map mounted again with a walk open and none finished: 76 from its first frame.
-      if (await pg.locator('[data-testid=section-memories][aria-selected=false]').count()) {
-        await pg.click('[data-testid=section-memories][aria-selected=false]');
+      if (await pg.locator('[data-testid=section-memories]').count()) {
+        // A press on the selected Memories pill opens Contents (contents-pill): press it only when another section is up.
+        if (await pg.locator('[data-testid=section-memories][aria-selected=false]').count()) await pg.click('[data-testid=section-memories]');
         await pg.waitForSelector('[data-testid=home-sheet]', { state: 'detached', timeout: 10000 }).catch(() => {});
         await pg.waitForTimeout(800);
         await watchSheet();
@@ -566,8 +567,9 @@ async function run(h) {
     });
     await step('tabs audit U8, U13, U15: Chronicle after a walk', async () => {
       // tend tabs audit 1: with a walk kept, opening the Map never draws the empty peek or its Navigate, even before its first read.
-      if (await pg.locator('[data-testid=section-memories][aria-selected=false]').count()) {
-        await pg.click('[data-testid=section-memories][aria-selected=false]');
+      if (await pg.locator('[data-testid=section-memories]').count()) {
+        // A press on the selected Memories pill opens Contents (contents-pill): press it only when another section is up.
+        if (await pg.locator('[data-testid=section-memories][aria-selected=false]').count()) await pg.click('[data-testid=section-memories]');
         await pg.waitForSelector('[data-testid=home-sheet]', { state: 'detached', timeout: 10000 }).catch(() => {});
         await pg.waitForTimeout(800);
         await watchPeek(null);
