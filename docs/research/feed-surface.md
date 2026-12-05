@@ -1,6 +1,6 @@
 # The brought-back moment reads as an entry: investigation (2026-12-05)
 
-From: the owner's /investigate, 2026-12-05: "the feed looks like an entry not a feed". Queued as G28. Status: queued.
+From: the owner's /investigate, 2026-12-05: "the feed looks like an entry not a feed". Queued as G28. Status: queued; buildable since 2026-12-05 (the owner dropped the mock-up, call 5).
 
 The owner attached an iPhone screenshot of the web app (Chronicle > Memories, today's date, one slip). "The feed" is the owner's word for the resurfaced block (decision 0098: "The front door is the feed ... brings back one moment each time it opens"; decision 0197: "developed in mind for a feed, and I'm not consuming the app as a feed"). It is also on VISION.md's Never list in its social sense ("A feed, followers, likes, public profiles"), so the owner's answer to which meaning was asked first (below).
 
@@ -59,12 +59,13 @@ All three set the resurfaced past apart from what the person wrote; none puts a 
 
 ## The owner's calls
 
-Asked in person, 2026-12-05; all four took the recommended option, in the dialog's words:
+Asked in person, 2026-12-05; all four took the recommended option, in the dialog's words (a fifth, below, was asked later the same day):
 
 1. Which "feed": "It should read as the app's (Recommended)": the brought-back slip should read as the app's, not as an entry the owner wrote. The alternatives were several brought-back moments, the whole page showing more at rest, and leave it.
 2. How it is told apart: "A page from then (Recommended)": its own date as a small sans heading, the reason beneath in muted grey, the words stay in the serif, still one slip. The alternatives were a quiet ground, words only, and moving it off today's column.
 3. How many and how to reach more: "One, Another stays in More (Recommended)": as today, no visible Another. The alternatives were a plain-word Another, and up to three in a row.
 4. When today has an entry: "Stay (Recommended)": the page keeps resting on the last entry and the slip never leads. The alternatives were showing it at rest after writing, and only on an empty day.
+5. Whether it needs a mock-up (2026-12-05, later the same day, through the dialog). The question: "G28 (the brought-back moment wears its own date) is held on a mock-up. A mock-up here is a private Design canvas ... What would you like to do?" The answer: "Drop the mock-up, build it (Recommended)". The option read: "Decision 0259 says a small element or label on an existing screen needs no mock-up: 'when in doubt, build and show'. A heading and a reason line on the existing slip is that kind of change; the pictures at 390 and 320 px go in the report and you push back if it's wrong." So the entry is built without a mock-up, and the pictures at 390 and 320 px go in the build's report.
 
 No decision record: nothing is reversed (JN20, 0098, RM8 and JN31-JN33 stand; JN20 already says the slip carries "the moment's own date and place").
 
@@ -93,7 +94,7 @@ On Chronicle's Memories page at 390 x 844 and 320 x 844, with a moment brought b
 
 ## Open for the owner
 
-- Mock-up of "a page from then" (the slip's own sans date heading and reason line), the owner's to draw and approve (decisions 0252, 0259): the heading's size and weight against a day heading, the hairlines kept or not, and where the reason sits. The entry cannot be built until the owner approves one.
+- Answered, 2026-12-05 (call 5): not needed under decision 0259; "Drop the mock-up, build it (Recommended)". Was: mock-up of "a page from then" (the slip's own sans date heading and reason line), the owner's to draw and approve (decisions 0252, 0259): the heading's size and weight against a day heading, the hairlines kept or not, and where the reason sits. The builder now decides those, and shows them in the pictures at 390 and 320 px; the owner pushes back if it is wrong.
 
 ## Engineering unknowns
 
