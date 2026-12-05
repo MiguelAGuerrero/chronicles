@@ -102,7 +102,12 @@ async function run(h) {
   // MG1: Media is the fifth section. MG10: with nothing kept, one line.
   await tabTo(pg, 'chronicle', 'memories');
   await pg.waitForSelector('[data-testid=chronicle-sections]', { timeout: 15000 });
-  const labels = await pg.locator('[data-testid=chronicle-sections] [role=tab]').allInnerTexts();
+  // Each pill's words as a screen reader takes them: the Memories pill's chevron is a glyph (text on the web) and aria-hidden (contents-pill).
+  const labels = await pg.locator('[data-testid=chronicle-sections] [role=tab]').evaluateAll((els) => els.map((e) => {
+    const c = e.cloneNode(true);
+    c.querySelectorAll('[aria-hidden=true]').forEach((n) => n.remove());
+    return c.textContent.trim();
+  }));
   await pg.click('[data-testid=section-media]');
   const mediaUp = await there('[data-testid=media-screen]');
   const emptyLine = (await there('[data-testid=gallery-empty]', 10000)) ? await pg.locator('[data-testid=gallery-empty]').innerText() : '';

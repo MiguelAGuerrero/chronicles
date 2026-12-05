@@ -1494,6 +1494,9 @@ async function contentsPill(h) {
         k, w: b.w, h: b.h, x: b.x, pad: parseFloat(getComputedStyle(e).paddingLeft), selected: e.getAttribute('aria-selected') === 'true',
         whole: !!t && t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height <= parseFloat(getComputedStyle(t).fontSize) * 1.7,
         glyph: !!e.querySelector('[data-testid=memories-menu]'),
+        // What a screen reader takes for the tab's name from its content: the glyph is aria-hidden, so it is the word and nothing else.
+        bare: (() => { const c = e.cloneNode(true); c.querySelectorAll('[aria-hidden=true]').forEach((n) => n.remove()); return c.textContent.trim(); })(),
+        hidden: !!e.querySelector('[data-testid=memories-menu][aria-hidden=true]'),
         label: e.getAttribute('aria-label'), popup: e.getAttribute('aria-haspopup'), role: e.getAttribute('role'),
         described: (() => { const id = e.getAttribute('aria-describedby'); return id ? document.getElementById(id)?.textContent ?? null : null; })(),
       };
@@ -1611,6 +1614,10 @@ async function contentsPill(h) {
     && mem.described === 'Threads, reactions, reminders, hidden, bring moments back and your data'
     && gMedia.pills.find((p) => p.k === 'memories').label === null,
     `CPB4: the selected Memories pill is a tab named "Memories, opens contents", its hint the list, a popup on the web; unselected it is named by its word (${JSON.stringify(mem)})`);
+  // contents-pill audit 1: in every state each pill's text, with what is aria-hidden left out, is its word, and the chevron is aria-hidden.
+  const bare = (g) => g.pills.every((p) => p.bare === LABELS[p.k]) && g.pills.filter((p) => p.k === 'memories').every((p) => !p.glyph || p.hidden);
+  check(bare(g390) && bare(g320) && bare(gMedia),
+    `CPB4 (contents-pill audit 1): the five pills' text is their bare words with the chevron on and off, and the chevron is hidden from a screen reader (${JSON.stringify({ on: g390.pills.map((p) => [p.bare, p.hidden]), off: gMedia.pills.map((p) => p.bare) })})`);
   const order = await pg.evaluate(() => {
     const a = document.querySelector('[data-testid=section-memories]');
     const b = document.querySelector('[data-testid=bar-compose]');

@@ -19,7 +19,8 @@ const SECTIONS: { key: Section; label: string }[] = [
  *
  * The selected Memories pill is also the Contents button (contents-pill CPB2): while Contents is on offer it wears a chevron and a press
  * opens the sheet. The chevron's width is always there on that pill (transparent when it is not shown), so the pills do not change
- * width when it appears. Its view carries `memories-menu`, the id the journeys open the sheet by.
+ * width when it appears. Its view carries `memories-menu`, the id the journeys open the sheet by. The glyph is for the eye only: hidden from
+ * a screen reader, so a pill's name is its word (or "Memories, opens contents"), never a glyph's character (contents-pill audit 1).
  */
 export function SectionBar(props: {
   section: Section;
@@ -55,7 +56,13 @@ export function SectionBar(props: {
           >
             <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{s.label}</Text>
             {opens ? (
-              <View style={[styles.chevron, !chevron && styles.hidden]} testID={chevron ? 'memories-menu' : undefined}>
+              <View
+                style={[styles.chevron, !chevron && styles.hidden]}
+                testID={chevron ? 'memories-menu' : undefined}
+                aria-hidden
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
                 <Icon name="chevron-down" size={14} color={on ? theme.bg : theme.ink} />
               </View>
             ) : null}
