@@ -81,7 +81,8 @@ const styles = StyleSheet.create({
   on: { backgroundColor: theme.ink, borderColor: theme.ink },
   label: { color: theme.ink, fontSize: 14, fontWeight: '600' },
   labelOn: { color: theme.bg },
-  chevron: { marginLeft: 3 },
+  // A fixed box: the icon font may arrive after the first paint (a web glyph is text), and the pills must not reflow when it does.
+  chevron: { marginLeft: 3, width: 14, height: 14, alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },
   unseen: { display: 'none' },
 });
