@@ -184,3 +184,13 @@ test('CPB7: the page\'s band stays unfocused while the sheet is up, as before, s
   assert.match(SCREEN, /const bandFocused = [^;]*!menuOpen;/);
   assert.match(SCREEN, /const setMenuOpen = /);
 });
+
+test('contents-pill audit 1: the chevron is drawn for the eye only: hidden from a screen reader, so the five pills\' names are bare words in every state', () => {
+  const wrap = elements(BAR).find((e) => e.tag === 'View' && /styles\.chevron/.test(e.attrs.style ?? ''));
+  assert.ok(wrap, 'the glyph sits in its own view');
+  assert.ok('aria-hidden' in wrap!.attrs, 'aria-hidden on the web (a glyph is text there, and a tab\'s name is its text)');
+  assert.ok('accessibilityElementsHidden' in wrap!.attrs, 'iOS: its elements hidden');
+  assert.match(wrap!.attrs.importantForAccessibility ?? '', /no-hide-descendants/, 'Android: hidden with its descendants');
+  const icon = elements(BAR).find((e) => e.tag === 'Icon');
+  assert.ok(icon && !/accessibilityLabel/.test(JSON.stringify(icon.attrs)), 'the glyph has no name of its own');
+});
