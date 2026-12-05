@@ -38,6 +38,19 @@ export function dayHeading(t: number, now: number): string {
   return d.getFullYear() === new Date(now).getFullYear() ? base : `${base}, ${d.getFullYear()}`;
 }
 
+/**
+ * The head a brought-back slip wears (brought-back-date BD1): the moment's own day in the day heading's words, so the slip under
+ * today's date reads as from another day; a day of another year carries its year. Its only digits are the date's.
+ */
+export function slipHead(t: number, now: number): string {
+  return dayHeading(t, now);
+}
+
+/** What the slip says to a screen reader (BD4, JN23): its date, why it is here, the moment's own line, then that it opens. */
+export function slipSpoken(head: string, label: string, line: string): string {
+  return [head, label, line, 'Open'].join('. ');
+}
+
 const hourMinute = (t: number) => {
   const d = new Date(t);
   return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;

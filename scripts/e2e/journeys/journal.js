@@ -617,7 +617,6 @@ async function run(h) {
   });
   check(!!slip && slip.afterHeading && slip.beforeEntries && slip.label.length > 0 && slip.buttons === 2 && slip.focused !== 'line-input',
     `JN20: the resurfaced moment is a slip under today's date, above today's entries, with one tap to open and More (${JSON.stringify(slip)})`);
-  check.todo(false, 'BD3: with the longest date and a three-line moment at 320 px the slip leaves the empty page at least a third of the screen');
   const slipGap = await pg.evaluate(() => window.__slipGap);
   check(slipGap >= 12, `chronicle-journal ui 10: the slip's rule stands clear of the date above it, not under it like an underline (${slipGap} px)`);
   await shot(pg, 'journal-04-long-foot');
@@ -1391,6 +1390,7 @@ async function run(h) {
 
   await c.close();
   await placesLoading(h);
+  await longDateSlip(h);
 }
 
 // fix entry-jitter 2 (the owner's phone, Nov 14): a voice note at the foot jittered up and down on launch until its
@@ -1448,6 +1448,79 @@ async function placesLoading(h) {
   const placed = seen.some((x) => x.line.includes('Wickenden Street'));
   h.check(seen.length > 3 && placed && tops.length === 1,
     `fix entry-jitter 2: as the places are read on launch the voice note at the foot stays where it rests, its own place included (${JSON.stringify({ tops, placed, frames: seen.length })})`);
+  await c.close();
+}
+
+// brought-back-date (G28): a slip with the longest date and a three-line moment, at 390 and 320 px, today with an entry and
+// without one. A single old moment, a Wednesday in a September of an earlier year ("Wednesday, September 24, 2025").
+async function longDateSlip(h) {
+  const { check, shot } = h;
+  const { c, pg } = await h.freshPage('journal-longdate');
+  await pg.goto(h.url);
+  await pg.waitForSelector('[data-testid=memories]', { timeout: 30000 });
+  const seed = (withEntry) => pg.evaluate((withEntry) => new Promise((resolve, reject) => {
+    const now = Date.now();
+    let when = null;
+    for (let y = new Date().getFullYear() - 1; !when; y--) for (let day = 30; day >= 20 && !when; day--) { const d = new Date(y, 8, day, 12); if (d.getDay() === 3) when = d.getTime(); }
+    const note = (id, t, body) => ({ id, walk_id: null, t, lat: null, lon: null, segment_id: null, piece_ids: [id], pieces: [{ id, moment_id: id, t, kind: 'text', file_path: null, body }] });
+    const rows = [note('old', when, 'The cat on the wall by the bakery looked at me as if I owed it a morning, and then it yawned, and I did not mind at all.')];
+    if (withEntry) rows.push(note('today', now - 3_600_000, 'Back along the river this morning.'));
+    const req = indexedDB.open('chronicles');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction(['moment'], 'readwrite');
+      for (const r of rows) tx.objectStore('moment').put(r);
+      tx.oncomplete = () => resolve(when);
+      tx.onerror = () => reject(tx.error);
+    };
+  }), withEntry);
+  const look = () => pg.evaluate(() => {
+    const s = document.querySelector('[data-testid=resurfaced]');
+    const d = s?.querySelector('[data-testid=resurfaced-date]');
+    const r = (e) => e?.getBoundingClientRect();
+    const blank = document.querySelector('[data-testid=empty-page]');
+    return {
+      date: d?.innerText ?? '', whole: !!d && d.scrollWidth <= d.clientWidth + 1 && r(d).right <= innerWidth && r(d).left >= 0,
+      lines: d ? Math.round(r(d).height / parseFloat(getComputedStyle(d).lineHeight)) : 0,
+      fits: !!s && r(s).right <= innerWidth && document.documentElement.scrollWidth <= innerWidth,
+      slipHeight: s ? Math.round(r(s).height) : 0, blank: blank ? Math.round(r(blank).height) : 0, view: innerHeight,
+      words: [...(s?.querySelectorAll('*') ?? [])].filter((e) => e.children.length === 0 && /cat on the wall/.test(e.textContent)).map((e) => Math.round(r(e).height / parseFloat(getComputedStyle(e).lineHeight)))[0] ?? 0,
+    };
+  });
+  const when = await seed(false);
+  await pg.reload();
+  await pg.waitForSelector('[data-testid=resurfaced]', { timeout: 20000 });
+  await pg.waitForTimeout(800);
+  const expected = new Date(when).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  await shot(pg, 'bd-05-longdate-no-entry-390');
+  const l390 = await look();
+  // The comparison picture for the weight (the owner's call is the picture's): the same slip at 600.
+  await pg.evaluate(() => { document.querySelector('[data-testid=resurfaced-date]').style.fontWeight = '600'; });
+  await shot(pg, 'bd-05b-longdate-no-entry-390-w600');
+  await pg.evaluate(() => { document.querySelector('[data-testid=resurfaced-date]').style.fontWeight = ''; });
+  await pg.setViewportSize({ width: 320, height: 844 });
+  await pg.waitForTimeout(600);
+  await shot(pg, 'bd-06-longdate-no-entry-320');
+  const l320 = await look();
+  check(/^Wednesday, September \d{2}, \d{4}$/.test(l320.date) && l320.date === expected && l390.whole && l320.whole && l320.fits && l320.lines <= 2,
+    `BD1: the longest date (${l320.date}) is whole at 390 and 320 px and wraps, never cut (${JSON.stringify({ l390: l390.lines, l320 })})`);
+  check(l320.words === 3 && l320.blank >= l320.view / 3,
+    `BD3: with the longest date and a three-line moment at 320 px the empty page keeps at least a third of the screen (${JSON.stringify({ words: l320.words, blank: l320.blank, view: l320.view })})`);
+  // Today with an entry: the page rests on it, and the slip stays above.
+  await seed(true);
+  await pg.reload();
+  await pg.waitForSelector('[data-testid=resurfaced]', { timeout: 20000 });
+  await pg.waitForTimeout(800);
+  await shot(pg, 'bd-07-longdate-entry-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(600);
+  await shot(pg, 'bd-08-longdate-entry-390');
+  const rests = await pg.evaluate(() => {
+    const card = [...document.querySelectorAll('[data-testid=journal-page] [data-testid=moment-card]')].find((e) => /river this morning/.test(e.innerText));
+    const slip = document.querySelector('[data-testid=resurfaced]');
+    return { card: !!card, slipBefore: !!card && !!slip && !!(slip.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING), onScreen: !!card && card.getBoundingClientRect().bottom <= innerHeight && card.getBoundingClientRect().top >= 0 };
+  });
+  check(rests.card && rests.slipBefore && rests.onScreen, `BD3: with an entry kept today the page still rests on the last entry and the slip stays above it (${JSON.stringify(rests)})`);
   await c.close();
 }
 

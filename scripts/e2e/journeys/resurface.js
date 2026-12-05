@@ -324,12 +324,63 @@ async function run(h) {
   check((await label()) === 'A year ago today' && /waiting for someone/.test(await pg.locator('[data-testid=resurfaced]').innerText()),
     'RM5, RM6: the top card is the moment from a year ago today, in its own words');
   check(!(await has('[data-testid=resurfaced]:has-text("Just now")')), 'RM7: a moment from the last day is not resurfaced');
-  // BD1-BD5 (specs/brought-back-date, G28): the slip wears its own date; written before the code.
-  check.todo(false, 'BD1: the slip wears the moment\'s own date as a small heading in the sans, above its reason and its words');
-  check.todo(false, 'BD2: the reason stays beneath the date, muted, its words unchanged; the words stay in the serif');
-  check.todo(false, 'BD3: still one slip with two buttons, Another in More, and the date follows the moment Another brings');
-  check.todo(false, 'BD4: the slip\'s name carries the date and a click on it opens the moment');
-  check.todo(false, 'BD5: at 320 px the slip with the longest date stays inside the screen, and its pictures are taken');
+  // BD1-BD5 (specs/brought-back-date, G28): the slip wears its own date. Positions are read inside the slip and from the
+  // held date's own box, never from the screen's top (G27 will move the page).
+  await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+  await pg.waitForTimeout(400);
+  const bdLook = () => pg.evaluate(() => {
+    const s = document.querySelector('[data-testid=resurfaced]');
+    const q = (id) => s.querySelector(`[data-testid=${id}]`);
+    const d = q('resurfaced-date');
+    const l = q('resurfaced-label');
+    const words = [...s.querySelectorAll('*')].find((e) => e.children.length === 0 && e.tagName !== 'svg' && e.textContent.trim().length > 12 && e !== d && e !== l && e !== q('resurfaced-context'));
+    const box = (e) => { const r = e?.getBoundingClientRect(); return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) } : null; };
+    const cs = (e) => (e ? getComputedStyle(e) : null);
+    const heads = [...document.querySelectorAll('[data-testid=day-heading]')];
+    const held = heads[heads.length - 1];
+    const sb = box(s);
+    return {
+      date: d?.innerText ?? '', dateFamily: cs(d)?.fontFamily ?? '', dateSize: parseFloat(cs(d)?.fontSize ?? '0'), dateWeight: cs(d)?.fontWeight ?? '', dateColor: cs(d)?.color ?? '',
+      label: l?.innerText ?? '', labelColor: cs(l)?.color ?? '', labelSize: parseFloat(cs(l)?.fontSize ?? '0'),
+      words: words?.innerText ?? '', wordsFamily: cs(words)?.fontFamily ?? '',
+      dayHeadSize: parseFloat(cs(held)?.fontSize ?? '0'), dayHeadsInSlip: s.querySelectorAll('[data-testid=day-heading]').length, slips: document.querySelectorAll('[data-testid=resurfaced]').length,
+      afterHeld: !!held && !!(held.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING),
+      buttons: s.querySelectorAll('[role=button], button').length,
+      name: q('resurfaced-open')?.getAttribute('aria-label') ?? '',
+      inside: !!(d && l && words) && box(d).top >= sb.top && box(d).top < box(l).top && box(l).top < box(words).top && box(d).bottom <= box(l).top + 1,
+      gapDateToReason: d && l ? box(l).top - box(d).bottom : -1,
+      whole: !!d && d.scrollWidth <= d.clientWidth + 1 && box(d).right <= innerWidth && box(d).left >= 0,
+      fits: sb.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth,
+      slipTop: sb.top, slipHeight: sb.bottom - sb.top,
+    };
+  });
+  const serifOf = (f) => /(ui-serif|Georgia|(^|,\s*)serif)/i.test(f) && !/^(ui-sans-serif|-apple-system|system-ui|sans-serif)/i.test(f.replace(/\s/g, ''));
+  const yearAgoDate = await pg.evaluate(() => { const d = new Date(); return new Date(d.getFullYear() - 1, d.getMonth(), d.getDate(), 12).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); });
+  const bd = await bdLook();
+  const MUTED = 'rgb(89, 98, 115)';
+  check(bd.date === yearAgoDate && bd.afterHeld && bd.inside && !serifOf(bd.dateFamily) && bd.dateSize > 13 && bd.dateSize < bd.dayHeadSize && bd.dayHeadsInSlip === 0 && bd.label === 'A year ago today',
+    `BD1: the slip wears the moment's own date, the year added, as a small heading in the sans, after today's date and above its reason and its words; it is no day-heading (${JSON.stringify(bd)})`);
+  check(bd.label === 'A year ago today' && bd.labelColor === MUTED && bd.labelSize === 13 && bd.gapDateToReason >= 0 && bd.gapDateToReason <= 12 && serifOf(bd.wordsFamily) && /waiting for someone/.test(bd.words) && !/\d/.test(bd.label),
+    `BD2: the reason stays beneath the date in the muted app voice, its words unchanged and digit-free, and the words stay in the serif (${JSON.stringify({ label: bd.label, color: bd.labelColor, size: bd.labelSize, gap: bd.gapDateToReason, wordsFamily: bd.wordsFamily })})`);
+  check(bd.slips === 1 && bd.buttons === 2, `BD3: one slip, with its open button and its More and no other control (${bd.slips} slips, ${bd.buttons} buttons)`);
+  const dateWas = bd.date;
+  const nameOk = bd.name.startsWith(`${bd.date}. A year ago today. `) && bd.name.endsWith('. Open');
+  await shot(pg, 'bd-01-year-ago-390');
+  await pg.click('[data-testid=resurfaced-open]');
+  const opened = await pg.waitForSelector('[data-testid=viewer-close]', { timeout: 10000 }).then(() => true, () => false);
+  await pg.click('[data-testid=viewer-close]').catch(() => {});
+  await pg.waitForSelector('[data-testid=viewer-close]', { state: 'detached', timeout: 10000 }).catch(() => {});
+  check(nameOk && opened, `BD4: the slip's name is its date, its reason and its moment's line, then Open, and a click on it opens the moment (${JSON.stringify(bd.name)})`);
+  // BD5: at 320 px the slip, with a long date, stays inside the screen; the pictures at 390 and 320.
+  await pg.setViewportSize({ width: 320, height: 844 });
+  await pg.waitForTimeout(500);
+  await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+  await pg.waitForTimeout(400);
+  const bd320 = await bdLook();
+  await shot(pg, 'bd-02-year-ago-320');
+  check(bd320.whole && bd320.fits && bd320.date === dateWas && bd320.inside, `BD5: at 320 px the slip's date is whole and the slip stays inside the screen (${JSON.stringify({ whole: bd320.whole, fits: bd320.fits, inside: bd320.inside, h: bd320.slipHeight })})`);
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(400);
 
   // RM22: no number is a score; nothing on Memories holds a digit here.
   const text = (await pg.locator('[data-testid=memories]').innerText()).replace(/\b\d{1,2}:\d{2}\b/g, '').replace(/\b[A-Z][a-z]+ \d{1,2}(, \d{4})?\b/g, '');
@@ -377,6 +428,19 @@ async function run(h) {
   await pg.click('[data-testid=resurfaced-another]');
   await pg.waitForTimeout(400);
   check(/You keep coming back to harbor/.test(await label()), 'RM8: Another steps to a moment in the harbor thread, and says so');
+  await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+  await pg.waitForTimeout(300);
+  const bdThread = await bdLook();
+  await shot(pg, 'bd-03-thread-390');
+  check(bdThread.slips === 1 && bdThread.buttons === 2 && bdThread.date !== dateWas && /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}(, \d{4})?$/.test(bdThread.date) && /^You keep coming back to harbor$/.test(bdThread.label) && bdThread.name.startsWith(`${bdThread.date}. `),
+    `BD3: Another brings one slip again, and its date follows the moment it brings (${JSON.stringify({ was: dateWas, now: bdThread.date, label: bdThread.label })})`);
+  await pg.setViewportSize({ width: 320, height: 844 });
+  await pg.waitForTimeout(500);
+  await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+  await pg.waitForTimeout(300);
+  await shot(pg, 'bd-04-thread-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(300);
 
   // RM20, RM21: Show less like this, kept, with Undo.
   await pg.click('[data-testid=resurfaced-more]');
