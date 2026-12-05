@@ -123,7 +123,8 @@ glance is BD1's picture.
    serif.
 3. **BD3** Still one slip: the count, the order, who is eligible, Another in More and the page's resting place are unchanged; no
    count and no new control is added (the slip keeps its two buttons, the heading is not one). With the longest date and a
-   three-line moment at 320 px, the empty page (JN31) still takes at least a third of the screen.
+   three-line moment at 320 px, the empty page (JN31) still takes at least a third of the room above the toolbar (JN31's "a third of
+   the screen" is `blankHeight`'s: a third of the sheet's room, never under 160 px).
 4. **BD4** The slip's spoken name carries the date and still opens the moment (JN23's order for a screen reader: contents, the
    toolbar, the slip, the entries).
 5. **BD5** The `journal`, `resurface` and `threads` journeys pass and their pictures at 390 and 320 px show the heading (a past

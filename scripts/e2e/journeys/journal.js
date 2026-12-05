@@ -1484,6 +1484,8 @@ async function longDateSlip(h) {
       lines: d ? Math.round(r(d).height / parseFloat(getComputedStyle(d).lineHeight)) : 0,
       fits: !!s && r(s).right <= innerWidth && document.documentElement.scrollWidth <= innerWidth,
       slipHeight: s ? Math.round(r(s).height) : 0, blank: blank ? Math.round(r(blank).height) : 0, view: innerHeight,
+      // JN31's "a third of the screen" is a third of the room above the toolbar, less the held date (`blankHeight`, `lib/journal/rest.ts`).
+      room: Math.round((r(document.querySelector('[data-testid=open-line]'))?.top ?? 0) - (r(document.querySelector('[data-testid=journal-page]'))?.top ?? 0) - (r([...document.querySelectorAll('[data-testid=day-heading]')].find((e) => r(e).bottom > 0)?.parentElement)?.height ?? 0)),
       words: [...(s?.querySelectorAll('*') ?? [])].filter((e) => e.children.length === 0 && /cat on the wall/.test(e.textContent)).map((e) => Math.round(r(e).height / parseFloat(getComputedStyle(e).lineHeight)))[0] ?? 0,
     };
   });
@@ -1504,8 +1506,8 @@ async function longDateSlip(h) {
   const l320 = await look();
   check(/^Wednesday, September \d{2}, \d{4}$/.test(l320.date) && l320.date === expected && l390.whole && l320.whole && l320.fits && l320.lines <= 2,
     `BD1: the longest date (${l320.date}) is whole at 390 and 320 px and wraps, never cut (${JSON.stringify({ l390: l390.lines, l320 })})`);
-  check(l320.words === 3 && l320.blank >= l320.view / 3,
-    `BD3: with the longest date and a three-line moment at 320 px the empty page keeps at least a third of the screen (${JSON.stringify({ words: l320.words, blank: l320.blank, view: l320.view })})`);
+  check(l320.words === 3 && l320.blank >= 160 && l320.blank >= l320.room * 0.3,
+    `BD3: with the longest date and a three-line moment at 320 px the empty page keeps at least a third of the room above the toolbar (${JSON.stringify({ words: l320.words, blank: l320.blank, room: l320.room })})`);
   // Today with an entry: the page rests on it, and the slip stays above.
   await seed(true);
   await pg.reload();

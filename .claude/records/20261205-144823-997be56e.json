@@ -1,0 +1,46 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "- [owner] (medium) A brought-back slip's reason can restate"
+      ],
+      "body": "The owner, in person, Dec 5 (G28): \"Should a reason that only restates the date be dropped?\" answered \"Leave both, file it (Recommended)\": nothing changes in `brought-back-date`; this item waits for the owner.\n",
+      "target": "sha256:3b502ce01e59887949e98504778162c76ef5b77caf715a2ed42906764342ad10"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "- [owner] (medium) A moment already on the journal's page is brought back too"
+      ],
+      "body": "The owner, in person, Dec 5 (G28): \"Should the slip skip a moment that is already on screen?\" answered \"Not in this slice (Recommended)\": nothing changes in `brought-back-date`; this item waits for the owner.\n",
+      "target": "sha256:89d208b196a3bc63682f9134cfbac8d5fdb04e8e5c53e8323b1f85e573b5b5b3"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "A moment already on the journal's page is brought back too"
+      ],
+      "body": "- [loop] (low) The journal journey's \"tend memories T53\" Contents order check expects `threads reactions hidden | off`, and the reminders-anywhere slice added \"reminders\" to that order (`threads reactions reminders hidden | off`), so the check is red on main whatever a run changes (found by `brought-back-date`, G28, Dec 5, running `journal` to its end; its own checks and the new long-date scene pass beside it). Fix: read the order from the controls the sheet draws rather than spell it in the journey. Test if built: `tend memories T53: the Contents order check follows the controls the sheet draws`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1",
+        "--after",
+        "A moment already on the journal's page is brought back too"
+      ],
+      "body": "- [loop] (low) The threads journey spells \"In September\" for the thread log's month (`scripts/e2e/journeys/threads.js`), which reads the calendar: with the date in October the check is red whatever a run changes (found by `brought-back-date`, G28, Dec 5, running `threads`). Fix: build the expected month from the seeded date. Test if built: `threads: the thread log's month is read from the date seeded`.\n"
+    }
+  ]
+}

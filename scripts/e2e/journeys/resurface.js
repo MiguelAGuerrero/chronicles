@@ -365,6 +365,8 @@ async function run(h) {
   check(bd.slips === 1 && bd.buttons === 2, `BD3: one slip, with its open button and its More and no other control (${bd.slips} slips, ${bd.buttons} buttons)`);
   const dateWas = bd.date;
   const nameOk = bd.name.startsWith(`${bd.date}. A year ago today. `) && bd.name.endsWith('. Open');
+  await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+  await pg.waitForTimeout(300);
   await shot(pg, 'bd-01-year-ago-390');
   await pg.click('[data-testid=resurfaced-open]');
   const opened = await pg.waitForSelector('[data-testid=viewer-close]', { timeout: 10000 }).then(() => true, () => false);
@@ -431,6 +433,8 @@ async function run(h) {
   await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
   await pg.waitForTimeout(300);
   const bdThread = await bdLook();
+  await pg.locator('[data-testid=resurfaced]').evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+  await pg.waitForTimeout(300);
   await shot(pg, 'bd-03-thread-390');
   check(bdThread.slips === 1 && bdThread.buttons === 2 && bdThread.date !== dateWas && /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}(, \d{4})?$/.test(bdThread.date) && /^You keep coming back to harbor$/.test(bdThread.label) && bdThread.name.startsWith(`${bdThread.date}. `),
     `BD3: Another brings one slip again, and its date follows the moment it brings (${JSON.stringify({ was: dateWas, now: bdThread.date, label: bdThread.label })})`);
