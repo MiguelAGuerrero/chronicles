@@ -58,9 +58,11 @@ export function useVideoSize(player: VideoPlayer, uri: string | null): { w: numb
  * The video turned and cropped to fill `width` x `height` (the edited
  * shape), its lines on top in a layer that takes no taps (ME12). The
  * transform is the bakers' (`exportPlan`): the original's centre goes where
- * the plan puts it, scaled and turned about it.
+ * the plan puts it, scaled and turned about it. `onFirstFrame` is the replay's
+ * (video loading VL9): told when this view's own first picture is on screen;
+ * the media editor passes none.
  */
-export function VideoPicture(props: { player: VideoPlayer; W: number; H: number; edit: MediaEdit; width: number; height: number; nativeControls?: boolean }) {
+export function VideoPicture(props: { player: VideoPlayer; W: number; H: number; edit: MediaEdit; width: number; height: number; nativeControls?: boolean; onFirstFrame?: () => void }) {
   const { W, H, edit } = props;
   const plan = exportPlan({ w: W, h: H }, edit, {});
   const k = props.width / plan.out.w;
@@ -74,7 +76,7 @@ export function VideoPicture(props: { player: VideoPlayer; W: number; H: number;
       <View style={{ position: 'absolute', left: c.x - w / 2, top: c.y - h / 2, width: w, height: h, transform: [{ rotate: `${edit.rotate}deg` }] }}>
         {/* Sized with width and height, not left/right/top/bottom: on web this
             style lands on the <video> tag itself, which keeps its own size otherwise. */}
-        <VideoView player={props.player} style={styles.fill} contentFit="fill" nativeControls={!!props.nativeControls} playsInline accessibilityLabel="Video" />
+        <VideoView player={props.player} style={styles.fill} contentFit="fill" nativeControls={!!props.nativeControls} playsInline accessibilityLabel="Video" onFirstFrameRender={props.onFirstFrame} />
       </View>
       {edit.strokes.length > 0 && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none" testID="video-lines">

@@ -111,3 +111,9 @@ export function starSpoken(star: Pick<Star, 'label' | 'walkIds' | 'count'>): str
   const walks = walksWord(star.walkIds.length);
   return star.count > 1 ? `${capFirst(numberWord(star.count))} places, ${walks}. Zoom in` : `${star.label}, ${walks}. Open`;
 }
+
+/**
+ * What a video's card says once the stage has stopped waiting for a video that has shown no picture (video loading VL6, decision
+ * 0289): true of a slow video as of a broken one, and gone the moment a picture arrives. Plain: no apology, no count.
+ */
+export const VIDEO_NOT_LOADED = 'This video has not loaded';

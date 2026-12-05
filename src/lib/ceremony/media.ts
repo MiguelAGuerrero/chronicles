@@ -32,10 +32,19 @@ export function mediaWait(o: {
   stalledMs?: number;
 }): boolean {
   if (o.ended || (!o.inSlot && !o.slotOver)) return false;
-  if ((o.stalledMs ?? 0) >= R.mediaStartWait) return false;
-  if (!o.started) return o.waitedMs < R.mediaStartWait;
+  if (startGaveUp({ started: o.started, waitedMs: o.waitedMs, stalledMs: o.stalledMs ?? 0 })) return false;
+  if (!o.started) return true;
   if (o.waitedMs >= Math.max(o.lenMs, R.mediaMaxWait)) return false;
   return o.slotOver || o.behindMs > R.mediaLag;
+}
+
+/**
+ * Whether the stage has stopped waiting for a medium that has not shown itself (VL6): one that has stood where it is for
+ * `mediaStartWait` (a file that won't play, or a web video whose `play` event came before any data), or that never started
+ * in that long. The two rules `mediaWait` reads, as one function.
+ */
+export function startGaveUp(o: { started: boolean; waitedMs: number; stalledMs: number }): boolean {
+  return o.stalledMs >= R.mediaStartWait || (!o.started && o.waitedMs >= R.mediaStartWait);
 }
 
 /** What the stage keeps about one medium while it might wait for it. */
@@ -54,11 +63,66 @@ export interface WaitBook {
 export function trackWait(
   b: WaitBook,
   i: { t: number; pos: number; stopped: boolean; inSlot: boolean; slotOver: boolean; started: boolean; ended: boolean; planMs: number; lenMs: number },
-): { book: WaitBook; wait: boolean } {
+): { book: WaitBook; wait: boolean; gaveUp: boolean } {
   const dt = Math.max(0, i.t - b.last);
   const moved = i.pos !== b.lastPos;
   const shouldMove = i.started && !i.stopped && !i.ended && (i.inSlot || i.slotOver);
   const stalled = moved ? 0 : shouldMove ? b.stalled + dt : b.stalled;
   const wait = mediaWait({ ...i, behindMs: Math.max(0, i.planMs - i.pos), waitedMs: b.waited, stalledMs: stalled });
-  return { book: { waited: wait && !i.stopped ? b.waited + dt : b.waited, stalled, lastPos: i.pos, last: i.t }, wait };
+  // The stage is on this medium and has stopped waiting for it: the card says so while no picture has shown (VL6).
+  const gaveUp = !i.ended && (i.inSlot || i.slotOver) && startGaveUp({ started: i.started, waitedMs: b.waited, stalledMs: stalled });
+  return { book: { waited: wait && !i.stopped ? b.waited + dt : b.waited, stalled, lastPos: i.pos, last: i.t }, wait, gaveUp };
+}
+
+/** The loading skeleton's glow: the two ends of its soft pulse, and the one tone with reduce motion (decision 0087). */
+export const PULSE = { low: 0.55, high: 1, still: 0.75 } as const;
+
+/** A `#rrggbb` as its three channels. */
+export function hexRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** A layer of colour `over` at opacity `alpha` standing on `under`, as it shows. */
+export function blend(over: string, under: string, alpha: number): [number, number, number] {
+  const a = hexRgb(over);
+  const b = hexRgb(under);
+  return [0, 1, 2].map((k) => Math.round(b[k] + (a[k] - b[k]) * alpha)) as [number, number, number];
+}
+
+/** How far apart two tones are on each channel, in levels of 255. */
+export function channelGaps(a: [number, number, number], b: [number, number, number]): [number, number, number] {
+  return [Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])];
+}
+
+/**
+ * What a card has heard of one video (VL3). `firstFrame` is a view's `onFirstFrameRender`; `ready` is the player's
+ * `readyToPlay`; `moved` its time moving; `ended` its end; `play` is the player saying it was asked to (on the web, before
+ * any data) and `error` its failure.
+ */
+export type PictureEvent = 'firstFrame' | 'ready' | 'play' | 'moved' | 'ended' | 'error';
+
+/**
+ * Which view's first picture is on screen after `event` (VL3, VL9): `framed` is the name of the view whose picture was seen
+ * (a card draws a plain view, and an edited video then a picture view, a new tag blank until its own load), `view` the one
+ * the event is for or the one now drawn. The picture is on screen when `framed === view`, so a swap of views puts the
+ * placeholder back with nothing to reset. `ready` counts on the web only (there it is `canplay`, a frame drawable; on a phone it
+ * is before the first frame); `play` and `error` never do.
+ */
+export function firstPicture(framed: string | null, event: PictureEvent, view: string, web: boolean): string | null {
+  if (event === 'play' || event === 'error') return framed;
+  if (event === 'ready' && !web) return framed;
+  return view;
+}
+
+/** Whether a player's time is past where its kept part starts: strictly, since a trimmed video reads its start before any data. */
+export const movedPast = (timeS: number, startS: number): boolean => timeS > startS;
+
+/**
+ * What stands in a video's card (VL1, VL6): the placeholder until the first picture is on screen; the words when the stage has
+ * stopped waiting and no picture has shown, which stop the pulse; nothing once it shows.
+ */
+export function videoStand(o: { shown: boolean; gaveUp: boolean }): { placeholder: boolean; words: boolean; pulse: boolean } {
+  const words = !o.shown && o.gaveUp;
+  return { placeholder: !o.shown, words, pulse: !o.shown && !words };
 }

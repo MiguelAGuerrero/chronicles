@@ -4,12 +4,14 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { overlayOf } from '../../lib/ceremony/live';
-import { SIZE_WAIT_MS } from '../../lib/ceremony/media';
+import { firstPicture, movedPast, SIZE_WAIT_MS, videoStand } from '../../lib/ceremony/media';
 import type { CardOverlay } from '../../lib/ceremony/types';
 import { editedSize, isEmptyEdit, type MediaEdit } from '../../lib/mediaEdit';
 import type { Faced } from '../../lib/moment';
 import { useMediaUri } from '../../lib/useMediaUri';
-import { gridLabel } from '../../lib/quietLines';
+import { gridLabel, VIDEO_NOT_LOADED } from '../../lib/quietLines';
+import { thumbShown } from '../../lib/thumbPlan';
+import { useStill } from '../../lib/thumbs/useStill';
 import { lengthLabel, memoLengthMs } from '../../lib/voiceTrim';
 import { EditedPicture, useNaturalSize } from '../edit/EditedPhoto';
 import { seekTo, useVideoSize, VideoPicture } from '../edit/EditedVideo';
@@ -22,6 +24,12 @@ import { StackGrid } from './Grid';
 import { useLive, useLiveStyle } from './useLive';
 import { useMediaWait } from './useMediaWait';
 
+/** The web's player tells a first picture by its own events (`loadeddata`, `canplay`); a phone's does not (video loading VL3). */
+const WEB = Platform.OS === 'web';
+
+/** How a video fills its card: the player's `contentFit` and its still's `fit` read this one, so a still never jumps when the video takes over (VL2). */
+const VIDEO_FIT = 'cover';
+
 /** How long a video may take to start before it is treated as refused sound (as the viewer's player). */
 const AUTOPLAY_CHECK_MS = 800;
 
@@ -29,6 +37,42 @@ const AUTOPLAY_CHECK_MS = 800;
 function playWithSound(player: ReturnType<typeof useVideoPlayer>, sound: boolean) {
   player.muted = !sound;
   player.play();
+}
+
+/** What the stand shows for a video with no player yet (its file not found): the field, pulsing, and no words (VL4). */
+const WAITING = videoStand({ shown: false, gaveUp: false });
+
+/**
+ * What stands where a video's first picture will be, until it is on screen (video loading VL1-VL7, RR23 amended by
+ * decision 0286): the video's own still, held, or a quiet field when it has none; and plain words once the stage has
+ * stopped waiting (decision 0289). One accessible name: "Loading", or the words. Never a player: the still is the one
+ * the row has (`ask: false`), a video's file is never asked for a picture.
+ */
+function VideoStand({ capture, stand, reduceMotion }: { capture: Faced; stand: ReturnType<typeof videoStand>; reduceMotion: boolean }) {
+  const row = useStill(capture, { ask: false });
+  const ref = thumbShown(row, false);
+  const uri = useMediaUri(ref ? { ...row, file_path: ref } : null);
+  return (
+    <View
+      testID="video-stand"
+      accessible
+      accessibilityLabel={stand.words ? VIDEO_NOT_LOADED : 'Loading'}
+      accessibilityState={{ busy: !stand.words }}
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+    >
+      {uri ? (
+        <Picture uri={uri} style={styles.fill} fit={VIDEO_FIT} testID="video-still" accessibilityIgnoresInvertColors pointerEvents="none" />
+      ) : (
+        <Skeleton testID="media-skeleton" style={StyleSheet.absoluteFill} still={reduceMotion || !stand.pulse} field silent />
+      )}
+      {stand.words ? (
+        <View style={uri ? styles.wordsBand : styles.wordsBox}>
+          <Text style={styles.words}>{VIDEO_NOT_LOADED}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 /** Where a picture of `size` sits to fill a `w` x `h` box ("cover"), centred. */
@@ -62,9 +106,18 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
   const trim = edit?.trim ?? null;
   const player = useVideoPlayer(uri, (p) => {
     p.loop = false;
-    if (trim) p.timeUpdateEventInterval = 0.1;
+    // Told as time moves: a trimmed video ends by it (ME15), and any video's first picture can be told by it (VL3).
+    p.timeUpdateEventInterval = 0.1;
   });
   const size = useVideoSize(player, edit ? uri : null);
+  const startS = (trim?.start_ms ?? 0) / 1000;
+  const cover = edit && size && width ? coverRect(editedSize(size.w, size.h, edit), width, height) : null;
+  // An edited video is shown through another view once its size is known (ME4): the view in front names which picture counts (VL9).
+  const view = cover ? 'picture' : 'plain';
+  // The view whose first picture is on screen (null: none yet). A view swapped in is a new tag, blank until its own load, so the
+  // placeholder comes back until its picture; the web's player may already be ready (a video it has loaded before).
+  const [framed, setFramed] = useState<string | null>(() => (WEB && player.status === 'readyToPlay' ? 'plain' : null));
+  const [gaveUp, setGaveUp] = useState(false);
   const [muted, setMuted] = useState(false);
   const [ready, setReady] = useState(() => player.status === 'readyToPlay');
   const [started, setStarted] = useState(false);
@@ -72,6 +125,7 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
   const playing = useRef(false);
   const tried = useRef(false);
   const edited = !!edit;
+  const stand = videoStand({ shown: framed === view, gaveUp });
   const [unsized, setUnsized] = useState(false);
   useEffect(() => {
     if (!edited) return;
@@ -82,16 +136,20 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
     playing.current = isPlaying;
     if (isPlaying) setStarted(true);
   });
-  useEventListener(player, 'playToEnd', () => setEnded(true));
-  // A trimmed video plays only its kept part: it ends at the trim's end (ME15).
+  useEventListener(player, 'playToEnd', () => {
+    setEnded(true);
+    setFramed((f) => firstPicture(f, 'ended', view, WEB));
+  });
+  // A trimmed video plays only its kept part: it ends at the trim's end (ME15). Time moving past where its kept part
+  // starts is a picture drawn (VL3); a read of that start before any metadata is not movement.
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
+    if (movedPast(currentTime, startS)) setFramed((f) => firstPicture(f, 'moved', view, WEB));
     if (trim && currentTime >= trim.end_ms / 1000 - 0.02 && !ended) {
       player.pause();
       setEnded(true);
     }
   });
   const stopped = ctx.held || ctx.paused;
-  const startS = (trim?.start_ms ?? 0) / 1000;
   // The kept part's length, as the plan reads it: the card's `progress` is a fraction of it (fix trimmed-length 2, 4).
   const lenMs = Math.max(1000, memoLengthMs(capture));
   // Whether its slot says it plays, and whether the slot is over: read from the frame on stage, so the card renders
@@ -108,7 +166,7 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
   // The stage waits while the video is behind its slot or not done at its end (audit 20); it plays on meanwhile.
   const waited = useMediaWait(turn == null ? o.key : `${o.key}:${capture.piece_id}`, ctx, {
     inSlot, slotOver: over && !ended, started, ended, positionMs: () => (player.currentTime - startS) * 1000,
-    planMs: () => (mine(live.frame())?.progress ?? 0) * lenMs, lenMs, stopped,
+    planMs: () => (mine(live.frame())?.progress ?? 0) * lenMs, lenMs, stopped, onGaveUp: setGaveUp,
   });
   // A player told to play before it has loaded ignores it on web: it starts once ready (audit 8).
   useEventListener(player, 'statusChange', ({ status }) => {
@@ -116,10 +174,10 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
     // A trimmed video starts at its start.
     if (trim && player.currentTime < startS) seekTo(player, startS);
     setReady(true);
+    setFramed((f) => firstPicture(f, 'ready', view, WEB));
   });
   // A video that has started plays on past its slot until it ends: never a pause at the slot's edge (audit 34).
   const want = (inSlot || waited || (started && over)) && !ended && !stopped;
-  const cover = edit && size && width ? coverRect(editedSize(size.w, size.h, edit), width, height) : null;
   // The web player plays only the <video> it has mounted, and iOS loads a video only once play() is
   // called, so it is never ready before then (fix ios-video 1). On the web, play is asked once the shown
   // view is mounted (this effect runs after its children's) and again when an edited video's view swaps in.
@@ -128,7 +186,6 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
   // its turn comes up a third of a second before it plays, sooner than a size is read (replay ceremony RC37). One
   // whose size never comes plays as it is, after a short wait.
   const canPlay = (ready || Platform.OS === 'web') && (!edit || !!size || unsized);
-  const view = cover ? 'picture' : 'plain';
   useEffect(() => {
     if (!want || !canPlay) {
       player.pause();
@@ -151,14 +208,22 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
       <View style={[styles.fill, { overflow: 'hidden' }]} pointerEvents="none">
         {edit && size && cover ? (
           <View style={{ position: 'absolute', ...cover }}>
-            <VideoPicture player={player} W={size.w} H={size.h} edit={edit} width={cover.width} height={cover.height} />
+            <VideoPicture player={player} W={size.w} H={size.h} edit={edit} width={cover.width} height={cover.height} onFirstFrame={() => setFramed((f) => firstPicture(f, 'firstFrame', 'picture', WEB))} />
           </View>
         ) : (
-          <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false} playsInline accessibilityLabel="Video" />
+          <VideoView
+            player={player}
+            style={styles.fill}
+            contentFit={VIDEO_FIT}
+            nativeControls={false}
+            playsInline
+            accessibilityLabel="Video"
+            onFirstFrameRender={() => setFramed((f) => firstPicture(f, 'firstFrame', 'plain', WEB))}
+          />
         )}
       </View>
-      {/* Until it plays (loading, or a muted retry), a skeleton where the picture will be (RR23). */}
-      {!started && !ended && (inSlot || waited) && <Skeleton testID="media-skeleton" style={StyleSheet.absoluteFill} still={ctx.reduceMotion} />}
+      {/* Until its first picture is on screen, the video's own still (or a quiet field) stands where it will be, and plain words once the stage gives up (RR23 amended, VL1). */}
+      {stand.placeholder && <VideoStand capture={capture} stand={stand} reduceMotion={ctx.reduceMotion} />}
       {muted && (
         <Pressable
           testID="video-sound"
@@ -193,7 +258,7 @@ function TurnVideo({ o, piece, turn, ctx, height, width }: { o: CardOverlay; pie
   });
   return (
     <View ref={come} testID="card-turn" style={styles.turn} pointerEvents="box-none">
-      {uri ? <CardVideo key={uri} o={o} capture={piece} turn={turn} ctx={ctx} uri={uri} height={height} width={width} /> : <Skeleton testID="media-skeleton" style={StyleSheet.absoluteFill} still={ctx.reduceMotion} />}
+      {uri ? <CardVideo key={uri} o={o} capture={piece} turn={turn} ctx={ctx} uri={uri} height={height} width={width} /> : <VideoStand capture={piece} stand={WAITING} reduceMotion={ctx.reduceMotion} />}
     </View>
   );
 }
@@ -268,7 +333,8 @@ function MomentCard({ o, ctx }: { o: CardOverlay; ctx: StageCtx }) {
         ) : null}
         {/* A moment's videos, each in its turn over what the card showed before (RC37). */}
         {turns ? <Turns o={o} ctx={ctx} height={imgH} width={w - 14} /> : null}
-        {!grid && !turns && (!uri || (o.capture.kind === 'photo' && !loaded)) && <Skeleton testID="media-skeleton" style={StyleSheet.absoluteFill} still={ctx.reduceMotion} />}
+        {!grid && !turns && !uri && o.capture.kind === 'video' && <VideoStand capture={o.capture} stand={WAITING} reduceMotion={ctx.reduceMotion} />}
+        {!grid && !turns && o.capture.kind !== 'video' && (!uri || !loaded) && <Skeleton testID="media-skeleton" style={StyleSheet.absoluteFill} still={ctx.reduceMotion} field />}
       </View>
       <View style={styles.cap} pointerEvents="none">
         <Text style={styles.capText} numberOfLines={1}>{label}</Text>
@@ -296,6 +362,10 @@ const styles = StyleSheet.create({
   media: { width: '100%', borderRadius: 2, overflow: 'hidden', backgroundColor: theme.line },
   fill: { width: '100%', height: '100%' },
   turn: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: theme.line },
+  // The words stand in the middle of the card's picture: on the field in the muted ink, and on a still in a light band so they read over any picture (VL6).
+  wordsBox: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  wordsBand: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, backgroundColor: theme.glass },
+  words: { fontSize: 14, color: theme.muted, textAlign: 'center' },
   cap: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 8, paddingHorizontal: 2 },
   capText: { flex: 1, fontSize: 13, color: theme.ink },
   capTime: { fontSize: 13, color: theme.muted, fontVariant: ['tabular-nums'] },

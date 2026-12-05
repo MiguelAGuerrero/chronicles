@@ -56,7 +56,7 @@ const orders = (events: PictureEvent[], view: string, web: boolean) => {
   return events.map((e) => (framed = firstPicture(framed, e, view, web)));
 };
 
-test('VL1: the placeholder stands from the card\'s first frame until the first picture, never until play() is asked', { todo: 'test first' }, () => {
+test('VL1: the placeholder stands from the card\'s first frame until the first picture, never until play() is asked', () => {
   assert.deepEqual(videoStand({ shown: false, gaveUp: false }), { placeholder: true, words: false, pulse: true }, 'a fresh card');
   assert.deepEqual(orders(['play'], 'plain', WEB), [null], 'play on the web is the play() call: no picture');
   assert.deepEqual(orders(['play'], 'plain', PHONE), [null], 'play on a phone is no first picture either');
@@ -66,7 +66,7 @@ test('VL1: the placeholder stands from the card\'s first frame until the first p
   assert.ok(!/!started\s*&&\s*!ended/.test(card), 'no longer drawn while the player has not "started"');
 });
 
-test('VL2: with a still the placeholder is the still in the player\'s fit and never pulses; with none the field\'s tone differs from the ground at both ends and still', { todo: 'test first' }, () => {
+test('VL2: with a still the placeholder is the still in the player\'s fit and never pulses; with none the field\'s tone differs from the ground at both ends and still', () => {
   const ground = hexRgb(themeHex('line'));
   const field = themeHex('bg');
   assert.equal(themeHex('line'), '#e3e0da', 'the card\'s ground');
@@ -90,7 +90,7 @@ test('VL2: with a still the placeholder is the still in the player\'s fit and ne
   assert.match(SKELETON, /still \? PULSE\.still|PULSE\.still/, 'reduce motion stands at the one tone');
 });
 
-test('VL3: the first picture is decided per event order, never at play, and no frame shows neither', { todo: 'test first' }, () => {
+test('VL3: the first picture is decided per event order, never at play, and no frame shows neither', () => {
   assert.deepEqual(orders(['firstFrame'], 'plain', PHONE), ['plain']);
   assert.deepEqual(orders(['play', 'firstFrame'], 'plain', PHONE), [null, 'plain'], 'play, then the picture');
   assert.deepEqual(orders(['firstFrame', 'play'], 'plain', PHONE), ['plain', 'plain'], 'the picture, then play: it stays');
@@ -120,7 +120,7 @@ test('VL3: the first picture is decided per event order, never at play, and no f
   assert.match(card, /timeUpdate/);
 });
 
-test('VL4: a turn\'s video and a photo\'s card show the same visible field', { todo: 'test first' }, () => {
+test('VL4: a turn\'s video and a photo\'s card show the same visible field', () => {
   const turn = elements(decl(CARDS, 'TurnVideo'));
   assert.ok(turn.some((e) => e.tag === 'VideoStand'), 'a turn whose file is not found yet draws the stand');
   assert.ok(!turn.some((e) => e.tag === 'Skeleton'), 'and no bare skeleton');
@@ -130,7 +130,7 @@ test('VL4: a turn\'s video and a photo\'s card show the same visible field', { t
   assert.ok(moment.some((e) => e.tag === 'VideoStand'), 'a video whose file is not found yet draws the stand');
 });
 
-test('VL5: the memo\'s waveform skeleton is unchanged', { todo: 'test first' }, () => {
+test('VL5: the memo\'s waveform skeleton is unchanged', () => {
   const memo = elements(BUBBLES).find((e) => e.tag === 'Skeleton');
   assert.ok(memo);
   assert.ok(!('field' in memo.attrs) && !('silent' in memo.attrs), 'the bubble asks for neither new prop');
@@ -140,7 +140,7 @@ test('VL5: the memo\'s waveform skeleton is unchanged', { todo: 'test first' }, 
   assert.match(BUBBLES, /waveSkeleton: \{ width: BARS \* 5 - 2, height: 16, marginVertical: 4, borderRadius: 4 \}/);
 });
 
-test('VL6: when the stage stops waiting for a video that showed none, the words stand; a picture takes them away', { todo: 'test first' }, () => {
+test('VL6: when the stage stops waiting for a video that showed none, the words stand; a picture takes them away', () => {
   // The same two rules mediaWait reads.
   assert.equal(startGaveUp({ started: false, waitedMs: R.mediaStartWait - 1, stalledMs: 0 }), false);
   assert.equal(startGaveUp({ started: false, waitedMs: R.mediaStartWait, stalledMs: 0 }), true, 'never started');
@@ -155,7 +155,9 @@ test('VL6: when the stage stops waiting for a video that showed none, the words 
     seen.push({ t, wait: r.wait, gaveUp: r.gaveUp });
   }
   const gave = seen.find((s) => s.gaveUp);
-  const freed = seen.find((s) => !s.wait && s.t > 0);
+  const heldAt = seen.findIndex((s) => s.wait);
+  assert.ok(heldAt >= 0, 'the stage held the clock for it first');
+  const freed = seen.slice(heldAt).find((s) => !s.wait);
   assert.ok(gave && freed, 'it gives up and stops being waited for');
   assert.equal(gave.t, freed.t, 'the words and the clock\'s release are the one moment: the clock is held no longer than before');
   assert.ok(gave.t >= R.mediaStartWait && gave.t <= R.mediaStartWait + 200, `at about mediaStartWait (${gave.t})`);
@@ -179,7 +181,7 @@ test('VL6: when the stage stops waiting for a video that showed none, the words 
   // trackWait's wait is as before for the memo: unchanged tests in ceremony.test.ts hold mediaWait itself.
 });
 
-test('VL7: the placeholder is named Loading and the words name themselves; the card\'s own name is as before', { todo: 'test first' }, () => {
+test('VL7: the placeholder is named Loading and the words name themselves; the card\'s own name is as before', () => {
   const stand = decl(CARDS, 'VideoStand');
   assert.match(stand, /accessibilityLabel=\{[^}]*VIDEO_NOT_LOADED[^}]*'Loading'|accessibilityLabel=\{[^}]*'Loading'[^}]*VIDEO_NOT_LOADED/, 'Loading, or the words when they stand');
   assert.match(stand, /accessibilityState=\{\{\s*busy/, 'busy while it loads');
@@ -189,11 +191,11 @@ test('VL7: the placeholder is named Loading and the words name themselves; the c
   assert.match(CARDS, /accessibilityLabel=\{`\$\{label\}, \$\{timeOf\(o\.capture\.t\)\}`\}/, 'the card\'s name and time are as before');
 });
 
-test('VL9: a view swap after the first picture puts the placeholder back until the new view\'s picture', { todo: 'test first' }, () => {
+test('VL9: a view swap after the first picture puts the placeholder back until the new view\'s picture', () => {
   // The plain view drew the first picture, then the size was read and VideoPicture took over: framed names 'plain', the view is 'picture'.
-  let framed = firstPicture(null, 'firstFrame', 'plain', PHONE);
+  let framed: string | null = firstPicture(null, 'firstFrame', 'plain', PHONE);
   assert.equal(framed, 'plain');
-  assert.equal(framed === 'picture', false, 'the picture view has shown nothing: the placeholder is back');
+  assert.notEqual(framed, 'picture', 'the picture view has shown nothing: the placeholder is back');
   // A late event of the view that has gone counts for nothing for the new one.
   framed = firstPicture(framed, 'firstFrame', 'plain', PHONE);
   assert.notEqual(framed, 'picture');
