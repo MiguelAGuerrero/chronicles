@@ -1,6 +1,6 @@
 # The brought-back moment reads as an entry: investigation (2026-12-05)
 
-From: the owner's /investigate, 2026-12-05: "the feed looks like an entry not a feed". Queued as G28. Status: queued; buildable since 2026-12-05 (the owner dropped the mock-up, call 5).
+From: the owner's /investigate, 2026-12-05: "the feed looks like an entry not a feed". Queued as G28. Status: built in `specs/brought-back-date` (BD1-BD5), 2026-12-05; the owner dropped the mock-up (call 5).
 
 The owner attached an iPhone screenshot of the web app (Chronicle > Memories, today's date, one slip). "The feed" is the owner's word for the resurfaced block (decision 0098: "The front door is the feed ... brings back one moment each time it opens"; decision 0197: "developed in mind for a feed, and I'm not consuming the app as a feed"). It is also on VISION.md's Never list in its social sense ("A feed, followers, likes, public profiles"), so the owner's answer to which meaning was asked first (below).
 

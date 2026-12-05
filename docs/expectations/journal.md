@@ -12,7 +12,7 @@ owner. Changed only through `npm run expectations`; a line's words, status and a
   Grounds: VISION "Who it is for"; adjacent-apps "A feed, resurfacing, 'a year ago today'" (Day One: entries under date headings)
   Serves: Return; upholds "A moment carries its context": the day a moment was kept is named
 - E-journal-3 [proposed] A person who goes out to notice, using the journal, would reasonably expect a moment the app brings back from an earlier day to name its own day, so it is not taken for something written today.
-  Check: pending "the slip under today's date wears its own date as a small heading over its reason and its words (BD1)"
+  Check: resurface:"BD1: the slip wears the moment's own date, the year added, as a small heading in the sans, after today's date and above its reason and its words; it is no day-heading ("
   Grounds: VISION "Who it is for"; adjacent-apps "A feed, resurfacing, 'a year ago today'" (Day One's On This Day, Google Photos' memories and Apple Photos' memories each set the resurfaced past apart from what the person kept)
   Serves: Return; upholds "A moment carries its context": a brought-back moment names its own date
 - E-journal-4 [proposed] A person who goes out to notice, using the journal, would reasonably expect their own words to stay in their own voice, apart from what the app says about them.

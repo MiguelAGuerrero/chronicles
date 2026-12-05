@@ -511,8 +511,9 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
     drawn on the sheet in its shape (a heading, bullets, numbered lines, checkboxes, quotes) as plain text in your
     serif; a long one is cut with "The entry goes on; open it to read the rest". In the line a photo joins the entry;
     on the page it is its own moment, mentioned in the note.
-  - **A resurfaced moment** as a slip under today's date, different on each open, in the user's own words, with a label
-    that says why ("A year ago today", "Last October", "You keep coming back to the water"). A tap opens it; its More
+  - **A resurfaced moment** as a slip under today's date, different on each open, wearing its own date as a small heading
+    ("Wednesday, September 24, 2025"; a past year adds the year) so it is not taken for something written today, in the
+    user's own words, with a label under the date that says why ("A year ago today", "Last October", "You keep coming back to the water"). A tap opens it; its More
     holds **Relive it** (the replay of its walk, or its day), **Another**, and the two below. Nothing from the last day
     is resurfaced. It keeps its place while you write.
   - **The contents** (the button at the top right): **Threads**, **Reactions** (a row per reaction a moment has, named in words, "Ideas", "Dislikes", "Happy moments", never counted; each opens its moments oldest first, in their context, and the viewer steps through them), **Reminders** (the moments flagged Remind me here, as one list of their ordinary cards, oldest first by when each was kept, read when the list is opened and never while it is open; no count, no due or fired state, nothing about what remains; each opens in the viewer, whose More changes or stops the reminder and offers **When I get there**, which keeps the moment's place as Navigate's destination, replacing a saved one and saying so, and starts nothing; a row's … offers **Show on the map** for that one moment; decision 0032 pulled, reminders-anywhere RA1-RA27), **Hidden** (what you hid, set to fewer, removed or

@@ -1,0 +1,15 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Chronicle's Memories (RM1-RM25, decision 0098)",
+        "--after",
+        "open the header menu, then Hidden, bring one moment back"
+      ],
+      "body": "- [ ] **Do:** on a phone, open Chronicle's Memories with something kept on an earlier day, so a slip shows under today's date; do it again with a moment from an earlier year, and once at 320 pt wide and at the largest text size. **Expect:** the slip's first line is that moment's own date (\"Friday, November 7\"; \"Wednesday, September 24, 2025\" with its year) in the app's sans, in ink, medium weight and smaller than the day's heading above it; the reason (\"A year ago today\", \"You keep coming back to man\") is under it in muted grey; the moment's words are in the serif (Georgia on iOS); a long date wraps to a second line and is never cut; VoiceOver reads the slip as one button, the date first, then the reason, the moment, \"Open\". (BD1-BD5, `brought-back-date`; the serif and the heading have been seen only in the web build)\n"
+    }
+  ]
+}
