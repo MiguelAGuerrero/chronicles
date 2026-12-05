@@ -1,0 +1,173 @@
+<!-- Repo first: from the owner's proposal G24 (docs/STATUS.md, "Next evolutions"; filed 2026-12-03 from the owner's
+     /investigate, "When loading videos on the replay screen, sometimes it takes a bit to load up and it shows a blank
+     photo"), answered yes in person 2026-12-05 ("Proceed with defaults"), built under `/tend inbox G24 yes`. Not a tab of
+     the concept doc (https://claude.ai/artifact/6P9aUdZJAdReBi6yFVtwa7); it amends the way RR23 of specs/replay-rhythm and
+     decision 0087 end the loading skeleton (decision 0286). -->
+
+# The replay's video card shows it is loading (VL)
+
+Dec 5, 2026 · the owner
+
+The owner's words (/investigate, Dec 3): "When loading videos on the replay screen, sometimes it takes a bit to load up and it
+shows a blank photo. We should instead have at least a skeleton loader field so that the user is aware that the media is being
+loaded." The brief is `docs/research/replay-video-loading.md` (what the card draws, the timeline of one video's load, why it reads
+wrong, the options and the owner's three calls); this slice builds G24's eight criteria and no more. Decision 0286 records the
+amendment.
+
+## What this slice answers, and what it does not
+
+- **It answers a blank slab.** A moment's video is a white card whose picture area is the flat ground `#e3e0da` for as long as the
+  video takes to show its first frame, up to 3.8 s of a 4 s late load in the brief's measurement. Two causes, each enough on its own:
+  the skeleton leaves at the `play` event, which on the web build is the `play()` call, before any data (WebKit loads nothing before
+  it); and the skeleton is `theme.line` pulsing over `theme.line`, so its pulse was never seen. After this slice the card holds the
+  video's own still (a quiet field where it has none) from its first drawn frame to the video's first picture, and says in words
+  when the stage has stopped waiting for a video that showed none.
+- **It amends RR23 and 0087, on purpose.** RR23 ("it goes as soon as the medium plays, or when the stage stops waiting for it") now
+  reads: it stays until the first picture is on screen; when the stage stops waiting for a video that has shown none, plain words
+  stand instead. The mirror of `specs/replay-rhythm/spec.md` is the owner's doc and is not edited here (decision 0286); this spec
+  is where the amended line lives. The keep-awake half of 0087 is untouched.
+- **It is not the whole-picture slice.** Whether a card's picture is whole or cropped is G25's, built after this one; both edit
+  `Cards.tsx`. The placeholder is `absoluteFill` of the media frame, so it takes whatever box G25 gives it, and the still takes the
+  same fit as the player from one constant (`VIDEO_FIT`), which G25 changes in one place.
+- **The memo's waveform is untouched.** `Skeleton` is shared; the visible field is a variant the card asks for, and the bubble's
+  waveform skeleton (on white, where its pulse is already seen) keeps its look (VL5).
+- **Never seen on a phone, or in WebKit.** The e2e runs Chromium. `onFirstFrameRender` on iOS and Android, the still under
+  Android's ExoPlayer shutter, the still under the player on iOS, a video's real time to its first picture, and Safari's blink after
+  `load()` are `docs/NATIVE_UNVERIFIED.md` items.
+
+## Vision
+
+```
+Idea: "When loading videos on the replay screen, sometimes it takes a bit to load up and it shows a blank photo. We should instead have at least a skeleton loader field so that the user is aware that the media is being loaded." (shaped as answered: the video's own still, a quiet field where it has none, held until the first picture is on screen; plain words for a video that fails)
+Verb: return (the replay gives a moment back; its card is the moment, or a plain sign that it is coming, never a blank)
+Touches: Always, "Restraint in motion, colour and copy: the content is the novelty, not the chrome" (no spinner, no bar, no count, no accent; one soft pulse on the field only, still with reduce motion); Always, "The lows stay in" (a video that cannot be played is said plainly, not covered by a still that pretends); Always, "A moment carries its context" (the still stands in the card with its caption strip, never as a bare thumbnail); Never, "Simulated or sample data" (not touched: the still is the video's own frame and the field a plain ground); Never, "Celebration" and "Tallies" (kept); decisions 0087 (the owner's own call: its "goes as soon as the medium plays" is amended by 0286), 0139 (media bare tiles), 0203 and 0085 (the clock waits for media: kept). "This video could not be played": plain, no apology, no cheer, no digit, no accent.
+Verdict: aligned (the owner's own shipped call, made to do what it says)
+Shape: the placeholder holds from the card's first drawn frame to the video's first picture; the video's own still stands there where it has one (it never pulses), a field visibly lighter than the card's ground where it has none, with 0087's soft pulse; the first-picture signal is the player's (native `onFirstFrameRender`; on the web the first frame), never `play`; with the stage no longer waiting for it, the words replace the placeholder, and a late picture takes them away.
+Precedent: Apple HIG Loading (verified): show something, then replace it; MDN video `poster` (verified): the first frame is the poster; WebKit bug 234743 (verified): on iOS the poster vanishes at `play()`, so the still is our own layer; NN/g (verified): a pulse can distract, a blank frame reads as broken; Apple Photos, Google Photos, Instagram show the still with a spinner (from memory, unverified: the spinner is a counter-example here).
+Criteria: VL1-VL8, G24's eight.
+Open: none (the failed-video words are read by the steward at the plan pause).
+```
+
+## Decisions
+
+The owner's calls, in person, 2026-12-03 (`docs/research/replay-video-loading.md`, "The owner's calls"), each "(Recommended)", and decision 0286:
+
+- **What stands in the card until the video's first picture:** "The video's own still, a quiet field if none (Recommended)".
+- **When it goes:** "Stay until the first picture is on screen (Recommended)" (amends RR23 and 0087's "goes as soon as the medium plays").
+- **A video that never loads:** "Plain words once the stage stops waiting (Recommended)", the words "This video could not be played".
+- **Build it:** "Proceed with defaults" (the owner, in person, 2026-12-05, after G24 was named as next to build).
+
+Chosen as the build's own (the owner pushes back on the pictures):
+
+- **The field's tone** is `theme.bg` (`#f4f2ee`), the page's own ground, laid over the card's `theme.line` and pulsed at 0087's two
+  opacities, 0.55 and 1 (0.75 still with reduce motion): its tones on the ground are about `#ece9e5` and `#f4f2ee`, the brief's
+  candidates "dim end" and "bright end". A unit test holds the gap at both ends, and the journey reads the rendered colours.
+- **A still is drawn over the field only until it has loaded.** The field is the cover for the milliseconds a cached still takes to
+  decode, and is removed once the still has loaded, so no pulse ever shows under a still (and none will show in G25's bars).
+- **The words stand in a light band over a still** (`theme.glass`, muted ink), since muted ink on a dark frame cannot be read; over
+  the bare ground (no still) they stand with no band, as the brief's candidate D draws them. The placeholder's field goes while the
+  words stand: a card that has stopped waiting does not keep pulsing.
+- **The trigger for the words is the stage's own give-up** (`trackWait`'s, core, 2 s: `mediaStartWait`), not the player's `error`
+  status: the owner's call is "once the stage stops waiting", and an error status would say it at most 2 s sooner. A refused fetch
+  and a slow one are told apart only by whether a picture arrives (VL6).
+- **The first picture is `onFirstFrameRender` everywhere it exists**, backed by the web's `canplay` (`readyToPlay`: a frame can be
+  drawn) and by the player's time moving past where the kept part starts, so a missed or absent event can never leave a still
+  standing over a playing video. An edited video drawn through `VideoPicture` (its picture view, `EditedVideo.tsx`) has no
+  `onFirstFrameRender` hook, and that shared component is not edited here: it is decided by the other two, which can be a tenth of
+  a second later, over a still that is the same frame.
+
+## Mock-up
+
+Not needed: a bug that puts back what 0087's approved look already showed (a visible pulse), a restyle within the app's tokens and
+one line of plain words (`.claude/skills/mockup.md`, "When one is needed": "a restyle or reworded words"; decision 0259); the still
+under an existing picture is no new component. The candidates, drawn from the real card at 390 px, are
+`docs/research/replay-video-loading/candidates.png` (today; the field's dim and bright ends; the still; the field with a word, not
+chosen; the failed words). The pictures of the built states at 390 and 320 px go in the build's report.
+
+## How adjacent apps do it
+
+The job: show that a moment's video is coming, and say when it cannot (`docs/research/adjacent-apps.md`, "Show something while a
+moment's video loads (Return)").
+
+- **Apple, Human Interface Guidelines, Loading**: "Show something as soon as possible ... showing placeholder text, graphics, or
+  animations as content loads, replacing these elements as content becomes available." Source:
+  https://developer.apple.com/design/human-interface-guidelines/loading.md , read Dec 3, 2026. **Verified**.
+- **HTML `<video>`, MDN**: `poster` is an image shown while the video downloads; with none, "nothing is displayed until the first
+  frame is available, then the first frame is shown as the poster frame". Source:
+  https://developer.mozilla.org/en-US/docs/Web/HTML/Element/video , read Dec 3, 2026. **Verified**.
+- **WebKit bug 234743, iOS Safari**: the poster disappears at `play()` and the video does not show frames until enough data has
+  loaded, leaving the element blank, so a `poster` attribute alone does not fix the iPhone and the still must be our own layer,
+  removed at the first frame. Source: https://bugs.webkit.org/show_bug.cgi?id=234743 , read Dec 3, 2026. **Verified** (an open
+  report, not a specification).
+- **Nielsen Norman Group, skeleton screens**: a pulse "can potentially be distracting, annoying, or even create accessibility
+  problems"; a bare frame risks "the page isn't working because the screen is mostly blank". Source:
+  https://www.nngroup.com/articles/skeleton-screens/ , read Dec 3, 2026. **Verified** (a page's load, not one video's).
+- **Apple Photos, Google Photos, Instagram** show the still frame, often with a small spinner, until it plays; **Day One** shows the
+  thumbnail under a play mark. From memory. **Unverified** (the spinner is a counter-example here).
+
+Where this departs: none shows a spinner or a bar here (VISION: restraint); a failed video is said in words, which the apps above
+mostly do not do.
+
+## Every surface (decision 0167)
+
+From the code (`grep -rn "<Skeleton\|media-skeleton\|CardVideo\|useMediaWait\|VideoView" src scripts`):
+
+- **A video's own card** (`CardVideo` in `Cards.tsx`, drawn by `MomentCard` for a moment whose capture is a video): VL1-VL3, VL6,
+  VL7. Plain and edited alike (an edited one in its turned and cropped view, `VideoPicture`, or while its size is read, the plain view).
+- **A moment's videos in their turns** (`TurnVideo`, `Turns`, a card with `videos`): each turn is a `CardVideo` of its own, and
+  until its file is found a placeholder of its own (VL4).
+- **A photo's card** (`MomentCard`, `card-photo`), which shares the skeleton until its picture loads (VL4): the visible field.
+- **The memo's bubble** (`Bubbles.tsx`, `memo-skeleton`): the same `Skeleton`, its waveform on white: unchanged (VL5).
+- **Not hosts of this:** a stack's grid (`Grid.tsx`, through `MomentPicture`) and the pictures on the map and in the stack
+  (`Still.tsx`) draw a video's still and no player; the viewer and the screen reader's steps (`CaptureView`, `StepThrough.tsx`) and
+  the editor have players of their own and no replay clock; none is a card.
+- **The journeys** that name the skeleton: `replay` (RR23's three checks, which stay and pass: the field has the same test id),
+  with VL8's added; `stacks` (videos in turn) must stay green.
+
+## Criteria
+
+G24's eight, in its words, numbered with the slice's prefix. The owner's task is "know the video is coming": there is no control;
+the placeholder is found by being there, from the card's first frame.
+
+1. **VL1** A video's card shows a placeholder from the card's first drawn frame until the video's first picture is on screen: not
+   until `play()` is asked.
+2. **VL2** With a kept still, the placeholder is that still, in the same box and the same fit as the player (one constant), and it
+   does not pulse. With none (a video just kept, an older one), it is a field whose tone differs on screen from the card's ground
+   `#e3e0da` at both ends of its soft pulse (a unit test on the tokens, the journey reading the rendered colours); with reduce
+   motion it stands still at one tone.
+3. **VL3** The placeholder goes when the first picture is on screen, decided in core from the player's events (native
+   `onFirstFrameRender`; on the web the first frame after the source is set), and never at the `play` event: a unit test per event
+   order, and no frame where neither the placeholder nor the picture shows.
+4. **VL4** A moment's videos in turn do the same for each turn; a photo's card, which shares the skeleton, shows the same visible
+   field until its picture loads.
+5. **VL5** The memo bubble's waveform skeleton is unchanged.
+6. **VL6** When the stage stops waiting for a video that has shown no picture, plain words ("This video could not be played") stand
+   over the still or field, in the muted ink, with no apology, no count and no accent; a picture that arrives afterwards takes them
+   away; the card keeps its slot and the clock is not held longer than `mediaStartWait` (kept).
+7. **VL7** A screen reader hears "Loading" while the placeholder stands and the words when they stand; the card's name and time are
+   as before.
+8. **VL8** The `replay` journey's RR23 checks read the placeholder's colour against the ground and that it stands until the first
+   picture, with the video's bytes served late (a helper in the journey), and the failure case with a refused fetch, at 390 and
+   320 px; no bar, spinner or numeral is drawn (the existing scan).
+
+Done when (G24's): on the web build at 390 x 844, in the replay of a walk with a video whose bytes are served late, the video's card
+shows its own still (a visible field where it has none) from its first frame until the video's first picture, never a flat beige
+slab and never going at the play call; with the load refused it says "This video could not be played" once the stage stops waiting.
+
+## Not in this slice
+
+- **A whole picture** (G25, after this slice), **a long note's pages** (G26): not touched. The still's fit is the one constant.
+- **The pulse's cost on an iPhone** (`docs/DEFERRED.md`, "Replay ceremony": about sixty small commits a second through `Animated`
+  while a skeleton is up): not changed. With a still the placeholder does not pulse, which is why the still is the main look.
+- **Making a still when a video has none** (a video just kept; VS1 makes it after the keep and never holds the capture up): the card
+  asks for none (`useStill` with `ask: false`: decoding a video for a still would compete with the player), and shows the field.
+- **A spinner, a bar, a count, a "Loading the video" word** (the brief's option 3, not chosen).
+- **The red journeys on main that are not this slice's** (`journal`, `resurface`, `threads`, `chronicle`): left as they are.
+
+## Tests
+
+Unit: `src/lib/__tests__/replay/videoLoading.test.ts` (VL1-VL3 and VL6 on the core decisions in `lib/ceremony/media.ts`:
+`firstPicture` per event order, `videoStand`, `trackWait`'s `gaveUp`, the field's tones; VL6's words in `lib/quietLines.ts`; VL1, VL2,
+VL4, VL5 and VL7's wiring read from the syntax trees of `Cards.tsx`, `Skeleton.tsx` and `Bubbles.tsx`). Journeys: `replay` (VL1-VL4,
+VL6 and VL8: a late video with and without a kept still, a late photo, a refused fetch, at 390 and 320 px, pictured), `launch` as the
+smoke; `stacks` (videos in turn) stays green.

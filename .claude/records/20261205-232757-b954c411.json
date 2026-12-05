@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| The replay's video card shows it is loading (the video's own still, or a quiet field where it has none, held from the card's first frame to the video's first picture and not to the play call; plain words \"This video could not be played\" once the stage stops waiting; the photo's card and a turn's video share the visible field; the memo's waveform unchanged; VL1-VL8, G24, decision 0286) | `tend/g24-video-loading-20261205` | G24, started 2026-12-05 under /tend inbox G24 yes: spec and plan written (`specs/video-loading/`), the steward at the plan next; nothing has run on a phone |\n"
+    }
+  ]
+}
