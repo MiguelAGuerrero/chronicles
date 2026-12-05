@@ -24,3 +24,15 @@ test('brought-back-date audit 1: the long-date scene runs before the stale Conte
   assert.ok(another > 0 && shots > 0 && audit12 > 0, 'all three found');
   assert.ok(another < audit12 && shots < audit12, 'Another\'s date check and its pictures come before audit 12');
 });
+
+test('brought-back-date audit 3: BD1 asserts the date in the ink at weight 500, and BD2 asserts the reason in the sans', () => {
+  const block = (id: string) => { const i = RESURFACE.indexOf(`\`${id}`); return RESURFACE.slice(RESURFACE.lastIndexOf('check(', i), i); };
+  const bd1 = block('BD1: the slip wears');
+  const bd2 = block('BD2: the reason stays');
+  assert.ok(bd1.length > 20 && bd2.length > 20, 'both checks found');
+  assert.match(bd1, /dateWeight === '500'/);
+  assert.match(bd1, /dateColor === INK/);
+  assert.match(bd2, /!serifOf\(bd\.labelFamily\)/);
+  assert.match(RESURFACE, /const INK = 'rgb\(29, 36, 48\)'/);
+  assert.match(RESURFACE, /labelFamily: cs\(l\)\?\.fontFamily/);
+});

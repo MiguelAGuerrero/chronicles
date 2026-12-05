@@ -341,7 +341,7 @@ async function run(h) {
     const sb = box(s);
     return {
       date: d?.innerText ?? '', dateFamily: cs(d)?.fontFamily ?? '', dateSize: parseFloat(cs(d)?.fontSize ?? '0'), dateWeight: cs(d)?.fontWeight ?? '', dateColor: cs(d)?.color ?? '',
-      label: l?.innerText ?? '', labelColor: cs(l)?.color ?? '', labelSize: parseFloat(cs(l)?.fontSize ?? '0'),
+      label: l?.innerText ?? '', labelColor: cs(l)?.color ?? '', labelFamily: cs(l)?.fontFamily ?? '', labelSize: parseFloat(cs(l)?.fontSize ?? '0'),
       words: words?.innerText ?? '', wordsFamily: cs(words)?.fontFamily ?? '',
       dayHeadSize: parseFloat(cs(held)?.fontSize ?? '0'), dayHeadsInSlip: s.querySelectorAll('[data-testid=day-heading]').length, slips: document.querySelectorAll('[data-testid=resurfaced]').length,
       afterHeld: !!held && !!(held.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -358,9 +358,10 @@ async function run(h) {
   const yearAgoDate = await pg.evaluate(() => { const d = new Date(); return new Date(d.getFullYear() - 1, d.getMonth(), d.getDate(), 12).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); });
   const bd = await bdLook();
   const MUTED = 'rgb(89, 98, 115)';
-  check(bd.date === yearAgoDate && bd.afterHeld && bd.inside && !serifOf(bd.dateFamily) && bd.dateSize > 13 && bd.dateSize < bd.dayHeadSize && bd.dayHeadsInSlip === 0 && bd.label === 'A year ago today',
+  const INK = 'rgb(29, 36, 48)'; // theme.ink, #1d2430
+  check(bd.date === yearAgoDate && bd.afterHeld && bd.inside && !serifOf(bd.dateFamily) && bd.dateColor === INK && bd.dateWeight === '500' && bd.dateSize > 13 && bd.dateSize < bd.dayHeadSize && bd.dayHeadsInSlip === 0 && bd.label === 'A year ago today',
     `BD1: the slip wears the moment's own date, the year added, as a small heading in the sans, after today's date and above its reason and its words; it is no day-heading (${JSON.stringify(bd)})`);
-  check(bd.label === 'A year ago today' && bd.labelColor === MUTED && bd.labelSize === 13 && bd.gapDateToReason >= 0 && bd.gapDateToReason <= 12 && serifOf(bd.wordsFamily) && /waiting for someone/.test(bd.words) && !/\d/.test(bd.label),
+  check(bd.label === 'A year ago today' && bd.labelColor === MUTED && !serifOf(bd.labelFamily) && bd.labelSize === 13 && bd.gapDateToReason >= 0 && bd.gapDateToReason <= 12 && serifOf(bd.wordsFamily) && /waiting for someone/.test(bd.words) && !/\d/.test(bd.label),
     `BD2: the reason stays beneath the date in the muted app voice, its words unchanged and digit-free, and the words stay in the serif (${JSON.stringify({ label: bd.label, color: bd.labelColor, size: bd.labelSize, gap: bd.gapDateToReason, wordsFamily: bd.wordsFamily })})`);
   check(bd.slips === 1 && bd.buttons === 2, `BD3: one slip, with its open button and its More and no other control (${bd.slips} slips, ${bd.buttons} buttons)`);
   const dateWas = bd.date;
