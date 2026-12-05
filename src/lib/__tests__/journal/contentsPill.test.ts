@@ -194,3 +194,11 @@ test('contents-pill audit 1: the chevron is drawn for the eye only: hidden from 
   const icon = elements(BAR).find((e) => e.tag === 'Icon');
   assert.ok(icon && !/accessibilityLabel/.test(JSON.stringify(icon.attrs)), 'the glyph has no name of its own');
 });
+
+test('contents-pill audit 2: the chevron\'s box has a fixed width and height, so the pills do not reflow when the icon font arrives', () => {
+  const rule = styleRule(BAR, 'chevron') ?? '';
+  assert.match(rule, /width:\s*\d+/, 'a fixed width');
+  assert.match(rule, /height:\s*\d+/, 'a fixed height');
+  const icon = elements(BAR).find((e) => e.tag === 'Icon');
+  assert.match(icon?.attrs.size ?? '', /^\{?\s*14\s*\}?$/, 'the glyph is the size the box holds');
+});
