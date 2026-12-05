@@ -8,7 +8,7 @@ made visible, one line of words (decision 0259; the spec's "Mock-up"). Everythin
 ## What it answers, and what it does not
 
 A video's card is a flat `#e3e0da` slab until its first frame. After this the card holds the video's own still (a quiet field where
-there is none) from its first drawn frame until the first picture is on screen, and says "This video could not be played" once the
+there is none) from its first drawn frame until the first picture is on screen, and says "This video has not loaded" (the owner's words as amended at the plan's review: true of a slow video as of a broken one; decision 0289) once the
 stage stops waiting for a video that showed none. Not the whole picture (G25, next), not a long note's pages (G26), not the pulse's
 cost, not a spinner or a bar or a count.
 
@@ -27,18 +27,24 @@ still for `mediaStartWait` (2 s).
 
 After:
 
-1. **The first picture, in core** (`lib/ceremony/media.ts`). `firstPicture(shown, event, web)` folds the player's events into
-   "the first picture is on screen" and latches: `firstFrame` (the view's `onFirstFrameRender`) and `moved` (the player's time past
-   where the kept part starts, from `timeUpdate`) and `ended` (`playToEnd`) set it; `ready` (the player's `readyToPlay`, which on the web
-   is the element's `canplay`, a frame drawable) sets it **on the web only**; `play` and `error` never do. `videoStand({ shown, gaveUp })`
+1. **The first picture, in core** (`lib/ceremony/media.ts`), **epoched by view** (the steward's finding 1). The card keeps `framed`,
+   the name of the view (`'plain'` or `'picture'`, as `Cards.tsx` already names them) whose first picture was seen; the picture is on
+   screen when `framed === view`, so a view swap (an edited video's size is read after the plain view drew) puts the placeholder
+   back with no effect and no extra state. `firstPicture(framed, event, view, web)` returns the new `framed`: `firstFrame` (a
+   view's `onFirstFrame`: the `VideoView`'s `onFirstFrameRender`, passed by `Cards.tsx` for the plain view and, through the new optional
+   prop, by `VideoPicture` for the picture view, each callback a literal view name and a stable setter, since the web keeps the first
+   render's) and `moved` (the player's time strictly past where the kept part starts, `movedPast`, from `timeUpdate`) and `ended`
+   (`playToEnd`) set it to the view they name or the current one; `ready` (`readyToPlay`, on the web the element's `canplay`) sets it
+   **on the web only**; `play` and `error` never do. `videoStand({ shown, gaveUp })`
    answers `{ placeholder: !shown, words: !shown && gaveUp, pulse: !words }`. The tones: `PULSE` ({ low 0.55, high 1, still 0.75 },
    the skeleton's today), `blend` and `toneGap` over hex colours, so a test can say a field's tone on the ground at each end.
 2. **The stage's give-up, in core.** `trackWait` returns `gaveUp` beside `wait`: the stage is in the video's slot (or past it) and
    `startGaveUp` says it has stopped waiting (`stalledMs >= mediaStartWait`, or never started and waited that long), the same two
    rules `mediaWait` already reads, now one function both use. `useMediaWait` hands it to the card through an optional
    `onGaveUp` in its options (held in its existing ref, so nothing new runs per frame: it is the 33 ms check that already runs).
-3. **The card** (`Cards.tsx`). `CardVideo` keeps `shown` (`useState`, set through `firstPicture` from the view's
-   `onFirstFrameRender`, `statusChange`, `timeUpdate` and `playToEnd`) and `gaveUp`, and draws `VideoStand` over the `VideoView`
+3. **The card** (`Cards.tsx`). `CardVideo` keeps `framed` (`useState`, set through `firstPicture` from the views' first-frame
+   callbacks, `statusChange`, `timeUpdate` and `playToEnd`; initialised from `player.status === 'readyToPlay'` on the web) and
+   `gaveUp`; `shown` is `framed === view`, and draws `VideoStand` over the `VideoView`
    while `videoStand(...).placeholder`. `VideoStand` is one component with three layers: the field (`Skeleton` with `field`, its tone
    `theme.bg`, drawn only while there is no loaded still and no words), the still (a `Picture` of the video's kept still, `fit={VIDEO_FIT}`,
    the same constant the `VideoView`'s `contentFit` reads, so G25 changes both in one place), and the words. A root view carries
@@ -49,7 +55,7 @@ After:
 4. **The skeleton** (`Skeleton.tsx`). Two optional props: `field` (the layer is `theme.bg`, a tone lighter than the card's ground,
    in place of `theme.line`) and `silent` (no accessible name: the stand's root speaks for it). The memo's bubble passes neither:
    its look and its name are as before (VL5, and a differential test).
-5. **The words** (`lib/quietLines.ts`): `VIDEO_NOT_PLAYED = 'This video could not be played'`, said in `theme.muted` at 14 px, centred,
+5. **The words** (`lib/quietLines.ts`): `VIDEO_NOT_LOADED = 'This video has not loaded'`, said in `theme.muted` at 14 px, centred,
    in a light band (`theme.glass`) only when a still is under it.
 6. **`timeUpdateEventInterval = 0.1`** for every card video (trimmed ones had it): the `moved` fallback needs it.
 
@@ -57,28 +63,33 @@ After:
 
 Source counted by `book:files` (`src/` and `scripts/`): `src/components/ceremony/Cards.tsx`, `src/components/ceremony/Skeleton.tsx`,
 `src/lib/ceremony/media.ts`, `src/lib/quietLines.ts` (the entry's four), `src/components/ceremony/useMediaWait.ts` (the give-up, a
-fifth) and `scripts/features.js` (every slice's: IN_PROGRESS and the spec's place): six, of about eight allowed. Not touched:
-`EditedVideo.tsx` (a shared component; see the second ruling below), `Still.tsx`, `Bubbles.tsx`. Beside them: the spec and this plan,
+fifth), `src/components/edit/EditedVideo.tsx` (the optional `onFirstFrame` on `VideoPicture`, additive: the owner's allowed departure
+from the entry's four files, asked at the plan's review) and `scripts/features.js` (every slice's: IN_PROGRESS and the spec's place):
+seven, of about eight allowed. Not touched: `Still.tsx`, `Bubbles.tsx`. The media editor draws `VideoPicture` too: its journey
+and tests that cover `EditedVideo.tsx` run (named in the report). Beside them: the spec and this plan,
 the unit test, the `replay` journey (the late-video helper inside it: `scripts/e2e/harness.js` and `replayWalk.js` are the loop's
 FORBIDDEN `scripts/`), `.claude/rules/replay.md` (a bullet), `docs/PRODUCT.md`, `docs/NATIVE_UNVERIFIED.md` (five items, through
 `npm run records`), the research brief's `Status:` (loop never edits `docs/research/`: left, said in the report).
 
-## Rulings asked of the steward (the builder's calls; each can be overruled)
+## Rulings (the steward's, at the plan pause, and the owner's answers, 2026-12-05)
 
 1. **A fifth source file, `useMediaWait.ts`.** The words need "the stage stopped waiting", which the hook owns. Alternative: a card-owned
    timer of `mediaStartWait`, which would not stop while the walker holds the replay (the stage's wait does), so the words could stand
    over a held card. The builder takes the hook.
-2. **Edited videos' first picture is `ready` (web) and `moved`, not `onFirstFrameRender`.** The edited card's turned and cropped view is
-   `VideoPicture` (`src/components/edit/EditedVideo.tsx`), also the media editor's, with no way to hand it the callback without
-   editing that shared component, which is outside the entry's files. The still under it (made with the edit applied, VS1/VS6) is
-   the same frame, so a placeholder that lasts a tenth of a second longer is not seen. The alternative is an optional `onFirstFrame`
-   prop on `VideoPicture` (one line, one more file): asked of the owner by the report, not taken.
-3. **The words' band over a still** (and none on the bare ground). The brief draws the words on the field only; a still can be dark.
+2. **Changed (steward finding 1, high; finding 10; the owner: "Add the optional prop (Recommended)").** The first picture is epoched by
+   view and `VideoPicture` takes an optional `onFirstFrame`: an edited video that the plain view drew and `VideoPicture` then replaced
+   (a new `<video>` tag, blank until its own load) puts the placeholder back (VL9); the web keeps the first render's callback, so each
+   view's is a literal view name and a stable setter; `ready` and `moved` are the fallbacks for the current view; `moved` is strictly
+   past `startS`. A regression-class defect of the first draft, fixed whatever the budget.
+3. **The words.** The owner's amendment (finding 2, high): "True for both cases (Recommended)", the words "This video has not loaded"
+   at the stage's give-up, the option's own example (the owner's to reword), the trigger unchanged, decision 0289 (amends 0286).
+   **The words' band over a still** (and none on the bare ground), accepted; the build's picture of it over a dark still goes to the reviewers. The brief draws the words on the field only; a still can be dark.
 4. **No `error` status in the trigger.** The owner's call is "once the stage stops waiting" (2 s of no picture); `statusChange` `error`
    would only say it sooner. A refused fetch and a slow one differ only in whether a picture arrives.
 5. **The still asks for nothing.** A video just kept shows the field until its still is made elsewhere (VS1: after the keep).
 6. **The words' accessible name on a phone.** A card is one accessible element (`accessible` on `replay-card`), so a child's
-   "Loading" is read on the web and may be swallowed on a phone: a `docs/NATIVE_UNVERIFIED.md` item, not a change to the card's name.
+   "Loading" is read on the web and may be swallowed on a phone: VL7 is carried by the web alone (a phone's screen reader gets the
+   steps); a `docs/NATIVE_UNVERIFIED.md` item, not a change to the card's name.
 7. **Lens 0.** `docs/expectations/replay.md` holds three proposed lines, awaiting the owner (E-replay-1 to 3). None is amended and
    none is drafted: the area has lines awaiting, which lens 0 only tests against (a walk's reach, `node scripts/walks.js lens replay`,
    lists none). None of the three names the video's card; they are judged provisionally in the run log and none is touched.
@@ -109,6 +120,13 @@ untouched), no new dependency, host or native module (`onFirstFrameRender` is th
   `gaveUp` at the 2 s of both rules and its absence before; `mediaWait` and the clock's hold unchanged (the existing tests of
   `ceremony.test.ts` stay); the words' text, no digit, no apology, no accent, muted ink read from `Cards.tsx`.
 - **VL7** `VL7: the placeholder is named Loading and the words name themselves; the card's own name is as before`: read from `Cards.tsx`.
+- **VL9** `VL9: a view swap after the first picture puts the placeholder back until the new view's picture`: `firstPicture` per view
+  (plain first frame, then the picture view: `shown` false; a late `firstFrame` of the gone view counts for nothing; the picture
+  view's own frame, or `moved` / web `ready` for the current view, shows it), `movedPast` strict at `startS` (a trimmed video's
+  `currentTime` before metadata), and the wiring read from the syntax tree: each view's first-frame callback is a literal view name
+  with a stable setter, `framed` starts from `readyToPlay` on the web only, `VideoPicture` is handed `onFirstFrame`.
+- **VL2's tones**: the dim end at 9 levels or more on every channel and the span at 8 or more on the largest, with the numbers in
+  the test (the steward asked for N and M written there; 12 and 8 cannot both hold for `theme.bg`: spec "Chosen").
 - **VL8** the `replay` journey (below), checks added as `check.todo(` first, then real.
 
 Seen failing with the wiring reverted, as the faster lane asks: each decision's test with its call removed, the wiring tests with the
@@ -127,7 +145,11 @@ again" and Next to the video's moment:
 - **the still:** the moment's piece gets `thumb_path` of the journey's own picture; the card's placeholder is that still (`video-still`,
   `object-fit` the player's), no field and no pulse, the same box as the `<video>`; the picture, and the `<video>`'s first frame
   replaces it (it goes when the bytes arrive, not at the `play` call, which the journey records).
-- **the words:** at 2 s with no picture the words stand over the field and over the still; when the late bytes arrive they go.
+- **the words:** at the stage's give-up (2 s) with no picture the words "This video has not loaded" stand over the field and over
+  the still (the pulse stopped); when the late bytes arrive (4 s) they go and the picture stands.
+- **a swap:** an edited video (a trim, so it is the edited path) whose size is read after its first picture: sampled on every animation
+  frame across the swap, each sample has the placeholder or a `<video>` with `readyState >= 2` and `videoWidth > 0` (the steward's
+  finding 4); if the page cannot be made to swap late the unit test carries VL9 and the report says so.
 - **the refused fetch:** the words stand at the stage's give-up and stay to the card's end; the card kept its slot (its life is
   about the 2 s wait longer than a video that played, not longer than `mediaStartWait` more); picture.
 - **a photo's card** shares the skeleton (VL4): with the photo's own bytes (`image/png`) served late the same way, the first card
@@ -171,5 +193,5 @@ Google Photos and Instagram show a spinner with the still; this shows none (VISI
 
 ## Deferred
 
-A made still for a video with none (VS1's); the pulse's cost; `VideoPicture`'s own `onFirstFrame` (ruling 2); the memo's own
+A made still for a video with none (VS1's); the pulse's cost; the memo's own
 failure words (a memo that cannot be played, not asked); a still-less field's tone on a `reduce` phone beyond the one still tone.
