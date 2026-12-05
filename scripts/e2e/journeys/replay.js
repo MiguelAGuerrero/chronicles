@@ -2,6 +2,7 @@
 // gap and a 4-minute one too small to see, watched with no taps but the ones it checks; then its day. E2E_ONLY=replay
 // runs it alone.
 
+const { Buffer } = require('node:buffer');
 const { seedReplayWalk, seedPhotoWalk, seedNorthWalk } = require('../replayWalk');
 
 // Replay ceremony, the engine and the camera (RC1-RC3, RC7, RC9, RC10, RC12, RC14): what the page's own frames saw.
@@ -418,6 +419,189 @@ const lastViewOf = (pg) => pg.evaluate(() => {
     words: ['hold', 'skip'].map((id) => (document.querySelector(`[data-testid=${id}], [data-testid=day-${id}]`)?.textContent || '').trim()),
   };
 });
+
+// Video loading (VL1-VL9, G24): the replay's video card, its bytes served late or refused. The journey's own helper: a video the
+// app resolves to a `/__late/...` address the context holds back (LATE_MS) and then serves, or refuses. Each pass is one watch of
+// the walk's replay, sampled in the page every 50 ms (every animation frame for the swap) from the card's first frame to its end.
+const LATE_MS = 4500;
+const NOT_LOADED = 'This video has not loaded';
+const GROUND = [227, 224, 218];
+
+/** A fresh page whose video bytes arrive late (`mode` 'late') or never (`mode` 'refuse'), its walk seeded and its first replay open. */
+async function lateStage(h, label, mode) {
+  const { freshPage } = h;
+  const { c, pg } = await freshPage(label);
+  const kept = new Map();
+  await c.exposeFunction('__lateKeep', (id, b64) => { kept.set(id, Buffer.from(b64, 'base64')); });
+  await c.addInitScript(() => {
+    window.__media = [];
+    const P = HTMLMediaElement.prototype;
+    const play = P.play;
+    P.play = function () {
+      window.__media.push([this.tagName, 'play']);
+      return play.call(this);
+    };
+    let n = 0;
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (b) => {
+      if (!(b instanceof Blob) || b.type !== 'video/webm') return make(b);
+      const id = `v${n++}`;
+      const r = new FileReader();
+      r.onload = () => window.__lateKeep(id, String(r.result).split(',')[1]);
+      r.readAsDataURL(b);
+      return `${location.origin}/__late/${id}.webm`;
+    };
+  });
+  await c.route('**/__late/**', async (route) => {
+    const id = /\/__late\/(v\d+)\.webm/.exec(route.request().url())?.[1];
+    await new Promise((r) => setTimeout(r, LATE_MS));
+    const body = id ? kept.get(id) : null;
+    if (mode === 'refuse' || !body) return route.abort('failed').catch(() => {});
+    return route.fulfill({ status: 200, contentType: 'video/webm', body }).catch(() => {});
+  });
+  await seedReplayWalk(h, c, pg);
+  return { c, pg };
+}
+
+/** Starts the page's sampler (see the top of this file): `frames` samples on every animation frame, else every 50 ms. */
+const sampleCard = (pg, frames) => pg.evaluate((every) => {
+  const S = (window.__vl = { s: [], card: false, gone: false });
+  const rgb = (x) => (/rgba?\((\d+), (\d+), (\d+)/.exec(x) || []).slice(1, 4).map(Number);
+  const box = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((v) => Math.round(v)); };
+  const tick = () => {
+    const card = document.querySelector('[data-testid=replay-card][aria-label^=Video]');
+    if (!card) {
+      if (S.card) S.gone = true;
+    } else {
+      S.card = true;
+      const stand = card.querySelector('[data-testid=video-stand]');
+      const sk = stand?.querySelector('[data-testid=media-skeleton]');
+      const still = stand?.querySelector('[data-testid=video-still]');
+      const img = still ? (still.tagName === 'IMG' ? still : still.querySelector('img') || still) : null;
+      const vids = [...card.querySelectorAll('video')];
+      const v = vids[vids.length - 1];
+      S.s.push({
+        t: Math.round(performance.now()), stand: !!stand, label: stand?.getAttribute('aria-label') ?? null, busy: stand?.getAttribute('aria-busy') ?? null, text: stand?.textContent ?? '',
+        sk: sk ? { op: Number(getComputedStyle(sk).opacity), bg: rgb(getComputedStyle(sk).backgroundColor) } : null,
+        still: still ? { box: box(still), fit: getComputedStyle(img).objectFit } : null,
+        video: v ? { rs: v.readyState, vw: v.videoWidth, box: box(v), fit: getComputedStyle(v).objectFit } : null,
+        drawn: vids.some((x) => x.readyState >= 2 && x.videoWidth > 0),
+        plays: window.__media.filter((m) => m[0] === 'VIDEO' && m[1] === 'play').length,
+        bars: card.querySelectorAll('[role=progressbar]').length,
+      });
+    }
+    if (every) requestAnimationFrame(tick);
+  };
+  if (every) requestAnimationFrame(tick);
+  else setInterval(tick, 50);
+}, !!frames);
+
+/** One watch: the replay opened afresh at `width`, sampled until the video's card has come and gone; pictures at the stand and at the words. */
+async function watch(h, pg, name, width, opts = {}) {
+  const { shot } = h;
+  await pg.setViewportSize({ width, height: width === 320 ? 700 : 844 });
+  await pg.reload();
+  await sampleCard(pg, opts.frames);
+  let stood = false;
+  let worded = false;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 120000) {
+    const now = await pg.evaluate(() => ({ gone: window.__vl.gone, n: window.__vl.s.length, last: window.__vl.s[window.__vl.s.length - 1] ?? null }));
+    if (now.gone) break;
+    if (now.last?.stand && !stood) { stood = true; await shot(pg, `vl-${name}-${width}-stand`); }
+    if (now.last?.text === NOT_LOADED && !worded) { worded = true; await shot(pg, `vl-${name}-${width}-words`); }
+    await pg.waitForTimeout(150);
+  }
+  return pg.evaluate(() => window.__vl.s);
+}
+
+/** What a pass saw, read against VL1-VL3, VL6, VL7, VL9. */
+function read(s) {
+  const standAt = s.findIndex((x) => x.stand);
+  const picAt = s.findIndex((x, i) => i > standAt && !x.stand);
+  const frameAt = s.findIndex((x) => x.drawn);
+  const words = s.filter((x) => x.text === NOT_LOADED);
+  const tone = (x) => x.sk.bg.map((b, k) => Math.abs(Math.round(b * x.sk.op + GROUND[k] * (1 - x.sk.op)) - GROUND[k]));
+  const pulsing = s.filter((x) => x.sk && x.text !== NOT_LOADED);
+  const tones = pulsing.map(tone);
+  const atPlay = s.find((x) => x.plays > 0);
+  return {
+    n: s.length, first: s[0]?.stand === true, neither: s.filter((x) => !x.stand && !x.drawn).length,
+    picLag: picAt >= 0 && frameAt >= 0 ? s[picAt].t - s[frameAt].t : null, drawn: frameAt >= 0,
+    atPlay: atPlay ? { stand: atPlay.stand, drawn: atPlay.drawn } : null,
+    dim: tones.length ? Math.min(...tones.map((g) => Math.min(...g))) : null,
+    span: tones.length ? Math.max(...tones.map((g) => Math.max(...g))) - Math.min(...tones.map((g) => Math.max(...g))) : null,
+    wordsAt: words.length && standAt >= 0 ? words[0].t - s[standAt].t : null, words: words.length,
+    wordsLabel: words.length ? { label: words[0].label, busy: words[0].busy } : null,
+    wordsStill: words.length ? !!words[0].still : null, wordsField: words.length ? !!words[0].sk : null,
+    wordsPulse: words.filter((x) => x.sk).length ? Math.max(...words.filter((x) => x.sk).map((x) => x.sk.op)) - Math.min(...words.filter((x) => x.sk).map((x) => x.sk.op)) : 0,
+    wordsStay: words.length && picAt < 0 ? s.slice(s.indexOf(words[0])).every((x) => x.text === NOT_LOADED) : null,
+    last: s[s.length - 1] ?? null,
+    labels: [...new Set(s.filter((x) => x.stand).map((x) => x.label))],
+    numerals: s.some((x) => /\d/.test(x.text)) || s.some((x) => x.bars > 0),
+    still: s.find((x) => x.still && x.video)?.still ?? null, video: s.find((x) => x.still && x.video)?.video ?? null,
+    stillPulses: s.filter((x) => x.still && x.sk).length,
+  };
+}
+
+/** Puts a kept still on, and an edit on, the walk's video, as the walker's own storage holds it. */
+const setVideo = (pg, patch) => pg.evaluate((p) => new Promise((resolve) => {
+  const req = indexedDB.open('chronicles');
+  req.onsuccess = () => {
+    const tx = req.result.transaction(['moment'], 'readwrite');
+    const st = tx.objectStore('moment');
+    const g = st.get('rr-video');
+    g.onsuccess = () => {
+      const m = g.result;
+      m.pieces = m.pieces.map((x) => ({ ...x, ...p }));
+      st.put(m);
+    };
+    tx.oncomplete = () => resolve(true);
+  };
+}), patch);
+
+async function lateVideo(h, chk) {
+  const { errors } = h;
+  const A = await lateStage(h, 'replay-late', 'late');
+  // The field: the video has no kept still. At 390, then 320.
+  for (const w of [390, 320]) {
+    const r = read(await watch(h, A.pg, 'field', w));
+    chk(r.first && r.neither === 0 && r.drawn, `VL8: ${w} px, a video with no still: the card has its stand from its first frame and never neither it nor a drawn picture (${JSON.stringify({ first: r.first, neither: r.neither, drawn: r.drawn })})`);
+    chk(!!r.atPlay && r.atPlay.stand && !r.atPlay.drawn, `VL8: ${w} px: the stand does not go at the play call (${JSON.stringify(r.atPlay)})`);
+    chk(r.dim != null && r.dim >= 9 && r.span != null && r.span >= 8, `VL8: ${w} px: the field's tone on the card's ground differs by at least 9 levels on every channel at its dim end and the pulse spans at least 8 (dim ${r.dim}, span ${r.span})`);
+    chk(r.picLag != null && r.picLag >= -100 && r.picLag <= 450, `VL8: ${w} px: the stand goes with the video's first picture, not before (${r.picLag} ms after it drew)`);
+    chk(r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && r.wordsLabel?.busy === 'false' && !!r.wordsField, `VL8: ${w} px: once the stage stops waiting the words "${NOT_LOADED}" stand over the field, named as themselves (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel })})`);
+    chk(r.wordsPulse < 0.02, `VL8: ${w} px: the pulse stops under the words (${r.wordsPulse})`);
+    chk(r.last && !r.last.stand && r.last.drawn && r.last.text === '' && r.labels.every((l) => l === 'Loading' || l === NOT_LOADED), `VL8: ${w} px: when the bytes arrive the words and the stand go and the picture stands (${JSON.stringify(r.labels)})`);
+    chk(!r.numerals, `VL8: ${w} px: no bar, spinner or numeral on the card`);
+  }
+  // The still: the walk's own picture as the video's kept still.
+  await setVideo(A.pg, { thumb_path: 'rr-photo' });
+  for (const w of [390, 320]) {
+    const r = read(await watch(h, A.pg, 'still', w));
+    const same = r.still && r.video && r.still.box.every((v, k) => Math.abs(v - r.video.box[k]) <= 1) && r.still.fit === r.video.fit;
+    chk(r.first && r.still != null && r.stillPulses === 0 && r.neither === 0, `VL2: ${w} px, a video with a kept still: its still stands from the card's first frame, with no field and no pulse (${JSON.stringify({ first: r.first, still: r.still, pulses: r.stillPulses })})`);
+    chk(!!same, `VL8: ${w} px: the still is in the player's box and fit (${JSON.stringify({ still: r.still, video: r.video })})`);
+    chk(r.wordsAt != null && r.wordsStill === true && r.wordsField === false && r.wordsLabel?.label === NOT_LOADED, `VL8: ${w} px: the words stand over the still at the stage's give-up (${JSON.stringify({ at: r.wordsAt, still: r.wordsStill, label: r.wordsLabel })})`);
+    chk(r.last && !r.last.stand && r.last.drawn, `VL8: ${w} px: the picture replaces the still when the bytes arrive (${JSON.stringify(r.last && { stand: r.last.stand, drawn: r.last.drawn })})`);
+  }
+  // A swap: an edited video (a trim) is drawn plain until its size is read, then by the turned and cropped view; sampled every frame.
+  await setVideo(A.pg, { thumb_path: 'rr-photo', edit: { v: 1, rotate: 0, crop: null, filter: 'original', strokes: [], trim: { start_ms: 500, end_ms: 4000 } } });
+  const sw = read(await watch(h, A.pg, 'swap', 390, { frames: true }));
+  chk(sw.first && sw.drawn && sw.neither === 0, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither)`);
+  await A.c.close();
+  // Refused: the bytes never come.
+  const B = await lateStage(h, 'replay-late-refuse', 'refuse');
+  for (const w of [390, 320]) {
+    if (w === 320) await setVideo(B.pg, { thumb_path: 'rr-photo' });
+    const r = read(await watch(h, B.pg, 'refused', w));
+    chk(r.first && r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && !r.drawn, `VL8: ${w} px, the bytes refused${w === 320 ? ' (over a dark still)' : ''}: the words stand at the stage's give-up (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel, drawn: r.drawn })})`);
+    chk(r.wordsStay === true && (w === 320 ? r.wordsStill === true : r.wordsField === true), `VL8: ${w} px, refused: the words stay to the card's end, over the ${w === 320 ? 'still' : 'field'} (${r.wordsStay})`);
+  }
+  await B.c.close();
+  // Refused fetches and the aborted loads they make are the point of these passes.
+  for (let i = errors.length - 1; i >= 0; i--) if (/^replay-late/.test(errors[i]) && /Failed to load resource|ERR_|NotAllowedError|AbortError|MEDIA_ELEMENT_ERROR|Cannot play/.test(errors[i])) errors.splice(i, 1);
+}
 
 async function run(h) {
   const { navUrl, BASE, at, check, shot, freshPage, openWalk, errors, toStop } = h;
@@ -1781,6 +1965,8 @@ async function run(h) {
       await pg.click('[data-testid=skip]').catch(() => {});
       await pg.waitForSelector('[data-testid=to-name], [data-testid=done]', { timeout: 30000 }).catch(() => {});
     }
+    // Video loading (VL8, VL9): the video's bytes served late or refused, in contexts of their own.
+    await lateVideo(h, check.todo);
     // RC4: through the whole journey (the walk screen, both replays, Chronicle's map, the day's replay) no map sent a
     // collection the same as its last, or empty after empty.
     await pg.waitForTimeout(1100);
