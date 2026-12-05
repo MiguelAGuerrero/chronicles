@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| The Memories pill is the Contents button (the selected pill wears a chevron and opens the unchanged Contents sheet, the row of its own goes, the pills' side padding tightens at 320 px; CPB1-CPB6, G27) | `tend/g27-memories-pill-20261205` | G27, started 2026-12-05 under /tend inbox G27 yes: spec and plan written (`specs/contents-pill/`), the steward at the plan next |\n"
+    }
+  ]
+}
