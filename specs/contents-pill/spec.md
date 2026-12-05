@@ -138,9 +138,10 @@ control, found by ink and a symbol people know (a chevron on a pill, a menu from
 6. **CPB6** The `journal`, `resurface`, `reactions`, `reminders` and `backup` journeys, which open the sheet through
    `memories-menu`, pass, and the pictures at 390 and 320 show the bar (the section bar and the page's top before and after; the
    chevron selected and unselected; each section; a sub-screen up; the five labels at 320, with the measured spare said).
-7. **CPB7** A press on the selected Memories pill while an entry is being written or a voice note is recording opens Contents without
-   losing either: the words typed are kept (saved as they are when the field lets go) and the recording goes on and is kept; the sheet
-   closes back onto the page. A press on the selected pill while the page is not yet read does nothing.
+7. **CPB7** A press on the selected Memories pill never costs a person what they are writing or recording. While an entry is written the
+   composer (JN47) is a modal sheet over the section bar, so a press cannot reach the pill: it lands on the sheet's scrim, which closes the composer as any tap outside does, and no Contents opens and the words are kept; with a
+   voice note recording nothing covers the bar, a press opens Contents and the recording goes on and is kept (a phone's check:
+   `docs/NATIVE_UNVERIFIED.md`). A press on the selected pill while the page is not yet read does nothing (CPB3).
 
 Done when (G27's): on Chronicle's Memories page at 390 x 844 and 320 x 844 there is no Contents row and the page starts directly
 under the section bar; the selected Memories pill wears a chevron and a tap on it opens the same sheet, the same rows as today; all

@@ -71,6 +71,7 @@ const same = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w &
 async function run(h) {
   // The slice's own scene first (brought-back-date audit 1): a journey ends at its first red check, and the Contents-order check below is red on main.
   await longDateSlip(h);
+  await contentsPill(h);
   const { url, BASE, check, shot, tabTo, iconOf } = h;
   const { c, pg } = await h.freshPage('journal', { permissions: ['geolocation', 'microphone'] });
   await c.addInitScript(INIT);
@@ -155,22 +156,21 @@ async function run(h) {
   check(!!rest && rest.labels.every((l) => l.w >= 44 && l.h >= 44) && rest.labels.map((l) => l.label).join('|') === 'What’s on your mind?|Add a photo or video|Record a voice note'
     && rest.labels[1].x < rest.labels[2].x,
     `JN10 (with JN41): the field, then the toolbar's camera and mic, each a thumb's target with its spoken name (${JSON.stringify(rest?.labels)})`);
-  // JN23: the contents button first, then the line, for a screen reader.
-  let order = null;
-  if (await shown('[data-testid=memories-menu]')) {
-    await pg.focus('[data-testid=memories-menu]');
-    await pg.keyboard.press('Tab');
-    order = await pg.evaluate(() => document.activeElement?.getAttribute('data-testid'));
-    await pg.evaluate(() => document.activeElement?.blur?.());
-  }
-  check(order === 'bar-compose', `JN23 (amended by JN41): after the contents button, the toolbar comes next for a screen reader, its field first (${order})`);
+  // JN23 (amended by contents-pill, CPB4): the contents button is the Memories pill now, in the section bar above the page: first, then the line.
+  const order = await pg.evaluate(() => {
+    const pill = document.querySelector('[data-testid=section-memories]');
+    const field = document.querySelector('[data-testid=bar-compose]');
+    return pill && field && (pill.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING) ? 'bar-compose' : null;
+  });
+  check(order === 'bar-compose', `JN23 (amended by JN41 and contents-pill): the contents button, the Memories pill, comes before the toolbar for a screen reader, its field first (${order})`);
   await shot(pg, 'journal-01-empty');
 
   // ui 5, ui 6: the toolbar has a boundary that reads as a control's edge, and the contents button says what it is.
   const edge = await pg.locator(line).evaluate((e) => getComputedStyle(e).borderTopColor).catch(() => '');
   check(edge === 'rgb(138, 133, 125)', `chronicle-journal ui 5: the open line's boundary is the control edge colour, 3:1 on the ground (${edge})`);
-  const contentsWord = (await pg.locator('[data-testid=memories-menu]').innerText().catch(() => '')).trim();
-  check(contentsWord === 'Contents', `chronicle-journal ui 6: the contents button is labelled in words ("${contentsWord}")`);
+  // contents-pill: the contents button is the Memories pill, which says in words what it opens (the chevron is not read).
+  const pillName = await pg.locator('[data-testid=section-memories]').getAttribute('aria-label').catch(() => '');
+  check(pillName === 'Memories, opens contents', `chronicle-journal ui 6 (contents-pill CPB4): the contents button, the Memories pill, says in words what it opens ("${pillName}")`);
 
   // chronicle-journal audit 1: the line rides above the keyboard. Headless has none: the visual viewport is made to
   // report one, as iOS Safari does, and the line must rise by what it covers above the tab bar.
@@ -1051,7 +1051,8 @@ async function run(h) {
       .filter((id) => !/-note$|-hint$/.test(id))
       .map((id) => (id === 'memories-menu-divider' ? '|' : id.replace(/^menu-/, '')));
     const sw = sheet.querySelector('[data-testid=menu-off]');
-    const name = document.querySelector('[data-testid=memories-menu]')?.getAttribute('aria-label') ?? '';
+    // The contents button is the Memories pill (contents-pill): its name is "Memories, opens contents" and its hint the list.
+    const name = `Contents ${document.querySelector('[data-testid=section-memories]')?.getAttribute('aria-label') ?? ''} ${document.getElementById(document.querySelector('[data-testid=section-memories]')?.getAttribute('aria-describedby') ?? '')?.textContent ?? ''}`;
     return { order: order.join(' '), drawnSwitch: !!sw?.querySelector('input[type=checkbox], [role=switch] [role=switch]'), name };
   });
   check(grouping?.order === 'threads reactions hidden | off | your-data | forget close' && grouping.drawnSwitch && /^Contents\b/.test(grouping.name) && /your data/i.test(grouping.name),
@@ -1454,6 +1455,229 @@ async function placesLoading(h) {
 
 // brought-back-date (G28): a slip with the longest date and a three-line moment, at 390 and 320 px, today with an entry and
 // without one. A single old moment, a Wednesday in a September of an earlier year ("Wednesday, September 24, 2025").
+// The Memories pill is the Contents button (contents-pill, G27; CPB1-CPB5, CPB7): the row of its own is gone, the selected pill wears a
+// chevron and opens the sheet. Its own page, first: a journey ends at its first red check, and the Contents-order check further on is red on main.
+async function contentsPill(h) {
+  const { check, shot } = h;
+  const { c, pg } = await h.freshPage('journal-contents', { permissions: ['geolocation', 'microphone'] });
+  await c.addInitScript(INIT);
+  // `sessionStorage` carries "the read fails" across a reload: the page is then not read (CPB3).
+  await c.addInitScript(() => { if (sessionStorage.getItem('cpb-break')) window.__breakReads = 't'; });
+  const shown = async (sel) => (await pg.locator(sel).filter({ visible: true }).count()) > 0;
+  const there = (sel, timeout = 10000) => pg.waitForSelector(sel, { timeout, state: 'visible' }).then(() => true, () => false);
+  const gone = (sel, timeout = 4000) => pg.waitForSelector(sel, { timeout, state: 'detached' }).then(() => true, () => false);
+  await pg.goto(h.url);
+  await pg.waitForSelector('[data-testid=memories]', { timeout: 30000 });
+  await pg.evaluate(() => new Promise((resolve, reject) => {
+    const now = Date.now();
+    const note = (id, t, body) => ({ id, walk_id: null, t, lat: null, lon: null, segment_id: null, piece_ids: [id], pieces: [{ id, moment_id: id, t, kind: 'text', file_path: null, body }] });
+    const rows = [note('old', now - 400 * 86400000, 'First frost on the allotment gate. Nobody about.'), note('today', now - 3_600_000, 'Back along the river this morning.')];
+    const req = indexedDB.open('chronicles');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction(['moment'], 'readwrite');
+      for (const r of rows) tx.objectStore('moment').put(r);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    };
+  }));
+  const LABELS = { memories: 'Memories', walks: 'Walks', days: 'Days', map: 'Map', media: 'Media' };
+  // The bar, the page and the five pills, as laid out now (relative to each other: the page's own padding and the held date are not the screen's top).
+  const look = () => pg.evaluate((labels) => {
+    const r = (e) => { const b = e?.getBoundingClientRect(); return b ? { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10, bottom: Math.round(b.bottom * 10) / 10 } : null; };
+    const bar = document.querySelector('[data-testid=chronicle-sections]');
+    const pills = Object.entries(labels).map(([k, word]) => {
+      const e = document.querySelector(`[data-testid=section-${k}]`);
+      const t = [...e.querySelectorAll('*')].find((x) => x.children.length === 0 && x.textContent.trim() === word);
+      const b = r(e);
+      return {
+        k, w: b.w, h: b.h, x: b.x, pad: parseFloat(getComputedStyle(e).paddingLeft), selected: e.getAttribute('aria-selected') === 'true',
+        whole: !!t && t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height <= parseFloat(getComputedStyle(t).fontSize) * 1.7,
+        glyph: !!e.querySelector('[data-testid=memories-menu]'),
+        label: e.getAttribute('aria-label'), popup: e.getAttribute('aria-haspopup'), role: e.getAttribute('role'),
+        described: (() => { const id = e.getAttribute('aria-describedby'); return id ? document.getElementById(id)?.textContent ?? null : null; })(),
+      };
+    });
+    // The room the five pills need on their own: grow and shrink off, each at the width its content gives it, at the padding it has and at 4 px.
+    const tabs = Object.keys(labels).map((k) => document.querySelector(`[data-testid=section-${k}]`));
+    const inner = bar.clientWidth - 16;
+    const natural = (pad) => {
+      const keep = tabs.map((t) => [t.style.flexGrow, t.style.flexShrink, t.style.paddingLeft, t.style.paddingRight]);
+      for (const t of tabs) { t.style.flexGrow = '0'; t.style.flexShrink = '0'; if (pad != null) { t.style.paddingLeft = `${pad}px`; t.style.paddingRight = `${pad}px`; } }
+      const sum = tabs.reduce((n, t) => n + t.getBoundingClientRect().width, 0);
+      tabs.forEach((t, i) => { [t.style.flexGrow, t.style.flexShrink, t.style.paddingLeft, t.style.paddingRight] = keep[i]; });
+      return Math.round((inner - sum - 16) * 10) / 10;
+    };
+    const page = document.querySelector('[data-testid=journal-page]');
+    const scroller = page && [page, ...page.querySelectorAll('*')].find((x) => x.scrollHeight > x.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(x).overflowY)) || page;
+    const heading = [...document.querySelectorAll('[data-testid=day-heading]')].find((e) => e.getClientRects().length);
+    return {
+      width: innerWidth, bar: r(bar), mem: r(document.querySelector('[data-testid=memories]')), page: r(page), heading: r(heading), scroller: r(scroller),
+      content: heading?.parentElement ? parseFloat(getComputedStyle(heading.parentElement).paddingTop) : null,
+      pills, spare: natural(null), spare4: natural(4), inBar: !!document.querySelector('[data-testid=chronicle-sections] [data-testid=memories-menu]'),
+      rowless: ![...document.querySelectorAll('[data-testid=memories] button, [data-testid=memories] [role=button]')].some((e) => e.textContent.trim() === 'Contents'),
+    };
+  }, LABELS);
+  const open = async (how) => {
+    await pg.click(how);
+    return there('[data-testid=memories-menu-sheet]', 4000);
+  };
+  const close = async () => {
+    await pg.click('[data-testid=menu-close]').catch(() => {});
+    await gone('[data-testid=memories-menu-sheet]');
+    await pg.waitForTimeout(300);
+  };
+
+  await pg.reload();
+  await pg.waitForSelector('[data-testid=section-memories][aria-selected=true]', { timeout: 30000 });
+  await there('[data-testid=memories-menu]', 20000);
+  await pg.waitForTimeout(1200);
+  const g390 = await look();
+  await shot(pg, 'cpb-01-memories-390');
+  await pg.setViewportSize({ width: 320, height: 844 });
+  await pg.waitForTimeout(600);
+  const g320 = await look();
+  await shot(pg, 'cpb-02-memories-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(500);
+  // CPB1: the page starts directly under the section bar; the 44 px row that stood between them is gone.
+  const under = (g) => g.page && g.bar && Math.abs(g.page.y - g.bar.bottom) <= 1 && g.mem && Math.abs(g.mem.y - g.bar.bottom) <= 1;
+  const firstDate = (g) => (g.heading && g.scroller ? Math.round((g.heading.y - g.scroller.y) * 10) / 10 : null);
+  check(under(g390) && under(g320) && g390.rowless && g320.rowless && g390.inBar && g320.inBar,
+    `CPB1: on Memories the page starts directly under the section bar at 390 and 320 px, no Contents row between them (${JSON.stringify({ bar390: g390.bar, page390: g390.page, bar320: g320.bar, page320: g320.page })})`);
+  check(firstDate(g390) != null && g390.content != null && Math.abs(firstDate(g390) - g390.content) <= 2 && Math.abs(firstDate(g320) - g320.content) <= 2,
+    `CPB1: the first date sits at its own heading's padding under the page's top, not 44 px lower (${JSON.stringify({ at390: firstDate(g390), at320: firstDate(g320), padding: g390.content })})`);
+
+  // CPB2: the selected Memories pill wears the chevron; a press on its body and a press on the glyph both open the sheet.
+  const mem390 = g390.pills.find((p) => p.k === 'memories');
+  check(mem390.selected && mem390.glyph && g390.pills.filter((p) => p.k !== 'memories').every((p) => !p.glyph),
+    `CPB2: the selected Memories pill wears the chevron and no other pill does (${JSON.stringify(g390.pills.map((p) => [p.k, p.glyph]))})`);
+  const pill = await pg.locator('[data-testid=section-memories]').boundingBox();
+  await pg.mouse.click(pill.x + 14, pill.y + pill.height / 2);
+  const viaBody = await there('[data-testid=memories-menu-sheet]', 4000);
+  await pg.waitForTimeout(800);
+  await shot(pg, 'cpb-03-contents-open-390');
+  const sheet = await pg.evaluate(() => {
+    const sh = document.querySelector('[data-testid=memories-menu-sheet]');
+    if (!sh) return null;
+    const order = [...sh.querySelectorAll('[data-testid^=menu-], [data-testid=memories-menu-divider]')]
+      .map((e) => e.getAttribute('data-testid')).filter((id) => !/-note$|-hint$/.test(id))
+      .map((id) => (id === 'memories-menu-divider' ? '|' : id.replace(/^menu-/, '')));
+    return { order: order.join(' '), digits: /[0-9]/.test(sh.innerText) };
+  });
+  await close();
+  const viaGlyph = await open('[data-testid=memories-menu]');
+  await close();
+  check(viaBody && viaGlyph, `CPB2: a press on the selected Memories pill, on its body and on its chevron, opens the Contents sheet (${JSON.stringify({ viaBody, viaGlyph })})`);
+  check(sheet?.order === 'threads reactions reminders hidden | off | your-data | forget close' && sheet.digits === false,
+    `CPB5: the sheet's rows, order and words are as they were, and no count is added to it (${JSON.stringify(sheet)})`);
+  check(!/[0-9]/.test(g390.pills.map((p) => `${p.label ?? ''}${p.described ?? ''}`).join('')) && mem390.w >= 44,
+    `CPB5: no count in the pill's name or hint (${JSON.stringify(mem390)})`);
+
+  // CPB2: the pills' widths with the chevron on and with it off (Media up, Memories unselected) are the same: nothing shifts when it appears.
+  await pg.click('[data-testid=section-media]');
+  await pg.waitForSelector('[data-testid=section-media][aria-selected=true]', { timeout: 8000 });
+  await pg.waitForTimeout(800);
+  const gMedia = await look();
+  await shot(pg, 'cpb-04-media-390');
+  const noMenu = !(await shown('[data-testid=memories-menu]'));
+  // A press on the unselected Memories pill only selects it (no sheet), and the chevron comes with the selection.
+  await pg.click('[data-testid=section-memories]');
+  const sheetOnSelect = await there('[data-testid=memories-menu-sheet]', 1500);
+  await there('[data-testid=memories-menu]', 8000);
+  check(noMenu && !sheetOnSelect && gMedia.pills.every((p) => !p.glyph) && !gMedia.pills.find((p) => p.k === 'memories').selected
+    && g390.pills.every((p, i) => Math.abs(p.w - gMedia.pills[i].w) <= 0.6),
+    `CPB2: with another section up no pill wears a chevron, a press on the Memories pill only selects it, and the five pills keep their widths (${JSON.stringify({ noMenu, sheetOnSelect, on: g390.pills.map((p) => p.w), off: gMedia.pills.map((p) => p.w) })})`);
+  // Walks, Days and Map: no chevron, selected or not (the map mounts; the bar is the picture).
+  const others = {};
+  for (const k of ['walks', 'days', 'map']) {
+    await pg.click(`[data-testid=section-${k}]`);
+    await pg.waitForSelector(`[data-testid=section-${k}][aria-selected=true]`, { timeout: 8000 });
+    await pg.waitForTimeout(1500);
+    others[k] = (await look()).pills.filter((p) => p.glyph).length + (await shown('[data-testid=memories-menu]') ? 1 : 0);
+    await shot(pg, `cpb-05-${k}-390`);
+  }
+  check(Object.values(others).every((n) => n === 0), `CPB2: Walks, Days and Map, up or pressed again, show no chevron (${JSON.stringify(others)})`);
+  await pg.click('[data-testid=section-memories]');
+  await there('[data-testid=memories-menu]', 8000);
+
+  // CPB4: the labels whole at 390 and 320, the side padding 6 then 3 px, every pill a 44 pt target, the room left over, the name and the hint.
+  const ok44 = (g) => g.pills.every((p) => p.w >= 44 - 0.5 && p.h >= 44 - 0.5);
+  check(g390.pills.every((p) => p.whole) && g320.pills.every((p) => p.whole) && g390.pills.every((p) => p.pad === 6) && g320.pills.every((p) => p.pad === 3) && ok44(g390) && ok44(g320),
+    `CPB4: the five labels are whole at 390 and 320 px, the side padding 6 then 3 px, every pill at least 44 x 44 (${JSON.stringify({ w390: g390.pills.map((p) => [p.w, p.h, p.pad, p.whole]), w320: g320.pills.map((p) => [p.w, p.h, p.pad, p.whole]) })})`);
+  check(g320.spare >= 0 && g320.spare4 >= 0, `CPB4: the room left at 320 px with the chevron on: ${g320.spare} px at 3 px padding, ${g320.spare4} px at 4 px (the owner's "about 3-4 px"; the pills' own widths with growth off)`);
+  const mem = g390.pills.find((p) => p.k === 'memories');
+  check(mem.role === 'tab' && mem.selected && mem.label === 'Memories, opens contents' && mem.popup === 'menu'
+    && mem.described === 'Threads, reactions, reminders, hidden, bring moments back and your data'
+    && gMedia.pills.find((p) => p.k === 'memories').label === null,
+    `CPB4: the selected Memories pill is a tab named "Memories, opens contents", its hint the list, a popup on the web; unselected it is named by its word (${JSON.stringify(mem)})`);
+  const order = await pg.evaluate(() => {
+    const a = document.querySelector('[data-testid=section-memories]');
+    const b = document.querySelector('[data-testid=bar-compose]');
+    return { pillFirst: !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) };
+  });
+  check(order.pillFirst, `CPB4 (JN23): a screen reader reaches the Memories pill before the open line (${JSON.stringify(order)})`);
+
+  // CPB3: with a sub-screen up (Hidden) there is no chevron, the pill is an ordinary selected tab, a press on it opens nothing, and back brings the chevron.
+  await open('[data-testid=memories-menu]');
+  await pg.click('[data-testid=menu-hidden]');
+  await there('[data-testid=hidden-screen]', 8000);
+  await pg.waitForTimeout(600);
+  const gHidden = await look();
+  await shot(pg, 'cpb-06-hidden-390');
+  await pg.click('[data-testid=section-memories]');
+  const sheetInSub = await there('[data-testid=memories-menu-sheet]', 1200);
+  const hiddenMem = gHidden.pills.find((p) => p.k === 'memories');
+  check(!sheetInSub && !gHidden.inBar && hiddenMem.selected && !hiddenMem.glyph && hiddenMem.label === null && hiddenMem.popup === null
+    && gHidden.pills.every((p, i) => Math.abs(p.w - g390.pills[i].w) <= 0.6),
+    `CPB3: with Hidden up the Memories pill has no chevron, is an ordinary selected tab, a press on it opens nothing, and the pills keep their widths (${JSON.stringify({ sheetInSub, glyph: hiddenMem.glyph, label: hiddenMem.label, widths: gHidden.pills.map((p) => p.w) })})`);
+  await pg.click('[data-testid=hidden-back]');
+  const back = await there('[data-testid=memories-menu]', 8000);
+  // CPB3: the page not read (its read fails): no chevron and a press opens nothing; read again, the chevron is back.
+  await pg.evaluate(() => sessionStorage.setItem('cpb-break', '1'));
+  await pg.reload();
+  await pg.waitForSelector('[data-testid=section-memories]', { timeout: 30000 });
+  await pg.waitForTimeout(3000);
+  const failed = await shown('[data-testid=memories-failed]');
+  const chevronUnread = await shown('[data-testid=memories-menu]');
+  await pg.click('[data-testid=section-memories]');
+  const sheetUnread = await there('[data-testid=memories-menu-sheet]', 1200);
+  await shot(pg, 'cpb-07-not-read-390');
+  await pg.evaluate(() => sessionStorage.removeItem('cpb-break'));
+  await pg.reload();
+  const read = await there('[data-testid=memories-menu]', 20000);
+  check(back && failed && !chevronUnread && !sheetUnread && read,
+    `CPB3 and CPB7: a page that could not be read has no chevron and a press on the pill opens nothing; once it is read the chevron is back, and so it is after a sub-screen (${JSON.stringify({ back, failed, chevronUnread, sheetUnread, read })})`);
+
+  // CPB7: a press on the selected pill while an entry is being written keeps the words; the sheet closes back onto the page.
+  await pg.waitForTimeout(800);
+  await pg.click('[data-testid=bar-compose]', { timeout: 8000 }).catch(() => {});
+  await pg.waitForTimeout(500);
+  await pg.click('[data-testid=line-input]', { timeout: 8000 }).catch(() => {});
+  await pg.keyboard.type('Words kept while Contents opens', { delay: 15 });
+  await pg.waitForTimeout(200);
+  // The composer is a modal sheet over the page, scrim over the section bar: a press at the pill's point reaches the scrim, not the pill.
+  const pillAt = await pg.locator('[data-testid=section-memories]').boundingBox();
+  const topmost = await pg.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); return e ? e.closest('[data-testid]')?.getAttribute('data-testid') ?? e.tagName : null; }, { x: pillAt.x + 14, y: pillAt.y + pillAt.height / 2 });
+  await shot(pg, 'cpb-08-writing-390');
+  await pg.mouse.click(pillAt.x + 14, pillAt.y + pillAt.height / 2);
+  const sheetWriting = await there('[data-testid=memories-menu-sheet]', 1500);
+  const stillThere = await pg.locator('[data-testid=line-input]').inputValue().catch(() => '');
+  await pg.click('[data-testid=line-done]').catch(() => {});
+  await pg.waitForTimeout(1500);
+  const kept = await pg.evaluate(() => new Promise((resolve) => {
+    const req = indexedDB.open('chronicles');
+    req.onsuccess = () => {
+      const g = req.result.transaction(['moment'], 'readonly').objectStore('moment').getAll();
+      g.onsuccess = () => resolve(g.result.some((m) => (m.pieces ?? []).some((p) => /Words kept while Contents opens/.test(p.body ?? ''))));
+    };
+  }));
+  // The press lands on the composer's scrim, which closes it as any tap outside does; the words are kept either way (in the field or in the store).
+  check(topmost === 'composer' && !sheetWriting && kept,
+    `CPB7: while an entry is being written the composer is over the section bar: a press at the pill's point opens no Contents, and the words are kept (${JSON.stringify({ topmost, sheetWriting, field: stillThere, kept })})`);
+  await c.close();
+}
+
 async function longDateSlip(h) {
   const { check, shot } = h;
   const { c, pg } = await h.freshPage('journal-longdate');

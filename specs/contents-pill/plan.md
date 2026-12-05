@@ -84,7 +84,7 @@ None: no truth, no cache, no migration, no derivation rule, no host, no native m
 | CPB4 | unit: `pillPad` (359, 360, the clamp), `MEMORIES_PILL_LABEL`, `CONTENTS_HINT`; wiring: `minWidth: 44`, the label from lines; journey `journal`: five labels whole (scrollWidth within clientWidth), every pill 44 x 44, at 390 and 320, the pill before the open line in the DOM, the name on the pill |
 | CPB5 | unit and journey: the sheet's items in order (the existing `T53` order check), no digit in the pill or the sheet's words |
 | CPB6 | the five journeys; the pictures |
-| CPB7 | journey `journal`: words typed in the open line, a press on the selected pill (the field lets go, the words are saved), the sheet closed and the words on the page; a voice note is not recordable on web headless: the recording half is a unit read of `bandFocused`/`OpenLine`'s wiring (the press changes only `menuOpen`, which `bandFocused` reads) and a NATIVE_UNVERIFIED item; unit: a press before `ready` does nothing (`open()` refused) |
+| CPB7 | journey `journal`: words typed in the composer, a press at the pill's point (the composer is a modal sheet over the bar: it reaches the scrim, no Contents opens), Done, the words kept; the recording half (a voice note records with nothing over the bar) is a NATIVE_UNVERIFIED item; unit: `bandFocused` still reads `!menuOpen`, and a press before `ready` opens nothing (`open()` refused) |
 
 **The testing's size** (`docs/TESTING.md`, "Size the testing to the change"): a build. Journeys by grep for `memories-menu` and for a press on
 `section-memories`: `journal` (about 14 min), `resurface` (about 6), `reactions`, `reminders`, `backup`, `chronicle`, `tabs`, `barcaptures`,
@@ -132,7 +132,7 @@ window resize; nothing per frame, per fix or per scroll. n is five pills. The ha
 4. The chevron's width is reserved on the Memories pill always, so the five pills do not change width when it appears.
 5. Found before quiet: passes conditionally; the `ux-reviewer` judges the 390 and 320 pictures cold at the diff pause (is the chevron found
    by someone not told). The owner's call stands.
-6. The state the criteria imply is CPB7: a press on the selected pill while writing or recording keeps the words and the recording; before
+6. The state the criteria imply is CPB7: a press on the selected pill never costs the words or the recording (the composer covers the bar on the web, so it is reached only while a voice note records); before
    the page is read it does nothing (CPB3).
 7. Expectation lens: no `G` is drafted. The journal workflows lack one line, "a person reaches what Contents holds from the page, cold, in
    ink, with a name": drafted as a proposed line through `npm run expectations -- draft`, for the owner (never ratified here).
