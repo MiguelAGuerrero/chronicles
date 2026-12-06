@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import ts from 'typescript';
-import { blend, channelGaps, firstPicture, hexRgb, movedPast, PULSE, startGaveUp, trackWait, videoStand, type PictureEvent } from '../../ceremony/media';
+import { blend, channelGaps, FIELD_PULSE, firstPicture, hexRgb, movedPast, PULSE, startGaveUp, tagDrawn, timeUpdateSeconds, trackWait, videoStand, type PictureEvent } from '../../ceremony/media';
 import { REPLAY_RHYTHM as R } from '../../motionTokens';
 import { VIDEO_NOT_LOADED } from '../../quietLines';
 
@@ -63,22 +63,12 @@ test('VL1: the placeholder stands from the card\'s first frame until the first p
   assert.equal(videoStand({ shown: true, gaveUp: false }).placeholder, false, 'the picture is up: the placeholder goes');
   const card = decl(CARDS, 'CardVideo');
   assert.match(card, /videoStand\(/, 'the stand is drawn from the core decision');
-  assert.ok(!/!started\s*&&\s*!ended/.test(card), 'no longer drawn while the player has not "started"');
+  assert.match(card, /stand\.placeholder\s*&&\s*<VideoStand/, 'the stand stands while the decision says so');
+  assert.ok(!/\{[^{}]*\b(started|ended)\b[^{}]*&&\s*<(VideoStand|Skeleton)/.test(card), 'and not while the player has not "started" (the web\'s play event comes before any data)');
 });
 
 test('VL2: with a still the placeholder is the still in the player\'s fit and never pulses; with none the field\'s tone differs from the ground at both ends and still', () => {
-  const ground = hexRgb(themeHex('line'));
-  const field = themeHex('bg');
-  assert.equal(themeHex('line'), '#e3e0da', 'the card\'s ground');
-  // Written here, as the steward asked: the dim end at least 9 levels on every channel, the pulse's span at least 8 on the largest.
-  const MIN_DIM_LEVELS = 9;
-  const MIN_SPAN_LEVELS = 8;
-  const dim = channelGaps(blend(field, themeHex('line'), PULSE.low), ground);
-  const bright = channelGaps(blend(field, themeHex('line'), PULSE.high), ground);
-  const still = channelGaps(blend(field, themeHex('line'), PULSE.still), ground);
-  for (const [name, gaps] of [['dim', dim], ['bright', bright], ['still', still]] as const) assert.ok(gaps.every((g) => g >= MIN_DIM_LEVELS), `${name} end differs on every channel (${gaps})`);
-  assert.ok(Math.max(...bright) - Math.max(...dim) >= MIN_SPAN_LEVELS, 'the pulse spans enough to be seen');
-  // The skeleton's ends are the old numbers (0087).
+  // The field's tones are held against the card's white frame by `video-loading audit 5`; the skeleton's ends are the old numbers (0087).
   assert.deepEqual([PULSE.low, PULSE.high, PULSE.still], [0.55, 1, 0.75]);
   // One fit for the player and the still.
   assert.match(CARDS, /const VIDEO_FIT\s*=\s*'cover'/, 'one constant');
@@ -87,7 +77,6 @@ test('VL2: with a still the placeholder is the still in the player\'s fit and ne
   const still_ = els.find((e) => e.tag === 'Picture' && /video-still/.test(e.attrs.testID ?? ''));
   assert.ok(still_ && still_.attrs.fit === '{VIDEO_FIT}', 'the still reads it');
   assert.ok(!els.some((e) => e.tag === 'Skeleton' && /video-still/.test(e.text)), 'the still is not a Skeleton: it never pulses');
-  assert.match(SKELETON, /still \? PULSE\.still|PULSE\.still/, 'reduce motion stands at the one tone');
 });
 
 test('VL3: the first picture is decided per event order, never at play, and no frame shows neither', () => {
@@ -175,19 +164,19 @@ test('VL6: when the stage stops waiting for a video that showed none, the words 
   assert.ok(!/\d|!|sorry|please|unfortunately|error|failed/i.test(VIDEO_NOT_LOADED), 'no digit, cheer, apology or alarm');
   const els = elements(decl(CARDS, 'VideoStand'));
   assert.ok(els.some((e) => e.tag === 'Text' && /VIDEO_NOT_LOADED|words/.test(e.text)), 'the words are drawn');
-  assert.match(CARDS, /words:\s*\{[^}]*color:\s*theme\.muted/, 'in the muted ink');
+  assert.match(CARDS, /words:\s*\{[^}]*color:\s*theme\.ink/, 'in the ink: the muted ink is under 4.5:1 on the field (video-loading audit 5)');
   assert.ok(!/words:\s*\{[^}]*theme\.accent/.test(CARDS), 'no accent');
-  assert.match(WAIT, /onGaveUp/, 'the card hears the stage\'s give-up through the hook');
+  assert.match(WAIT, /onGaveUp\?:/, 'the hook offers it');
   // trackWait's wait is as before for the memo: unchanged tests in ceremony.test.ts hold mediaWait itself.
 });
 
 test('VL7: the placeholder is named Loading and the words name themselves; the card\'s own name is as before', () => {
   const stand = decl(CARDS, 'VideoStand');
-  assert.match(stand, /accessibilityLabel=\{[^}]*VIDEO_NOT_LOADED[^}]*'Loading'|accessibilityLabel=\{[^}]*'Loading'[^}]*VIDEO_NOT_LOADED/, 'Loading, or the words when they stand');
+  assert.match(stand, /accessibilityLabel=\{stand\.words \? VIDEO_NOT_LOADED : 'Loading'\}/, 'Loading, or the words when they stand');
   assert.match(stand, /accessibilityState=\{\{\s*busy/, 'busy while it loads');
   const inner = elements(stand).find((e) => e.tag === 'Skeleton');
   assert.ok(inner && inner.attrs.silent, 'the field inside speaks through the stand\'s root, not twice');
-  assert.match(SKELETON, /accessibilityLabel=\{silent \? undefined : 'Loading'\}|silent/, 'a silent skeleton has no name');
+  assert.match(SKELETON, /accessibilityLabel=\{silent \? undefined : 'Loading'\}/, 'a silent skeleton has no name');
   assert.match(CARDS, /accessibilityLabel=\{`\$\{label\}, \$\{timeOf\(o\.capture\.t\)\}`\}/, 'the card\'s name and time are as before');
 });
 
@@ -225,4 +214,103 @@ test('VL9: a view swap after the first picture puts the placeholder back until t
   const editor = read('src/components/edit/MediaEditor.tsx');
   assert.ok(!/onFirstFrame/.test(editor), 'the media editor passes none: its behaviour is unchanged');
   assert.match(decl(CARDS, 'CardVideo'), /movedPast\(/, 'a strict move, past where the kept part starts');
+});
+
+// ---- The diff review (video-loading audit 1-5): each written before its fix, a todo until the fix lands. ----
+
+/** The argument texts of every call to `name` in a source. */
+const callsOf = (src: string, name: string): string[] => {
+  const out: string[] = [];
+  walk(parse(src), (n) => {
+    if (ts.isCallExpression(n) && n.expression.getText() === name) out.push(n.arguments.map((a) => a.getText()).join(', '));
+  });
+  return out;
+};
+/** The right-hand texts of every assignment to `.<prop>` in a source. */
+const assignedTo = (src: string, prop: string): string[] => {
+  const out: string[] = [];
+  walk(parse(src), (n) => {
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && n.left.getText().endsWith(`.${prop}`)) out.push(n.right.getText());
+  });
+  return out;
+};
+
+test('video-loading audit 1: a card video asks for time updates only where they are read, and lets the timer go with the card', { todo: 'test first' }, () => {
+  // expo-video's web player starts a setInterval for them and never clears it on release: one leaked 10 Hz timer a watched video (measured).
+  assert.equal(timeUpdateSeconds(true, true), 0.1, 'a trimmed video ends by it (ME15)');
+  assert.equal(timeUpdateSeconds(false, true), 0, 'an untrimmed video on the web reads none: the first frame and canplay tell its picture');
+  assert.equal(timeUpdateSeconds(false, false), 0.1, 'on a phone time moving is the fallback for the first picture');
+  assert.equal(timeUpdateSeconds(true, false), 0.1);
+  const card = decl(CARDS, 'CardVideo');
+  assert.ok(assignedTo(card, 'timeUpdateEventInterval').some((r) => /^timeUpdateSeconds\(/.test(r)), 'set from the decision');
+  assert.ok(!assignedTo(card, 'timeUpdateEventInterval').some((r) => r === '0.1'), 'never unconditionally');
+  assert.ok(assignedTo(card, 'timeUpdateEventInterval').some((r) => r === '0'), 'and set back to 0 when the card goes (the web clears its timer on 0)');
+  // Shown to fail: the first draft, and a card with no clean-up.
+  const first = card.replace(/p\.timeUpdateEventInterval = timeUpdateSeconds\([^;]*\);/, 'p.timeUpdateEventInterval = 0.1;');
+  assert.ok(assignedTo(first, 'timeUpdateEventInterval').some((r) => r === '0.1'), 'the scan sees an unconditional 0.1');
+  assert.ok(!assignedTo(card.replace(/timeUpdateEventInterval = 0;/, ''), 'timeUpdateEventInterval').some((r) => r === '0'), 'and a missing clean-up');
+});
+
+test('video-loading audit 2: after a web swap a drawn new tag takes the placeholder off, a gone or blank one never', { todo: 'test first' }, () => {
+  assert.equal(tagDrawn({ isConnected: true, readyState: 4, videoWidth: 160 }), true);
+  assert.equal(tagDrawn({ isConnected: true, readyState: 0, videoWidth: 0 }), false, 'a new tag blank until its own load');
+  assert.equal(tagDrawn({ isConnected: false, readyState: 4, videoWidth: 160 }), false, 'a tag that has gone (its late events count for nothing)');
+  assert.equal(tagDrawn({ isConnected: true, readyState: 2, videoWidth: 0 }), false, 'no picture yet');
+  const card = decl(CARDS, 'CardVideo');
+  assert.ok(callsOf(card, 'tagDrawn').length >= 2, 'read on the tag a loadeddata names and on the tag standing now');
+  assert.match(card, /addEventListener\('loadeddata'/, 'the card hears its own tags load, whatever the player\'s listener missed');
+  assert.match(card, /removeEventListener\('loadeddata'/, 'and stops hearing');
+  assert.match(card, /requestAnimationFrame/, 'and looks once at the tag that is already standing, from a callback');
+});
+
+test('video-loading audit 3: a still that has not loaded stands over the field, and one that fails gives it back', { todo: 'test first' }, () => {
+  const stand = decl(CARDS, 'VideoStand');
+  const still = elements(stand).find((e) => e.tag === 'Picture' && /video-still/.test(e.attrs.testID ?? ''));
+  assert.ok(still && still.attrs.onLoad && still.attrs.onError, 'the still hears its load and its failure');
+  const field = elements(stand).find((e) => e.tag === 'Skeleton');
+  assert.ok(field, 'the field');
+  assert.ok(!/\buri\s*\?[^:]*<Skeleton/.test(stand.replace(/\s+/g, ' ')) || /loaded/.test(stand), 'it is shown by what the still has done, not only by there being no uri');
+  assert.match(stand, /loaded/, 'the still\'s state is read');
+  assert.match(stand, /failed|ok: false|\.ok\b/, 'and its failure');
+  // Shown to fail: a stand whose still has neither handler.
+  const bare = stand.replace(/ onLoad=\{[^}]*\}/, '').replace(/ onError=\{[^}]*\}/, '');
+  assert.ok(!elements(bare).some((e) => e.tag === 'Picture' && e.attrs.onLoad && e.attrs.onError), 'the scan sees a still with none');
+});
+
+test('video-loading audit 4: the wiring scans read the calls, not words near them', { todo: 'test first' }, () => {
+  const card = decl(CARDS, 'CardVideo');
+  const hands = (src: string) => callsOf(src, 'useMediaWait').some((a) => /\bonGaveUp: setGaveUp\b/.test(a));
+  const reads = (src: string) => callsOf(src, 'videoStand').some((a) => /\bgaveUp\b/.test(a) && /\bshown\b/.test(a));
+  const heard = (src: string, event: string) => callsOf(src, 'firstPicture').some((a) => a.includes(`'${event}'`));
+  assert.ok(hands(card), 'the card hands the hook onGaveUp');
+  assert.ok(reads(card), 'the stand is drawn from shown and gaveUp');
+  for (const e of ['ready', 'moved', 'ended', 'firstFrame']) assert.ok(heard(card, e), `the card tells firstPicture of ${e}`);
+  // Shown to fail, each on a mutated snippet.
+  assert.ok(!hands(card.replace('onGaveUp: setGaveUp', 'onGaveUp: undefined')), 'a card that does not hand it');
+  assert.ok(!reads(card.replace(/videoStand\(\{[^}]*\}\)/, 'videoStand({ shown: framed === view })')), 'a stand with no gaveUp');
+  for (const e of ['ready', 'moved', 'ended']) assert.ok(!heard(card.split(`'${e}'`).join(`'play'`), e), `a card that never tells ${e}`);
+});
+
+test('video-loading audit 5: the field shows on the card\'s white frame at both ends of its pulse and still, and its pulse spans enough', { todo: 'test first' }, () => {
+  // Written here, as the reviews asked: against the white frame a person sees it beside, and against the ground it stands on.
+  const MIN_FROM_WHITE = 40;
+  const MIN_FROM_GROUND = 9;
+  const MIN_SPAN = 12;
+  const white = hexRgb(themeHex('surface'));
+  const ground = hexRgb(themeHex('line'));
+  const tone = (alpha: number) => blend(themeHex('edge'), themeHex('line'), alpha);
+  for (const [name, a] of [['dim', FIELD_PULSE.low], ['bright', FIELD_PULSE.high], ['still', FIELD_PULSE.still]] as const) {
+    assert.ok(channelGaps(tone(a), white).every((g) => g >= MIN_FROM_WHITE), `${name}: at least ${MIN_FROM_WHITE} levels from the white frame (${channelGaps(tone(a), white)})`);
+    assert.ok(channelGaps(tone(a), ground).every((g) => g >= MIN_FROM_GROUND), `${name}: and ${MIN_FROM_GROUND} from the ground (G25's bars stand on it)`);
+  }
+  assert.ok(Math.max(...channelGaps(tone(FIELD_PULSE.low), tone(FIELD_PULSE.high))) >= MIN_SPAN, 'the pulse spans enough to be seen');
+  assert.ok(FIELD_PULSE.low < FIELD_PULSE.still && FIELD_PULSE.still < FIELD_PULSE.high, 'reduce motion stands between the ends');
+  // The words are read on the field at its brightest: 4.5:1 for 14 px text (WCAG AA).
+  const lum = (c: number[]) => c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a: number[], b: number[]) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const lightest = [FIELD_PULSE.low, FIELD_PULSE.still, FIELD_PULSE.high].map(tone).sort((p, q) => lum(q) - lum(p))[0];
+  assert.ok(ratio(hexRgb(themeHex('ink')), lightest) >= 4.5, 'the words in the ink read on the field');
+  assert.match(SKELETON, /field \? theme\.edge : theme\.line/, 'the field is a token, the edge, at a low opacity');
+  assert.match(SKELETON, /FIELD_PULSE\.still/, 'reduce motion stands at the field\'s one tone');
+  assert.match(SKELETON, /field \? FIELD_PULSE : PULSE/, 'the memo keeps its own numbers');
 });
