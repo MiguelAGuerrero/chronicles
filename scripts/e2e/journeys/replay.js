@@ -484,7 +484,8 @@ const sampleCard = (pg, frames) => pg.evaluate((every) => {
       S.s.push({
         t: Math.round(performance.now()), stand: !!stand, label: stand?.getAttribute('aria-label') ?? null, busy: stand?.getAttribute('aria-busy') ?? null, text: stand?.textContent ?? '',
         sk: sk ? { op: Number(getComputedStyle(sk).opacity), bg: rgb(getComputedStyle(sk).backgroundColor) } : null,
-        still: still ? { box: box(still), fit: getComputedStyle(img).objectFit } : null,
+        // The picture's own fit once it has loaded: before, expo-image's placeholder <img> stands with a fit of its own.
+        still: still ? { box: box(still), fit: getComputedStyle(img).objectFit, loaded: img.tagName === 'IMG' && img.complete && img.naturalWidth > 0 } : null,
         video: v ? { rs: v.readyState, vw: v.videoWidth, box: box(v), fit: getComputedStyle(v).objectFit } : null,
         nv: vids.length,
         drawn: vids.some((x) => x.readyState >= 2 && x.videoWidth > 0),
@@ -542,7 +543,8 @@ function read(s) {
     labels: [...new Set(s.filter((x) => x.stand).map((x) => x.label))],
     numerals: s.some((x) => /\d/.test(x.text)) || s.some((x) => x.bars > 0),
     views: Math.max(0, ...s.map((x) => x.nv ?? 0)),
-    still: s.find((x) => x.still && x.video)?.still ?? null, video: s.find((x) => x.still && x.video)?.video ?? null,
+    still: s.find((x) => x.still?.loaded && x.video)?.still ?? null, video: s.find((x) => x.still?.loaded && x.video)?.video ?? null,
+    stillFirst: s[0]?.still ? { loaded: s[0].still.loaded } : null,
     stillPulses: s.filter((x) => x.still && x.sk).length,
   };
 }
@@ -608,6 +610,9 @@ async function lateVideo(h, chk) {
 
 async function run(h) {
   const { navUrl, BASE, at, check, shot, freshPage, openWalk, errors, toStop } = h;
+    // Video loading (VL8, VL9) first, in contexts of their own: the video's bytes served late or refused. It stands before the long flow
+    // so a check of that flow that is red on main (journey replay's ui and RC25, RC26 lines) never hides it.
+    await lateVideo(h, check);
     const { c, pg } = await freshPage('replay');
     // Media calls are recorded; a video's sound is refused unless a tap came just before, as iOS does.
     await c.addInitScript(() => {
@@ -1968,8 +1973,6 @@ async function run(h) {
       await pg.click('[data-testid=skip]').catch(() => {});
       await pg.waitForSelector('[data-testid=to-name], [data-testid=done]', { timeout: 30000 }).catch(() => {});
     }
-    // Video loading (VL8, VL9): the video's bytes served late or refused, in contexts of their own.
-    await lateVideo(h, check.todo);
     // RC4: through the whole journey (the walk screen, both replays, Chronicle's map, the day's replay) no map sent a
     // collection the same as its last, or empty after empty.
     await pg.waitForTimeout(1100);
