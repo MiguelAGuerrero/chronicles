@@ -1,45 +1,32 @@
 {
   "lastT": 86,
-  "lastG": 28,
+  "lastG": 29,
   "balance": {
-    "date": "2026-12-02",
+    "date": "2026-12-06",
     "days": 14,
     "slicesGrown": [
-      "BC",
-      "BK",
+      "AF",
+      "BD",
       "BZ",
-      "CA",
       "CG",
-      "CM",
-      "CT",
-      "DO",
-      "EI",
+      "CPB",
       "HK",
       "JP",
-      "MC",
-      "MD",
+      "KS",
       "OF",
-      "PL",
-      "PO",
+      "OG",
       "PS",
       "QE",
       "RA",
-      "RC",
-      "RE",
-      "RX",
-      "RY",
-      "SF",
-      "SG",
       "TF",
-      "TI",
-      "WB",
-      "WI",
+      "VL",
+      "XN",
       "YH"
     ],
     "commits": {
-      "growth": 74,
-      "refinement": 521,
-      "other": 457
+      "growth": 33,
+      "refinement": 300,
+      "other": 193
     },
     "areas": {
       "rough": [
@@ -103,14 +90,14 @@
     "states": {
       "navigation": "settling: one unrated [loop] item; its latest sweep was not whole",
       "replay": "rough: a change since its sweep added a screen or a control (d7d2a86, 678bfda, 3d7c93d)",
-      "walk-screen": "rough: two above low open (the latest sweep found no high and one medium, shipped no; DEFERRED: At 320 px the \"Add to this moment\" pill's five buttons wrap three and two (`03g-strip-paused-320.png`, `components/MomentBar.tsx`);; A photo whose save fails while a memo records is held for Retry apart from the memo:); waits on the owner: Open before the loop: \"`specs/v0.5-places/spec.md` l.341 (N11) still says \"What happened here (N)\"\"; a fix the loop may not make: \"`check:vision` does not catch a count put into a label by a template, `` `What happened here (${spot.here.captures.length})` `` (`tend walk-\"; two unrated [loop] items; its latest sweep was not whole; its log line cannot show that what it shipped was above low",
+      "walk-screen": "rough: a change since its sweep added a screen or a control (6dd26ea)",
       "tabs": "rough: a change since its sweep added a screen or a control (0e9a2e0, 1b4d486)",
       "presence": "rough: two above low open (the latest sweep found no high and two medium, shipped no); waits on the owner: Open before the loop: \"`.claude/rules/presence.md` l.17 still says `ATLAS_CODE` (`a14.p4`)\"; its log line cannot show that what it shipped was above low",
-      "explore": "rough: a change since its sweep added a screen or a control (db7c6ba, e51f4e9, d14f6fa)",
+      "explore": "rough: a change since its sweep added a screen or a control (323bcea, db7c6ba, e51f4e9, d14f6fa)",
       "map": "rough: a change since its sweep added a screen or a control (b9fc26b)",
       "captures": "rough: a change since its sweep added a screen or a control (b97de33, 59f432c)",
       "chronicle": "rough: a change since its sweep added a screen or a control (3331723)",
-      "gallery": "rough: one above low open (the latest sweep found three high and three medium, shipped five); waits on the owner: entries T73, T74",
+      "gallery": "rough: one above low open (the latest sweep found three high and three medium, shipped five; DEFERRED: At 390 and 320 px a day with three untitled walks (\"A morning walk in Alfama, an afternoon walk in Baixa and an evening walk in Chiado, and); waits on the owner: entries T74",
       "deletion": "rough: a change since its sweep added a screen or a control (3331723)"
     },
     "share": {
@@ -119,19 +106,19 @@
       "line": "more than half of the areas swept twice or more, and more than three (ROUGH_SHARE 0.5, LIMITS.rough 3; decision 0250)"
     },
     "open": {
-      "openT": 7,
-      "phoneT": 5,
-      "openG": 4,
-      "unansweredT": 3
+      "openT": 2,
+      "phoneT": 8,
+      "openG": 5,
+      "unansweredT": 1
     },
     "inbox": {
-      "items": 96,
-      "unanswered": 62,
-      "phone": 5,
+      "items": 101,
+      "unanswered": 61,
+      "phone": 8,
       "bySection": {
         "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")": 3,
         "From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)": 6,
-        "From /tend": 12,
+        "From /tend": 10,
         "From the road engine's audit (2026-11-18)": 3,
         "From the outing journey's second audit (2026-11-18)": 1,
         "From the more-attractions audit (Nov 18)": 1,
@@ -140,36 +127,39 @@
         "From /fix carousel-snap-back": 1,
         "From /slice reaction-links": 1,
         "From /slice: the row under the line": 3,
-        "Next evolutions": 4,
-        "Open before the loop": 59
+        "Next evolutions": 5,
+        "Open before the loop": 65
       }
     },
     "unattributed": [
       "The \"Passing a place\" slider moved during a walk with Places off never reaches the walk's own `walk_pass`:",
       "(medium) No journey checks O6's own state since `tend explore T76`:",
       "(medium) Explore's refusal by a Locate tap has no journey since `tend explore T76` (`qol`'s Explore branch no longer taps;",
+      "The Explore sheet judges a fix read while it is raised as \"earlier\":",
+      "The `exploresheet` journey's walking Walk to check passes on any outcome:",
       "The atlas journey stops at `look-cancel` (a 30 s click timeout after \"tend explore audit 22:",
       "The mention picker still runs under the keyboard.",
+      "Contents pill",
       "Medium, engineering:"
     ],
-    "unrated": 51,
+    "unrated": 58,
     "reading": "outgrowing its base",
     "propose": false,
-    "why": "seven of the eight areas swept twice or more are rough",
-    "evolve": null,
+    "why": "seven of the eight areas swept twice or more are rough; no G filed by the loop in fourteen days while navigation is settling: the next run evolves it",
+    "evolve": "navigation",
     "answers": {
       "days": 30,
       "byClass": {
         "G": {
-          "owner": 6,
-          "recommended": 5,
+          "owner": 13,
+          "recommended": 12,
           "other": 1,
           "reshape": 0,
           "no": 0
         },
         "T [owner]": {
-          "owner": 9,
-          "recommended": 9,
+          "owner": 10,
+          "recommended": 10,
           "other": 0,
           "reshape": 0,
           "no": 0
@@ -263,13 +253,13 @@
   },
   "declined": [],
   "compass": {
-    "date": "2026-12-02",
+    "date": "2026-12-06",
     "runs": 12,
     "shares": {
-      "first": 0.33,
-      "second": 0.25
+      "first": null,
+      "second": 0
     },
-    "trend": "flat",
-    "verdict": "the compass is not biting: tighten it"
+    "trend": "none",
+    "verdict": "too few refinement findings to say: 0 and 7 in the halves, 3 each at least"
   }
 }
