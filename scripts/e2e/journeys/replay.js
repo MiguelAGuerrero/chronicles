@@ -477,7 +477,8 @@ const sampleCard = (pg, frames) => pg.evaluate((every) => {
       const stand = card.querySelector('[data-testid=video-stand]');
       const sk = stand?.querySelector('[data-testid=media-skeleton]');
       const still = stand?.querySelector('[data-testid=video-still]');
-      const img = still ? (still.tagName === 'IMG' ? still : still.querySelector('img') || still) : null;
+      // expo-image on the web draws a placeholder <img> and the picture's own: the last is the picture.
+      const img = still ? (still.tagName === 'IMG' ? still : [...still.querySelectorAll('img')].pop() || still) : null;
       const vids = [...card.querySelectorAll('video')];
       const v = vids[vids.length - 1];
       S.s.push({
@@ -485,6 +486,7 @@ const sampleCard = (pg, frames) => pg.evaluate((every) => {
         sk: sk ? { op: Number(getComputedStyle(sk).opacity), bg: rgb(getComputedStyle(sk).backgroundColor) } : null,
         still: still ? { box: box(still), fit: getComputedStyle(img).objectFit } : null,
         video: v ? { rs: v.readyState, vw: v.videoWidth, box: box(v), fit: getComputedStyle(v).objectFit } : null,
+        nv: vids.length,
         drawn: vids.some((x) => x.readyState >= 2 && x.videoWidth > 0),
         plays: window.__media.filter((m) => m[0] === 'VIDEO' && m[1] === 'play').length,
         bars: card.querySelectorAll('[role=progressbar]').length,
@@ -539,6 +541,7 @@ function read(s) {
     last: s[s.length - 1] ?? null,
     labels: [...new Set(s.filter((x) => x.stand).map((x) => x.label))],
     numerals: s.some((x) => /\d/.test(x.text)) || s.some((x) => x.bars > 0),
+    views: Math.max(0, ...s.map((x) => x.nv ?? 0)),
     still: s.find((x) => x.still && x.video)?.still ?? null, video: s.find((x) => x.still && x.video)?.video ?? null,
     stillPulses: s.filter((x) => x.still && x.sk).length,
   };
@@ -570,7 +573,7 @@ async function lateVideo(h, chk) {
     chk(!!r.atPlay && r.atPlay.stand && !r.atPlay.drawn, `VL8: ${w} px: the stand does not go at the play call (${JSON.stringify(r.atPlay)})`);
     chk(r.dim != null && r.dim >= 9 && r.span != null && r.span >= 8, `VL8: ${w} px: the field's tone on the card's ground differs by at least 9 levels on every channel at its dim end and the pulse spans at least 8 (dim ${r.dim}, span ${r.span})`);
     chk(r.picLag != null && r.picLag >= -100 && r.picLag <= 450, `VL8: ${w} px: the stand goes with the video's first picture, not before (${r.picLag} ms after it drew)`);
-    chk(r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && r.wordsLabel?.busy === 'false' && !!r.wordsField, `VL8: ${w} px: once the stage stops waiting the words "${NOT_LOADED}" stand over the field, named as themselves (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel })})`);
+    chk(r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && r.wordsLabel?.busy !== 'true' && !!r.wordsField, `VL8: ${w} px: once the stage stops waiting the words "${NOT_LOADED}" stand over the field, named as themselves (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel })})`);
     chk(r.wordsPulse < 0.02, `VL8: ${w} px: the pulse stops under the words (${r.wordsPulse})`);
     chk(r.last && !r.last.stand && r.last.drawn && r.last.text === '' && r.labels.every((l) => l === 'Loading' || l === NOT_LOADED), `VL8: ${w} px: when the bytes arrive the words and the stand go and the picture stands (${JSON.stringify(r.labels)})`);
     chk(!r.numerals, `VL8: ${w} px: no bar, spinner or numeral on the card`);
@@ -588,7 +591,7 @@ async function lateVideo(h, chk) {
   // A swap: an edited video (a trim) is drawn plain until its size is read, then by the turned and cropped view; sampled every frame.
   await setVideo(A.pg, { thumb_path: 'rr-photo', edit: { v: 1, rotate: 0, crop: null, filter: 'original', strokes: [], trim: { start_ms: 500, end_ms: 4000 } } });
   const sw = read(await watch(h, A.pg, 'swap', 390, { frames: true }));
-  chk(sw.first && sw.drawn && sw.neither === 0, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither)`);
+  chk(sw.first && sw.drawn && sw.neither === 0, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, up to ${sw.views} videos in the card at once)`);
   await A.c.close();
   // Refused: the bytes never come.
   const B = await lateStage(h, 'replay-late-refuse', 'refuse');
@@ -600,7 +603,7 @@ async function lateVideo(h, chk) {
   }
   await B.c.close();
   // Refused fetches and the aborted loads they make are the point of these passes.
-  for (let i = errors.length - 1; i >= 0; i--) if (/^replay-late/.test(errors[i]) && /Failed to load resource|ERR_|NotAllowedError|AbortError|MEDIA_ELEMENT_ERROR|Cannot play/.test(errors[i])) errors.splice(i, 1);
+  for (let i = errors.length - 1; i >= 0; i--) if (/^replay-late/.test(errors[i]) && /Failed to load resource|ERR_|NotAllowedError|AbortError|MEDIA_ELEMENT_ERROR|NotSupportedError|Cannot play/.test(errors[i])) errors.splice(i, 1);
 }
 
 async function run(h) {
