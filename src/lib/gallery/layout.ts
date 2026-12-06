@@ -264,17 +264,35 @@ export function galleryBlocks(tiles: Tile[], walks: ReadonlyMap<string, Walk>, s
   return [...groups].map(([key, ts]) => {
     const cover = ts.find((t) => t.kind === 'photo') ?? ts[0];
     const ordered = [cover, ...ts.filter((t) => t !== cover)];
-    const names = distinct(ordered.map((t) => blockName(t, walks, streets)).filter((n): n is string => !!n));
     const isLoose = (t: Tile) => !t.walkId || !walks.has(t.walkId);
-    const allLoose = ts.every(isLoose);
     // Moments outside a walk with no street named are said, so a line never reads as if every picture were a walk's.
     const unnamedLoose = ts.some((t) => isLoose(t) && !streets[t.momentId]);
-    const named = names.length > 3 ? listed([...names.slice(0, 3), morePlaces(names.length - 3)]) : listed(names);
-    // With nothing to name (untitled walks with no area read), the cover's place by MG6's rule, never blank (T74): the
-    // cover's own walk, else the first walk in the Sort's order when the cover is itself outside a walk.
-    const bare = ordered.map((t) => (t.walkId ? walks.get(t.walkId) : undefined)).find((w): w is Walk => !!w);
-    const bareLine = bare ? (unnamedLoose ? `${capFirst(walkName(bare).text)}, ${OUTSIDE_A_WALK}` : capFirst(walkName(bare).text)) : NOT_ON_A_WALK;
-    const line = !names.length ? (allLoose ? NOT_ON_A_WALK : bareLine) : unnamedLoose && names.length <= 3 ? `${named}, ${OUTSIDE_A_WALK}` : named;
+    // The places in first-seen order, the cover's first (MG19), and where among them the first untitled walk with no
+    // area stands: it has no name but its time of day (MG6), so it is said as a day's line says it, and the others
+    // in words after it, so the line only gains words and no walk leaves it (T87).
+    const places: string[] = [];
+    const bareWalks = new Set<string>();
+    let walkAt = -1;
+    for (const t of ordered) {
+      const n = blockName(t, walks, streets);
+      if (n) {
+        if (!places.includes(n)) places.push(n);
+      } else if (t.walkId && walks.has(t.walkId) && !bareWalks.has(t.walkId)) {
+        if (!bareWalks.size) walkAt = places.length;
+        bareWalks.add(t.walkId);
+      }
+    }
+    const first = [...bareWalks][0];
+    const items = places.length > 3 ? [...places.slice(0, 3), morePlaces(places.length - 3)] : places.slice();
+    if (first) {
+      const w = walks.get(first) as Walk;
+      items.splice(Math.min(walkAt, 3), 0, walkName(w).text, ...(bareWalks.size > 1 ? [moreWalks(bareWalks.size - 1)] : []));
+    }
+    // With nothing to name but untitled walks, the cover's own walk (T74), else the first walk in the Sort's order
+    // when the cover is itself outside a walk; never blank. A line that starts with the walk's words starts with a capital.
+    const said = listed(items);
+    const named = unnamedLoose && places.length <= 3 ? `${said}, ${OUTSIDE_A_WALK}` : said;
+    const line = !items.length ? NOT_ON_A_WALK : walkAt === 0 ? capFirst(named) : named;
     const year = key.slice(0, 4);
     const title = unit === 'year' ? year : `${MONTHS[Number(key.slice(5, 7)) - 1]}${year === thisYear ? '' : ` ${year}`}`;
     const firstDay = dayKey(ts[0].t);

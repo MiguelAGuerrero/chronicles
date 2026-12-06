@@ -13,7 +13,19 @@ const SEED = () => {
   const longWalk = { id: 'w-long', started_at: at(2, 19), ended_at: at(2, 20), title: 'An evening along the river past the North Hall Street market and the old docks', epilogue: null, open: false, area: null, snapped_build: null };
   // tend gallery T74: a month of an untitled walk with no area, and a piece kept outside a walk with no street read.
   const bareWalk = { id: 'w-bare', started_at: new Date(today.getFullYear() - 2, 2, 5, 8).getTime(), ended_at: new Date(today.getFullYear() - 2, 2, 5, 10).getTime(), title: null, epilogue: null, open: false, area: null, snapped_build: null };
+  // tend gallery T87: three months three years back, each holding untitled walks with no area (and a named area, and a
+  // piece outside a walk, in two of them): the line says every walk, the first by its time of day, the rest in words.
+  const old3 = (m, d, h) => new Date(today.getFullYear() - 3, m, d, h).getTime();
+  const bareWalks = [['w-t87a1', old3(0, 10, 8)], ['w-t87a2', old3(0, 12, 19)], ['w-t87b1', old3(1, 3, 8)], ['w-t87b2', old3(1, 5, 19)], ['w-t87c1', old3(2, 7, 8)], ['w-t87c2', old3(2, 9, 19)]]
+    .map(([id, t]) => ({ id, started_at: t, ended_at: t + 3600000, title: null, epilogue: null, open: false, area: null, snapped_build: null }));
+  const areaWalk = { id: 'w-t87c0', started_at: old3(2, 4, 9), ended_at: old3(2, 4, 10), title: null, epilogue: null, open: false, area: 'Mill Lane', snapped_build: null };
+  const t87 = [
+    ...bareWalks.map((w) => moment(`m-${w.id}`, w.id, [piece(`m-${w.id}`, `m-${w.id}`, w.started_at + 1800000, 'photo')])),
+    moment('m-t87c0', 'w-t87c0', [piece('m-t87c0', 'm-t87c0', areaWalk.started_at + 1800000, 'photo')]),
+    moment('m-t87b-loose', null, [piece('m-t87b-loose', 'm-t87b-loose', old3(1, 6, 10), 'photo')]),
+  ];
   const moments = [
+    ...t87,
     moment('stack', 'w-alfama', [
       piece('stack', 'stack', at(1, 9), 'photo', { caption: 'A caption never on the tile', thumb_path: 'g-thumb' }),
       piece('stack.1', 'stack', at(1, 9, 1), 'photo'),
@@ -45,6 +57,7 @@ const SEED = () => {
       tx.objectStore('walk').put(walk);
       tx.objectStore('walk').put(longWalk);
       tx.objectStore('walk').put(bareWalk);
+      for (const w of [...bareWalks, areaWalk]) tx.objectStore('walk').put(w);
       for (const m of moments) tx.objectStore('moment').put(m);
       tx.objectStore('media').put({ key: 'g-photo', blob: photo });
       tx.objectStore('media').put({ key: 'g-thumb', blob: thumb });
@@ -421,6 +434,24 @@ async function run(h) {
   await shot(pg, '99-gallery-months-bare-320');
   const monthBare = await bareMonth.evaluate((b) => { const l = b.querySelector('[data-testid=gallery-block-line]'); return l ? { text: l.innerText.replace(/\s+/g, ' '), cut: l.scrollWidth > l.clientWidth + 1, label: b.getAttribute('aria-label') } : null; }).catch(() => null);
   check(!!monthBare && monthBare.text === 'A morning walk, and outside a walk' && !monthBare.cut, `tend gallery T74: at 320 px a month with nothing named shows the cover's place and the clause whole (${JSON.stringify(monthBare)})`);
+  // tend gallery T87: months of several untitled walks say them all, the first by its time of day, the rest in words, whole at 320 px.
+  const old3 = String(new Date().getFullYear() - 3);
+  const t87Month = async (name, shotName) => {
+    const b = pg.locator(`[data-testid=gallery-block]:has-text("${name} ${old3}")`).first();
+    await b.scrollIntoViewIfNeeded().catch(() => {});
+    await pg.waitForTimeout(300);
+    await shot(pg, shotName);
+    return b.evaluate((e) => { const l = e.querySelector('[data-testid=gallery-block-line]'); return l ? { text: l.innerText.replace(/\s+/g, ' '), cut: l.scrollWidth > l.clientWidth + 1 } : null; }).catch(() => null);
+  };
+  const t87Jan = await t87Month('January', '99-gallery-months-t87-jan-320');
+  const t87Feb = await t87Month('February', '99-gallery-months-t87-feb-320');
+  const t87Mar = await t87Month('March', '99-gallery-months-t87-mar-320');
+  check(!!t87Jan && t87Jan.text === 'An evening walk and another walk' && !t87Jan.cut, `tend gallery T87: at 320 px a month of two untitled walks says both, whole (${JSON.stringify(t87Jan)})`);
+  // The longer lines (43 and 52 characters) end in "…" at 320 px at the default size: the month's one line, the limit the
+  // owner filed (docs/DEFERRED.md, "Fix gallery-header's audit, deferred"); the owner's answer to T87 ("Ship as built; the cut
+  // is the filed limit"). Their words are whole in the page and in the spoken label; only the drawing ends in "…".
+  check(!!t87Feb && t87Feb.text === 'An evening walk and another walk, and outside a walk', `tend gallery T87: a piece outside a walk keeps its clause beside two untitled walks (cut at 320 px: the filed limit; ${JSON.stringify(t87Feb)})`);
+  check(!!t87Mar && t87Mar.text === 'An evening walk, another walk and Mill Lane', `tend gallery T87: a named area and untitled walks are said together (cut at 320 px: the filed limit; ${JSON.stringify(t87Mar)})`);
   cut320.push(...(await cutIn(true)));
   const knownCut = (c) => /^gallery-block-line: /.test(c);
   const unknown320 = cut320.filter((c) => !knownCut(c));

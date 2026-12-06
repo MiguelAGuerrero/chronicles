@@ -161,7 +161,7 @@ test('MG19: months and years with their cover and place in words', () => {
   assert.equal(nov.title, 'November');
   assert.equal(june.title, 'June 2025');
   assert.equal(nov.cover.key, 'p6', "the month's first photo in the Sort's order, never a memo's glyph over a photo");
-  assert.equal(nov.line, 'Baixa, Hope Street, Graça and other places', "the cover's place first, then in order, never repeated, untitled with no area left out, the rest in words");
+  assert.equal(nov.line, 'Baixa, Hope Street, Graça, a morning walk and other places', "the cover's place first, then in order, never repeated, the untitled walk with no area in its turn (tend gallery T87), the rest in words");
   assert.equal(nov.coverPlace, 'a morning walk in Baixa');
   assert.equal(nov.firstDay, '2026-11-08');
   assert.equal(june.cover.key, 'old', 'with no photo, its first piece');
@@ -174,7 +174,7 @@ test('MG19: months and years with their cover and place in words', () => {
   assert.deepEqual(years.map((y) => [y.title, y.firstMonth]), [['2026', '2026-11'], ['2025', '2025-06']]);
   // Three names exactly: no "another place"; four: the fourth in words.
   const three = galleryBlocks(galleryTiles(ms.slice(1, 4), [...walks.values()], 'all', 'newest'), walks, {}, 'month', NOW);
-  assert.equal(three[0].line, 'Baixa and Graça');
+  assert.equal(three[0].line, 'Baixa, Graça and a morning walk', 'the untitled walk with no area is said too (tend gallery T87)');
 });
 
 test('MG19: a month with moments outside a walk and no street says so', () => {
@@ -193,10 +193,10 @@ test('tend gallery T74: a month or a year with nothing named has the cover\'s pl
   const onWalks = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('b', [['photo', at(2026, 11, 3, 20)]], 'wb')], [...walks.values()], 'all', 'newest');
   const [m] = galleryBlocks(onWalks, walks, {}, 'month', NOW);
   assert.equal(m.cover.key, 'b');
-  assert.equal(m.line, 'An evening walk', "the cover's own walk, by MG6's rule; the other untitled walk is left out, as MG19 leaves it");
+  assert.equal(m.line, 'An evening walk and another walk', "the cover's own walk, by MG6's rule, then the other untitled walk in words (tend gallery T87)");
   assert.equal(m.coverPlace, 'an evening walk', 'what a screen reader says is the same place');
-  assert.equal(galleryBlocks(onWalks, walks, {}, 'year', NOW)[0].line, 'An evening walk', 'a year, the same');
-  assert.equal(galleryBlocks(onWalks.slice().reverse(), walks, {}, 'month', NOW)[0].line, 'A morning walk', "under Oldest First the cover follows the Sort, and so does the line");
+  assert.equal(galleryBlocks(onWalks, walks, {}, 'year', NOW)[0].line, 'An evening walk and another walk', 'a year, the same');
+  assert.equal(galleryBlocks(onWalks.slice().reverse(), walks, {}, 'month', NOW)[0].line, 'A morning walk and another walk', "under Oldest First the cover follows the Sort, and so does the line");
   // Some pieces outside a walk with no street read: said, as they are beside a named place.
   const withLoose = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('l', [['photo', at(2026, 11, 1, 9)]])], [walks.get('wa') as never], 'all', 'newest');
   assert.equal(galleryBlocks(withLoose, walks, {}, 'month', NOW)[0].line, 'A morning walk, and outside a walk');
@@ -204,8 +204,9 @@ test('tend gallery T74: a month or a year with nothing named has the cover\'s pl
   const looseCover = galleryTiles([mo('l', [['photo', at(2026, 11, 4, 9)]]), mo('a', [['video', at(2026, 11, 2, 15)]], 'wa')], [walks.get('wa') as never], 'all', 'newest');
   assert.equal(looseCover[0].key, 'l');
   assert.equal(galleryBlocks(looseCover, walks, {}, 'month', NOW)[0].line, 'A morning walk, and outside a walk');
-  // A street read for the loose piece names it, and the walk (untitled, no area) is left out, as before.
-  assert.equal(galleryBlocks(looseCover, walks, { l: 'Hope Street' }, 'month', NOW)[0].line, 'Hope Street');
+  // A street read for the loose piece names it, and the walk (untitled, no area) stays beside it (tend gallery T87:
+  // this pinned the owner's earlier answer, the walk left out; the owner's answer to T87 changed it).
+  assert.equal(galleryBlocks(looseCover, walks, { l: 'Hope Street' }, 'month', NOW)[0].line, 'Hope Street and a morning walk');
   // Never blank, and no digit (MG7), whichever the cover.
   for (const unit of ['month', 'year'] as const) for (const ts of [onWalks, withLoose, looseCover]) for (const b of galleryBlocks(ts, walks, {}, unit, NOW)) {
     assert.ok(b.line.trim().length > 0, `${unit} ${b.title}`);
@@ -223,7 +224,7 @@ test('tend gallery audit 4: with nothing named the cover\'s own walk is the one 
   assert.equal(tiles[0].key, 'v');
   const [m] = galleryBlocks(tiles, walks, {}, 'month', NOW);
   assert.equal(m.cover.key, 'p', 'the cover is the first photo, not the first tile');
-  assert.equal(m.line, 'A morning walk', "the cover's own walk");
+  assert.equal(m.line, 'A morning walk and another walk', "the cover's own walk first, then the other");
   assert.equal(m.coverPlace, 'a morning walk', 'the spoken place is the same walk');
 });
 
@@ -234,6 +235,54 @@ test('tend gallery T74: a walk\'s own title stands beside areas and streets in a
   ]);
   const tiles = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('r', [['photo', at(2026, 11, 3, 20)]], 'wr'), mo('s', [['photo', at(2026, 11, 1, 9)]])], [...walks.values()], 'all', 'newest');
   assert.equal(galleryBlocks(tiles, walks, { s: 'Hope Street' }, 'month', NOW)[0].line, 'An evening along the river, Alfama and Hope Street', 'no set-apart treatment: the title is the walker\'s own word for the walk');
+});
+
+test('tend gallery T87: an untitled walk with no area keeps its place beside a street, and more of them are said in words', () => {
+  const walks = new Map([
+    ['wa', walk('wa', at(2026, 11, 2, 8))],
+    ['wb', walk('wb', at(2026, 11, 3, 19))],
+    ['wc', walk('wc', at(2026, 11, 4, 14))],
+    ['wl', walk('wl', at(2026, 11, 5, 9), { area: 'Alfama' })],
+  ]);
+  const w = (...ids: string[]) => ids.map((i) => walks.get(i) as never);
+  const line = (ts: ReturnType<typeof galleryTiles>, streets: Record<string, string | null> = {}, unit: 'month' | 'year' = 'month') => galleryBlocks(ts, walks, streets, unit, NOW)[0].line;
+  // The cover is the untitled walk's photo, a video outside a walk has a street: the walk first, the street beside it.
+  const walkCover = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('l', [['video', at(2026, 11, 3, 9)]])], w('wa'), 'all', 'newest');
+  assert.equal(walkCover[0].key, 'l');
+  assert.equal(line(walkCover, { l: 'Hope Street' }), 'A morning walk and Hope Street', "the cover's own walk, then the street");
+  assert.equal(line(walkCover, { l: 'Hope Street' }, 'year'), 'A morning walk and Hope Street', 'a year, the same');
+  // The cover is the street's own piece (a photo outside a walk): the street first, the walk beside it.
+  const streetCover = galleryTiles([mo('a', [['video', at(2026, 11, 2, 9)]], 'wa'), mo('l', [['photo', at(2026, 11, 3, 9)]])], w('wa'), 'all', 'newest');
+  assert.equal(streetCover[0].key, 'l');
+  assert.equal(line(streetCover, { l: 'Hope Street' }), 'Hope Street and a morning walk');
+  // The line only gains words as a street is read: what it said unread it still says read, and the walk never leaves it.
+  assert.equal(line(streetCover), 'A morning walk, and outside a walk');
+  assert.match(line(streetCover, { l: 'Hope Street' }), /a morning walk/i);
+  // A second untitled walk with no area is "another walk", a third and fourth "two other walks"; the street between.
+  const two = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('b', [['video', at(2026, 11, 3, 20)]], 'wb'), mo('l', [['video', at(2026, 11, 1, 9)]])], w('wa', 'wb'), 'all', 'newest');
+  assert.equal(line(two, { l: 'Hope Street' }), 'A morning walk, another walk and Hope Street', "the first untitled walk by its words, the rest in words beside it (as a day's line says them), the street in its turn");
+  const three = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('b', [['video', at(2026, 11, 3, 20)]], 'wb'), mo('c', [['video', at(2026, 11, 4, 15)]], 'wc')], w('wa', 'wb', 'wc'), 'all', 'newest');
+  assert.equal(line(three), 'A morning walk and two other walks');
+  assert.equal(line(three, {}, 'year'), 'A morning walk and two other walks', 'a year, the same');
+  // Beside a place that is named (an area), the walk is there too; with pieces outside a walk the clause ends the line.
+  const withArea = galleryTiles([mo('l', [['photo', at(2026, 11, 5, 10)]], 'wl'), mo('a', [['video', at(2026, 11, 2, 9)]], 'wa'), mo('n', [['video', at(2026, 11, 1, 9)]])], w('wl', 'wa'), 'all', 'newest');
+  assert.equal(line(withArea), 'Alfama and a morning walk, and outside a walk');
+  assert.equal(line(withArea, { n: 'Hope Street' }), 'Alfama, a morning walk and Hope Street', 'the walk and the street each in their turn');
+  // One untitled walk and nothing else: unchanged. Only pieces outside a walk: unchanged.
+  const one = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa')], w('wa'), 'all', 'newest');
+  assert.equal(line(one), 'A morning walk');
+  assert.equal(line(galleryTiles([mo('n', [['photo', at(2026, 11, 2, 9)]])], [], 'all', 'newest')), 'Not on a walk');
+  // Never blank, never a digit (MG7), for any mix of streets read or not.
+  for (const ts of [walkCover, streetCover, two, three, withArea, one]) for (const st of [{}, { l: 'Hope Street', n: 'Hope Street' }] as Record<string, string | null>[]) {
+    const l = line(ts, st);
+    assert.ok(l.trim().length > 0);
+    assert.doesNotMatch(l, /\d/);
+  }
+  // Past three places the rest stay "other places", and the untitled walk is still said, in its turn.
+  const many = new Map(['A', 'B', 'C', 'D'].map((a, i) => [a, walk(a, at(2026, 11, 2 + i, 8), { area: a })]));
+  many.set('u', walk('u', at(2026, 11, 8, 8)));
+  const manyTiles = galleryTiles([...['A', 'B', 'C', 'D', 'u'].map((a, i) => mo(a, [['photo', at(2026, 11, 2 + i, 9)]], a))], [...many.values()], 'all', 'newest');
+  assert.equal(galleryBlocks(manyTiles, many, {}, 'month', NOW)[0].line, 'A morning walk, D, C, B and another place', 'the cover is the untitled walk: first, then the places in order, the rest in words');
 });
 
 test('MG19: exactly one more place than three is "another place"', () => {
