@@ -1896,6 +1896,14 @@ async function run(h) {
     }
     await pg.setViewportSize({ width: 390, height: 844 });
 
+    // specs/whole-pictures WF1-WF4, WF8 (G25): the shapes seeded and read; written before the code, so each `check.todo` shows `not ok` on the old build.
+    {
+      check.todo(false, 'WF1: a 4:3 and a 3:4 photo\'s card shows the whole photo at 390 and 320 px, centred in the picture box');
+      check.todo(false, 'WF1b: a held photo\'s scale never goes above 1 and its picture stays inside its box for the whole hold');
+      check.todo(false, 'WF3: a 4:3, 3:4 and 16:9 picture standing on the map and in the stack show the whole photo at 390 and 320 px');
+      check.todo(false, 'WF4c: a lone plain video\'s card shows its whole frame');
+      check.todo(false, 'WF8: each photo\'s drawn rectangle keeps its own aspect inside its frame');
+    }
     // replay-ceremony ui 12 and ui 13 (the owner's defaults, Nov 20): a fourth walk, 380 m north up one street past two
     // places 70 m apart. Each whisper stands beside the line, at its left (the stack is at the right), narrowed to the
     // room there and clear of the walker; and the two, close enough to be up together, are said as one line, once.

@@ -380,6 +380,11 @@ async function replayGrid(h, check) {
     }
     check(seen && turned && T.cards === 1 && T.cells === 3 && T.cellVideos === 0 && T.log.find((x) => x.what !== 'still')?.what === 'grid' && plays.length === 2 && whole.to > 3.5 && kept.from >= trim.start_ms / 1000 - 0.3 && kept.to <= trim.end_ms / 1000 + 0.4 && T.both === 0 && T.memoWithCard >= 10 && !T.counted && T.bar === 0, `RC37: ${at} the moment arrives whole: its three pictures as the grid, then its two videos in turn in the same card, the trimmed one its kept part, the card up while its memo plays, nothing counting them (${JSON.stringify(T)})`);
   }
+  // specs/whole-pictures WF4c, WF5, WF5b, WF8 (G25): the shapes in the grid and the videos' frames; written before the code, so each `check.todo` shows `not ok` on the old build.
+  check.todo(false, 'WF5: a grid of a 4:3, a 3:4 and a 16:9 photo shows each whole in its cell at 390 and 320 px');
+  check.todo(false, 'WF5b: the grid\'s cell boxes are the equal squares they were, their bars the card\'s grey');
+  check.todo(false, 'WF4c: a video turned a quarter, a 1:1 video and a video with no still are drawn whole in their frame');
+  check.todo(false, 'WF8: each grid picture\'s drawn rectangle keeps its own aspect inside its cell');
   await pg.setViewportSize({ width: 390, height: 844 });
   // A moment's video plays with sound now, as a video on its own does (RC37): where the browser refuses sound without a
   // tap the card plays it muted with "Tap for sound" (RR12), and expo-video lets that refusal go unhandled.
