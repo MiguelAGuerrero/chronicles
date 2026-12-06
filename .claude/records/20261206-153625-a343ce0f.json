@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| The replay shows every photo whole (the card, the pictures standing on the map, the stack, a moment's grid and a video: each inside its frame on the card's own grey `#e3e0da`, with bars where the shape leaves room; frames, camera, overlap rule and stack bound unchanged; `MomentPicture`'s new `fit` defaults to `cover`; WF1-WF8, decision 0287) | `tend/inbox-g25-20261206` | G25, started 2026-12-06 under `/tend inbox G25 yes` (\"Yes, build G25 (Recommended)\"): spec and plan written, tests next; web build only, nothing has run on a phone |\n"
+    }
+  ]
+}
