@@ -71,7 +71,8 @@ test('VL2: with a still the placeholder is the still in the player\'s fit and ne
   // The field's tones are held against the card's white frame by `video-loading audit 5`; the skeleton's ends are the old numbers (0087).
   assert.deepEqual([PULSE.low, PULSE.high, PULSE.still], [0.55, 1, 0.75]);
   // One fit for the player and the still.
-  assert.match(CARDS, /const VIDEO_FIT\s*=\s*'cover'/, 'one constant');
+  // The constant's value is the owner's whole-picture call (whole-pictures WF4, decision 0287): contain, where G24 built it as cover.
+  assert.match(CARDS, /const VIDEO_FIT\s*=\s*'contain'/, 'one constant');
   const els = elements(CARDS);
   assert.ok(els.some((e) => e.tag === 'VideoView' && e.attrs.contentFit === '{VIDEO_FIT}'), 'the player reads it');
   const still_ = els.find((e) => e.tag === 'Picture' && /video-still/.test(e.attrs.testID ?? ''));

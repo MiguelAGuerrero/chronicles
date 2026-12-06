@@ -13,7 +13,7 @@ import { gridLabel, VIDEO_NOT_LOADED } from '../../lib/quietLines';
 import { thumbShown } from '../../lib/thumbPlan';
 import { useStill } from '../../lib/thumbs/useStill';
 import { lengthLabel, memoLengthMs } from '../../lib/voiceTrim';
-import { EditedPicture, useNaturalSize } from '../edit/EditedPhoto';
+import { EditedPicture, fitRect, useNaturalSize } from '../edit/EditedPhoto';
 import { seekTo, useVideoSize, VideoPicture } from '../edit/EditedVideo';
 import { Icon, KIND_LABEL } from '../icons';
 import { theme } from '../ui';
@@ -27,8 +27,8 @@ import { useMediaWait } from './useMediaWait';
 /** The web's player tells a first picture by its own events (`loadeddata`, `canplay`); a phone's does not (video loading VL3). */
 const WEB = Platform.OS === 'web';
 
-/** How a video fills its card: the player's `contentFit` and its still's `fit` read this one, so a still never jumps when the video takes over (VL2). */
-const VIDEO_FIT = 'cover';
+/** How a video stands in its card, whole in the box (whole-pictures WF4, decision 0287): the player's `contentFit` and its still's `fit` read this one, so a still never jumps when the video takes over (VL2). */
+const VIDEO_FIT = 'contain';
 
 /** How long a video may take to start before it is treated as refused sound (as the viewer's player). */
 const AUTOPLAY_CHECK_MS = 800;
@@ -87,20 +87,14 @@ function VideoStand({ capture, stand, reduceMotion }: { capture: Faced; stand: R
   );
 }
 
-/** Where a picture of `size` sits to fill a `w` x `h` box ("cover"), centred. */
-function coverRect(size: { w: number; h: number }, w: number, h: number) {
-  const k = Math.max(w / size.w, h / size.h);
-  return { left: (w - size.w * k) / 2, top: (h - size.h * k) / 2, width: size.w * k, height: size.h * k };
-}
-
-/** An edited photo filling its card (ME4): the same picture as the viewer, cropped to the card's shape. */
+/** An edited photo whole in its card (ME4, whole-pictures WF2): the same picture as the viewer, at the viewer's own fit inside the card's box. */
 function CardPhoto({ uri, edit, width, height, onLoad }: { uri: string; edit: MediaEdit; width: number; height: number; onLoad: () => void }) {
   const size = useNaturalSize(uri);
-  if (!size || !width) return null;
-  const r = coverRect(editedSize(size.w, size.h, edit), width, height);
+  const r = size && width ? fitRect({ width, height }, editedSize(size.w, size.h, edit)) : null;
+  if (!size || !r) return null;
   return (
     <View style={[styles.fill, { overflow: 'hidden' }]} pointerEvents="none">
-      <View style={{ position: 'absolute', ...r }}>
+      <View style={{ position: 'absolute', left: r.x, top: r.y, width: r.width, height: r.height }}>
         <EditedPicture uri={uri} W={size.w} H={size.h} edit={edit} width={r.width} height={r.height} onLoad={onLoad} />
       </View>
     </View>
@@ -130,9 +124,9 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
   );
   const size = useVideoSize(player, edit ? uri : null);
   const startS = (trim?.start_ms ?? 0) / 1000;
-  const cover = edit && size && width ? coverRect(editedSize(size.w, size.h, edit), width, height) : null;
+  const placed = edit && size && width ? fitRect({ width, height }, editedSize(size.w, size.h, edit)) : null;
   // An edited video is shown through another view once its size is known (ME4): the view in front names which picture counts (VL9).
-  const view = cover ? 'picture' : 'plain';
+  const view = placed ? 'picture' : 'plain';
   // The view whose first picture is on screen (null: none yet). A view swapped in is a new tag, blank until its own load, so the
   // placeholder comes back until its picture; the web's player may already be ready (a video it has loaded before).
   const [framed, setFramed] = useState<string | null>(() => (WEB && player.status === 'readyToPlay' ? 'plain' : null));
@@ -246,9 +240,9 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
   return (
     <View ref={wrap} style={{ height, width: '100%' }} pointerEvents="box-none">
       <View style={[styles.fill, { overflow: 'hidden' }]} pointerEvents="none">
-        {edit && size && cover ? (
-          <View style={{ position: 'absolute', ...cover }}>
-            <VideoPicture player={player} W={size.w} H={size.h} edit={edit} width={cover.width} height={cover.height} onFirstFrame={() => setFramed((f) => firstPicture(f, 'firstFrame', 'picture', WEB))} />
+        {edit && size && placed ? (
+          <View style={{ position: 'absolute', left: placed.x, top: placed.y, width: placed.width, height: placed.height }}>
+            <VideoPicture player={player} W={size.w} H={size.h} edit={edit} width={placed.width} height={placed.height} onFirstFrame={() => setFramed((f) => firstPicture(f, 'firstFrame', 'picture', WEB))} />
           </View>
         ) : (
           <VideoView
@@ -367,7 +361,7 @@ function MomentCard({ o, ctx }: { o: CardOverlay; ctx: StageCtx }) {
             {o.capture.edit && !isEmptyEdit(o.capture.edit) ? (
               <CardPhoto uri={uri} edit={o.capture.edit} width={w - 14} height={imgH} onLoad={() => setLoaded(true)} />
             ) : (
-              <Picture uri={uri} style={styles.fill} fit="cover" accessibilityIgnoresInvertColors pointerEvents="none" onLoad={() => setLoaded(true)} />
+              <Picture uri={uri} style={styles.fill} fit="contain" accessibilityIgnoresInvertColors pointerEvents="none" onLoad={() => setLoaded(true)} />
             )}
           </View>
         ) : null}

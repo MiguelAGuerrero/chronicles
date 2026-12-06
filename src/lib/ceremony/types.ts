@@ -138,7 +138,7 @@ export interface CardOverlay {
   pieces?: Faced[];
   shown?: number[];
   scroll?: number;
-  /** How much closer a photo held in its card has drifted, 0 to a few hundredths (RC36); none with reduce motion. */
+  /** How far a photo held in its card is from whole, a few hundredths below 0 rising to 0 as its hold ends (RC36, whole-pictures WF1b); none with reduce motion. */
   drift?: number;
   /**
    * A moment's videos, played in turn in its card after its pictures (RC37). `turn` says what the card shows: 0 its

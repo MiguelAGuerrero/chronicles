@@ -67,7 +67,7 @@ test('RC35: while a card is up the map under it dims by a fifth; cards one after
 
 // ---------------------------------------------------------------- the drift (RC36)
 
-test('RC36: a photo held in its card drifts 3% closer over its hold; not with reduce motion', () => {
+test('RC36: a photo held in its card grows 3% to whole over its hold (it never goes above whole: whole-pictures WF1b); not with reduce motion', () => {
   assert.equal(token('drift'), 0.03);
   const { story } = stopWith((t) => [cap('video', t, at(300), '4000')]);
   const p = planOf(story);
@@ -75,10 +75,10 @@ test('RC36: a photo held in its card drifts 3% closer over its hold; not with re
   let last = -1;
   for (let ms = photo.t0; ms < photo.t1; ms += 40) {
     const d = cardOn(frameAt(p, ms)).drift!;
-    assert.ok(d >= last - 1e-12 && d <= 0.03 + 1e-9, `the drift at ${ms - photo.t0} ms is ${d}`);
+    assert.ok(d >= last - 1e-12 && d >= -0.03 - 1e-9 && d <= 1e-12, `the drift at ${ms - photo.t0} ms is ${d}`);
     last = d;
   }
-  assert.ok(cardOn(frameAt(p, photo.t0 + 10)).drift! < 0.002 && last > 0.028, `it ends ${last} closer`);
+  assert.ok(cardOn(frameAt(p, photo.t0 + 10)).drift! < -0.028 && last > -0.002, `it starts 3% under whole and ends ${last} under it`);
   // A video does not drift; nor does anything with reduce motion.
   assert.equal(cardOn(frameAt(p, (video.t0 + video.t1) / 2)).drift ?? 0, 0);
   const still = planOf(story, { reduceMotion: true });

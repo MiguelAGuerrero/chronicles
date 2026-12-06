@@ -25,7 +25,7 @@ function GridCell({ live, card, index, still, width, height, children }: { live:
 
 /**
  * A stack's grid in its replay card (moment stacks MS17, decision 0123): its photos, the closest square up to 3×3,
- * each picture cropped to fill its cell, each swiping in a beat after the one before, the grid held, and past nine it
+ * each picture whole in its cell (whole-pictures WF5, decision 0287), each swiping in a beat after the one before, the grid held, and past nine it
  * scrolls slowly through the hold (the frame's `shown` and `scroll`). Its cells are square, but in a moment with
  * videos, where `height` gives it the room of the pictures that play in turn after it and its cells fill that
  * (replay ceremony RC37), and in a last row with fewer pieces than columns, where those pieces span the row between
@@ -58,7 +58,7 @@ export function StackGrid({ o, ctx, width, height }: { o: CardOverlay; ctx: Stag
           const wide = share === g.cols ? cell : (width - GAP * (share - 1)) / share;
           return (
             <GridCell key={p.piece_id} live={live} card={key} index={i} still={ctx.reduceMotion} width={wide} height={tall}>
-              <MomentPicture capture={p} style={{ width: wide, height: tall }} />
+              <MomentPicture capture={p} fit="contain" style={{ width: wide, height: tall }} />
             </GridCell>
           );
         })}

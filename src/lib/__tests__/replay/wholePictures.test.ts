@@ -54,7 +54,7 @@ const decl = (src: string, name: string): string => {
 };
 const fitOf = (e: { attrs: Record<string, string> }) => e.attrs.fit?.replace(/^\{?['"]?|['"]?\}?$/g, '');
 
-test('WF1: a photo\'s card shows the whole photo: a contain fit in the same picture box, centred on the card\'s own grey', TODO, () => {
+test('WF1: a photo\'s card shows the whole photo: a contain fit in the same picture box, centred on the card\'s own grey', () => {
   const photo = elements(decl(CARDS, 'MomentCard')).filter((e) => e.tag === 'Picture');
   assert.equal(photo.length, 1, 'the unedited photo\'s picture');
   assert.equal(fitOf(photo[0]), 'contain');
@@ -75,7 +75,7 @@ function driftOf() {
   return out;
 }
 
-test('WF1b: a photo is whole at the end of its drift: the scale never goes above 1, starts at 0.97, rises across the hold and ends at exactly 1', TODO, () => {
+test('WF1b: a photo is whole at the end of its drift: the scale never goes above 1, starts at 0.97, rises across the hold and ends at exactly 1', () => {
   const d = driftOf();
   assert.ok(d.length > 20);
   for (const v of d) assert.ok(1 + v <= 1 + 1e-9 && 1 + v >= 0.97 - 1e-9, `scale ${1 + v}`);
@@ -95,7 +95,7 @@ test('WF1b: a photo is whole at the end of its drift: the scale never goes above
   assert.doesNotMatch(CARDS, /REPLAY_RHYTHM/);
 });
 
-test('WF2: an edited photo\'s card shows its edited shape whole: placed at fitRect of the edited size, no coverRect left', TODO, () => {
+test('WF2: an edited photo\'s card shows its edited shape whole: placed at fitRect of the edited size, no coverRect left', () => {
   assert.doesNotMatch(CARDS, /coverRect/);
   assert.match(CARDS, /import \{[^}]*\bfitRect\b[^}]*\} from '\.\.\/edit\/EditedPhoto'/);
   const photo = decl(CARDS, 'CardPhoto');
@@ -104,7 +104,7 @@ test('WF2: an edited photo\'s card shows its edited shape whole: placed at fitRe
   assert.match(photo, /top:\s*r\.y/);
 });
 
-test('WF3: a picture standing on the map and an entry in the stack show the whole photo on the same grey; the frames keep their sizes', TODO, () => {
+test('WF3: a picture standing on the map and an entry in the stack show the whole photo on the same grey; the frames keep their sizes', () => {
   const pics = elements(STILL).filter((e) => e.tag === 'Picture');
   assert.equal(pics.length, 1);
   assert.equal(fitOf(pics[0]), 'contain');
@@ -113,7 +113,7 @@ test('WF3: a picture standing on the map and an entry in the stack show the whol
   for (const src of [PICTURES, STACKS]) assert.match(src, /picture:\s*\{[^}]*overflow:\s*'hidden'[^}]*backgroundColor:\s*theme\.line/);
 });
 
-test('WF4: a video\'s card and still show the whole frame: one contain fit for the player and the still, the edited video at fitRect, a video with no still keeps its tile', TODO, () => {
+test('WF4: a video\'s card and still show the whole frame: one contain fit for the player and the still, the edited video at fitRect, a video with no still keeps its tile', () => {
   assert.match(CARDS, /const VIDEO_FIT\s*=\s*'contain'/);
   const els = elements(CARDS);
   assert.ok(els.some((e) => e.tag === 'VideoView' && e.attrs.contentFit === '{VIDEO_FIT}'), 'the player reads it');
@@ -123,14 +123,14 @@ test('WF4: a video\'s card and still show the whole frame: one contain fit for t
   assert.match(STILL, /name="videocam"/);
 });
 
-test('WF4c: the edited video is placed at the contain rect of its edited size (a turned video\'s portrait shape inside the box)', TODO, () => {
+test('WF4c: the edited video is placed at the contain rect of its edited size (a turned video\'s portrait shape inside the box)', () => {
   const video = decl(CARDS, 'CardVideo');
   assert.match(video, /<VideoPicture[^>]*width=\{placed\.width\}[^>]*height=\{placed\.height\}/);
   assert.match(video, /left:\s*placed\.x/);
   assert.match(video, /top:\s*placed\.y/);
 });
 
-test('WF5: a moment\'s grid keeps its cells and shows each picture whole: its MomentPicture is a contain fit', TODO, () => {
+test('WF5: a moment\'s grid keeps its cells and shows each picture whole: its MomentPicture is a contain fit', () => {
   const mp = elements(GRID).filter((e) => e.tag === 'MomentPicture');
   assert.equal(mp.length, 1);
   assert.equal(fitOf(mp[0]), 'contain');
@@ -141,11 +141,10 @@ test('WF5: a moment\'s grid keeps its cells and shows each picture whole: its Mo
   assert.match(GRID, /style=\{\{ width: wide, height: tall \}\}/);
 });
 
-test('WF5b: a MomentPicture\'s ground comes from its fit in one place: theme.line for contain, #ebe7df for every other host', TODO, () => {
+test('WF5b: a MomentPicture\'s ground comes from its fit in one place: theme.line for contain, #ebe7df for every other host', () => {
   const body = decl(MOMENT_PICTURE, 'MomentPicture');
   assert.match(body, /fit === 'contain' \? theme\.line : '#ebe7df'/);
   assert.equal((MOMENT_PICTURE.match(/#ebe7df/g) ?? []).length, 1, 'the soft ground is named once');
-  assert.doesNotMatch(MOMENT_PICTURE, /styles\.box[\s\S]*backgroundColor: '#ebe7df'[\s\S]*\}\);\s*$/m);
 });
 
 /** Every file under a folder with an extension. */
@@ -158,7 +157,7 @@ function files(dir: string, ext: RegExp, out: string[] = []): string[] {
   return out;
 }
 
-test('WF6: MomentPicture\'s fit defaults to cover, and no host but the replay\'s grid passes one', TODO, () => {
+test('WF6: MomentPicture\'s fit defaults to cover, and no host but the replay\'s grid passes one', () => {
   const body = decl(MOMENT_PICTURE, 'MomentPicture');
   assert.match(body, /fit\?:\s*'cover'\s*\|\s*'contain'/);
   assert.match(body, /props\.fit \?\? 'cover'/);
@@ -180,7 +179,7 @@ export function scanPictureFile(src: string, allowedGrounds: string[]): string[]
   return problems;
 }
 
-test('WF7: no blur, no tint, no ground behind a picture\'s bars but the card\'s grey, no new words', TODO, () => {
+test('WF7: no blur, no tint, no ground behind a picture\'s bars but the card\'s grey, no new words', () => {
   // The allowed sets: the frames' own white and shadows (existing), the card's grey, G24's field and words band, the video tile and the soft ground.
   assert.deepEqual(scanPictureFile(CARDS, ['theme.surface', 'theme.line', 'theme.glass', 'theme.ink']), []);
   assert.deepEqual(scanPictureFile(STILL, ['COLORS.video']), []);

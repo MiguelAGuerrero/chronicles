@@ -803,8 +803,9 @@ export function rhythmFrame(plan: RhythmPlan, ms: number, jump?: Jump | null): F
       ...(c.faces ? { videos: c.faces } : {}),
       playing,
       progress,
-      // A photo held in its card drifts a little closer, so it never looks frozen (RC36).
-      drift: alone && c.capture.kind === 'photo' && !still ? R.drift * clamp01(v / dur) : 0,
+      // A photo held in its card grows a little as the hold goes, so it never looks frozen (RC36), and is whole as it ends: the card
+      // shows a photo whole (`contain`), so the scale runs from 1 - R.drift up to exactly 1, never above it (whole-pictures WF1b).
+      drift: alone && c.capture.kind === 'photo' && !still ? -R.drift * (1 - clamp01(v / dur)) : 0,
       fade: still,
     });
   }
