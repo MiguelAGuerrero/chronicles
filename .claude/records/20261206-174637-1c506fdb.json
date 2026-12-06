@@ -1,0 +1,33 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "note",
+        "MG19's words after"
+      ],
+      "body": "  Dec 6, after `tend gallery T87` (the owner's yes in person to T87, \"Keep the walk beside the street + \"another walk\" (Recommended)\", and, after the build showed the longer lines cut at 320 px at the default text size, \"Ship as built; the cut is the filed limit (Recommended)\"; decision 0292, which supersedes 0291's sentence that an untitled walk is left out of a longer list). What ships: a month's or a year's line keeps an untitled walk with no area beside what is named, by a day's line's own words, the first by its time of day where it first stands among the places (\"A morning walk and Hope Street\" when the cover is the walk, \"Hope Street and a morning walk\" when the cover is the street), and more than one are \"and another walk\", \"and two other walks\" (`moreWalks`); the line only gains words and no walk leaves it. Still saying the old: MG19's \"an untitled walk with no area left out of the names\". The loop never edits a spec. The wording for the spec (the repo's mirror and the doc), in MG19: replace \"an untitled walk with no area left out of the names\" with \"an untitled walk with no area named by its time of day where it first stands among the places (\"A morning walk and Hope Street\"), with more than one the rest in words (\"and another walk\", \"and two other walks\"), as a day's line says them\", and add the amended words of the item above to match.\n",
+      "target": "sha256:7d46a8ac9ed163315dcb99e9dbe97014a30a9b2deadb146663ef5faa2814a5c7"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "Fix gallery-header's audit, deferred"
+      ],
+      "body": "  The build of `tend gallery T87` (Dec 6; the owner's \"Ship as built; the cut is the filed limit (Recommended)\", decision 0292) corrects the limit above: it is not only at the larger text sizes. A month's line that says its untitled walks is cut at 320 px at the default size too, in the `gallery` journey: \"An evening walk and another walk, and outside a walk\" (52 characters) ends \"and o…\", \"An evening walk, another walk and Mill Lane\" (43) ends \"Mill L…\"; \"An evening walk and another walk\" (32) is whole (the line holds about 40 characters there). The words are whole in the page; only the drawing ends in \"…\", and the block's spoken label is the title and the cover's place (the item above). Severity as that item. The journey's T87 checks name these two lines as filed; the phone's cut is the `[phone]` check already in NATIVE_UNVERIFIED, \"Media gallery\".\n",
+      "target": "sha256:01cce36764905d923b92379e9aad6052e766d3b11460463bc41f786fabae778d"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T87",
+        "--reason",
+        "the owner's yes in person, 2026-12-06: \"Keep the walk beside the street + \"another walk\" (Recommended)\" and, after the build showed the longer lines cut at 320 px, \"Ship as built; the cut is the filed limit (Recommended)\"; built in tend gallery T87 (decision 0292)"
+      ],
+      "target": "sha256:cf4c1f152baf5ed612febe790ee0494acf4cb9d9b8483d21a0bd1e8698cfc2a0"
+    }
+  ]
+}
