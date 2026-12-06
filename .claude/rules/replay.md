@@ -129,8 +129,9 @@ A walk's replay and the day replay: the five beats, the story and its ceremonies
   streets to the card (`useAwakeWhile`, expo-keep-awake), taken again on AppState
   `active`: the web's wake lock is let go whenever the page is hidden.
   **A video's card** (video loading VL1-VL9, decisions 0286, 0289): until its first picture is on screen it stands on
-  `VideoStand`, not `Skeleton` alone: the video's own still (`thumb_path`, never asked for), or a field a tone lighter than
-  the card's ground (`Skeleton field`; `theme.line` on `theme.line` was invisible), in `VIDEO_FIT`, the one constant the player's
+  `VideoStand`, not `Skeleton` alone: the video's own still (`thumb_path`, never asked for), or a field (`Skeleton field`:
+  `theme.edge` at `FIELD_PULSE` over the card's `theme.line` ground, held clear of the card's white frame as well as the ground;
+  `theme.line` on `theme.line` was invisible), in `VIDEO_FIT`, the one constant the player's
   `contentFit` reads too. The first picture is decided in core per view (`firstPicture`, `framed`): `onFirstFrameRender`, the web's
   `canplay`, or time moving strictly past the kept part's start; never the player's `play` (the web's fires at the call, before any
   data). An edited video's view swap (plain to `VideoPicture`, a new `<video>`) puts the placeholder back until the new view's own

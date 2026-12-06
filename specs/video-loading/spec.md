@@ -67,12 +67,14 @@ The owner's calls, in person, 2026-12-03 (`docs/research/replay-video-loading.md
 
 Chosen as the build's own (the owner pushes back on the pictures):
 
-- **The field's tone** is `theme.bg` (`#f4f2ee`), the page's own ground, laid over the card's `theme.line` and pulsed at 0087's two
-  opacities, 0.55 and 1 (0.75 still with reduce motion): its tones on the ground are about `#ece9e5` and `#f4f2ee`, the brief's
-  candidates "dim end" and "bright end". A unit test holds the gap at both ends, and the journey reads the rendered colours.
+- **The field's tone** is `theme.edge` laid over the card's ground `theme.line` and pulsed between `FIELD_PULSE` 0.2 and 0.36 (0.28
+  still with reduce motion), so it reads against the card's white frame (`theme.surface`) as well as against its own ground: about
+  45 to 70 levels from white, about 18 from the ground, a span of about 14 (the diff review found the first choice, `theme.bg`,
+  within 6 to 9 levels of the white frame). A unit test holds the field at 40 levels or more from white at its brightest, 9 or more
+  from the ground, and the pulse's span at 12 or more; the journey reads the rendered colours against the frame.
 - **A still is drawn over the field only until it has loaded.** The field is the cover for the milliseconds a cached still takes to
   decode, and is removed once the still has loaded, so no pulse ever shows under a still (and none will show in G25's bars).
-- **The words stand in a light band over a still** (`theme.glass`, muted ink), since muted ink on a dark frame cannot be read; over
+- **The words stand in a light band over a still** (`theme.glass`, the ink), since muted ink on a dark frame cannot be read; over
   the bare ground (no still) they stand with no band, as the brief's candidate D draws them. The placeholder's field goes while the
   words stand: a card that has stopped waiting does not keep pulsing.
 - **The trigger for the words is the stage's own give-up** (`trackWait`'s, core, 2 s: `mediaStartWait`), not the player's `error`
@@ -95,10 +97,11 @@ Chosen as the build's own (the owner pushes back on the pictures):
   `firstPicture` (core), with its test; a `docs/NATIVE_UNVERIFIED.md` item.
 - **VL7 is carried by the web alone.** A card is one accessible element on a phone, so a screen reader there gets what the steps
   give it (`StepThrough.tsx`); the child names are read on the web. A `docs/NATIVE_UNVERIFIED.md` item.
-- **The tones** (VL2): `theme.bg` over `theme.line` at 0.55 and 1 lands about 9 to 11 levels and 17 to 20 levels lighter than the
-  ground. The test holds the dim end at 9 levels or more on every channel and the pulse's span at 8 or more on the largest
-  channel, read off the brief's candidates "dim end" and "bright end"; the steward suggested 12 and 8, which no `theme.bg` field can
-  meet at 0087's two opacities (12 at the dim end needs 0.71 and a span of 8 needs 0.53): the builder keeps the candidates.
+- **The tones** (VL2): the diff review measured the first field (`theme.bg` over `theme.line`, 0087's opacities) against the card's
+  white frame and found it nearly invisible there (9 levels from the ground, a span of 8). The field is now `theme.edge` at
+  `FIELD_PULSE`: 40 or more from white, 9 or more from the ground, span 12 or more. The pulse's speed is 0087's; its span is wider
+  than the memo and photo cards', which `docs/DEFERRED.md` ("Replay ceremony" pulse) carries as a question for the owner. The
+  words are `theme.ink`, not muted, which failed 4.5:1.
 
 ## Mock-up
 
@@ -169,7 +172,7 @@ the placeholder is found by being there, from the card's first frame.
    field until its picture loads.
 5. **VL5** The memo bubble's waveform skeleton is unchanged.
 6. **VL6** When the stage stops waiting for a video that has shown no picture, plain words ("This video has not loaded", true of a slow video as of a broken one) stand
-   over the still or field, in the muted ink, with no apology, no count and no accent; a picture that arrives afterwards takes them
+   over the still or field, in the ink, with no apology, no count and no accent; a picture that arrives afterwards takes them
    away; the card keeps its slot and the clock is not held longer than `mediaStartWait` (kept).
 7. **VL7** A screen reader hears "Loading" while the placeholder stands and the words when they stand; the card's name and time are
    as before.

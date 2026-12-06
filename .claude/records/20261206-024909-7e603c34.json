@@ -1,0 +1,103 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay ceremony (RC1-RC48, decision 0206)"
+      ],
+      "body": "- [loop] The replay video card counts a plain view's first frame as the first picture for an edited video that is rotated or cropped (`Cards.tsx`, `CardVideo`: the plain view draws the uncropped, unrotated frame while its size is read, then `VideoPicture` replaces it), so the stand can go for a frame the card does not finally show; the swap then puts it back (VL9), but a person may see one wrong frame. Shape: for an edited video wait for the picture view's own first frame (`view` is 'picture' once the size is read; before it, the plain view's frame counts only for an unedited video), a unit test on `firstPicture`'s caller and the `replay` journey's swap pass sampling the frame (video loading, auditor 5, Dec 6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay ceremony (RC1-RC48, decision 0206)"
+      ],
+      "body": "- [loop] Video loading's small gaps, each low: the words \"This video has not loaded\" wrap to two lines in a 320 px card (a widow \"loaded\" in the band over a still); `useMediaWait`'s `gave` is not reset when `active` restarts (the interval effect remakes it, so a second slot can start with the words still on); `onGaveUp(false)` (a video that moves again after the stage gave up) has no unit test; and a video whose file is not found yet (`uri` null: `WAITING`, no `CardVideo`, so no hook) never gives up, so its field pulses as long as the card is up (medium-low: the stage's wait does not hold for it either) (`Cards.tsx`, `useMediaWait.ts`; video loading, auditor 6, Dec 6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay ceremony (RC1-RC48, decision 0206)"
+      ],
+      "body": "- [loop] The `replay` journey's video-loading block has no pass for a moment's videos in turn (each turn's stand), the day's replay with a video, a held card (the field pulses as long as it is held: the stage never gives up while held), or reduce motion (the field at its one tone); each is read from the code or the other journeys (`stacks`, `days`) only (video loading, auditor's list, Dec 6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay ceremony (RC1-RC48, decision 0206)"
+      ],
+      "body": "- [loop] Video loading's band over a still reads as a second caption under the picture (the card's own caption sits right below it), with a widow word at 320 px. Shape: the words over the still's middle in the field's way, or the band shorter and its text one line; a picture at 390 and 320 (video loading, ux 3, Dec 6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay ceremony (RC1-RC48, decision 0206)"
+      ],
+      "body": "- [phone] Whether an edited video's still (taken at the trim's start, turned and cropped) matches the video's first frame on a phone, so the hand-over is not a jump: the web's trimmed video may show frame 0 before it seeks to the trim's start; only a device shows the real match (video loading, ux 5, Dec 6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay ceremony (RC1-RC48, decision 0206)"
+      ],
+      "body": "- [owner] The words on the video card stop the pulse when they stand and read as an outcome, \"This video has not loaded\", with no \"yet\": for a video that arrives at 3 s the card goes field, words, picture, which may read as the app changing its mind. The ux-reviewer's lead is \"This video has not loaded yet\"; the words are the owner's to reword (decision 0289; the option's own example; video loading, ux 2, Dec 6)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay ceremony (RC1-RC48, decision 0206)"
+      ],
+      "body": "- [owner] VL4 gave a photo's card the same visible field as a video's, and a video that arrives within about 300 ms shows it too: where before the skeleton was invisible, each photo (and a fast video) may now flash a pale pane before its picture, against the Nielsen Norman Group's guidance of no skeleton under about a second. A short hold-back for a photo whose picture is already cached would be the fix; it is the owner's VL4 call, so see it on the phone first (video loading, ux 4, Dec 6)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, play a replay whose video is trimmed and edited (it swaps from the plain view to `VideoPicture`), once while held and once while playing. **Expect:** the placeholder goes when time moves past the kept part's start (`timeUpdate`), which on a device may carry the old surface's time for up to 100 ms after the swap (a frame early), or, while the card is held, leave the placeholder over a picture frozen on screen. (video loading VL9, audit review)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, play a replay with a video and a trimmed video, then leave the replay. **Expect:** a card video asks for time updates every 0.1 s only on a phone or when trimmed (`timeUpdateSeconds`), and nothing is left running after the card goes: no 100 ms timer on the web; on a device the cost of `timeUpdate` events on every card video is unmeasured. (video loading audit 1)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** in Safari on an iPhone (the web build), play a replay whose video is edited, so it swaps views, on a slow connection and on a fast one. **Expect:** the placeholder goes with the new tag's picture whichever of `loadstart` and `loadeddata` the player's own listener hears (the card's own `loadeddata` listener and a look at the standing tag back it): never a blank tag with the placeholder gone, never the placeholder left over a playing video. Only Chromium has run this. (video loading audit 2)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** with the largest text size on an iPhone and on an Android phone, let a replay's video card stand on its words. **Expect:** \"This video has not loaded\" wraps inside the card and its band over a still without cutting the card's caption or reaching past the picture, and reads at 4.5:1 on the field and on the band. (video loading VL6)\n"
+    }
+  ]
+}

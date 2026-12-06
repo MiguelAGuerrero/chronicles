@@ -426,6 +426,7 @@ const lastViewOf = (pg) => pg.evaluate(() => {
 const LATE_MS = 4500;
 const NOT_LOADED = 'This video has not loaded';
 const GROUND = [227, 224, 218];
+const WHITE = [255, 255, 255];
 
 /** A fresh page whose video bytes arrive late (`mode` 'late') or never (`mode` 'refuse'), its walk seeded and its first replay open. */
 async function lateStage(h, label, mode) {
@@ -441,6 +442,13 @@ async function lateStage(h, label, mode) {
       window.__media.push([this.tagName, 'play']);
       return play.call(this);
     };
+    // The page's live 100 ms timers: expo-video's web player starts one for time updates and never clears it (video loading audit 1).
+    const live = new Map();
+    window.__ivl100 = () => [...live.values()].filter((d) => d === 100).length;
+    const si = window.setInterval.bind(window);
+    const ci = window.clearInterval.bind(window);
+    window.setInterval = (fn, d, ...a) => { const id = si(fn, d, ...a); live.set(id, d); return id; };
+    window.clearInterval = (id) => { live.delete(id); return ci(id); };
     // Each page load names its videos apart, so one watch's bytes are never an earlier watch's, held in the browser's cache.
     const nonce = Math.random().toString(36).slice(2, 8);
     let n = 0;
@@ -522,7 +530,9 @@ async function watch(h, pg, name, width, opts = {}) {
     if (now.last?.text === NOT_LOADED && !worded) { worded = true; await shot(pg, `vl-${name}-${width}-words`); }
     await pg.waitForTimeout(150);
   }
-  return pg.evaluate(() => window.__vl.s);
+  const s = await pg.evaluate(() => window.__vl.s);
+  s.timers = await pg.evaluate(() => window.__ivl100());
+  return s;
 }
 
 /** What a pass saw, read against VL1-VL3, VL6, VL7, VL9. */
@@ -531,14 +541,18 @@ function read(s) {
   const picAt = s.findIndex((x, i) => i > standAt && !x.stand);
   const frameAt = s.findIndex((x) => x.drawn);
   const words = s.filter((x) => x.text === NOT_LOADED);
-  const tone = (x) => x.sk.bg.map((b, k) => Math.abs(Math.round(b * x.sk.op + GROUND[k] * (1 - x.sk.op)) - GROUND[k]));
+  // The field as it shows: its layer at its opacity over the ground; read against the card's white frame (audit 5) and the ground.
+  const shown = (x) => x.sk.bg.map((b, k) => Math.round(b * x.sk.op + GROUND[k] * (1 - x.sk.op)));
+  const tone = (x) => shown(x).map((v, k) => Math.abs(v - WHITE[k]));
+  const toneGround = (x) => shown(x).map((v, k) => Math.abs(v - GROUND[k]));
   const pulsing = s.filter((x) => x.sk && x.text !== NOT_LOADED);
   const tones = pulsing.map(tone);
   const atPlay = s.find((x) => x.plays > 0);
   return {
-    n: s.length, first: s[0]?.stand === true, neither: s.filter((x) => !x.stand && !x.drawn).length,
+    timers: s.timers, n: s.length, first: s[0]?.stand === true, neither: s.filter((x) => !x.stand && !x.drawn).length,
     picLag: picAt >= 0 && frameAt >= 0 ? s[picAt].t - s[frameAt].t : null, drawn: frameAt >= 0,
     atPlay: atPlay ? { stand: atPlay.stand, drawn: atPlay.drawn } : null,
+    dimGround: pulsing.length ? Math.min(...pulsing.map((x) => Math.min(...toneGround(x)))) : null,
     dim: tones.length ? Math.min(...tones.map((g) => Math.min(...g))) : null,
     span: tones.length ? Math.max(...tones.map((g) => Math.max(...g))) - Math.min(...tones.map((g) => Math.max(...g))) : null,
     wordsAt: words.length && standAt >= 0 ? words[0].t - s[standAt].t : null, words: words.length,
@@ -552,7 +566,8 @@ function read(s) {
     views: new Set(s.map((x) => x.tag).filter(Boolean)).size,
     still: s.find((x) => x.still?.loaded && x.video)?.still ?? null, video: s.find((x) => x.still?.loaded && x.video)?.video ?? null,
     stillFirst: s[0]?.still ? { loaded: s[0].still.loaded } : null,
-    stillPulses: s.filter((x) => x.still && x.sk).length,
+    stillPulses: s.filter((x) => x.still?.loaded && x.sk).length,
+    fieldSeen: s.some((x) => x.sk), stillSeen: s.some((x) => x.still),
   };
 }
 
@@ -580,13 +595,18 @@ async function lateVideo(h) {
     const r = read(await watch(h, A.pg, 'field', w));
     check(r.first && r.neither === 0 && r.drawn, `VL8: ${w} px, a video with no still: the card has its stand from its first frame and never neither it nor a drawn picture (${JSON.stringify({ first: r.first, neither: r.neither, drawn: r.drawn })})`);
     check(!!r.atPlay && r.atPlay.stand && !r.atPlay.drawn, `VL8: ${w} px: the stand does not go at the play call (${JSON.stringify(r.atPlay)})`);
-    check(r.dim != null && r.dim >= 9 && r.span != null && r.span >= 8, `VL8: ${w} px: the field's tone on the card's ground differs by at least 9 levels on every channel at its dim end and the pulse spans at least 8 (dim ${r.dim}, span ${r.span})`);
+    check(r.dim != null && r.dim >= 40 && r.span != null && r.span >= 12 && r.dimGround >= 9, `VL8: ${w} px: the field's tone differs from the card's white frame by at least 40 levels on every channel at its dim end, its pulse spans at least 12, and it differs from the ground by 9 (dim ${r.dim}, span ${r.span}, from the ground ${r.dimGround})`);
+    check(r.timers === 0, `video-loading audit 1: ${w} px: no 100 ms timer is left running once the card has gone (${r.timers})`);
     check(r.picLag != null && r.picLag >= -100 && r.picLag <= 450, `VL8: ${w} px: the stand goes with the video's first picture, not before (${r.picLag} ms after it drew)`);
     check(r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && r.wordsLabel?.busy !== 'true' && !!r.wordsField, `VL8: ${w} px: once the stage stops waiting the words "${NOT_LOADED}" stand over the field, named as themselves (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel })})`);
     check(r.wordsPulse < 0.02, `VL8: ${w} px: the pulse stops under the words (${r.wordsPulse})`);
     check(r.last && !r.last.stand && r.last.drawn && r.last.text === '' && r.labels.every((l) => l === 'Loading' || l === NOT_LOADED), `VL8: ${w} px: when the bytes arrive the words and the stand go and the picture stands (${JSON.stringify(r.labels)})`);
     check(!r.numerals, `VL8: ${w} px: no bar, spinner or numeral on the card`);
   }
+  // A kept still whose file is gone: the field stands, no still is drawn (audit 3).
+  await setVideo(A.pg, { thumb_path: 'rr-missing' });
+  const gone = read(await watch(h, A.pg, 'missingstill', 390));
+  check(gone.first && gone.fieldSeen && !gone.stillSeen && gone.neither === 0 && gone.drawn, `video-loading audit 3: a kept still whose file is gone leaves the field standing, and no still (${JSON.stringify({ field: gone.fieldSeen, still: gone.stillSeen, neither: gone.neither })})`);
   // The still: the walk's own picture as the video's kept still.
   await setVideo(A.pg, { thumb_path: 'rr-photo' });
   for (const w of [390, 320]) {
@@ -600,7 +620,7 @@ async function lateVideo(h) {
   // A swap: an edited video (a trim) is drawn plain until its size is read, then by the turned and cropped view; sampled every frame.
   await setVideo(A.pg, { thumb_path: 'rr-photo', edit: { v: 1, rotate: 0, crop: null, filter: 'original', strokes: [], trim: { start_ms: 500, end_ms: 4000 } } });
   const sw = read(await watch(h, A.pg, 'swap', 390, { frames: true }));
-  check(sw.first && sw.drawn && sw.neither === 0 && sw.views >= 2, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, ${sw.views} video tags in the card)`);
+  check(sw.first && sw.drawn && sw.neither === 0 && sw.views >= 2 && !sw.last.stand && sw.timers === 0, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, ${sw.views} video tags in the card)`);
   await A.c.close();
   // Refused: the bytes never come.
   const B = await lateStage(h, 'replay-late-refuse', 'refuse');
