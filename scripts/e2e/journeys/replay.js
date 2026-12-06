@@ -572,43 +572,43 @@ const setVideo = (pg, patch) => pg.evaluate((p) => new Promise((resolve) => {
   };
 }), patch);
 
-async function lateVideo(h, chk) {
-  const { errors } = h;
+async function lateVideo(h) {
+  const { errors, check } = h;
   const A = await lateStage(h, 'replay-late', 'late');
   // The field: the video has no kept still. At 390, then 320.
   for (const w of [390, 320]) {
     const r = read(await watch(h, A.pg, 'field', w));
-    chk(r.first && r.neither === 0 && r.drawn, `VL8: ${w} px, a video with no still: the card has its stand from its first frame and never neither it nor a drawn picture (${JSON.stringify({ first: r.first, neither: r.neither, drawn: r.drawn })})`);
-    chk(!!r.atPlay && r.atPlay.stand && !r.atPlay.drawn, `VL8: ${w} px: the stand does not go at the play call (${JSON.stringify(r.atPlay)})`);
-    chk(r.dim != null && r.dim >= 9 && r.span != null && r.span >= 8, `VL8: ${w} px: the field's tone on the card's ground differs by at least 9 levels on every channel at its dim end and the pulse spans at least 8 (dim ${r.dim}, span ${r.span})`);
-    chk(r.picLag != null && r.picLag >= -100 && r.picLag <= 450, `VL8: ${w} px: the stand goes with the video's first picture, not before (${r.picLag} ms after it drew)`);
-    chk(r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && r.wordsLabel?.busy !== 'true' && !!r.wordsField, `VL8: ${w} px: once the stage stops waiting the words "${NOT_LOADED}" stand over the field, named as themselves (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel })})`);
-    chk(r.wordsPulse < 0.02, `VL8: ${w} px: the pulse stops under the words (${r.wordsPulse})`);
-    chk(r.last && !r.last.stand && r.last.drawn && r.last.text === '' && r.labels.every((l) => l === 'Loading' || l === NOT_LOADED), `VL8: ${w} px: when the bytes arrive the words and the stand go and the picture stands (${JSON.stringify(r.labels)})`);
-    chk(!r.numerals, `VL8: ${w} px: no bar, spinner or numeral on the card`);
+    check(r.first && r.neither === 0 && r.drawn, `VL8: ${w} px, a video with no still: the card has its stand from its first frame and never neither it nor a drawn picture (${JSON.stringify({ first: r.first, neither: r.neither, drawn: r.drawn })})`);
+    check(!!r.atPlay && r.atPlay.stand && !r.atPlay.drawn, `VL8: ${w} px: the stand does not go at the play call (${JSON.stringify(r.atPlay)})`);
+    check(r.dim != null && r.dim >= 9 && r.span != null && r.span >= 8, `VL8: ${w} px: the field's tone on the card's ground differs by at least 9 levels on every channel at its dim end and the pulse spans at least 8 (dim ${r.dim}, span ${r.span})`);
+    check(r.picLag != null && r.picLag >= -100 && r.picLag <= 450, `VL8: ${w} px: the stand goes with the video's first picture, not before (${r.picLag} ms after it drew)`);
+    check(r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && r.wordsLabel?.busy !== 'true' && !!r.wordsField, `VL8: ${w} px: once the stage stops waiting the words "${NOT_LOADED}" stand over the field, named as themselves (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel })})`);
+    check(r.wordsPulse < 0.02, `VL8: ${w} px: the pulse stops under the words (${r.wordsPulse})`);
+    check(r.last && !r.last.stand && r.last.drawn && r.last.text === '' && r.labels.every((l) => l === 'Loading' || l === NOT_LOADED), `VL8: ${w} px: when the bytes arrive the words and the stand go and the picture stands (${JSON.stringify(r.labels)})`);
+    check(!r.numerals, `VL8: ${w} px: no bar, spinner or numeral on the card`);
   }
   // The still: the walk's own picture as the video's kept still.
   await setVideo(A.pg, { thumb_path: 'rr-photo' });
   for (const w of [390, 320]) {
     const r = read(await watch(h, A.pg, 'still', w));
     const same = r.still && r.video && r.still.box.every((v, k) => Math.abs(v - r.video.box[k]) <= 1) && r.still.fit === r.video.fit;
-    chk(r.first && r.still != null && r.stillPulses === 0 && r.neither === 0, `VL2: ${w} px, a video with a kept still: its still stands from the card's first frame, with no field and no pulse (${JSON.stringify({ first: r.first, still: r.still, pulses: r.stillPulses })})`);
-    chk(!!same, `VL8: ${w} px: the still is in the player's box and fit (${JSON.stringify({ still: r.still, video: r.video })})`);
-    chk(r.wordsAt != null && r.wordsStill === true && r.wordsField === false && r.wordsLabel?.label === NOT_LOADED, `VL8: ${w} px: the words stand over the still at the stage's give-up (${JSON.stringify({ at: r.wordsAt, still: r.wordsStill, label: r.wordsLabel })})`);
-    chk(r.last && !r.last.stand && r.last.drawn, `VL8: ${w} px: the picture replaces the still when the bytes arrive (${JSON.stringify(r.last && { stand: r.last.stand, drawn: r.last.drawn })})`);
+    check(r.first && r.still != null && r.stillPulses === 0 && r.neither === 0, `VL2: ${w} px, a video with a kept still: its still stands from the card's first frame, with no field and no pulse (${JSON.stringify({ first: r.first, still: r.still, pulses: r.stillPulses })})`);
+    check(!!same, `VL8: ${w} px: the still is in the player's box and fit (${JSON.stringify({ still: r.still, video: r.video })})`);
+    check(r.wordsAt != null && r.wordsStill === true && r.wordsField === false && r.wordsLabel?.label === NOT_LOADED, `VL8: ${w} px: the words stand over the still at the stage's give-up (${JSON.stringify({ at: r.wordsAt, still: r.wordsStill, label: r.wordsLabel })})`);
+    check(r.last && !r.last.stand && r.last.drawn, `VL8: ${w} px: the picture replaces the still when the bytes arrive (${JSON.stringify(r.last && { stand: r.last.stand, drawn: r.last.drawn })})`);
   }
   // A swap: an edited video (a trim) is drawn plain until its size is read, then by the turned and cropped view; sampled every frame.
   await setVideo(A.pg, { thumb_path: 'rr-photo', edit: { v: 1, rotate: 0, crop: null, filter: 'original', strokes: [], trim: { start_ms: 500, end_ms: 4000 } } });
   const sw = read(await watch(h, A.pg, 'swap', 390, { frames: true }));
-  chk(sw.first && sw.drawn && sw.neither === 0 && sw.views >= 2, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, ${sw.views} video tags in the card)`);
+  check(sw.first && sw.drawn && sw.neither === 0 && sw.views >= 2, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, ${sw.views} video tags in the card)`);
   await A.c.close();
   // Refused: the bytes never come.
   const B = await lateStage(h, 'replay-late-refuse', 'refuse');
   for (const w of [390, 320]) {
     if (w === 320) await setVideo(B.pg, { thumb_path: 'rr-photo' });
     const r = read(await watch(h, B.pg, 'refused', w));
-    chk(r.first && r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && !r.drawn, `VL8: ${w} px, the bytes refused${w === 320 ? ' (over a dark still)' : ''}: the words stand at the stage's give-up (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel, drawn: r.drawn })})`);
-    chk(r.wordsStay === true && (w === 320 ? r.wordsStill === true : r.wordsField === true), `VL8: ${w} px, refused: the words stay to the card's end, over the ${w === 320 ? 'still' : 'field'} (${r.wordsStay})`);
+    check(r.first && r.wordsAt != null && r.wordsAt >= 1700 && r.wordsAt <= 4200 && r.wordsLabel?.label === NOT_LOADED && !r.drawn, `VL8: ${w} px, the bytes refused${w === 320 ? ' (over a dark still)' : ''}: the words stand at the stage's give-up (${JSON.stringify({ at: r.wordsAt, label: r.wordsLabel, drawn: r.drawn })})`);
+    check(r.wordsStay === true && (w === 320 ? r.wordsStill === true : r.wordsField === true), `VL8: ${w} px, refused: the words stay to the card's end, over the ${w === 320 ? 'still' : 'field'} (${r.wordsStay})`);
   }
   await B.c.close();
   // Refused fetches and the aborted loads they make are the point of these passes.
@@ -619,7 +619,7 @@ async function run(h) {
   const { navUrl, BASE, at, check, shot, freshPage, openWalk, errors, toStop } = h;
     // Video loading (VL8, VL9) first, in contexts of their own: the video's bytes served late or refused. It stands before the long flow
     // so a check of that flow that is red on main (journey replay's ui and RC25, RC26 lines) never hides it.
-    await lateVideo(h, check);
+    await lateVideo(h);
     const { c, pg } = await freshPage('replay');
     // Media calls are recorded; a video's sound is refused unless a tap came just before, as iOS does.
     await c.addInitScript(() => {
