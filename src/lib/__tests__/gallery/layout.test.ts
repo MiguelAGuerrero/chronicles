@@ -285,6 +285,18 @@ test('tend gallery T87: an untitled walk with no area keeps its place beside a s
   assert.equal(galleryBlocks(manyTiles, many, {}, 'month', NOW)[0].line, 'A morning walk, D, C, B and another place', 'the cover is the untitled walk: first, then the places in order, the rest in words');
 });
 
+test('tend gallery audit 5: an untitled walk first seen after four places stands before "another place" and "other places" (T87)', () => {
+  const areas = ['A', 'B', 'C', 'D'];
+  const walks = new Map(areas.map((a, i) => [a, walk(a, at(2026, 11, 10 + i, 8), { area: a })]));
+  walks.set('u', walk('u', at(2026, 11, 2, 8)));
+  const ms = [...areas.map((a, i) => mo(a, [['photo', at(2026, 11, 10 + i, 9)]], a)), mo('u', [['photo', at(2026, 11, 2, 9)]], 'u')];
+  const line = (ids: string[]) => galleryBlocks(galleryTiles(ms.filter((m) => ids.includes(m.id)), [...walks.values()], 'all', 'newest'), walks, {}, 'month', NOW)[0].line;
+  assert.equal(line(['A', 'B', 'C', 'D', 'u']), 'D, C, B, a morning walk and another place', 'four places, the untitled walk after them: the walk stands before "another place", never after it');
+  walks.set('E', walk('E', at(2026, 11, 14, 8), { area: 'E' }));
+  ms.push(mo('E', [['photo', at(2026, 11, 14, 9)]], 'E'));
+  assert.equal(line(['A', 'B', 'C', 'D', 'E', 'u']), 'E, D, C, a morning walk and other places', 'five places: the same, before "other places"');
+});
+
 test('MG19: exactly one more place than three is "another place"', () => {
   const walks = new Map(['A', 'B', 'C', 'D'].map((a, i) => [a, walk(a, at(2026, 11, 2 + i, 8), { area: a })]));
   const tiles = galleryTiles(['A', 'B', 'C', 'D'].map((a, i) => mo(a, [['photo', at(2026, 11, 2 + i, 9)]], a)), [...walks.values()], 'all', 'newest');
