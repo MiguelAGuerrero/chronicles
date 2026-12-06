@@ -33,7 +33,7 @@ export const PeriodBlock = memo(function PeriodBlock(props: { block: Block; widt
     >
       <View style={[styles.text, { height: props.textH }]}>
         <Text testID="gallery-block-title" style={styles.title} accessibilityRole="header" numberOfLines={1}>{block.title}</Text>
-        {block.line ? <Text testID="gallery-block-line" style={styles.line} numberOfLines={1}>{block.line}</Text> : null}
+        <Text testID="gallery-block-line" style={styles.line} numberOfLines={1}>{block.line}</Text>
       </View>
       <View style={[styles.cover, { width: props.width, height: props.coverH }]}>
         {uri ? <Picture uri={uri} style={StyleSheet.absoluteFill} fit={props.fit} /> : <Icon name={KIND_ICON[block.cover.kind]} size={40} color={theme.muted} />}

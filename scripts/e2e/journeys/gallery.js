@@ -11,6 +11,8 @@ const SEED = () => {
   const walk = { id: 'w-alfama', started_at: at(1, 8), ended_at: at(1, 10), title: null, epilogue: null, open: false, area: 'Alfama', snapped_build: null };
   // A walk whose name wraps the day's place line to two lines (fix gallery-header).
   const longWalk = { id: 'w-long', started_at: at(2, 19), ended_at: at(2, 20), title: 'An evening along the river past the North Hall Street market and the old docks', epilogue: null, open: false, area: null, snapped_build: null };
+  // tend gallery T74: a month of an untitled walk with no area, and a piece kept outside a walk with no street read.
+  const bareWalk = { id: 'w-bare', started_at: new Date(today.getFullYear() - 2, 2, 5, 8).getTime(), ended_at: new Date(today.getFullYear() - 2, 2, 5, 10).getTime(), title: null, epilogue: null, open: false, area: null, snapped_build: null };
   const moments = [
     moment('stack', 'w-alfama', [
       piece('stack', 'stack', at(1, 9), 'photo', { caption: 'A caption never on the tile', thumb_path: 'g-thumb' }),
@@ -23,6 +25,8 @@ const SEED = () => {
     moment('river', 'w-long', [piece('river', 'river', at(2, 19, 30), 'photo')]),
     ...Array.from({ length: 30 }, (_, i) => moment(`many${i}`, null, [piece(`many${i}`, `many${i}`, at(3, 9, i), 'photo')])),
     moment('old', null, [piece('old', 'old', lastYear, 'photo')]),
+    moment('bare', 'w-bare', [piece('bare', 'bare', new Date(today.getFullYear() - 2, 2, 5, 9).getTime(), 'photo')]),
+    moment('bareloose', null, [piece('bareloose', 'bareloose', new Date(today.getFullYear() - 2, 2, 6, 9).getTime(), 'photo')]),
   ];
   const blob = (w, h, fill) => new Promise((r) => {
     const cv = document.createElement('canvas');
@@ -40,6 +44,7 @@ const SEED = () => {
       const tx = req.result.transaction(['walk', 'moment', 'media'], 'readwrite');
       tx.objectStore('walk').put(walk);
       tx.objectStore('walk').put(longWalk);
+      tx.objectStore('walk').put(bareWalk);
       for (const m of moments) tx.objectStore('moment').put(m);
       tx.objectStore('media').put({ key: 'g-photo', blob: photo });
       tx.objectStore('media').put({ key: 'g-thumb', blob: thumb });
@@ -364,6 +369,13 @@ async function run(h) {
   const cutYears = await cutIn();
   check(cutMonths.length === 0 && cutYears.length === 0 && blocks.length > 0, `fix gallery-header audit 1: no month or year block text is cut (${[...cutMonths, ...cutYears].join('; ') || 'none'})`);
   check(!tally(monthsWords) && !tally(await words()), 'MG7: no count in Months or Years');
+  // tend gallery T74: a year with only an untitled walk with no area, and a piece outside a walk, still has its line.
+  const bareYear = String(new Date().getFullYear() - 2);
+  await pg.locator(`[data-testid=gallery-block]:has-text("${bareYear}")`).first().scrollIntoViewIfNeeded().catch(() => {});
+  await pg.waitForTimeout(300);
+  await shot(pg, '99-gallery-years-bare-390');
+  const yearLine = (await pg.locator(`[data-testid=gallery-block]:has-text("${bareYear}") [data-testid=gallery-block-line]`).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+  check(yearLine === 'A morning walk, and outside a walk', `tend gallery T74: a year with nothing named has the cover's place for its line, never blank (${yearLine})`);
 
   // MG1: leaving Chronicle and coming back is Memories again; Media is All Items and Days again (MG9, MG19).
   await tabTo(pg, 'explore');
@@ -403,6 +415,12 @@ async function run(h) {
   await pg.waitForSelector('[data-testid=gallery-block]', { timeout: 5000 });
   await pg.waitForTimeout(600);
   await shot(pg, '99-gallery-months-320');
+  const bareMonth = pg.locator('[data-testid=gallery-block]:has-text("March")').first();
+  await bareMonth.scrollIntoViewIfNeeded().catch(() => {});
+  await pg.waitForTimeout(300);
+  await shot(pg, '99-gallery-months-bare-320');
+  const monthBare = await bareMonth.evaluate((b) => { const l = b.querySelector('[data-testid=gallery-block-line]'); return l ? { text: l.innerText.replace(/\s+/g, ' '), cut: l.scrollWidth > l.clientWidth + 1, label: b.getAttribute('aria-label') } : null; }).catch(() => null);
+  check(!!monthBare && monthBare.text === 'A morning walk, and outside a walk' && !monthBare.cut, `tend gallery T74: at 320 px a month with nothing named shows the cover's place and the clause whole (${JSON.stringify(monthBare)})`);
   cut320.push(...(await cutIn(true)));
   const knownCut = (c) => /^gallery-block-line: /.test(c);
   const unknown320 = cut320.filter((c) => !knownCut(c));

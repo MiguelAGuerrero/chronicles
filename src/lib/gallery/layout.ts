@@ -234,8 +234,8 @@ export interface Block {
   title: string;
   /** The block's first photo in the Sort's order, else its first piece (MG19): a plain rule, never a "best" one. */
   cover: Tile;
-  /** Where, in words, the cover's place first (MG19); null with nothing to name on a walk. */
-  line: string | null;
+  /** Where, in words, the cover's place first (MG19); never blank: with nothing named, the cover's walk by time of day (T74). */
+  line: string;
   /** The cover's own place, for the spoken label (MG15, MG19). */
   coverPlace: string;
   /** The first day in the Sort's order (a month opens Days there) and the first month (a year opens Months there). */
@@ -270,7 +270,11 @@ export function galleryBlocks(tiles: Tile[], walks: ReadonlyMap<string, Walk>, s
     // Moments outside a walk with no street named are said, so a line never reads as if every picture were a walk's.
     const unnamedLoose = ts.some((t) => isLoose(t) && !streets[t.momentId]);
     const named = names.length > 3 ? listed([...names.slice(0, 3), morePlaces(names.length - 3)]) : listed(names);
-    const line = !names.length ? (allLoose ? NOT_ON_A_WALK : null) : unnamedLoose && names.length <= 3 ? `${named}, ${OUTSIDE_A_WALK}` : named;
+    // With nothing to name (untitled walks with no area read), the cover's place by MG6's rule, never blank (T74): the
+    // cover's own walk, else the first walk in the Sort's order when the cover is itself outside a walk.
+    const bare = ordered.map((t) => (t.walkId ? walks.get(t.walkId) : undefined)).find((w): w is Walk => !!w);
+    const bareLine = bare ? (unnamedLoose ? `${capFirst(walkName(bare).text)}, ${OUTSIDE_A_WALK}` : capFirst(walkName(bare).text)) : NOT_ON_A_WALK;
+    const line = !names.length ? (allLoose ? NOT_ON_A_WALK : bareLine) : unnamedLoose && names.length <= 3 ? `${named}, ${OUTSIDE_A_WALK}` : named;
     const year = key.slice(0, 4);
     const title = unit === 'year' ? year : `${MONTHS[Number(key.slice(5, 7)) - 1]}${year === thisYear ? '' : ` ${year}`}`;
     const firstDay = dayKey(ts[0].t);
