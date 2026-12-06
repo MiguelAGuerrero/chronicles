@@ -217,14 +217,24 @@ pictured; a late photo is not made late in the page, so VL4's photo half is carr
 ## Record
 
 2026-12-05 and 06, branch `tend/g24-video-loading-20261205`, from G24 under `/tend inbox G24` (the owner's word, in person: "Proceed with
-defaults"). VL1-VL9 built. Unit tests: `src/lib/__tests__/replay/videoLoading.test.ts` (VL1-VL7, VL9), each seen failing with its wiring
-reverted. The `replay` journey holds VL8, VL9 and VL2's still in a block of its own that stands first, with its helper in the file: the
-video's bytes held back 4.5 s and then served (with no kept still, with one, edited and swapped, sampled every animation frame) and refused,
-at 390 and 320 px, every check ok, no console error. `stacks` (38), `launch` (76) and `days` (41 checks) green; the media editor's `edit`
-journey fails the same three checks as main's own export (`media-editing audit 3`, `ME3, ME4, ME16 viewer`, `ME12, ME15, ME17, ME18 video
-in the viewer`: a photo's pin and the viewer's Next, 63 ok each side), its video-editing steps passing. `replay` itself has 18 red checks on
-main's own export, the same 18 with this change (the whisper and last-view lines, `replay-ceremony ui 1, 3, 5, 10, 12, 13, 14`, RC25,
-RC26): run with `E2E_SOFT=1`, all else ok.
+defaults"). VL1-VL9 built. Unit tests: `src/lib/__tests__/replay/videoLoading.test.ts` (VL1-VL7, VL9, and `video-loading audit 1` to `5`),
+each seen failing with its wiring reverted. The `replay` journey holds VL8, VL9, VL2's still and the audits' checks in a block of its own
+that stands first, with its helper in the file: the video's bytes held back 4.5 s and then served (with no kept still, with one, with
+a kept still whose file is gone, edited and swapped, sampled every animation frame) and refused, at 390 and 320 px, every check ok, no
+console error. `stacks` (38), `launch` (76) and `days` (41) green; the media editor's `edit` journey fails the same three checks as
+main's own export (`media-editing audit 3`, `ME3, ME4, ME16 viewer`, `ME12, ME15, ME17, ME18 video in the viewer`: a photo's pin and
+the viewer's Next, 63 ok each side), its video-editing steps passing; `EditedVideo.tsx` gained one optional prop since. `replay` itself has
+18 red checks on main's own export, the same 18 with this change (the whisper and last-view lines, `replay-ceremony ui 1, 3, 5, 10, 12, 13,
+14`, RC25, RC26): run with `E2E_SOFT=1`, all else ok (188 ok).
+
+**The diff review** (the auditor and the ux-reviewer; two of the five accepted were high) found, and `video-loading audit 1` to `5` fixed,
+each with its test first: a 100 ms timer the card left running after it went (`timeUpdateEventInterval`, measured as one live timer
+per card, trimmed or not, on the web: now set only where a trimmed video reads it, and set to 0 as the card goes); the swap's check, which
+now asks that the stand is gone and no timer left at the card's end (`last.stand` false); the still's own load and failure
+(a still whose file is gone gives the field back); the wiring scans (mutated snippets, so a scan that would pass a wrong card fails);
+and the field's tone, which the first choice (`theme.bg`) left 9 levels from the card's white frame: now `theme.edge` at `FIELD_PULSE`,
+40 or more from white, span 12 or more. The loop's and the owner's findings are in `docs/DEFERRED.md`; four more device checks in
+`docs/NATIVE_UNVERIFIED.md`.
 
 **Not test-first:** VL8's journey checks were written after the code (`check:test-first video-loading`: "VL8 FAILED: its test came with the
 code"); the unit tests carry the other eight criteria, committed as todos first. **Not run:** a late photo (the page cannot hold a picture

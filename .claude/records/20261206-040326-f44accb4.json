@@ -1,0 +1,21 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| The replay's video card shows it is loading (G24: from the card's first frame to the video's first picture, not to the play call, the card stands on the video's own still, or on a quiet field where it has none; the field is the border token at a soft pulse, kept clear of the card's white frame as well as its own ground, still with reduce motion; a still stands until it has loaded and gives the field back if its file is gone; when the stage stops waiting for a video that has shown no picture, plain words say \"This video has not loaded\", true of a slow video as of a broken one, and a picture that arrives takes them away; a moment's videos in turn and a photo's card share the field; the memo's waveform is unchanged; an edited video's swap puts the stand back until the new view's first picture; a 100 ms timer the card left behind is gone; VL1-VL9, decisions 0286 and 0289) | aligned; no mock-up (`mockup.md`: a bug that puts back what 0087's approved look already showed, a restyle within the app's tokens); amends RR23 and 0087's \"goes as soon as the medium plays\" on the owner's three calls of Dec 3, each \"(Recommended)\" | built 2026-12-05 and 06 under `/tend inbox G24 yes` (\"Proceed with defaults\"), test-first by history (8 of 9: VL8's journey checks were written after the code and `check:test-first` fails it, recorded in the spec): unit tests (`replay/videoLoading.test.ts`: the first-picture decision per event order and per view in `lib/ceremony/media.ts`, the stand, the give-up, the tones against the card's white frame, the wiring read from the syntax trees, mutation-checked), the `replay` journey (a late and a refused video at 390 and 320 px, sampled every animation frame, with a still, with none, with a missing still and swapped; the timer count), `stacks`, `launch` and `days` green; `replay` and `edit` ran past reds that main's own export has (18 and 3, the same with this change); seven source files, the owner's allowed departure (an optional `onFirstFrame` on `VideoPicture`); web build only, Chromium only: nothing has run on a phone or in Safari | `specs/video-loading/spec.md` | audited at the diff (the auditor and the ux-reviewer): `video-loading audit 1` (a 100 ms timer left running after the card), `2` (the swap), `3` (the still's load and failure), `4` (the wiring scans) and `5` (the field's tone against the white frame) accepted and fixed; the rest filed in DEFERRED |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "The replay's video card shows it is loading"
+      ],
+      "target": "sha256:eb50e355006fbd7e2172201b522ffc31d5c9b6e12ce4a38b6b0f03e717211078"
+    }
+  ]
+}
