@@ -389,6 +389,20 @@ async function run(h) {
   await shot(pg, '99-gallery-years-bare-390');
   const yearLine = (await pg.locator(`[data-testid=gallery-block]:has-text("${bareYear}") [data-testid=gallery-block-line]`).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
   check(yearLine === 'A morning walk, and outside a walk', `tend gallery T74: a year with nothing named has the cover's place for its line, never blank (${yearLine})`);
+  // tend gallery T87: the year of six untitled walks, an area and a piece outside a walk, then its months, pictured at 390 px.
+  const y3 = String(new Date().getFullYear() - 3);
+  await pg.locator(`[data-testid=gallery-block]:has-text("${y3}")`).first().scrollIntoViewIfNeeded().catch(() => {});
+  await pg.waitForTimeout(300);
+  await shot(pg, '99-gallery-years-t87-390');
+  const y3Line = (await pg.locator(`[data-testid=gallery-block]:has-text("${y3}") [data-testid=gallery-block-line]`).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+  check(/^An evening walk, \w+ other walks and Mill Lane, and outside a walk$/.test(y3Line) && !/\d/.test(y3Line), `tend gallery T87: a year says its untitled walks, the first by its time of day and the rest in words, and no digit (${y3Line})`);
+  await pg.click('[data-testid=gallery-zoom-months]');
+  await pg.waitForSelector('[data-testid=gallery-block]', { timeout: 5000 });
+  for (const m of ['March', 'February', 'January']) {
+    await pg.locator(`[data-testid=gallery-block]:has-text("${m} ${y3}")`).first().scrollIntoViewIfNeeded().catch(() => {});
+    await pg.waitForTimeout(300);
+    await shot(pg, `99-gallery-months-t87-${m.toLowerCase().slice(0, 3)}-390`);
+  }
 
   // MG1: leaving Chronicle and coming back is Memories again; Media is All Items and Days again (MG9, MG19).
   await tabTo(pg, 'explore');
