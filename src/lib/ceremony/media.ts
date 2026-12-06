@@ -77,6 +77,19 @@ export function trackWait(
 /** The loading skeleton's glow: the two ends of its soft pulse, and the one tone with reduce motion (decision 0087). */
 export const PULSE = { low: 0.55, high: 1, still: 0.75 } as const;
 
+/**
+ * The video card's field (video loading VL2, audit 5): a layer of the edge token at these opacities over the card's ground, so it
+ * shows on the white frame a person sees it against (at least 40 levels off it at both ends and still), and its pulse spans about 14.
+ * The skeleton's own `PULSE` is the memo's and the photo's old look and stays.
+ */
+export const FIELD_PULSE = { low: 0.2, high: 0.36, still: 0.28 } as const;
+
+/** How often a card video's player reports its time, in seconds (0: never). Read only where it is used: a trimmed video ends by it (ME15), a phone's first picture can be told by it (VL3); the web's player never clears its timer, so no other card starts one (audit 1). */
+export const timeUpdateSeconds = (trimmed: boolean, web: boolean): number => (trimmed || !web ? 0.1 : 0);
+
+/** Whether a `<video>` tag has a picture drawn: still in the page, with data and a size. A tag that has gone, or a new one not loaded, has none (VL9, audit 2). */
+export const tagDrawn = (t: { isConnected: boolean; readyState: number; videoWidth: number }): boolean => t.isConnected && t.readyState >= 2 && t.videoWidth > 0;
+
 /** A `#rrggbb` as its three channels. */
 export function hexRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.replace('#', ''), 16);

@@ -123,7 +123,7 @@ test('VL5: the memo\'s waveform skeleton is unchanged', () => {
   const memo = elements(BUBBLES).find((e) => e.tag === 'Skeleton');
   assert.ok(memo);
   assert.ok(!('field' in memo.attrs) && !('silent' in memo.attrs), 'the bubble asks for neither new prop');
-  assert.match(SKELETON, /field \? theme\.bg : theme\.line/, 'the default layer is still theme.line');
+  assert.match(SKELETON, /field \? theme\.edge : theme\.line/, 'the default layer is still theme.line');
   assert.equal(PULSE.low, 0.55);
   assert.equal(PULSE.high, 1);
   assert.match(BUBBLES, /waveSkeleton: \{ width: BARS \* 5 - 2, height: 16, marginVertical: 4, borderRadius: 4 \}/);
@@ -235,7 +235,7 @@ const assignedTo = (src: string, prop: string): string[] => {
   return out;
 };
 
-test('video-loading audit 1: a card video asks for time updates only where they are read, and lets the timer go with the card', { todo: 'test first' }, () => {
+test('video-loading audit 1: a card video asks for time updates only where they are read, and lets the timer go with the card', () => {
   // expo-video's web player starts a setInterval for them and never clears it on release: one leaked 10 Hz timer a watched video (measured).
   assert.equal(timeUpdateSeconds(true, true), 0.1, 'a trimmed video ends by it (ME15)');
   assert.equal(timeUpdateSeconds(false, true), 0, 'an untrimmed video on the web reads none: the first frame and canplay tell its picture');
@@ -251,7 +251,7 @@ test('video-loading audit 1: a card video asks for time updates only where they 
   assert.ok(!assignedTo(card.replace(/timeUpdateEventInterval = 0;/, ''), 'timeUpdateEventInterval').some((r) => r === '0'), 'and a missing clean-up');
 });
 
-test('video-loading audit 2: after a web swap a drawn new tag takes the placeholder off, a gone or blank one never', { todo: 'test first' }, () => {
+test('video-loading audit 2: after a web swap a drawn new tag takes the placeholder off, a gone or blank one never', () => {
   assert.equal(tagDrawn({ isConnected: true, readyState: 4, videoWidth: 160 }), true);
   assert.equal(tagDrawn({ isConnected: true, readyState: 0, videoWidth: 0 }), false, 'a new tag blank until its own load');
   assert.equal(tagDrawn({ isConnected: false, readyState: 4, videoWidth: 160 }), false, 'a tag that has gone (its late events count for nothing)');
@@ -263,7 +263,7 @@ test('video-loading audit 2: after a web swap a drawn new tag takes the placehol
   assert.match(card, /requestAnimationFrame/, 'and looks once at the tag that is already standing, from a callback');
 });
 
-test('video-loading audit 3: a still that has not loaded stands over the field, and one that fails gives it back', { todo: 'test first' }, () => {
+test('video-loading audit 3: a still that has not loaded stands over the field, and one that fails gives it back', () => {
   const stand = decl(CARDS, 'VideoStand');
   const still = elements(stand).find((e) => e.tag === 'Picture' && /video-still/.test(e.attrs.testID ?? ''));
   assert.ok(still && still.attrs.onLoad && still.attrs.onError, 'the still hears its load and its failure');
@@ -277,7 +277,7 @@ test('video-loading audit 3: a still that has not loaded stands over the field, 
   assert.ok(!elements(bare).some((e) => e.tag === 'Picture' && e.attrs.onLoad && e.attrs.onError), 'the scan sees a still with none');
 });
 
-test('video-loading audit 4: the wiring scans read the calls, not words near them', { todo: 'test first' }, () => {
+test('video-loading audit 4: the wiring scans read the calls, not words near them', () => {
   const card = decl(CARDS, 'CardVideo');
   const hands = (src: string) => callsOf(src, 'useMediaWait').some((a) => /\bonGaveUp: setGaveUp\b/.test(a));
   const reads = (src: string) => callsOf(src, 'videoStand').some((a) => /\bgaveUp\b/.test(a) && /\bshown\b/.test(a));
@@ -291,7 +291,7 @@ test('video-loading audit 4: the wiring scans read the calls, not words near the
   for (const e of ['ready', 'moved', 'ended']) assert.ok(!heard(card.split(`'${e}'`).join(`'play'`), e), `a card that never tells ${e}`);
 });
 
-test('video-loading audit 5: the field shows on the card\'s white frame at both ends of its pulse and still, and its pulse spans enough', { todo: 'test first' }, () => {
+test('video-loading audit 5: the field shows on the card\'s white frame at both ends of its pulse and still, and its pulse spans enough', () => {
   // Written here, as the reviews asked: against the white frame a person sees it beside, and against the ground it stands on.
   const MIN_FROM_WHITE = 40;
   const MIN_FROM_GROUND = 9;
@@ -311,6 +311,6 @@ test('video-loading audit 5: the field shows on the card\'s white frame at both 
   const lightest = [FIELD_PULSE.low, FIELD_PULSE.still, FIELD_PULSE.high].map(tone).sort((p, q) => lum(q) - lum(p))[0];
   assert.ok(ratio(hexRgb(themeHex('ink')), lightest) >= 4.5, 'the words in the ink read on the field');
   assert.match(SKELETON, /field \? theme\.edge : theme\.line/, 'the field is a token, the edge, at a low opacity');
-  assert.match(SKELETON, /FIELD_PULSE\.still/, 'reduce motion stands at the field\'s one tone');
+  assert.match(SKELETON, /glow\.setValue\(ends\.still\)/, 'reduce motion stands at the one tone of the ends it has');
   assert.match(SKELETON, /field \? FIELD_PULSE : PULSE/, 'the memo keeps its own numbers');
 });

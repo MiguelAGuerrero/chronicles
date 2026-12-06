@@ -1,10 +1,10 @@
 import { useEventListener } from 'expo';
 import { Picture } from '../Picture';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { overlayOf } from '../../lib/ceremony/live';
-import { firstPicture, movedPast, SIZE_WAIT_MS, videoStand } from '../../lib/ceremony/media';
+import { firstPicture, movedPast, SIZE_WAIT_MS, tagDrawn, timeUpdateSeconds, videoStand } from '../../lib/ceremony/media';
 import type { CardOverlay } from '../../lib/ceremony/types';
 import { editedSize, isEmptyEdit, type MediaEdit } from '../../lib/mediaEdit';
 import type { Faced } from '../../lib/moment';
@@ -52,6 +52,10 @@ function VideoStand({ capture, stand, reduceMotion }: { capture: Faced; stand: R
   const row = useStill(capture, { ask: false });
   const ref = thumbShown(row, false);
   const uri = useMediaUri(ref ? { ...row, file_path: ref } : null);
+  // What the still has done: the field stands under it until it has loaded, and a still that fails (a file gone) gives the field back.
+  const [seen, setSeen] = useState<{ uri: string; ok: boolean } | null>(null);
+  const loaded = !!uri && seen?.uri === uri && seen.ok;
+  const failed = !!uri && seen?.uri === uri && !seen.ok;
   return (
     <View
       testID="video-stand"
@@ -61,13 +65,21 @@ function VideoStand({ capture, stand, reduceMotion }: { capture: Faced; stand: R
       style={StyleSheet.absoluteFill}
       pointerEvents="none"
     >
-      {uri ? (
-        <Picture uri={uri} style={styles.fill} fit={VIDEO_FIT} testID="video-still" accessibilityIgnoresInvertColors pointerEvents="none" />
-      ) : (
-        <Skeleton testID="media-skeleton" style={StyleSheet.absoluteFill} still={reduceMotion || !stand.pulse} field silent />
-      )}
+      {!loaded && <Skeleton testID="media-skeleton" style={StyleSheet.absoluteFill} still={reduceMotion || !stand.pulse} field silent />}
+      {uri && !failed ? (
+        <Picture
+          uri={uri}
+          style={styles.fill}
+          fit={VIDEO_FIT}
+          testID="video-still"
+          accessibilityIgnoresInvertColors
+          pointerEvents="none"
+          onLoad={() => setSeen({ uri, ok: true })}
+          onError={() => setSeen({ uri, ok: false })}
+        />
+      ) : null}
       {stand.words ? (
-        <View style={uri ? styles.wordsBand : styles.wordsBox}>
+        <View style={loaded ? styles.wordsBand : styles.wordsBox}>
           <Text style={styles.words}>{VIDEO_NOT_LOADED}</Text>
         </View>
       ) : null}
@@ -106,9 +118,16 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
   const trim = edit?.trim ?? null;
   const player = useVideoPlayer(uri, (p) => {
     p.loop = false;
-    // Told as time moves: a trimmed video ends by it (ME15), and any video's first picture can be told by it (VL3).
-    p.timeUpdateEventInterval = 0.1;
+    // Told as time moves only where that is read: a trimmed video ends by it (ME15), a phone's first picture can be told by it
+    // (VL3). The web's player starts a timer for it and never clears it on release (audit 1).
+    p.timeUpdateEventInterval = timeUpdateSeconds(!!trim, WEB);
   });
+  useEffect(
+    () => () => {
+      if (WEB) player.timeUpdateEventInterval = 0;
+    },
+    [player],
+  );
   const size = useVideoSize(player, edit ? uri : null);
   const startS = (trim?.start_ms ?? 0) / 1000;
   const cover = edit && size && width ? coverRect(editedSize(size.w, size.h, edit), width, height) : null;
@@ -203,8 +222,29 @@ function CardVideo({ o, capture, turn, ctx, uri, height, width }: { o: CardOverl
     }, AUTOPLAY_CHECK_MS);
     return () => clearTimeout(check);
   }, [want, canPlay, player, view, startS]);
+  // The web's own listener may miss a tag's load (it needs `loadstart` after it is attached), and a swapped-in tag is new and blank:
+  // the card hears its tags load itself, and looks once at the tag already standing. A tag that has gone counts for nothing (audit 2).
+  const wrap = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    const el = WEB ? (wrap.current as unknown as HTMLElement | null) : null;
+    if (!el) return;
+    const tell = () => setFramed((f) => firstPicture(f, 'firstFrame', view, WEB));
+    const hear = (e: Event) => {
+      if (e.target instanceof HTMLVideoElement && tagDrawn(e.target)) tell();
+    };
+    el.addEventListener('loadeddata', hear, true);
+    const look = requestAnimationFrame(() => {
+      const tags = el.querySelectorAll('video');
+      const tag = tags[tags.length - 1];
+      if (tag && tagDrawn(tag)) tell();
+    });
+    return () => {
+      el.removeEventListener('loadeddata', hear, true);
+      cancelAnimationFrame(look);
+    };
+  }, [view]);
   return (
-    <View style={{ height, width: '100%' }} pointerEvents="box-none">
+    <View ref={wrap} style={{ height, width: '100%' }} pointerEvents="box-none">
       <View style={[styles.fill, { overflow: 'hidden' }]} pointerEvents="none">
         {edit && size && cover ? (
           <View style={{ position: 'absolute', ...cover }}>
@@ -362,10 +402,10 @@ const styles = StyleSheet.create({
   media: { width: '100%', borderRadius: 2, overflow: 'hidden', backgroundColor: theme.line },
   fill: { width: '100%', height: '100%' },
   turn: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: theme.line },
-  // The words stand in the middle of the card's picture: on the field in the muted ink, and on a still in a light band so they read over any picture (VL6).
+  // The words stand in the middle of the card's picture: on the field in the ink (4.5:1 on its lightest tone), and on a still in a light band so they read over any picture (VL6).
   wordsBox: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   wordsBand: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, backgroundColor: theme.glass },
-  words: { fontSize: 14, color: theme.muted, textAlign: 'center' },
+  words: { fontSize: 14, color: theme.ink, textAlign: 'center' },
   cap: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 8, paddingHorizontal: 2 },
   capText: { flex: 1, fontSize: 13, color: theme.ink },
   capTime: { fontSize: 13, color: theme.muted, fontVariant: ['tabular-nums'] },
