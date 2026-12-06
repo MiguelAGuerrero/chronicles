@@ -3,6 +3,7 @@
 
 const path = require('path');
 const { heldKit } = require('./edit');
+const { putPictures, contained, wholeAt } = require('../wholePictures');
 
 // Every moment record, as stored (the moment store holds each moment's pieces inside it).
 const moments = (pg) => pg.evaluate(() => new Promise((resolve) => {
@@ -259,7 +260,8 @@ async function replayGrid(h, check) {
   const moment = {
     id: 'grid-m', walk_id: walk.id, t: mid.t, lat: mid.lat, lon: mid.lon, segment_id: null, piece_ids: ['grid-m', 'grid-2', 'grid-3', 'grid-v1', 'grid-v2', 'grid-memo'],
     pieces: [
-      piece('grid-m', mid.t, 'photo', 'g-photo', null), piece('grid-2', mid.t + 10_000, 'photo', 'g-photo', null), piece('grid-3', mid.t + 20_000, 'photo', 'g-photo', null),
+      // Three shapes (whole-pictures WF5): a 4:3, a 3:4 and a 16:9 photo, each with a border all round.
+      piece('grid-m', mid.t, 'photo', 'g-p43', null), piece('grid-2', mid.t + 10_000, 'photo', 'g-p34', null), piece('grid-3', mid.t + 20_000, 'photo', 'g-p169', null),
       piece('grid-v1', mid.t + 22_000, 'video', 'g-video', '5000'),
       piece('grid-v2', mid.t + 24_000, 'video', 'g-video', '5000', { v: 1, rotate: 0, crop: null, filter: 'original', strokes: [], trim }),
       piece('grid-memo', mid.t + 30_000, 'voice', null, '2000'),
@@ -277,6 +279,10 @@ async function replayGrid(h, check) {
     const paint = setInterval(() => {
       g.fillStyle = frame++ % 2 ? '#2f5f8f' : '#c0392b';
       g.fillRect(0, 0, 120, 120);
+      // A border all round, so a frame drawn whole shows it at every edge (whole-pictures WF4c).
+      g.strokeStyle = '#d6006f';
+      g.lineWidth = 16;
+      g.strokeRect(0, 0, 120, 120);
     }, 100);
     rec.ondataavailable = (e) => parts.push(e.data);
     const recorded = new Promise((r) => { rec.onstop = () => { clearInterval(paint); r(new Blob(parts, { type: 'video/webm' })); }; });
@@ -296,6 +302,7 @@ async function replayGrid(h, check) {
       };
     }, 'image/png'));
   }), [walk.id, pts[0].t - 1000, pts, moment]);
+  await putPictures(pg, [{ key: 'g-p43', w: 240, h: 180 }, { key: 'g-p34', w: 180, h: 240 }, { key: 'g-p169', w: 240, h: 135 }], false);
   await pg.reload();
   await pg.waitForURL((u) => u.pathname === `${BASE}/walk`, { timeout: 15000 });
   await c.setGeolocation({ longitude: start[0], latitude: start[1], accuracy: 6 });
@@ -366,9 +373,42 @@ async function replayGrid(h, check) {
       });
       const third = grid && grid.cells[2];
       check(!!grid && grid.cells.length === 3 && Math.abs(third[2] - grid.w) <= 1 && third[0] <= 1 && Math.abs(third[1] + third[3] - grid.h) <= 1 && /^Photos, /.test(grid.name) && !/\d/.test(grid.name.split(',')[0]), `replay-ceremony ui 4: at ${w} px a grid of three fills its last row, and its strip says "Photos" (${JSON.stringify(grid)})`);
+      // Whole pictures (WF5, WF5b, WF8): the three shapes in their cells, each whole; the cell boxes as they were.
+      await pg.waitForFunction(() => [...document.querySelectorAll('[data-testid=replay-grid] [data-testid=grid-cell]')].every((e) => Number(e.style.opacity || 1) > 0.99), null, { timeout: 8000 }).catch(() => {});
+      await pg.click('[data-testid=hold]').catch(() => {});
+      await pg.waitForTimeout(400);
+      const cells = await pg.evaluate(() => [...document.querySelectorAll('[data-testid=replay-grid] [data-testid=grid-cell]')].map((e) => {
+        const R = (r) => ({ x: r.left, y: r.top, width: r.width, height: r.height });
+        const img = e.querySelector('img');
+        let ground = null;
+        for (let n = img && img.parentElement; n && n !== e.parentElement; n = n.parentElement) { const bg = getComputedStyle(n).backgroundColor; if (bg && bg !== 'rgba(0, 0, 0, 0)') { ground = bg; break; } }
+        return { cell: R(e.getBoundingClientRect()), img: img ? R(img.getBoundingClientRect()) : null, fit: img ? getComputedStyle(img).objectFit : null, nat: img ? { w: img.naturalWidth, h: img.naturalHeight } : null, ground };
+      }));
+      const shaped = [];
+      for (const cl of cells) shaped.push(cl.img && cl.nat ? await wholeAt(pg, cl.cell, contained(cl.img, cl.nat), 2) : null);
+      await pg.click('[data-testid=hold]').catch(() => {});
+      const asp = (r, n) => !!r && !!n && Math.abs(r.width / r.height - n.w / n.h) <= 0.02 * (n.w / n.h) + 0.01;
+      const shapes = [[240, 180], [180, 240], [240, 135]];
+      check(cells.length === 3 && cells.every((cl, k) => cl.fit === 'contain' && cl.nat && cl.nat.w === shapes[k][0] && cl.nat.h === shapes[k][1] && shaped[k] && shaped[k].border && shaped[k].bars !== false), `WF5: at ${w} px a grid of a 4:3, a 3:4 and a 16:9 photo draws each whole in its cell ("contain", its border at the corners of its own rectangle, the grey beside it) (${JSON.stringify(cells.map((cl, k) => ({ fit: cl.fit, nat: cl.nat, border: shaped[k]?.border, bars: shaped[k]?.bars })))})`);
+      check(cells.length === 3 && Math.abs(cells[0].cell.width - cells[1].cell.width) <= 1 && Math.abs(cells[0].cell.width - ((grid?.w ?? 0) - 4) / 2) <= 1 && cells.every((cl) => Math.abs(cl.cell.height - cells[0].cell.height) <= 1) && Math.abs(cells[2].cell.width - (grid?.w ?? 0)) <= 1 && cells.every((cl) => cl.ground === 'rgb(227, 224, 218)'), `WF5b: at ${w} px the grid's cell boxes are the ones they were (two equal cells and the third spanning the row, all of one height) and every cell's ground is the card's grey #e3e0da (${JSON.stringify(cells.map((cl) => ({ w: +cl.cell.width.toFixed(1), h: +cl.cell.height.toFixed(1), ground: cl.ground })))})`);
+      const drawn = cells.map((cl) => (cl.img && cl.nat ? contained(cl.img, cl.nat) : null));
+      check(cells.length === 3 && cells.every((cl, k) => drawn[k] && asp({ width: drawn[k].w, height: drawn[k].h }, cl.nat) && shaped[k] && shaped[k].border && drawn[k].x >= cl.cell.x - 0.6 && drawn[k].x + drawn[k].w <= cl.cell.x + cl.cell.width + 0.6 && drawn[k].y >= cl.cell.y - 0.6 && drawn[k].y + drawn[k].h <= cl.cell.y + cl.cell.height + 0.6), `WF8: at ${w} px each grid picture's drawn rectangle keeps its own aspect inside its cell, its border read at the corners of that rectangle (${JSON.stringify(drawn.map((d) => d && { w: +d.w.toFixed(1), h: +d.h.toFixed(1) }))})`);
     }
     const turned = await pg.waitForFunction(() => { const v = document.querySelector('[data-testid=replay-card] video'); return !!v && !v.paused && v.currentTime > 0.6; }, null, { timeout: 30000 }).then(() => true, () => false);
     if (!first) await shot(pg, `rc-moment-video-${w}`);
+    if (!first) {
+      // Whole pictures (WF4c): the 1:1 video, playing in its turn in the card, is drawn whole in the card's picture box: its player's
+      // rectangle fills the box, "contain", and the border it was recorded with stands at every edge of the frame it is drawn in.
+      const v = await pg.evaluate(() => {
+        const card = document.querySelector('[data-testid=replay-card]');
+        const vid = card && [...card.querySelectorAll('video')].find((x) => !x.paused);
+        if (!card || !vid) return null;
+        const R = (r) => ({ x: r.left, y: r.top, width: r.width, height: r.height });
+        return { box: R(card.children[0].getBoundingClientRect()), video: R(vid.getBoundingClientRect()), fit: getComputedStyle(vid).objectFit, nat: { w: vid.videoWidth, h: vid.videoHeight } };
+      });
+      const px = v && v.nat.w ? await wholeAt(pg, v.box, contained(v.video, v.nat), 2) : null;
+      check(!!v && v.fit === 'contain' && v.nat.w === v.nat.h && Math.abs(v.video.width - v.box.width) <= 1.5 && Math.abs(v.video.height - v.box.height) <= 1.5 && !!px && px.border, `WF4c: at ${w} px a 1:1 video, playing in its turn in the moment's card, is drawn whole in the card's box (${JSON.stringify({ v, border: px?.border, bars: px?.bars })})`);
+    }
     await pg.waitForSelector('[data-testid=to-name], [data-testid=done]', { timeout: 120000 }).catch(() => {});
     const T = await pg.evaluate(() => { clearInterval(window.__turnsTimer); const { card, ...rest } = window.__turns; return rest; });
     const plays = T.log.filter((x) => x.what.startsWith('video'));
@@ -380,11 +420,6 @@ async function replayGrid(h, check) {
     }
     check(seen && turned && T.cards === 1 && T.cells === 3 && T.cellVideos === 0 && T.log.find((x) => x.what !== 'still')?.what === 'grid' && plays.length === 2 && whole.to > 3.5 && kept.from >= trim.start_ms / 1000 - 0.3 && kept.to <= trim.end_ms / 1000 + 0.4 && T.both === 0 && T.memoWithCard >= 10 && !T.counted && T.bar === 0, `RC37: ${at} the moment arrives whole: its three pictures as the grid, then its two videos in turn in the same card, the trimmed one its kept part, the card up while its memo plays, nothing counting them (${JSON.stringify(T)})`);
   }
-  // specs/whole-pictures WF4c, WF5, WF5b, WF8 (G25): the shapes in the grid and the videos' frames; written before the code, so each `check.todo` shows `not ok` on the old build.
-  check.todo(false, 'WF5: a grid of a 4:3, a 3:4 and a 16:9 photo shows each whole in its cell at 390 and 320 px');
-  check.todo(false, 'WF5b: the grid\'s cell boxes are the equal squares they were, their bars the card\'s grey');
-  check.todo(false, 'WF4c: a video turned a quarter, a 1:1 video and a video with no still are drawn whole in their frame');
-  check.todo(false, 'WF8: each grid picture\'s drawn rectangle keeps its own aspect inside its cell');
   await pg.setViewportSize({ width: 390, height: 844 });
   // A moment's video plays with sound now, as a video on its own does (RC37): where the browser refuses sound without a
   // tap the card plays it muted with "Tap for sound" (RR12), and expo-video lets that refusal go unhandled.

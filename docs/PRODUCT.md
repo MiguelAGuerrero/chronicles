@@ -602,7 +602,10 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   rolls through the time of day. Notes and memos stack as speech bubbles in a
   corner; photos and videos grow from their place into a card, the map dimming a little under it, and shrink
   back onto that place, where the picture then stands (the later of two close together over the earlier); a tap
-  on a standing picture opens that moment full screen, the replay holding until it is closed. Each
+  on a standing picture opens that moment full screen, the replay holding until it is closed. Every picture is shown whole
+  (decision 0287, G25): a photo of any shape stands entire on a card, on the map, in the stack and in a moment's grid, with bars of the
+  card's own grey where its shape is not the frame's, never cropped, and a held photo's slow drift ends at the whole photo, not
+  past it; a video is drawn whole on its card, in the same box before its first picture as after. Each
   such moment also joins a stack at the right edge, which grows upward, drops its oldest when it would reach the
   controls, never shows a number, and opens them all full screen. A moment of several pieces arrives whole: its
   pictures as a grid, then its videos in turn in the same card, its memos after. Places passed without stopping

@@ -4,6 +4,7 @@
 
 const { Buffer } = require('node:buffer');
 const { seedReplayWalk, seedPhotoWalk, seedNorthWalk } = require('../replayWalk');
+const { measureShapes, contained } = require('../wholePictures');
 
 // Replay ceremony, the engine and the camera (RC1-RC3, RC7, RC9, RC10, RC12, RC14): what the page's own frames saw.
 // `recordFrames` turns the app's counters on (window.__perf) and notes, every display frame, where the map says the
@@ -637,11 +638,64 @@ async function lateVideo(h) {
   for (let i = errors.length - 1; i >= 0; i--) if (/^replay-late/.test(errors[i]) && /Failed to load resource|ERR_|NotAllowedError|AbortError|MEDIA_ELEMENT_ERROR|NotSupportedError|Cannot play/.test(errors[i])) errors.splice(i, 1);
 }
 
+/**
+ * Whole pictures (specs/whole-pictures WF1, WF1b, WF2, WF3, WF4b, WF4c, WF8; G25): a walk of photos and videos of different shapes,
+ * in a context of its own, read by `scripts/e2e/wholePictures.js`: each card at rest at 390 and 320 px, every frame of every photo's
+ * card at 390, and the pictures standing and the stack, held. Each check reads where a picture is drawn, and its pixels.
+ */
+async function wholePictures(h) {
+  const { check } = h;
+  const M = await measureShapes(h);
+  const within = (a, b, px = 1) => Math.abs(a - b) <= px;
+  // A drawn rectangle keeps its picture's aspect, within 1 px or 2% (WF8).
+  const aspectOk = (r, n) => !!r && !!n && Math.abs(r.width / r.height - n.w / n.h) <= 0.02 * (n.w / n.h) + 0.01;
+  const rows = (w) => Object.values(M.cards[w] ?? {});
+  for (const w of [390, 320]) {
+    const photos = ['ph-0', 'ph-1', 'ph-3'].map((id) => M.cards[w]?.[id]);
+    const bad = photos.map((e, k) => (e && e.fit === 'contain' && e.border && e.bars !== false ? null : `${['4:3', '3:4', '16:9'][k]}: ${JSON.stringify(e && { fit: e.fit, border: e.border, bars: e.bars, corners: e.corners })}`)).filter(Boolean);
+    check(photos.every(Boolean) && bad.length === 0, `WF1: ${w} px, a 4:3, a 3:4 and a 16:9 photo's card draws the whole photo (the border at the corners of its own rectangle, the card's grey beside it) (${bad.join('; ') || 'all whole'})`);
+    // The drawn rectangle is where "contain" puts the picture in its element (`contained`), and the border read at its corners proves the pixels are there.
+    const drawnOf = (e) => (e && e.img && e.nat ? contained(e.img, e.nat) : null);
+    check(photos.every((e) => { const d = drawnOf(e); return e && d && aspectOk({ width: d.w, height: d.h }, e.nat) && e.border && d.x >= e.box.x - 0.6 && d.y >= e.box.y - 0.6 && d.x + d.w <= e.box.x + e.box.width + 0.6 && d.y + d.h <= e.box.y + e.box.height + 0.6; }), `WF8: ${w} px, each photo's drawn rectangle on its card keeps its own aspect, inside the card's picture box, its border read at the corners of that rectangle (${JSON.stringify(photos.map((e) => { const d = drawnOf(e); return e && d && { box: e.box.width.toFixed(1) + 'x' + e.box.height.toFixed(1), drawn: d.w.toFixed(1) + 'x' + d.h.toFixed(1), nat: e.nat, border: e.border }; }))})`);
+    const ed = M.cards[w]?.['ph-6'];
+    check(!!ed && !!ed.svg && aspectOk(ed.svg, ed.shape) && ed.svg.x >= ed.box.x - 0.6 && ed.svg.x + ed.svg.width <= ed.box.x + ed.box.width + 0.6 && ed.svg.y >= ed.box.y - 0.6 && ed.svg.y + ed.svg.height <= ed.box.y + ed.box.height + 0.6 && ed.border && ed.bars !== false, `WF2: ${w} px, an edited photo's card (a 16:9 cropped to its middle half) shows its edited shape whole, its border at every edge of its own rectangle (${JSON.stringify(ed && { svg: ed.svg, shape: ed.shape, border: ed.border, bars: ed.bars })})`);
+    const plain = M.cards[w]?.['ph-2'];
+    const turned = M.cards[w]?.['ph-4'];
+    check(!!plain && plain.fit === 'contain' && !!plain.video && within(plain.video.x, plain.box.x, 1.5) && within(plain.video.width, plain.box.width, 1.5) && within(plain.video.height, plain.box.height, 1.5) && aspectOk(plain.expect && { width: plain.expect.w, height: plain.expect.h }, plain.nat), `WF4c: ${w} px, a lone plain video's card is drawn whole: its player's picture is "contain" in the card's box (${JSON.stringify(plain && { fit: plain.fit, video: plain.video, box: plain.box, nat: plain.nat })})`);
+    check(!!turned && !!turned.video && ['x', 'y', 'width', 'height'].every((k) => within(turned.video[k], turned.expect[k === 'width' ? 'w' : k === 'height' ? 'h' : k], 1.5)), `WF4c: ${w} px, a video turned a quarter is drawn at its edited shape (portrait), whole, within 1 px of it (${JSON.stringify(turned && { video: turned.video, expect: turned.expect })})`);
+    const sm = M.small[w] ?? [];
+    const map = sm.filter((e) => e.kind === 'standing');
+    const stack = sm.filter((e) => e.kind === 'stack');
+    const shapeOf = (e) => e.nat && Math.abs(e.nat.w / e.nat.h - 4 / 3) < 0.02 ? '4:3' : e.nat && Math.abs(e.nat.w / e.nat.h - 3 / 4) < 0.02 ? '3:4' : e.nat && Math.abs(e.nat.w / e.nat.h - 16 / 9) < 0.02 ? '16:9' : e.nat && Math.abs(e.nat.w / e.nat.h - 9 / 16) < 0.02 ? '9:16' : 'other';
+    const pics = (list) => list.filter((e) => e.img && ['ph-0', 'ph-1', 'ph-3', 'ph-5', 'ph-6', 'ph-7'].includes(e.key));
+    check(pics(map).length >= 2 && new Set(pics(map).map(shapeOf)).size >= 2 && pics(map).every((e) => e.fit === 'contain' && (!e.pixels || (e.pixels.border && e.pixels.bars !== false))), `WF3: ${w} px, the pictures standing on the map draw their photo whole ("contain", the border at its own corners, the card's grey beside it): ${pics(map).map((e) => `${e.key} ${shapeOf(e)} ${e.fit}${e.pixels ? ` border ${e.pixels.border} bars ${e.pixels.bars}` : ''}`).join('; ')}`);
+    check(pics(stack).length >= 3 && new Set(pics(stack).map(shapeOf)).size >= 3 && pics(stack).every((e) => e.fit === 'contain' && (!e.pixels || (e.pixels.border && e.pixels.bars !== false))), `WF3: ${w} px, the stack's entries draw their photo whole ("contain", the border at its own corners, the card's grey beside it): ${pics(stack).map((e) => `${e.key} ${shapeOf(e)} ${e.fit}${e.pixels ? ` border ${e.pixels.border} bars ${e.pixels.bars}` : ''}`).join('; ')}`);
+    check([...map, ...stack].every((e) => !e.img || e.fit === 'contain'), `WF8: ${w} px, every standing picture and every stack entry draws its image "contain", so its drawn rectangle keeps its photo's aspect (${[...map, ...stack].filter((e) => e.img).length} read)`);
+    const noStill = sm.filter((e) => e.key === 'ph-2');
+    check(noStill.length >= 1 && noStill.every((e) => e.tile && !e.img), `WF4c: ${w} px, a video with no still stays a tile on the map and in the stack (${noStill.map((e) => `${e.kind} tile ${e.tile}`).join(', ')})`);
+    // WF4b: a 16:9 and a 9:16 video's still, with the play mark: pictured, and the share of the still the mark covers recorded.
+    const share = (e) => {
+      if (!e.img || !e.mark || !e.nat) return null;
+      const c = contained(e.img, e.nat);
+      const ox = Math.max(0, Math.min(c.x + c.w, e.mark.x + e.mark.width) - Math.max(c.x, e.mark.x));
+      const oy = Math.max(0, Math.min(c.y + c.h, e.mark.y + e.mark.height) - Math.max(c.y, e.mark.y));
+      return Math.round(((ox * oy) / (c.w * c.h)) * 100);
+    };
+    const vids = sm.filter((e) => e.img && (e.key === 'ph-5' || e.key === 'ph-7'));
+    check(vids.some((e) => e.kind === 'standing' && e.key === 'ph-5') && vids.some((e) => e.kind === 'standing' && e.key === 'ph-7') && vids.some((e) => e.kind === 'stack' && e.key === 'ph-5') && vids.some((e) => e.kind === 'stack' && e.key === 'ph-7') && vids.every((e) => e.mark && e.fit === 'contain'), `WF4b: ${w} px, a 16:9 and a 9:16 video's still, with its play mark, are pictured on the map and in the stack; share of the still under the mark, for the owner to judge from the pictures: ${vids.map((e) => `${e.kind} ${e.key} ${shapeOf(e)} frame ${e.img.width.toFixed(0)}x${e.img.height.toFixed(0)} mark ${share(e)}%`).join('; ')}`);
+  }
+  // WF1b: every frame of every photo's card over its whole life, at 390 px.
+  const L = M.life;
+  check(L.n >= 200 && L.maxScale <= 1.0005 && L.outside === 0 && L.minScale < 0.995, `WF1b: over the whole life of each photo's card at 390 px (${L.n} frames) its scale is never above 1 (max ${L.maxScale}, least ${L.minScale}: it still drifts) and its picture is never outside its box (${L.outside} frames outside)`);
+  check(rows(390).length >= 6 && rows(320).length >= 6, 'WF8: the replay journey read every shape at 390 and 320 px');
+}
+
 async function run(h) {
   const { navUrl, BASE, at, check, shot, freshPage, openWalk, errors, toStop } = h;
     // Video loading (VL8, VL9) first, in contexts of their own: the video's bytes served late or refused. It stands before the long flow
     // so a check of that flow that is red on main (journey replay's ui and RC25, RC26 lines) never hides it.
     await lateVideo(h);
+    await wholePictures(h);
     const { c, pg } = await freshPage('replay');
     // Media calls are recorded; a video's sound is refused unless a tap came just before, as iOS does.
     await c.addInitScript(() => {
@@ -1896,14 +1950,6 @@ async function run(h) {
     }
     await pg.setViewportSize({ width: 390, height: 844 });
 
-    // specs/whole-pictures WF1-WF4, WF8 (G25): the shapes seeded and read; written before the code, so each `check.todo` shows `not ok` on the old build.
-    {
-      check.todo(false, 'WF1: a 4:3 and a 3:4 photo\'s card shows the whole photo at 390 and 320 px, centred in the picture box');
-      check.todo(false, 'WF1b: a held photo\'s scale never goes above 1 and its picture stays inside its box for the whole hold');
-      check.todo(false, 'WF3: a 4:3, 3:4 and 16:9 picture standing on the map and in the stack show the whole photo at 390 and 320 px');
-      check.todo(false, 'WF4c: a lone plain video\'s card shows its whole frame');
-      check.todo(false, 'WF8: each photo\'s drawn rectangle keeps its own aspect inside its frame');
-    }
     // replay-ceremony ui 12 and ui 13 (the owner's defaults, Nov 20): a fourth walk, 380 m north up one street past two
     // places 70 m apart. Each whisper stands beside the line, at its left (the stack is at the right), narrowed to the
     // room there and clear of the walker; and the two, close enough to be up together, are said as one line, once.

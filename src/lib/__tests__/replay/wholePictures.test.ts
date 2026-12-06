@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// specs/whole-pictures WF1-WF8 (G25): the replay shows every photo whole. Written before the code: each is a todo until its wiring lands.
+// specs/whole-pictures WF1-WF8 (G25): the replay shows every photo whole. Written before the code; each failed until its wiring landed.
 // The screens are not importable by `npm test` (React Native), so each reads the syntax tree of the file it names, the way
 // `videoLoading.test.ts` does, and holds the numbers from core; what a person sees is the `replay` and `stacks` journeys' (WF8).
 import assert from 'node:assert/strict';
@@ -21,9 +21,6 @@ const GRID = read('src/components/ceremony/Grid.tsx');
 const PICTURES = read('src/components/ceremony/Pictures.tsx');
 const STACKS = read('src/components/ceremony/Stack.tsx');
 const MOMENT_PICTURE = read('src/components/chronicle/MomentPicture.tsx');
-
-// Each one is a todo until its code lands; the id is the criterion's.
-const TODO = { todo: 'test first' };
 
 const parse = (src: string) => ts.createSourceFile('x.tsx', src, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
 const walk = (n: ts.Node, visit: (n: ts.Node) => void) => {
@@ -196,10 +193,14 @@ test('WF7: no blur, no tint, no ground behind a picture\'s bars but the card\'s 
   for (const src of [STILL, GRID, PICTURES, STACKS, MOMENT_PICTURE]) assert.doesNotMatch(src, /<Text/);
 });
 
-test('WF8: the replay and stacks journeys read each shape\'s drawn rectangle, at 390 and 320 px', TODO, () => {
+test('WF8: the replay and stacks journeys read each shape\'s drawn rectangle, at 390 and 320 px', () => {
   for (const j of ['replay', 'stacks']) {
-    const src = read(`scripts/e2e/journeys/${j}.js`);
-    assert.match(src, /check\([^]*?'WF8:/, `${j} has a WF8 check`);
-    assert.doesNotMatch(src, /check\.todo\([^]*?'WF8:/, `${j}'s WF8 is real`);
+    const lines = read(`scripts/e2e/journeys/${j}.js`).split('\n');
+    // A real check names WF8 in its own line; a `check.todo` of it is a stub and does not count.
+    assert.ok(lines.some((l) => /^\s*check\(/.test(l) && l.includes('WF8:')), `${j} has a WF8 check`);
+    assert.ok(!lines.some((l) => /check\.todo\(/.test(l) && l.includes('WF8:')), `${j}'s WF8 is real`);
   }
+  // The journeys read the drawn rectangle at both widths: the replay's loop runs 390 and 320, the stacks' watches 390 and 320.
+  assert.match(read('scripts/e2e/wholePictures.js'), /\[\[390, 844\], \[320, 568\]\]/);
+  assert.match(read('scripts/e2e/journeys/stacks.js'), /\[\[0, 0\], \[390, 844\], \[320, 568\]\]/);
 });

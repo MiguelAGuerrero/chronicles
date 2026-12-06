@@ -94,7 +94,18 @@ beats and the rhythm's timings in `replay.md`. Captions (RC38-RC44) wait for the
   (`UNDER_SCRIM`), under everything else. `Frame.dim` stays gone and the word stays out of the stage (RC17's scan):
   a break never dims. The `replay` journey's veil detector steps over `replay-scrim` and reads it apart.
 - **A photo's drift** is `CardOverlay.drift`, written as a scale on the picture alone (`card-photo`); 0 for a video, a
-  grid, and with reduce motion. `scrim` and `drift` are one token each; 0 turns either off.
+  grid, and with reduce motion. `scrim` and `drift` are one token each; 0 turns either off. **It runs from a few hundredths
+  below 0 up to exactly 0, so the scale is `1 + drift`, 0.97 to 1, never above 1** (whole-pictures WF1b, decision 0287: the
+  photo is drawn `contain`, so a scale above 1 would cut it; the owner's "End the drift at the whole photo").
+- **Every picture is drawn whole** (whole-pictures WF1-WF8, decision 0287, amending 0123 and MS17): a photo's card (`Cards.tsx`
+  `CardPhoto`, an edited one through `fitRect` of its edited shape), the picture standing on the map and the stack (`Still`),
+  a moment's grid cell (`Grid.tsx` through `MomentPicture`'s `fit="contain"`) and a video's card (`VIDEO_FIT`, the player and
+  the still under it) are `contain`, centred in a frame that keeps its size on the card's `theme.line` (#e3e0da). `MomentPicture`'s
+  `fit` defaults to `cover`, so the gallery, Chronicle, the pins, a memory's preview and the viewer stay as they were; its box is
+  `theme.line` only when the fit is `contain`. A frame's size never follows the picture's (`cardSize`, `PICTURE`, `STACK`,
+  the camera's pin settling stand). **Trap: a picture drawn `contain` shows no placeholder of its own**: a bar is the ground,
+  and G24's loading field is gone once the still has loaded, so no pulse shows in a bar. The journeys read the drawn rectangle,
+  and the border of the test pictures at its corners (`scripts/e2e/wholePictures.js`).
 - **A moment of several pieces arrives whole** (`rhythm.ts` `stopSlots`). No video: two or more photos are one grid,
   memos and notes beside it on their own clock (MS17, as before); fewer play piece by piece. With a video: one card,
   its photos as the grid (one photo: a grid of one; its cells fill one picture's room), then each video in turn
