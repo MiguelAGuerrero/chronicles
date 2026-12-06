@@ -234,7 +234,7 @@ export interface Block {
   title: string;
   /** The block's first photo in the Sort's order, else its first piece (MG19): a plain rule, never a "best" one. */
   cover: Tile;
-  /** Where, in words, the cover's place first (MG19); never blank: with nothing named, the cover's walk by time of day (T74). */
+  /** Where, in words, the cover's place first (MG19); never blank: with nothing named, the cover's walk by time of day, or the first walk in the Sort's order when the cover is itself outside a walk (T74). */
   line: string;
   /** The cover's own place, for the spoken label (MG15, MG19). */
   coverPlace: string;

@@ -213,6 +213,20 @@ test('tend gallery T74: a month or a year with nothing named has the cover\'s pl
   }
 });
 
+test('tend gallery audit 4: with nothing named the cover\'s own walk is the one named, not the first tile\'s (T74)', () => {
+  const walks = new Map([
+    ['wm', walk('wm', at(2026, 11, 2, 8))],
+    ['we', walk('we', at(2026, 11, 3, 19))],
+  ]);
+  // Newest first: a video of the evening walk is the first tile, the photo of the morning walk is the cover.
+  const tiles = galleryTiles([mo('v', [['video', at(2026, 11, 3, 20)]], 'we'), mo('p', [['photo', at(2026, 11, 2, 9)]], 'wm')], [...walks.values()], 'all', 'newest');
+  assert.equal(tiles[0].key, 'v');
+  const [m] = galleryBlocks(tiles, walks, {}, 'month', NOW);
+  assert.equal(m.cover.key, 'p', 'the cover is the first photo, not the first tile');
+  assert.equal(m.line, 'A morning walk', "the cover's own walk");
+  assert.equal(m.coverPlace, 'a morning walk', 'the spoken place is the same walk');
+});
+
 test('tend gallery T74: a walk\'s own title stands beside areas and streets in a month\'s line, as typed', () => {
   const walks = new Map([
     ['wa', walk('wa', at(2026, 11, 2, 8), { area: 'Alfama' })],
