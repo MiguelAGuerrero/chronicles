@@ -407,7 +407,7 @@ async function replayGrid(h, check) {
         return { box: R(card.children[0].getBoundingClientRect()), video: R(vid.getBoundingClientRect()), fit: getComputedStyle(vid).objectFit, nat: { w: vid.videoWidth, h: vid.videoHeight } };
       });
       const px = v && v.nat.w ? await wholeAt(pg, v.box, contained(v.video, v.nat), 2) : null;
-      check(!!v && v.fit === 'contain' && v.nat.w === v.nat.h && Math.abs(v.video.width - v.box.width) <= 1.5 && Math.abs(v.video.height - v.box.height) <= 1.5 && !!px && px.border, `WF4c: at ${w} px a 1:1 video, playing in its turn in the moment's card, is drawn whole in the card's box (${JSON.stringify({ v, border: px?.border, bars: px?.bars })})`);
+      check(!!v && v.fit === 'contain' && v.nat.w === v.nat.h && Math.abs(v.video.width - v.box.width) <= 1.5 && Math.abs(v.video.height - v.box.height) <= 1.5 && !!px && px.border && px.bars !== false, `WF4c: at ${w} px a 1:1 video, playing in its turn in the moment's card, is drawn whole in the card's box, its border at every edge and the card's grey beside it (whole-pictures audit 2) (${JSON.stringify({ v, border: px?.border, bars: px?.bars })})`);
     }
     await pg.waitForSelector('[data-testid=to-name], [data-testid=done]', { timeout: 120000 }).catch(() => {});
     const T = await pg.evaluate(() => { clearInterval(window.__turnsTimer); const { card, ...rest } = window.__turns; return rest; });

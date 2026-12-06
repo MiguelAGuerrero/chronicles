@@ -204,3 +204,52 @@ test('WF8: the replay and stacks journeys read each shape\'s drawn rectangle, at
   assert.match(read('scripts/e2e/wholePictures.js'), /\[\[390, 844\], \[320, 568\]\]/);
   assert.match(read('scripts/e2e/journeys/stacks.js'), /\[\[0, 0\], \[390, 844\], \[320, 568\]\]/);
 });
+
+/** Each style key of a `StyleSheet.create({...})` in a source with the ground it names, by key (a key with none is not listed). */
+function groundsByKey(src: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  walk(parse(src), (n) => {
+    if (!ts.isPropertyAssignment(n) || !ts.isObjectLiteralExpression(n.initializer)) return;
+    for (const p of n.initializer.properties) {
+      if (ts.isPropertyAssignment(p) && p.name.getText() === 'backgroundColor') out[n.name.getText()] = p.initializer.getText();
+    }
+  });
+  return out;
+}
+
+test('whole-pictures audit 2: a video\'s bars are the card\'s grey by place: the ground behind a turn\'s video, the card\'s picture box and every other ground in Cards.tsx is named by its style key', () => {
+  // Every ground in the card, by the style that carries it: the white frame, the picture box and a turn's layer (the bars' grounds, the card's grey), the words' band and the sound pill.
+  assert.deepEqual(groundsByKey(CARDS), { card: 'theme.surface', media: 'theme.line', turn: 'theme.line', wordsBand: 'theme.glass', sound: 'theme.ink' });
+  // The scan sees what it is for: a turn behind a video in white or in the ink, or a new style with a ground, is a different map.
+  assert.notDeepEqual(groundsByKey(CARDS.replace(/(turn: \{[^}]*backgroundColor: )theme\.line/, '$1theme.surface')), groundsByKey(CARDS));
+  assert.notDeepEqual(groundsByKey(CARDS.replace(/(turn: \{[^}]*backgroundColor: )theme\.line/, '$1theme.ink')), groundsByKey(CARDS));
+  assert.notDeepEqual(groundsByKey(CARDS.replace('  fill: {', '  veil: { backgroundColor: theme.glass },\n  fill: {')), groundsByKey(CARDS));
+  // The 1:1 video's check in the stacks journey asserts its bars, not only its border.
+  const check = read('scripts/e2e/journeys/stacks.js').split('\n').find((l) => /^\s*check\(/.test(l) && l.includes('WF4c:'));
+  assert.ok(check && /px\.bars/.test(check) && /px\.border/.test(check), 'the 1:1 video check reads the border and the bars');
+});
+
+test('whole-pictures audit 1 and 3: the journeys name them in real checks: a field never shows again once a still has loaded (the edited video\'s swap), and a plain video\'s border stands at the corners of its own rectangle', () => {
+  const replay = read('scripts/e2e/journeys/replay.js').split('\n');
+  for (const id of ['whole-pictures audit 1:', 'whole-pictures audit 3:']) {
+    assert.ok(replay.some((l) => /^\s*check\(/.test(l) && l.includes(id)), `replay has a real check for ${id}`);
+    assert.ok(!replay.some((l) => /check\.todo\(/.test(l) && l.includes(id)), `${id} is not a stub`);
+  }
+});
+
+test('whole-pictures audit 1: a stand made anew (an edited video\'s view swap, the card\'s player taking over) remembers a still that has loaded, so the field never shows in a bar beside it', () => {
+  const stand = decl(CARDS, 'VideoStand');
+  assert.ok(stand, 'VideoStand is found');
+  // The memory is a module-level set of the uris whose still has loaded, outside the stand, so a remount keeps it.
+  assert.match(CARDS, /^const STILLS_LOADED = new Set<string>\(\);$/m);
+  assert.doesNotMatch(stand, /new Set/, 'the memory is not made in the stand');
+  // The stand reads it for `loaded` (which takes the field away) and writes it when the still loads.
+  assert.match(stand, /const loaded = !!uri && \(\(seen\?\.uri === uri && seen\.ok\) \|\| STILLS_LOADED\.has\(uri\)\);/);
+  assert.match(stand, /onLoad=\{\(\) => \{\s*STILLS_LOADED\.add\(uri\);\s*setSeen\(\{ uri, ok: true \}\);\s*\}\}/);
+  // Shown to fail: a stand that reads only its own state, or never writes the memory, is not that.
+  assert.doesNotMatch(stand.replace(' || STILLS_LOADED.has(uri)', ''), /STILLS_LOADED\.has/);
+  assert.doesNotMatch(stand.replace('STILLS_LOADED.add(uri);', ''), /STILLS_LOADED\.add/);
+  // The field itself is unchanged: it stands under a still that has not loaded, and comes back for one that failed.
+  assert.match(stand, /\{!loaded && <Skeleton testID="media-skeleton"/);
+  assert.match(stand, /const failed = !!uri && seen\?\.uri === uri && !seen\.ok;/);
+});

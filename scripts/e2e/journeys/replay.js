@@ -570,6 +570,11 @@ function read(s) {
     // The field goes the render after the still's own load event, so a frame or two may read both; it is under the still, which
     // is drawn after it. What must not happen is the field standing on beside a loaded still.
     stillPulses: (() => { const both = s.filter((x) => x.still?.loaded && x.sk); return both.length ? both[both.length - 1].t - both[0].t : 0; })(),
+    // Whole pictures (audit 1): once the stand is settled (its still loaded and the field gone) a field is never drawn again: a stand put
+    // back or made anew (an edited video's view swap, the card's own player taking over) must start without it, or the field shows in
+    // the bars beside a still drawn whole.
+    settled: s.some((x) => x.still?.loaded && !x.sk),
+    fieldAfterStill: (() => { const at = s.findIndex((x) => x.still?.loaded && !x.sk); return at < 0 ? 0 : s.slice(at + 1).filter((x) => x.sk).length; })(),
     fieldSeen: s.some((x) => x.sk), stillSeen: s.some((x) => x.still),
   };
 }
@@ -616,6 +621,7 @@ async function lateVideo(h) {
     const r = read(await watch(h, A.pg, 'still', w));
     const same = r.still && r.video && r.still.box.every((v, k) => Math.abs(v - r.video.box[k]) <= 1) && r.still.fit === r.video.fit;
     check(r.first && r.still != null && r.stillPulses < 100 && r.neither === 0, `VL2: ${w} px, a video with a kept still: its still stands from the card's first frame, with no field and no pulse once it has loaded (${JSON.stringify({ first: r.first, still: r.still, fieldMsUnderLoadedStill: r.stillPulses })})`);
+    check(r.settled && r.fieldAfterStill === 0, `whole-pictures audit 1: ${w} px, a video with a kept still: once the still has loaded and the field gone, no frame draws the field again (settled ${r.settled}, ${r.fieldAfterStill} frames with the field)`);
     check(!!same, `VL8: ${w} px: the still is in the player's box and fit (${JSON.stringify({ still: r.still, video: r.video })})`);
     check(r.wordsAt != null && r.wordsStill === true && r.wordsField === false && r.wordsLabel?.label === NOT_LOADED, `VL8: ${w} px: the words stand over the still at the stage's give-up (${JSON.stringify({ at: r.wordsAt, still: r.wordsStill, label: r.wordsLabel })})`);
     check(r.last && !r.last.stand && r.last.drawn, `VL8: ${w} px: the picture replaces the still when the bytes arrive (${JSON.stringify(r.last && { stand: r.last.stand, drawn: r.last.drawn })})`);
@@ -623,6 +629,7 @@ async function lateVideo(h) {
   // A swap: an edited video (a trim) is drawn plain until its size is read, then by the turned and cropped view; sampled every frame.
   await setVideo(A.pg, { thumb_path: 'rr-photo', edit: { v: 1, rotate: 0, crop: null, filter: 'original', strokes: [], trim: { start_ms: 500, end_ms: 4000 } } });
   const sw = read(await watch(h, A.pg, 'swap', 390, { frames: true }));
+  check(sw.settled && sw.fieldAfterStill === 0, `whole-pictures audit 1: an edited video's swap and the card's player taking over: once the still has loaded and the field gone, no frame draws the field again, so no pulse shows in a bar (settled ${sw.settled}, ${sw.n} frames, ${sw.fieldAfterStill} with the field)`);
   check(sw.first && sw.drawn && sw.neither === 0 && sw.views >= 2 && !sw.last.stand && sw.timers === 0, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, ${sw.views} video tags in the card)`);
   await A.c.close();
   // Refused: the bytes never come.
@@ -661,8 +668,9 @@ async function wholePictures(h) {
     check(!!ed && !!ed.svg && aspectOk(ed.svg, ed.shape) && ed.svg.x >= ed.box.x - 0.6 && ed.svg.x + ed.svg.width <= ed.box.x + ed.box.width + 0.6 && ed.svg.y >= ed.box.y - 0.6 && ed.svg.y + ed.svg.height <= ed.box.y + ed.box.height + 0.6 && ed.border && ed.bars !== false, `WF2: ${w} px, an edited photo's card (a 16:9 cropped to its middle half) shows its edited shape whole, its border at every edge of its own rectangle (${JSON.stringify(ed && { svg: ed.svg, shape: ed.shape, border: ed.border, bars: ed.bars })})`);
     const plain = M.cards[w]?.['ph-2'];
     const turned = M.cards[w]?.['ph-4'];
-    check(!!plain && plain.fit === 'contain' && !!plain.video && within(plain.video.x, plain.box.x, 1.5) && within(plain.video.width, plain.box.width, 1.5) && within(plain.video.height, plain.box.height, 1.5) && aspectOk(plain.expect && { width: plain.expect.w, height: plain.expect.h }, plain.nat), `WF4c: ${w} px, a lone plain video's card is drawn whole: its player's picture is "contain" in the card's box (${JSON.stringify(plain && { fit: plain.fit, video: plain.video, box: plain.box, nat: plain.nat })})`);
+    check(!!plain && plain.fit === 'contain' && !!plain.video && within(plain.video.x, plain.box.x, 1.5) && within(plain.video.width, plain.box.width, 1.5) && within(plain.video.height, plain.box.height, 1.5), `WF4c: ${w} px, a lone plain video's card is drawn whole: its player's picture is "contain" in the card's box (${JSON.stringify(plain && { fit: plain.fit, video: plain.video, box: plain.box, nat: plain.nat })})`);
     check(!!turned && !!turned.video && ['x', 'y', 'width', 'height'].every((k) => within(turned.video[k], turned.expect[k === 'width' ? 'w' : k === 'height' ? 'h' : k], 1.5)), `WF4c: ${w} px, a video turned a quarter is drawn at its edited shape (portrait), whole, within 1 px of it (${JSON.stringify(turned && { video: turned.video, expect: turned.expect })})`);
+    check(!!plain && !!turned && plain.border === true && plain.bars !== false && turned.border === true && turned.bars !== false, `whole-pictures audit 3: ${w} px, a plain video and a video turned a quarter show their own border at the corners of the rectangle each is drawn in, the card's grey beside it (${JSON.stringify([plain, turned].map((e) => e && { border: e.border, bars: e.bars, corners: e.corners }))})`);
     const sm = M.small[w] ?? [];
     const map = sm.filter((e) => e.kind === 'standing');
     const stack = sm.filter((e) => e.kind === 'stack');

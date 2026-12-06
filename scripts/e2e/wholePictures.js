@@ -319,7 +319,11 @@ async function measureShapes(h) {
         out.cards[width][s.id] = { svg: r, box: read.box, shape, ...w, name: s.name };
       } else {
         const shape = s.turned ? { w: read.nat.h, h: read.nat.w } : read.nat;
-        out.cards[width][s.id] = { fit: read.fit, video: read.video, box: read.box, nat: read.nat, shape, expect: contained(read.box, shape), name: s.name };
+        // The video's own border at the corners of the rectangle it is drawn in, and the card's grey beside it (whole-pictures audit 3):
+        // a plain video is "contain" in its element; a turned one is placed at its edited shape, so its element is that rectangle.
+        const rect = s.turned ? { x: read.video.x, y: read.video.y, w: read.video.width, h: read.video.height } : contained(read.video, read.nat);
+        const w = await wholeAt(pg, read.box, rect, 2);
+        out.cards[width][s.id] = { fit: read.fit, video: read.video, box: read.box, nat: read.nat, shape, expect: contained(read.box, shape), ...w, name: s.name };
       }
       await pg.click('[data-testid=hold]').catch(() => {});
     }
