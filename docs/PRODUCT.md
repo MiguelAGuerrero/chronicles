@@ -532,7 +532,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   small copy; a video's still under its play mark and length; a memo's glyph and its length) and the context is the header of its day, pinned while its
   tiles scroll: the day ("Yesterday", "Tue, Nov 3", the year when not this one) and where ("A morning walk in Alfama",
   a walk's own title, "Not on a walk, on Hope Street"). Years, Months and Days on the gallery's bar; a month or year
-  is its first photo large and its places in words (a walk's own title among them; with nothing named, the cover's walk by its time of day, "A morning walk", never blank), and a tap goes one level in. The View menu holds Sort (Newest or
+  is its first photo large and its places in words (a walk's own title among them; with nothing named, the cover's walk by its time of day, "A morning walk", or the first walk in the Sort's order when the cover is itself outside a walk, never blank), and a tap goes one level in. The View menu holds Sort (Newest or
   Oldest First), Show (All Items, Photos, Videos, Memos; "Videos only" on the bar), Zoom In and Out (three, five or
   seven across; a pinch does the same) and Square or Aspect Ratio Grid; sort, size and shape are kept. A tile opens
   its moment whole in the viewer at that piece, with its place and walk, and the viewer steps through the gallery's
