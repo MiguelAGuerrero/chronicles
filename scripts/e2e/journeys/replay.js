@@ -1537,8 +1537,8 @@ async function run(h) {
       check(stays.pictures === 3 && stays.pinsOfPictured === 0 && !!door && !!gate && !!vid && !door.shown && gate.shown && gate.layered && vid.shown && pinsOnCard >= 1, `RC34: at ${w} px each moment with a picture or a video stands as that picture at its place, the later of two close together showing with a layered edge, and the map's own pins for them wait for the card (${JSON.stringify(stays.last)}; pins of theirs on the path's map ${stays.pinsOfPictured}, on the card's ${pinsOnCard})`);
       // RC35: the map dims by a fifth under a card at rest, and not at all with none up, a break among them.
       check(stays.scrim.up >= 30 && Math.abs(stays.scrim.upMax - 0.2) < 0.005 && stays.scrim.upMin >= 0.19 && stays.scrim.off >= 100 && stays.scrim.offMax <= 0.001 && stays.scrim.inBreak === 0, `RC35: at ${w} px the map under a card dims by a fifth, and not at all with no card up (${JSON.stringify(stays.scrim)})`);
-      // RC36: a held photo drifts closer by 3%, and no more.
-      check(!!stays.drift && stays.drift.min <= 1.004 && stays.drift.max >= 1.02 && stays.drift.max <= 1.0301, `RC36: at ${w} px a photo held in its card drifts 3% closer (${JSON.stringify(stays.drift)})`);
+      // RC36, amended by whole-pictures WF1b (decision 0287, the owner's "End the drift at the whole photo"): a held photo drifts by 3%, from 0.97 up to exactly whole, never above.
+      check(!!stays.drift && stays.drift.min >= 0.9695 && stays.drift.min <= 0.9725 && stays.drift.max >= 0.996 && stays.drift.max <= 1.0005, `RC36: at ${w} px a photo held in its card drifts 3%, from 0.97 up to its whole and never above it (${JSON.stringify(stays.drift)})`);
       // RC23: the path's first frame is the first beat's own view (no cut), the camera only ever closes in from it (no
       // second overview), and it is down at the walking zoom 2.2 s on.
       const op = ends.opened;

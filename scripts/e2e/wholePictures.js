@@ -327,11 +327,11 @@ async function measureShapes(h) {
     // The last view, before the card: no card up and the scrim gone, so the pictures stand and the stack is at the edge in their own
     // colours. Held the moment it is there.
     for (let t = 0; t < 400; t++) {
-      const there = await pg.evaluate(() => {
+      const there = await pg.evaluate((n) => {
         const scrim = document.querySelector('[data-testid=replay-scrim]');
         const dim = scrim ? Number(getComputedStyle(scrim).opacity || 0) : 0;
-        return !document.querySelector('[data-testid=replay-card]') && dim < 0.01 && document.querySelectorAll('[data-testid=stack-entry]').length >= 7;
-      });
+        return !document.querySelector('[data-testid=replay-card]') && dim < 0.01 && document.querySelectorAll('[data-testid=stack-entry]').length >= n;
+      }, Math.min(7, SHAPES.length));
       if (there) break;
       await pg.waitForTimeout(100);
     }

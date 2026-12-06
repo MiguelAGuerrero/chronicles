@@ -15,11 +15,13 @@ const HOSTS: Record<string, 'cover' | 'contain' | 'prop'> = {
   'components/CapturePinView.tsx': 'cover',
   'components/ReminderCard.tsx': 'cover',
   'components/MemoryPreview.tsx': 'cover',
-  'components/chronicle/MomentPicture.tsx': 'cover',
+  // Its fit is the host's to pass, `cover` when none is (whole-pictures WF6; the default is pinned in EI5 below).
+  'components/chronicle/MomentPicture.tsx': 'prop',
   'components/gallery/GalleryTile.tsx': 'prop',
   'components/gallery/PeriodBlock.tsx': 'prop',
-  'components/ceremony/Still.tsx': 'cover',
-  'components/ceremony/Cards.tsx': 'cover',
+  // The replay shows every picture whole (whole-pictures WF1-WF5, decision 0287, the owner's call of Dec 3 and 6).
+  'components/ceremony/Still.tsx': 'contain',
+  'components/ceremony/Cards.tsx': 'contain',
 };
 
 const parse = (src: string) => ts.createSourceFile('x.tsx', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -102,4 +104,6 @@ test('EI5: each picture keeps the fit it had', () => {
       else assert.equal(p.fit === '{VIDEO_FIT}' && new RegExp(`const VIDEO_FIT = '${fit}'`).test(read(host)) ? `"${fit}"` : p.fit, `"${fit}"`, `${host} keeps ${fit}`);
     }
   }
+  // MomentPicture, every other host's picture (the gallery's neighbours, Chronicle, the pins, the viewer's), fills its box unless told otherwise.
+  assert.match(read('components/chronicle/MomentPicture.tsx'), /const fit = props\.fit \?\? 'cover';/, 'MomentPicture defaults to cover');
 });
