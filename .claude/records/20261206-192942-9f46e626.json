@@ -1,0 +1,94 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] Gallery: a month's line puts \"another walk\" before the place name, and its three-name cap no longer bounds it** (2026-12-06)\n  Area: gallery. Seen: `tend gallery T87`'s diff review (the ux-reviewer's 1 and 2, low, both within decision 0292's words \"beside the first\" and \"still said\", so the owner's wording calls, not defects). First: the line says the rest of the untitled walks straight after the first one, so a month of two untitled walks, an area and a street reads \"An evening walk, another walk and Mill Lane\" (43 characters, `99-gallery-months-t87-mar-320`), cut at \"Mill L…\" at 320 px where the line before T87, \"Mill Lane\", was whole; a day's line (`dayLine`) and `morePlaces` end the list with the rest in words. Second: the untitled walk stands in the line where it first appears and is not counted among the three names, so \"Baixa, Hope Street, Graça, a morning walk and other places\" is 58 characters, and the three-name cap (MG19: \"after three names, the rest as 'and another place' or 'and other places'\") no longer bounds a block's line (`galleryBlocks`, `src/lib/gallery/layout.ts`, the `items.splice` line; `tend gallery audit 5` pins where the walk stands today). Rests on: `specs/media-gallery/spec.md` MG19 and MG6 (a day's line ends \"and another walk\", \"and two other walks\"), decision 0292, the owner's \"Ship as built; the cut is the filed limit (Recommended)\" (T87: the cut itself is not asked again).\n  Recommended: put \"another walk\" (or \"N other walks\") after the last named place, as a day's line and `morePlaces` end with the rest in words (\"An evening walk, Mill Lane and another walk\", 43 characters, whole at the first 40 only if the place is short; no shorter, but the words that name a place stay in front), and count the first untitled walk as one of the three names, so a line never holds more than three names and \"other places\" for the rest. /vision: aligned (Return; Always, \"A moment carries its context\": where, in words; no count: \"another walk\" and \"other places\" are words). What it costs: a changed order for months that today read \"A morning walk and another walk\" with nothing else named (no change: the walk and \"another walk\" stay together there), but \"A morning walk, another walk and Hope Street\" becomes \"A morning walk, Hope Street and another walk\"; a place first seen after the untitled walk is the first to give way to \"other places\" in a month of many places (the walk is always one of the three, so it never leaves the line); one splice position and one count in `galleryBlocks`, tests moved with them, one commit.\n  Precedent: the app's own day line (`dayLine`: past three walks, the first two and the rest in words, last) and `morePlaces` (`src/lib/gallery/copy.ts`), verified in the code; Apple Photos heads a month in Months with a few place names and \"and more\" at the end (from memory, unverified; not yet recorded); none found that puts a count of further walks between names.\n  Otherwise: leave it as built (the walk and \"another walk\" together, beside the first place, the three-name cap bounding the places only), as decision 0292 has it.\n",
+      "number": "T88"
+    },
+    {
+      "argv": [
+        "inbox",
+        "set",
+        "@1",
+        "--reason",
+        "the run's own entry, wording corrected"
+      ],
+      "body": "- **T88 [owner] Gallery: a month's line puts \"another walk\" before the place name, and its three-name cap no longer bounds it** (2026-12-06)\n  Area: gallery. Seen: `tend gallery T87`'s diff review (the ux-reviewer's 1 and 2, low, both within decision 0292's words \"beside the first\" and \"still said\", so the owner's wording calls, not defects). First: the line says the rest of the untitled walks straight after the first one, so a month of two untitled walks, an area and a street reads \"An evening walk, another walk and Mill Lane\" (43 characters, `99-gallery-months-t87-mar-320`), cut at \"Mill L…\" at 320 px where the line before T87, \"Mill Lane\", was whole; a day's line (`dayLine`) and `morePlaces` end the list with the rest in words. Second: the untitled walk stands in the line where it first appears and is not counted among the three names, so \"Baixa, Hope Street, Graça, a morning walk and other places\" is 58 characters, and the three-name cap (MG19: \"after three names, the rest as 'and another place' or 'and other places'\") no longer bounds a block's line (`galleryBlocks`, `src/lib/gallery/layout.ts`, the `items.splice` line; `tend gallery audit 5` pins where the walk stands today). Rests on: `specs/media-gallery/spec.md` MG19 and MG6 (a day's line ends \"and another walk\", \"and two other walks\"), decision 0292, the owner's \"Ship as built; the cut is the filed limit (Recommended)\" (T87: the cut itself is not asked again).\n  Recommended: put \"another walk\" (or \"N other walks\") after the last named place, as a day's line and `morePlaces` end with the rest in words (\"An evening walk, Mill Lane and another walk\": the same 43 characters, still cut at 320 px, but the place's name is in front of the cut and \"another walk\" is what ends in \"…\"), and count the first untitled walk as one of the three names, so a line never holds more than three names and \"other places\" for the rest. /vision: aligned (Return; Always, \"A moment carries its context\": where, in words; no count: \"another walk\" and \"other places\" are words). What it costs: a changed order: \"A morning walk, another walk and Hope Street\" becomes \"A morning walk, Hope Street and another walk\" (a month with nothing else named still reads \"A morning walk and another walk\"); a place first seen after the untitled walk is the first to give way to \"other places\" in a month of many places (the walk is always one of the three, so it never leaves the line); one splice position and one count in `galleryBlocks`, tests moved with them, one commit.\n  Precedent: the app's own day line (`dayLine`: past three walks, the first two and the rest in words, last) and `morePlaces` (`src/lib/gallery/copy.ts`), verified in the code; Apple Photos heads a month in Months with a few place names and \"and more\" at the end (from memory, unverified; not yet recorded); none found that puts a count of further walks between names.\n  Otherwise: leave it as built (the walk and \"another walk\" together, beside the first place, the three-name cap bounding the places only), as decision 0292 has it.\n",
+      "target": "sha256:45726fab169eb6ca59fb3f7d1e8136458f2807dec185edb87affcb2bf972cc0a"
+    },
+    {
+      "argv": [
+        "open",
+        "note",
+        "MG19's words after"
+      ],
+      "body": "  Dec 6, `tend gallery T87`'s diff review (the auditor's 2, for the owner to confirm): the build generalises the owner's \"keep the cover's untitled walk\" to every untitled walk with no area in the block, wherever the cover is. A block whose cover is a titled walk or an area, with an untitled walk elsewhere in it, now says \"Alfama and a morning walk\" where it said \"Alfama\" before (the reviewers ruled the generalisation within \"never loses a walk\"; the owner has not seen the area-cover case). Confirm it, or ask for the walk to be said only when the cover is the walk or nothing else is named. Reworded MG19 for the doc, in place of the T87 wording above where it names the cover: \"an untitled walk with no area, wherever it stands in the block, named by its time of day where it first stands among the places (\"Alfama and a morning walk\", \"A morning walk and Hope Street\"), with more than one the rest in words (\"and another walk\", \"and two other walks\")\".\n",
+      "target": "sha256:40ea677d4a793d9553782e774301ced60eb58d5e3a468a9c58c04cd9e8173d60"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "Fix gallery-header's audit, deferred"
+      ],
+      "body": "  The diff review of `tend gallery T87` (Dec 6; the auditor's 3, low) adds the year's line at 390 px at the default size to the cut above: a year of six untitled walks, an area and a piece outside a walk reads \"An evening walk, five other walks and Mill Lane, and outside a walk\" (68 characters) and ends \"Mill Lane, and…\" (`99-gallery-years-t87-390`); the journey's checks of the year's line name only its words. Decision 0292 and NATIVE_UNVERIFIED, \"Media gallery\", say 320 px: the same limit, wider than they say, and decisions are not edited. Severity as that item.\n",
+      "target": "sha256:1ca92896372b4d2acd928fc8158e2ff1c8037e63b9a064361952b08a79cc4df9"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery",
+        "--after",
+        "The `gallery` journey's `tend gallery T74` checks pick their blocks"
+      ],
+      "body": "- [loop] The `gallery` journey's `knownCut` (`/^gallery-block-line: /`) waves through every month's or year's line cut at 320 px, so a new line that ends in \"…\" passes unnoticed (`scripts/e2e/journeys/gallery.js`, near \"tend gallery audit 1: at 320 px\"; `tend gallery T87`'s diff review, the auditor's 4; low). Not built: match each known cut on its text (\"An evening walk and another walk, and o…\" and \"An evening walk, another walk and Mill L…\"), so only the filed lines pass. Test: the journey's own check.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery",
+        "--after",
+        "The `gallery` journey's `tend gallery T74` checks pick their blocks"
+      ],
+      "body": "- [loop] `galleryBlocks` finds a place already listed with `places.includes(n)` (linear): a year of 10,000 distinct streets takes about 95 ms against about 17 ms with a Set (`src/lib/gallery/layout.ts`; `tend gallery T87`'s diff review, the auditor's 5, `.claude/rules/performance.md`: keep anything over features O(n log n); low). Not built: a Set beside the `places` array. Test: `tend gallery N: a year of 10,000 distinct streets is built in well under 50 ms` (a timing test: run alone).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "remove",
+        "In `galleryBlocks` the `NOT_ON_A_WALK` fallback inside `bareLine`",
+        "--reason",
+        "gone with the code: tend gallery T87 rebuilt galleryBlocks' line, and the arm no longer exists"
+      ],
+      "target": "sha256:166eb2a103f30fedae9d78104f27ba88dff144c3ffb8372872de4c69c010bfd7"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T87 yes** (2026-12-06, base e313c9a4, area gallery), `--deploy main`. The owner's answers in person (AskUserQuestion, 2026-12-06): \"Keep the walk beside the street + \"another walk\" (Recommended)\", and, after the build showed the longer lines cut at 320 px at the default text size, \"Ship as built; the cut is the filed limit (Recommended)\" (decision 0292). T87 as main held it: \"Gallery: a month's line drops its untitled walk when a street is read, and says nothing of other walks\".\n  - Built one: T87 as `tend gallery T87`, one counted source file (`src/lib/gallery/layout.ts`). A month's or a year's line keeps an untitled walk with no area beside what is named, the first by its time of day where it first stands among the places (\"A morning walk and Hope Street\", \"Hope Street and a morning walk\"), the rest in words (\"and another walk\", \"and two other walks\", `moreWalks`); the line only gains words, no walk leaves it, no digit. The T74 test that pinned the old shape (the Hope Street case) and four assertions that named one untitled walk however many there were are changed, test first. Decision 0292 (amends 0291, supersedes its sentence). The web build only: nothing has run on a phone.\n  - The cut: \"An evening walk and another walk\" (32 characters) is whole at 320 px; the 43- and 52-character lines are cut there, and a year's 68-character line at 390 px, which the owner shipped as the filed limit; the `gallery` journey names them as filed (DEFERRED, \"Fix gallery-header's audit, deferred\", corrected: the cut is not only at larger text sizes).\n  - Review: auditor and ux-reviewer at the diff (0 high, 1 medium, 4 low in the auditor's; ux-reviewer nothing above low): `tend gallery audit 5` accepted and fixed (a test that fails when the clamp on the untitled walk's position is removed; no source change); three deferred (the year's cut at 390 px noted on the filed item; DEFERRED \"Media gallery\": `knownCut` matches every block line, `places.includes` is linear); the two ux lows (the order of \"another walk\", the three-name cap no longer bounding the line) folded to the owner as T88; the generalisation to every untitled walk noted for the owner on the MG19 item.\n  - Filed: T88 [owner]; \"Open before the loop\": MG19's note gains the generalisation to confirm and the reworded text.\n  - Expectations (lens 0, nothing ratified or reworded): E-gallery-1 to 3 met with their own checks; E-gallery-4 not claimed (its named test does not cover \"open its days in a tap\").\n  - Journeys: `gallery` (44 ok, no console errors, four new checks and the 390 px pictures), `launch` (green).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "set",
+        "`galleryBlocks` finds a place already listed",
+        "--reason",
+        "the run's own item, severity made readable"
+      ],
+      "body": "- [loop] `galleryBlocks` finds a place already listed with `places.includes(n)` (linear): a year of 10,000 distinct streets takes about 95 ms against about 17 ms with a Set (`src/lib/gallery/layout.ts`; `tend gallery T87`'s diff review, the auditor's 5, `.claude/rules/performance.md`: an index over features, not a scan; low). Not built: a Set beside the `places` array. Test: `tend gallery N: a year of 10,000 distinct streets is built in well under 50 ms` (a timing test: run alone).\n",
+      "target": "sha256:46a9abcc7a28e7a59366679791f307139231dad8c8c6179a0d42fe23f019e28d"
+    }
+  ]
+}
