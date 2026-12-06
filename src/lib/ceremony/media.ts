@@ -106,13 +106,19 @@ export type PictureEvent = 'firstFrame' | 'ready' | 'play' | 'moved' | 'ended' |
  * Which view's first picture is on screen after `event` (VL3, VL9): `framed` is the name of the view whose picture was seen
  * (a card draws a plain view, and an edited video then a picture view, a new tag blank until its own load), `view` the one
  * the event is for or the one now drawn. The picture is on screen when `framed === view`, so a swap of views puts the
- * placeholder back with nothing to reset. `ready` counts on the web only (there it is `canplay`, a frame drawable; on a phone it
- * is before the first frame); `play` and `error` never do.
+ * placeholder back with nothing to reset. `firstFrame` is a view's own and `ended` is real, so they show `view`. `ready` and
+ * `moved` are the player's, not a view's: they show the first picture, and on the web they are all that can, since a late one
+ * from the tag that has gone would show the new tag, still blank (the journey caught it: `canplay` heard a millisecond after
+ * the swap); after a swap the web waits for the new view's own `firstFrame`. A phone's view attaches to a player already
+ * drawing and may hear no first frame of its own (Android's is the player's, once), so there time moving shows it. `ready`
+ * counts on the web only (there it is `canplay`, a frame drawable; on a phone it is before the first frame); `play` and
+ * `error` never do.
  */
 export function firstPicture(framed: string | null, event: PictureEvent, view: string, web: boolean): string | null {
   if (event === 'play' || event === 'error') return framed;
+  if (event === 'firstFrame' || event === 'ended') return view;
   if (event === 'ready' && !web) return framed;
-  return view;
+  return web ? framed ?? view : view;
 }
 
 /** Whether a player's time is past where its kept part starts: strictly, since a trimmed video reads its start before any data. */

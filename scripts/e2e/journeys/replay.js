@@ -441,20 +441,26 @@ async function lateStage(h, label, mode) {
       window.__media.push([this.tagName, 'play']);
       return play.call(this);
     };
+    // Each page load names its videos apart, so one watch's bytes are never an earlier watch's, held in the browser's cache.
+    const nonce = Math.random().toString(36).slice(2, 8);
     let n = 0;
     const make = URL.createObjectURL.bind(URL);
     URL.createObjectURL = (b) => {
       if (!(b instanceof Blob) || b.type !== 'video/webm') return make(b);
-      const id = `v${n++}`;
+      const id = `${nonce}-v${n++}`;
       const r = new FileReader();
       r.onload = () => window.__lateKeep(id, String(r.result).split(',')[1]);
       r.readAsDataURL(b);
       return `${location.origin}/__late/${id}.webm`;
     };
   });
+  // Every request for a video waits until LATE_MS after the first one for it: the player's tag and a size probe come late together, and
+  // a tag mounted after (an edited video's view swap) finds it there at once, as a browser's cache would give it.
+  const firstAt = new Map();
   await c.route('**/__late/**', async (route) => {
-    const id = /\/__late\/(v\d+)\.webm/.exec(route.request().url())?.[1];
-    await new Promise((r) => setTimeout(r, LATE_MS));
+    const id = /\/__late\/([\w-]+)\.webm/.exec(route.request().url())?.[1];
+    if (id && !firstAt.has(id)) firstAt.set(id, Date.now());
+    await new Promise((r) => setTimeout(r, Math.max(0, (firstAt.get(id) ?? Date.now()) + LATE_MS - Date.now())));
     const body = id ? kept.get(id) : null;
     if (mode === 'refuse' || !body) return route.abort('failed').catch(() => {});
     return route.fulfill({ status: 200, contentType: 'video/webm', body }).catch(() => {});
@@ -465,7 +471,7 @@ async function lateStage(h, label, mode) {
 
 /** Starts the page's sampler (see the top of this file): `frames` samples on every animation frame, else every 50 ms. */
 const sampleCard = (pg, frames) => pg.evaluate((every) => {
-  const S = (window.__vl = { s: [], card: false, gone: false });
+  const S = (window.__vl = { s: [], card: false, gone: false, tags: 0 });
   const rgb = (x) => (/rgba?\((\d+), (\d+), (\d+)/.exec(x) || []).slice(1, 4).map(Number);
   const box = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((v) => Math.round(v)); };
   const tick = () => {
@@ -488,6 +494,7 @@ const sampleCard = (pg, frames) => pg.evaluate((every) => {
         still: still ? { box: box(still), fit: getComputedStyle(img).objectFit, loaded: img.tagName === 'IMG' && img.complete && img.naturalWidth > 0 } : null,
         video: v ? { rs: v.readyState, vw: v.videoWidth, box: box(v), fit: getComputedStyle(v).objectFit } : null,
         nv: vids.length,
+        tag: v ? (v.__vlid ??= ++S.tags) : 0,
         drawn: vids.some((x) => x.readyState >= 2 && x.videoWidth > 0),
         plays: window.__media.filter((m) => m[0] === 'VIDEO' && m[1] === 'play').length,
         bars: card.querySelectorAll('[role=progressbar]').length,
@@ -542,7 +549,7 @@ function read(s) {
     last: s[s.length - 1] ?? null,
     labels: [...new Set(s.filter((x) => x.stand).map((x) => x.label))],
     numerals: s.some((x) => /\d/.test(x.text)) || s.some((x) => x.bars > 0),
-    views: Math.max(0, ...s.map((x) => x.nv ?? 0)),
+    views: new Set(s.map((x) => x.tag).filter(Boolean)).size,
     still: s.find((x) => x.still?.loaded && x.video)?.still ?? null, video: s.find((x) => x.still?.loaded && x.video)?.video ?? null,
     stillFirst: s[0]?.still ? { loaded: s[0].still.loaded } : null,
     stillPulses: s.filter((x) => x.still && x.sk).length,
@@ -593,7 +600,7 @@ async function lateVideo(h, chk) {
   // A swap: an edited video (a trim) is drawn plain until its size is read, then by the turned and cropped view; sampled every frame.
   await setVideo(A.pg, { thumb_path: 'rr-photo', edit: { v: 1, rotate: 0, crop: null, filter: 'original', strokes: [], trim: { start_ms: 500, end_ms: 4000 } } });
   const sw = read(await watch(h, A.pg, 'swap', 390, { frames: true }));
-  chk(sw.first && sw.drawn && sw.neither === 0, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, up to ${sw.views} videos in the card at once)`);
+  chk(sw.first && sw.drawn && sw.neither === 0 && sw.views >= 2, `VL9: an edited video's swap from the plain view to the cropped one: at no frame is there neither the stand nor a drawn picture (${sw.n} frames, ${sw.neither} with neither, ${sw.views} video tags in the card)`);
   await A.c.close();
   // Refused: the bytes never come.
   const B = await lateStage(h, 'replay-late-refuse', 'refuse');

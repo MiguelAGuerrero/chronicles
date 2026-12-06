@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Replay rhythm (RR1-RR22)"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, play a replay whose video is trimmed (an edited video is drawn plain while its size is read, then by `VideoPicture`, a new view). **Expect:** the card's still or field stays up until the new view's picture is on screen, with no blank frame between: the new view hears no `onFirstFrameRender` of its own where the player's is once (Android's `onRenderedFirstFrame`), so time moving past the kept part's start (`timeUpdate`, every 0.1 s) is what takes the placeholder away there. (video loading VL9)\n"
+    }
+  ]
+}

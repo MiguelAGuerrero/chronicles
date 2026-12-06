@@ -199,11 +199,17 @@ test('VL9: a view swap after the first picture puts the placeholder back until t
   // A late event of the view that has gone counts for nothing for the new one.
   framed = firstPicture(framed, 'firstFrame', 'plain', PHONE);
   assert.notEqual(framed, 'picture');
-  // The new view's own first frame (the new prop), or the current view's moved / ready (web), shows it.
+  // The new view's own first frame (the new prop) shows it, on the web and on a phone.
   assert.equal(firstPicture(framed, 'firstFrame', 'picture', PHONE), 'picture');
-  assert.equal(firstPicture(framed, 'moved', 'picture', PHONE), 'picture');
-  assert.equal(firstPicture(framed, 'ready', 'picture', WEB), 'picture');
+  assert.equal(firstPicture(framed, 'firstFrame', 'picture', WEB), 'picture');
+  // The player's own events after a swap: on the web a late one from the tag that has gone must not show the new, blank tag (the
+  // journey heard `canplay` a millisecond after the swap), so only the new view's first frame does; on a phone the new view
+  // attaches to a player that is already drawing and may hear no first frame of its own, so time moving shows it.
+  assert.equal(firstPicture(framed, 'ready', 'picture', WEB), 'plain', 'a late canplay of the old tag shows nothing of the new');
+  assert.equal(firstPicture(framed, 'moved', 'picture', WEB), 'plain', 'nor a late time update');
+  assert.equal(firstPicture(framed, 'moved', 'picture', PHONE), 'picture', 'on a phone time moving is the new view drawing');
   assert.equal(firstPicture(framed, 'ready', 'picture', PHONE), 'plain', 'on a phone ready is nothing');
+  assert.equal(firstPicture(null, 'ready', 'plain', WEB), 'plain', 'the first picture on the web may be told by canplay');
   // A trimmed video's time reads where its kept part starts before any metadata: that is no movement.
   assert.equal(movedPast(12, 12), false);
   assert.equal(movedPast(12.0001, 12), true);
