@@ -37,12 +37,18 @@ After:
    function, exported from `EditedPhoto.tsx`, which `Cards.tsx` already imports from) in place of `coverRect`, which goes: the rect's
    `x`/`y` become `left`/`top`. The picture boxes keep their size and their `theme.line` ground and clip (`overflow: 'hidden'`), so
    the bars are the box's own colour and nothing needs drawing.
-2. **`MomentPicture` gets a `fit` prop, default `cover`.** `fit` is passed to its `Picture`; its box's ground is `theme.line` when the fit
-   is `contain` (the card's own grey) and stays `#ebe7df` otherwise, so no other surface moves a pixel. `Grid.tsx` passes `fit="contain"`.
+2. **`MomentPicture` gets a `fit` prop, default `cover`.** `fit` is passed to its `Picture`; its box's ground comes from the fit, in this one
+   place (`fit === 'contain' ? theme.line : '#ebe7df'`, a comment saying why): `theme.line` (the card's own grey) for `contain`, so no other surface moves a pixel. `Grid.tsx` passes `fit="contain"`.
    The grid's cells, counts, scroll and shared last-row widths are `lib/ceremony/grid.ts`'s and `Grid.tsx`'s own numbers: untouched.
-3. **The frames are untouched.** `room.ts` (`PICTURE`, `STACK`, `CARD_ASPECT`, `cardSize`, the overlap rule), the camera's settling and
+3. **The photo's drift ends at whole** (the steward's finding 1, the owner's call of 2026-12-06). `card-photo` is scaled by `1 + drift`
+   (`Cards.tsx`), `drift` rising 0 to 0.03 over the hold (`rhythm.ts`), clipped by the picture box: under `contain` a 4:3 photo (243.4 px
+   wide at 390) would be 250.7 px at the hold's end, 3.6 px a side cut. `rhythm.ts` now gives `-R.drift * (1 - clamp01(v / dur))`: 0.97 up
+   to exactly 1. The view keeps `1 + drift`; the screens import no `REPLAY_RHYTHM`. The `RC36` test (`moment.test.ts`) pins the new range;
+   `WF1b` pins that it never goes above 0 and still strictly rises. A core change the owner decided, so no tripwire; no other value of the
+   rhythm moves (the differential check on the plan's other frames).
+4. **The frames are untouched.** `room.ts` (`PICTURE`, `STACK`, `CARD_ASPECT`, `cardSize`, the overlap rule), the camera's settling and
    the stack's bound are not edited; a test pins `PICTURE.size` 36, `STACK` 44 x 50 and the 243.4 x 296 picture box at 390 px.
-4. **G24's stand stays as it is.** The field is removed once the still has loaded, so no pulse shows in a bar; a photo's card's skeleton
+5. **G24's stand stays as it is.** The field is removed once the still has loaded, so no pulse shows in a bar; a photo's card's skeleton
    field stands over the whole box until its picture loads, as today.
 
 No word, count, control, setting, stored field or data is added; no picture's pixels are touched; no blurred or tinted fill (WF7).
@@ -50,8 +56,8 @@ No word, count, control, setting, stored field or data is added; no picture's pi
 ## Files
 
 Source counted by `book:files` (`src/` and `scripts/`): `src/components/ceremony/Still.tsx`, `src/components/ceremony/Cards.tsx`,
-`src/components/chronicle/MomentPicture.tsx`, `src/components/ceremony/Grid.tsx` (the entry's four) and `scripts/features.js` (every
-slice's: IN_PROGRESS and the spec's place): five, of about eight allowed. `EditedPhoto.tsx`'s `fitRect` is already exported and is
+`src/components/chronicle/MomentPicture.tsx`, `src/components/ceremony/Grid.tsx` (the entry's four), `scripts/features.js` (every
+slice's: IN_PROGRESS and the spec's place): seven, of about eight allowed (`src/lib/ceremony/rhythm.ts` for the drift and `src/lib/ceremony/types.ts` for its comment). `EditedPhoto.tsx`'s `fitRect` is already exported and is
 imported, not edited. Beside them: the spec and this plan, the unit test, the `replay` and `stacks` journeys' new checks (the shapes seeded
 inside the journeys; `scripts/e2e/replayWalk.js` and the harness are not touched), a one-word update to G24's VL2 test (the literal it
 pins), the replay rule file's lines, `docs/PRODUCT.md`, `docs/NATIVE_UNVERIFIED.md` through `npm run records`.
@@ -66,11 +72,14 @@ the numbers from core; what a person sees is the journeys'.
 |---|---|---|
 | WF1 | the unedited photo's `Picture` in `card-photo` is `fit="contain"`; the picture box is `theme.line`, clipped, and `cardSize` at 390 px is 257.4 wide with the box 243.4 x 296 | `replay`: a 4:3 and a 3:4 card at 390 and 320 px |
 | WF2 | `CardPhoto` places at `fitRect` of `editedSize`, no `coverRect` left in `Cards.tsx` | `replay`: a fourth seeded photo, 16:9 with a crop to the middle half, its card at 390 and 320 px: the `EditedPicture`'s rect keeps the edited shape inside the box; a NATIVE_UNVERIFIED line |
-| WF3 | `Still`'s `Picture` is `fit="contain"`; the standing picture's and the stack entry's boxes are `theme.line`; `PICTURE.size` 36, `STACK` 44 x 50 | `replay`: a 4:3, 3:4 and 16:9 picture standing and in the stack at 390 and 320 px |
+| WF3 | (a 1 px or 2% tolerance in the journey's reads) `Still`'s `Picture` is `fit="contain"`; the standing picture's and the stack entry's boxes are `theme.line`; `PICTURE.size` 36, `STACK` 44 x 50 | `replay`: a 4:3, 3:4 and 16:9 picture standing and in the stack at 390 and 320 px |
+| WF4c | the edited video's placement reads `fitRect` of `editedSize` (WF4's scan) | `replay`: a lone plain video; `stacks`: a video turned a quarter (portrait edited shape), a 1:1 video, and a video with no still (its tile): each drawn rect read against its size within 1 px |
 | WF4 | `VIDEO_FIT = 'contain'`, read by the `VideoView`'s `contentFit` and the stand's still; the edited video is at `fitRect`; a video with no still keeps its `COLORS.video` tile in `Still` | `stacks`: the moment's videos in turn, `object-fit` and the played video's frame whole in the box |
+| WF1b | `drift` over a photo's hold is never above 0, rises strictly across it, ends at 0, starts at -0.03; a video and reduce motion give none (the `RC36` test updated to it) | `replay`: `scaleOf(card-photo)` stays at or under 1.001 over the hold and the picture's rect inside the box |
 | WF5 | `Grid.tsx` passes `fit="contain"` to its `MomentPicture`; `gridLayout` and `rowShare` for 1 to 12 pieces are what `main` has (a differential of the pinned numbers) | `stacks`: a 4:3, 3:4 and 16:9 picture in the grid's three cells at 390 and 320 px |
+| WF5b | `MomentPicture`'s box ground is `theme.line` only when `fit === 'contain'` and `#ebe7df` otherwise (read from the syntax tree) | `stacks`: the `grid-cell` boxes (not the images) are the same equal squares as before at 390 and 320 px |
 | WF6 | `MomentPicture`'s `fit` is optional with default `cover`; no consumer but `Grid.tsx` passes a `fit`; a rendered default is the old tree (a differential test in the scratchpad for the auditor) | the `gallery`, `chronicle`, `journal` pictures unchanged: not re-run, the default is held by the test |
-| WF7 | none of `Cards.tsx`, `Still.tsx`, `Grid.tsx`, `MomentPicture.tsx` has a blur, a tint, a `<Text` that `main` lacks, or an overlay on a picture | the existing word and numeral scans of the `replay` journey |
+| WF7 | in `Cards.tsx`, `Still.tsx`, `Grid.tsx`, `MomentPicture.tsx`, `Pictures.tsx`, `Stack.tsx`: no ground behind a picture but `theme.line` (and `#ebe7df` where the fit is `cover`), no blur filter, no `<Text` that `main` lacks; the allowed set is `VideoMark`, G24's field and its words band; the scan is shown to fail on a hand-written blur and tint | the existing word and numeral scans of the `replay` journey |
 | WF8 | the two journeys name checks `WF8: ...` (a scan) | `replay` and `stacks`: each image's drawn rectangle, from the `<img>`'s `object-fit` and natural size, keeps the photo's aspect and lies inside its frame, at 390 and 320 px |
 
 Each unit test is seen failing with its wiring reverted (the `fit` back to `cover`, the default of `MomentPicture` changed, `Grid` not passing).
@@ -116,10 +125,16 @@ Apple Photos' grid fills a square; the reason is the owner's ask, "the entire pi
 
 ## Defaults taken that make something quieter
 
-None: nothing is muted, smaller or wordless. The bars are `#e3e0da`, the owner's pick. A 16:9 photo on the map is small (32 x 18 px): named
-here as a consequence the owner may overrule, not a default taken.
+None: nothing is muted, smaller or wordless. The bars are `#e3e0da`, the owner's pick. Two consequences, named so the owner can overrule them
+after the pictures (the plan review's Silent questions 2 and 4, answered "Keep it as it is" and "Frames stay; judge from the pictures"): a 16:9
+photo on the map is small (32 x 18 px, 38 x 21 in the stack), and a video's play mark, kept at its frame's corner, covers about 41% of a 16:9
+or 9:16 still on the map and about 31% in the stack. The report pictures a 16:9 and a 9:16 video there (WF4b).
 
-## Judgment calls for the steward to rule on
+## Judgment calls the steward ruled on
+
+The steward's review of the plan (`/tmp/claude-0/s/052761076741/scratchpad/reviews/tend-inbox-g25-20261206-plan-steward.md`): findings 1 to 6 and 8 accepted
+into the criteria above (WF1b, WF4b, WF4c, WF5b, WF7's wording, the tolerance, the adjacent-apps text and the Vision anchors); 7 ruled right (the
+viewer's `fitRect` is not edited). The three calls below, as asked:
 
 1. The grid's bars are `theme.line` (`#e3e0da`, the card's ground the owner picked), not `MomentPicture`'s `#ebe7df`, which every other
    host keeps: right, or should the grid's cells keep `#ebe7df`?
