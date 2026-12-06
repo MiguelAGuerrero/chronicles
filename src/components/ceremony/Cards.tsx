@@ -39,6 +39,13 @@ function playWithSound(player: ReturnType<typeof useVideoPlayer>, sound: boolean
   player.play();
 }
 
+/**
+ * The stills that have loaded in a stand (whole-pictures audit 1), kept outside it: a stand made anew (an edited video's view swap puts it back,
+ * the card's own player takes over from the one waiting for the file) must not start with the field, which beside a still drawn whole would show
+ * in the bars at its pulse and not in the card's grey. A still that has loaded is in the image cache, so it stands at once.
+ */
+const STILLS_LOADED = new Set<string>();
+
 /** What the stand shows for a video with no player yet (its file not found): the field, pulsing, and no words (VL4). */
 const WAITING = videoStand({ shown: false, gaveUp: false });
 
@@ -54,7 +61,7 @@ function VideoStand({ capture, stand, reduceMotion }: { capture: Faced; stand: R
   const uri = useMediaUri(ref ? { ...row, file_path: ref } : null);
   // What the still has done: the field stands under it until it has loaded, and a still that fails (a file gone) gives the field back.
   const [seen, setSeen] = useState<{ uri: string; ok: boolean } | null>(null);
-  const loaded = !!uri && seen?.uri === uri && seen.ok;
+  const loaded = !!uri && ((seen?.uri === uri && seen.ok) || STILLS_LOADED.has(uri));
   const failed = !!uri && seen?.uri === uri && !seen.ok;
   return (
     <View
@@ -74,7 +81,10 @@ function VideoStand({ capture, stand, reduceMotion }: { capture: Faced; stand: R
           testID="video-still"
           accessibilityIgnoresInvertColors
           pointerEvents="none"
-          onLoad={() => setSeen({ uri, ok: true })}
+          onLoad={() => {
+            STILLS_LOADED.add(uri);
+            setSeen({ uri, ok: true });
+          }}
           onError={() => setSeen({ uri, ok: false })}
         />
       ) : null}
@@ -323,7 +333,7 @@ function MomentCard({ o, ctx }: { o: CardOverlay; ctx: StageCtx }) {
   const { w, h, imgH } = cardSize(ctx, turns ? 0 : o.pieces?.length ?? 0);
   const rest = restCenter(ctx, h);
   const key = o.key;
-  // A photo held in its card drifts a little closer over its time up (RC36): its picture's own scale, nothing else's.
+  // A photo held in its card grows from a little under whole to exactly whole over its time up (RC36, whole-pictures WF1b): its picture's own scale, never above 1.
   const drift = useLiveStyle(ctx.live, (f) => {
     const now = overlayOf(f, 'card', key);
     return now ? { scale: 1 + (now.drift ?? 0) } : null;

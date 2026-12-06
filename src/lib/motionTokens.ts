@@ -206,8 +206,8 @@ export const REPLAY_RHYTHM = {
   tuck: 450,
   /**
    * A moment on screen (replay ceremony RC35-RC37). The map under a card dims by `scrim`, down over `scrimIn` as the
-   * card comes and up as it shrinks away; a photo held in its card drifts `drift` closer over its time up (0 turns
-   * either off). A moment's videos play in turn in its card, each coming in over `turn` after what was up before.
+   * card comes and up as it shrinks away; a photo held in its card grows from `1 - drift` to whole (scale 1) over its time up, never past it
+   * (0 turns either off). A moment's videos play in turn in its card, each coming in over `turn` after what was up before.
    */
   scrim: 0.2,
   scrimIn: 300,
