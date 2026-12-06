@@ -134,7 +134,8 @@ A walk's replay and the day replay: the five beats, the story and its ceremonies
   `contentFit` reads too. The first picture is decided in core per view (`firstPicture`, `framed`): `onFirstFrameRender`, the web's
   `canplay`, or time moving strictly past the kept part's start; never the player's `play` (the web's fires at the call, before any
   data). An edited video's view swap (plain to `VideoPicture`, a new `<video>`) puts the placeholder back until the new view's own
-  picture (`onFirstFrame`, the optional prop; the media editor passes none). When the stage stops waiting with no picture
+  picture (`onFirstFrame`, the optional prop; the media editor passes none); on the web nothing else shows it after a swap, since the
+  player's `canplay` and time updates may come from the tag that has gone. When the stage stops waiting with no picture
   (`trackWait.gaveUp`), the words "This video has not loaded" (`VIDEO_NOT_LOADED`) stand, true of a slow video as of a broken one;
   no player `error` is read. The memo's waveform skeleton is unchanged.
 - **Picking a ceremony**: the route parameter `style` (`ceremonyFor(style)`); the walk

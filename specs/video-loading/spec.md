@@ -88,6 +88,11 @@ Chosen as the build's own (the owner pushes back on the pictures):
   callbacks, not `onFirstFrameRender`): each view's callback closes over a stable setter and a literal view name only, a source scan
   holds it, and `shown` starts from `player.status === 'readyToPlay'` on the web as `ready` does. `moved` is strictly past where the kept
   part starts (a trimmed video's `currentTime` reads its start before any metadata).
+  **Changed in the build, from the journey's sampling:** after a swap the web's `ready` and `moved` count for nothing (they are the
+  player's, not a view's, and a `canplay` heard a millisecond after the swap, from the tag that had gone, took the placeholder off a
+  new tag still blank: 170 frames with neither); there only the new view's own `firstFrame` shows it, and `ended`. A phone's view
+  attaches to a player already drawing (Android's first-frame event is the player's, once), so there `moved` still shows it. In
+  `firstPicture` (core), with its test; a `docs/NATIVE_UNVERIFIED.md` item.
 - **VL7 is carried by the web alone.** A card is one accessible element on a phone, so a screen reader there gets what the steps
   give it (`StepThrough.tsx`); the child names are read on the web. A `docs/NATIVE_UNVERIFIED.md` item.
 - **The tones** (VL2): `theme.bg` over `theme.line` at 0.55 and 1 lands about 9 to 11 levels and 17 to 20 levels lighter than the
@@ -205,3 +210,23 @@ VL6, VL8 and VL9, in a block with its helper in the journey file: a video whose 
 without a kept still, an edited one sampled every animation frame across its view swap, and the bytes refused, at 390 and 320 px,
 pictured; a late photo is not made late in the page, so VL4's photo half is carried by the wiring test), `launch` as the smoke;
 `stacks` (videos in turn) and the media editor's journey stay green.
+
+## Record
+
+2026-12-05 and 06, branch `tend/g24-video-loading-20261205`, from G24 under `/tend inbox G24` (the owner's word, in person: "Proceed with
+defaults"). VL1-VL9 built. Unit tests: `src/lib/__tests__/replay/videoLoading.test.ts` (VL1-VL7, VL9), each seen failing with its wiring
+reverted. The `replay` journey holds VL8, VL9 and VL2's still in a block of its own that stands first, with its helper in the file: the
+video's bytes held back 4.5 s and then served (with no kept still, with one, edited and swapped, sampled every animation frame) and refused,
+at 390 and 320 px, every check ok, no console error. `stacks` (38), `launch` (76) and `days` (41 checks) green; the media editor's `edit`
+journey fails the same three checks as main's own export (`media-editing audit 3`, `ME3, ME4, ME16 viewer`, `ME12, ME15, ME17, ME18 video
+in the viewer`: a photo's pin and the viewer's Next, 63 ok each side), its video-editing steps passing. `replay` itself has 18 red checks on
+main's own export, the same 18 with this change (the whisper and last-view lines, `replay-ceremony ui 1, 3, 5, 10, 12, 13, 14`, RC25,
+RC26): run with `E2E_SOFT=1`, all else ok.
+
+**Not test-first:** VL8's journey checks were written after the code (`check:test-first video-loading`: "VL8 FAILED: its test came with the
+code"); the unit tests carry the other eight criteria, committed as todos first. **Not run:** a late photo (the page cannot hold a picture
+late: `image/png` blobs are the still and the photo both), so VL4's photo half is the wiring test's; Safari and WebKit (the owner's phone
+browser), a phone, VoiceOver and TalkBack: five `docs/NATIVE_UNVERIFIED.md` items.
+
+The owner's two answers at the plan's review: the words "This video has not loaded" (the option's example, theirs to reword; decision
+0289) and the optional `onFirstFrame` on `VideoPicture` (the entry's four files became seven source files).
