@@ -1,0 +1,105 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **MG19's words after `tend gallery T74`** (Dec 6; the owner's yes in person to T74, \"Yes to the recommended shape (Recommended)\" and \"A walk's title may stand beside areas in the line (Recommended)\"; `specs/media-gallery/spec.md`, decision 0291). What ships: a month or a year with nothing named (every walk in it untitled with no area read, and no street read for what lies outside a walk) has the cover's place for its line by MG6's rule, \"A morning walk\", with \", and outside a walk\" when some pieces were kept outside a walk, and never blank; when the cover is itself outside a walk the first walk in the Sort's order is named; \"Not on a walk\" holds only where every piece is outside a walk; a walk's own title stands beside areas and streets as typed, with no set-apart treatment. Still saying the old: MG19's \"with nothing to name, \"Not on a walk\", never blank or guessed\". The loop never edits a spec. The wording for the spec (the repo's mirror and the doc): MG19, replace \"with nothing to name, \"Not on a walk\", never blank or guessed\" with \"with nothing to name, the cover's own walk by MG6's rule (\"A morning walk\"; with the cover outside a walk, the first walk in the Sort's order), with \", and outside a walk\" when some pieces were kept outside a walk, and \"Not on a walk\" only when every piece is outside a walk; never blank or guessed; a walk's own title may stand beside areas and streets as typed\".\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "G25"
+      ],
+      "body": "  The owner's yes in person, 2026-12-06 (AskUserQuestion), \"Yes, build G25 (Recommended)\": the entry's own calls from the Dec 3 /investigate stand (decision 0287). Not built in the run that built T74 (one build per run); the next `/tend inbox G25 yes` builds it.\n",
+      "target": "sha256:b2a67b938d6a1362c1aad1a0837ee0aaab6084b7886a3b8b758c17e8635069c0"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T74",
+        "--reason",
+        "the owner's yes in person, 2026-12-06: \"Yes to the recommended shape (Recommended)\" and \"A walk's title may stand beside areas in the line (Recommended)\"; built in tend gallery T74 (decision 0291)"
+      ],
+      "target": "sha256:529c530cbc775d0431fb58a88131535ef1612c29fea26bd77529c8ec09a8bcfd"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "Fix gallery-header's audit, deferred"
+      ],
+      "body": "  The diff review of `tend gallery T74` (Dec 6; ux 1 and ux 4, low, `[owner]` as MG19 is the owner's) adds the case to this item. A month or a year with nothing named whose cover is itself outside a walk now says \"A morning walk, and outside a walk\" while its spoken label, `${block.title}, ${block.coverPlace}` (`PeriodBlock.tsx`), still says \"March 2024, not on a walk\": WCAG 2.5.3 Label in Name asks a label to hold its visible words; the fix is a label made from the title and the line, MG19's to change. And that bare line is one more example of the cut: at about 1.2 times the text size at 320 px (1.5 at 390) it is cut before \", and outside a walk\", a `[phone]` check (NATIVE_UNVERIFIED, \"Media gallery\").\n",
+      "target": "sha256:8cdbc1bca1f0daf6db85e67b69061e3994db4a15bfc6b9c695b6307609819ee8"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "note",
+        "set the phone's text size to the largest standard size"
+      ],
+      "body": "  `tend gallery T74` (Dec 6): a month or a year with nothing named has a line of its own now (\"A morning walk\", with \", and outside a walk\" when some pieces were kept outside a walk). In Months and Years at the largest text size, read that line too: it is one line and may end in an ellipsis before \", and outside a walk\" (about 1.2 times at 320 px, 1.5 at 390 on the web's measure; not pictured on the web); and with VoiceOver and TalkBack, when the cover is itself outside a walk the block's spoken label says \"not on a walk\" while the line shows a walk (the item under \"Fix gallery-header's audit, deferred\", DEFERRED.md).\n",
+      "target": "sha256:b8172383c696fa50ae09e4a7b0dba1c4bda93c30767b502c5b39bf93ccaf34b8"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery",
+        "--after",
+        "The unit test \"tend gallery T73: a cut title"
+      ],
+      "body": "- [loop] The `gallery` journey's `tend gallery T74` checks pick their blocks by text (`[data-testid=gallery-block]:has-text(\"March\")` and the year's number), which holds only while no other month of the seed is named March and no year text matches by accident; the block's `data-key` (`dataSet.key`, `PeriodBlock.tsx`) names it exactly (`${year - 2}-03`, `${year - 2}`) (`scripts/e2e/journeys/gallery.js`; `tend gallery T74`'s diff review, the auditor's 3; low). Not built: select by `[data-key=...]`. Test: the journey's own check, reading the same line.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery",
+        "--after",
+        "The unit test \"tend gallery T73: a cut title"
+      ],
+      "body": "- [loop] The `gallery` journey's 320 px check of a month with nothing named covers its shortest variant (\"A morning walk, and outside a walk\", 34 characters); \"An afternoon walk, and outside a walk\" is 37, and no test weighs the four parts of the day's lines against one line's capacity at 320 px (`galleryBlocks`, `src/lib/gallery/layout.ts`; `tend gallery T74`'s diff review, the auditor's 5; low). Not built: a unit test over the four times of day (`partOfDay`) with `lineWidth` against the one line's budget at 320 px and the default text size. Test: `tend gallery` T74 \"every time of day's bare line fits one line at 320 px\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery",
+        "--after",
+        "The unit test \"tend gallery T73: a cut title"
+      ],
+      "body": "- [loop] In `galleryBlocks` the `NOT_ON_A_WALK` fallback inside `bareLine` cannot be reached: a block that is not all outside a walk holds a tile whose walk is in the map, so `bare` is always found; the guard only satisfies the type (`src/lib/gallery/layout.ts`; `tend gallery T74`'s diff review, the auditor's 6; low). Not built: take the walk with a non-null assertion or return the line from a helper that cannot miss, and drop the dead arm. Test: none beyond `tend gallery T74` (nothing a person sees changes).\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] Gallery: a month's line drops its untitled walk when a street is read, and says nothing of other walks** (2026-12-06)\n  Area: gallery. Seen: `tend gallery T74` (the owner's yes in person, 2026-12-06) gave a month or a year with nothing named the cover's walk by time of day, \"A morning walk\", with \", and outside a walk\" for a piece outside a walk with no street (`galleryBlocks`, `src/lib/gallery/layout.ts`; pictured, `99-gallery-months-bare-320`, `99-gallery-years-bare-390` of the `gallery` journey). Two things the diff review found that the owner's yes did not decide. First (the auditor's 1, medium): Months and Years read the street of the cover only (`looseOf`, `src/components/gallery/MediaScreen.tsx`: `[r.block.cover]`), so a month of one untitled walk and one piece outside a walk shows \"A morning walk, and outside a walk\" until the cover's street is read when the cover is that piece, and then \"Hope Street\" with the walk gone, as MG19 leaves \"an untitled walk with no area\" out of the names (`tend gallery T74`'s first test, the line with `{ l: 'Hope Street' }`, pins it as answered); the line changes under the reader's eyes and the walk drops out. Second (the ux-reviewer's 2 and 5): one untitled walk is named however many a month holds (\"An evening walk\" for a month of an untitled morning and an untitled evening walk), where a day's line says the rest in words past three (`moreWalks`, `src/lib/gallery/copy.ts`: \"another walk\", \"two other walks\"). Rests on: `specs/media-gallery/spec.md` MG19 (\"an untitled walk with no area left out of the names\"; \"A block is spoken by its title and the cover's place\") and MG6 (a day's line: \"and another walk\", \"and two other walks\"); the owner's yes to T74 is not undone by this, which asks only about a month that also holds a street or other walks.\n  Recommended: keep the cover's untitled walk beside a street, by the day line's own words (\"Hope Street and a morning walk\", the street first as MG19 puts the cover's place first and then the others, or \"A morning walk and Hope Street\" when the cover is the walk), and when more than one untitled walk with no area lies in the month add \"and another walk\" (or \"and two other walks\") by `moreWalks`, so a month never reads as one walk and a piece outside a walk when it holds more; the line changes only by words added, never by a walk leaving it. What it costs: the line runs longer (a month with a street and an untitled walk and another: \"Hope Street, a morning walk and another walk\" is 41 characters against the 34 of the bare line, and it is one line, cut at the largest text size and at about 1.2 times at 320 px, the existing filed limit, `docs/DEFERRED.md` \"Fix gallery-header's audit, deferred\"); and it amends MG19's \"untitled walk with no area left out of the names\" for a month, an amendment of the spec the owner makes by hand. The pin test of T74 stays as built until then: it pins the shape the owner answered. /vision: aligned (return; Always, \"A moment carries its context\", the line names where, in words; no count: \"another walk\" is a word, as in a day's line).\n  Precedent: Apple Photos heads a month in Months with a few place names and \"and more\" (from memory, unverified; not yet recorded); the app's own day lines say the rest of the walks in words past three (`docs/research/adjacent-apps.md` records none for a month's heading); none found that keeps a walk's name beside a street in one line.\n  Otherwise: leave it as built: the street names the month when read and the untitled walk leaves the line, as MG19 says.\n",
+      "number": "T87"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T74 yes** (2026-12-06, base 7544733c, area gallery), `--deploy main`. The owner's answers in person (AskUserQuestion, 2026-12-06): \"Yes to the recommended shape (Recommended)\" and \"A walk's title may stand beside areas in the line (Recommended)\" (decision 0291). T74 as main held it: \"Gallery: a month of untitled walks with no area has no line\".\n  - Built one: T74 as `tend gallery T74`, two counted source files (`src/lib/gallery/layout.ts`, `src/components/gallery/PeriodBlock.tsx`). A month or a year with nothing named has the cover's walk by its time of day for its line (\"A morning walk\"), with \", and outside a walk\" when some pieces were kept outside a walk, never blank; where the cover is itself outside a walk the first walk in the Sort's order is named; \"Not on a walk\" alone where every piece is outside a walk; a walk's own title stands beside areas and streets as typed (a pin test). Decision 0290. The web build only: nothing has run on a phone.\n  - Waits: G25's yes (the owner's, \"Yes, build G25 (Recommended)\") is noted on its entry; one build per run, the next `/tend inbox G25 yes` builds it.\n  - Review: auditor and ux-reviewer at the diff (0 high, 1 medium, 5 low in the auditor's; ux-reviewer nothing above low): `tend gallery audit 4` accepted and fixed (a test that fails when the walk is read from the first tile and not the cover); the decision's and PRODUCT's words corrected (the cover's walk, or the first walk); five filed (DEFERRED \"Media gallery\" three `[loop]`, the existing \"Fix gallery-header's audit, deferred\" item and NATIVE_UNVERIFIED \"Media gallery\" noted); one folded to the owner as T87 (the line drops an untitled walk once a street is read, and names one untitled walk however many there are).\n  - Filed: T87 [owner]; \"Open before the loop\": MG19's words after `tend gallery T74` (the spec's amendment, by hand).\n  - Expectations (lens 0, nothing ratified or reworded): E-gallery-1 to 3 met with their own checks; E-gallery-4 not claimed (its named test does not cover \"open its days in a tap\").\n  - Journeys: `gallery` (41 ok, no console errors, two new checks), `launch` (red once on the known \"Past the sights\" intercept, green on the rerun).\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T74 yes** (2026-12-06, base 7544733c, area gallery), `--deploy main`. The owner's answers in person (AskUserQuestion, 2026-12-06): \"Yes to the recommended shape (Recommended)\" and \"A walk's title may stand beside areas in the line (Recommended)\" (decision 0291). T74 as main held it: \"Gallery: a month of untitled walks with no area has no line\".\n  - Built one: T74 as `tend gallery T74`, two counted source files (`src/lib/gallery/layout.ts`, `src/components/gallery/PeriodBlock.tsx`). A month or a year with nothing named has the cover's walk by its time of day for its line (\"A morning walk\"), with \", and outside a walk\" when some pieces were kept outside a walk, never blank; where the cover is itself outside a walk the first walk in the Sort's order is named; \"Not on a walk\" alone where every piece is outside a walk; a walk's own title stands beside areas and streets as typed (a pin test). Decision 0291. The web build only: nothing has run on a phone.\n  - Waits: G25's yes (the owner's, \"Yes, build G25 (Recommended)\") is noted on its entry; one build per run, the next `/tend inbox G25 yes` builds it.\n  - Review: auditor and ux-reviewer at the diff (0 high, 1 medium, 5 low in the auditor's; ux-reviewer nothing above low): `tend gallery audit 4` accepted and fixed (a test that fails when the walk is read from the first tile and not the cover); the decision's and PRODUCT's words corrected (the cover's walk, or the first walk); five filed (DEFERRED \"Media gallery\" three `[loop]`, the existing \"Fix gallery-header's audit, deferred\" item and NATIVE_UNVERIFIED \"Media gallery\" noted); one folded to the owner as T87 (the line drops an untitled walk once a street is read, and names one untitled walk however many there are).\n  - Filed: T87 [owner]; \"Open before the loop\": MG19's words after `tend gallery T74` (the spec's amendment, by hand).\n  - Expectations (lens 0, nothing ratified or reworded): E-gallery-1 to 3 met with their own checks; E-gallery-4 not claimed (its named test does not cover \"open its days in a tap\").\n  - Journeys: `gallery` (41 ok, no console errors, two new checks), `launch` (red once on the known \"Past the sights\" intercept, green on the rerun).\n"
+    }
+  ]
+}
