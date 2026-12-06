@@ -1,0 +1,21 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G24 yes** (2026-12-06, base 68df84cb, area replay), `--deploy main`. The owner's answers in person: \"Proceed with defaults\" (Dec 5) and, in an /investigate on Dec 3, the entry's three calls, each \"(Recommended)\": \"The video's own still, a quiet field if none (Recommended)\", \"Stay until the first picture is on screen (Recommended)\" and \"Plain words once the stage stops waiting (Recommended)\"; at the plan's review \"True for both cases (Recommended)\" (the words became \"This video has not loaded\", the option's own example and the owner's to reword; decision 0289) and \"Add the optional prop (Recommended)\" (an optional `onFirstFrame` on `VideoPicture`). No mock-up (the brief's candidates drawn from the real card; `mockup.md`).\n  - Built one: G24 as `specs/video-loading` (VL1-VL9), seven counted source files (`src/components/ceremony/Cards.tsx`, `src/components/ceremony/Skeleton.tsx`, `src/components/ceremony/useMediaWait.ts`, `src/components/edit/EditedVideo.tsx`, `src/lib/ceremony/media.ts`, `src/lib/quietLines.ts`, `scripts/features.js`; the entry said four). A video's card stands on the video's own still, or a quiet field where it has none, from its first frame to the video's first picture (not the play call); a still stands until it has loaded and gives the field back if its file is gone; once the stage stops waiting plain words say \"This video has not loaded\" and a picture that arrives takes them away; the field is the border token at a soft pulse, kept clear of the card's white frame (the diff review found the first choice 9 levels from it). The web build only: nothing has run on a phone, and the owner's phone browser (Safari) has never run it.\n  - Review: steward at the plan (ten findings, two put to the owner), auditor and ux-reviewer at the diff: accepted `video-loading audit 1` (a 100 ms timer left after the card, measured), `2` (the swap), `3` (the still's load and failure), `4` (the wiring scans), `5` (the field against the white frame); the rest filed. VL8's journey checks were written after the code: `check:test-first` fails VL8 and the spec's Record says so.\n  - Filed: DEFERRED \"Replay ceremony (RC1-RC48, decision 0206)\" (seven items, `[loop]` and `[owner]`); NATIVE_UNVERIFIED \"Replay rhythm (RR1-RR22)\" (nine items: the first-frame event on iOS and Android, the still under ExoPlayer's shutter and the player on iOS, a real time to a first picture, Safari, the screen readers, and the audit's four).\n  - Expectations (lens 0, nothing ratified or reworded): E-replay-1 not met, logged lacking (not claimed this run), E-replay-2 met as a regression (RR7), E-replay-3 not claimed.\n  - Journeys: `replay` (188 ok, `E2E_SOFT=1`: the same 18 reds as main's own export, never committed), `stacks` (38), `launch` (76), `days` (41) green; `edit` (the same 3 reds as main's own export, run before the audit, `EditedVideo.tsx` unchanged since).\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G24",
+        "--reason",
+        "Built as specs/video-loading (VL1-VL9) under /tend inbox G24 yes. The owner, in person, Dec 5: \"Proceed with defaults\"; in an /investigate on Dec 3: \"The video's own still, a quiet field if none (Recommended)\", \"Stay until the first picture is on screen (Recommended)\" and \"Plain words once the stage stops waiting (Recommended)\"; at the plan's review: \"True for both cases (Recommended)\" and \"Add the optional prop (Recommended)\"."
+      ],
+      "target": "sha256:96a1c3ad19c498de5f3d52318ba3500b730a8743d9d1146f1bdc64ba82d8251e"
+    }
+  ]
+}
