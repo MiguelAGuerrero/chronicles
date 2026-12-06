@@ -284,6 +284,24 @@ time holds. Chronicles' own precedent is its video and memo (a long clip holds i
 - **Day One** (iOS): a timeline entry cut to a preview with a tap to the whole entry. Source: from memory, unverified.
   **Unverified**.
 
+### Go from one moment to its place on the map (Return)
+
+- **Day One** (iOS): a Map view among the journal's views; "Tap on the pins to view the entries associated with those
+  locations". The page documents the map to the entry only, and says nothing of going from an entry to its place on
+  the map. Source: https://dayoneapp.com/guides/day-one-ios/journal-views-in-day-one-for-ios/ , read Dec 6, 2026.
+  **Verified**.
+- **Apple Journal** (iOS): Places, in the sidebar: "You can see your entries based on their location with the map
+  view"; "Entries that include a location, or photos with location information, are added to the map". The guide
+  documents no jump from one entry to its place. Source:
+  https://support.apple.com/guide/iphone/view-and-search-journal-entries-iph6257be047/ios , section "View entries by
+  location", read Dec 6, 2026. **Verified**.
+- **Apple Photos** (iOS) and **Google Photos** (Android): the info panel of a photo, opened by swiping up, shows where
+  it was taken, with a small map that opens the place. Google's help page read on Dec 6 says only "swipe up to open
+  the photo's info panel" and gives no location steps. Source: from memory, unverified. **Unverified**.
+- The two verified apps put the map beside the list and open an entry from its pin; neither documents a link from
+  an entry to its place. Used by `docs/research/moment-place-on-map.md` (the viewer's item and the arrival's pin take
+  the photo apps' place-in-the-details as the lead, unverified).
+
 ### Come back to a place you marked, from anywhere (Return)
 
 - **Google Maps** (Android, iOS): a place saved to a list (Favorites, Want to go, Starred places) is found again under the
