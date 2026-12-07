@@ -1,0 +1,92 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] (medium) `capturehome`'s \"HC10 (tend captures audit 2, audit 3): a note from Memories with a walk minimized belongs to the walk, kept unplaced with a stale fix and no location read\" is red on `main`'s own export (the weekly full pass, Dec 7, on `a1add8b4`): the note is placed at the walk's last fix (`fixAge` 829 and 966 ms, `lat` 41.8187, `reads` [5,5]) where the check wants it unplaced. `specs/own-ground/spec.md` l.202 saw the same red at about 810 ms on `70cb998f` and filed nothing. 5 of 5 runs red on `a1add8b4` (the pass, alone, two more alone, and once with the browser's clock moved to Asia/Tokyo, so it is not the hour); green 1 of 1 on `13a11a2c` (Nov 28's `main`) and on `e1f83c87` (the parent of the Capture-placed-from-agreeing-fixes build); red 1 of 1 on `e1c52cbe`, that build's code commit (AF1-AF9, decision 0280, Dec 2). So the build moved it, not the hour: a capture is now placed from fixes that agree, and the check still expects the unplaced note. Not known whether the check's expectation or the build is wrong: read AF1-AF9 and `specs/capture-from-chronicle/spec.md` HC10 (\"placed as the walk's own captures are (the latest fix, else at stop)\"), then bring the check or the code to them, test first.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Captures, media and export"
+      ],
+      "body": "- [loop] (medium) The `edit` journey has three checks red on `main`'s own export (the weekly full pass, Dec 7, on `a1add8b4`): \"media-editing audit 3: after Done the open pin's picture is the edited copy\" reads `null → null; pins [\"Memories: two photos, this morning. Open\"]` (the pin that is open is a group of two photos, so there is no single picture to compare), and the two steps that follow it, \"step ME3, ME4, ME16 viewer\" (30 s waiting for a `Photo, … Open` or `data-ids` pin) and \"step ME12, ME15, ME17, ME18 video in the viewer\" (10 s waiting for `Next moment`). The journey ends at 63 ok where `13a11a2c` reaches 84 ok. 5 of 5 runs red on `a1add8b4` (the pass, alone, two more alone, once with the clock in Asia/Tokyo); green 1 of 1 on `13a11a2c` and on `e1f83c87` (84 ok, 0 not ok); red 1 of 1 on `552d2c27`, the end of Capture placed from agreeing fixes (AF1-AF9, decision 0280, Dec 2; not narrowed inside it). The seeded photos now draw as one group pin, so either the journey's steps that want one photo's pin are out of date (the audit 2 commit `552d2c27` changed one step of this journey for the same build) or the build groups photos it should not: read AF's record, then bring the check or the code to it, test first. Flaky in the same journey: \"tend captures T43: the 20 s video is stored whole with its place and time\" was red in the pass and green alone and in three more runs (1 of 5).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Threads the owner makes"
+      ],
+      "body": "- [loop] (medium) `capthread`'s \"CT5: \"mur\" finds the Murals thread under Threads, no \"Last added to\" while searching\" is red on `main`'s own export (the weekly full pass, Dec 7, on `a1add8b4`; `scripts/e2e/journeys/capthread.js` l.137): the check reads one thread row (1), so either \"Last added to\" is still on screen with text in the search or \"Threads\" is not found within 1 s; the check joins the two, so which is not known. 5 of 5 runs red on `a1add8b4` (the pass, alone, two more alone, once with the clock in Asia/Tokyo); green 1 of 1 on `13a11a2c` and on `552d2c27`. `git bisect` over `552d2c27..a1add8b4` (7 exports, each run alone) names `d3e3ac5c`, \"Contents pill: the Memories pill opens the Contents, the row goes (CPB1-CPB5, CPB7)\" (Dec 5), as the first red; `75b1475f`, the tests-first commit before it, is green. Next: split the check into its two reads to see which fails, then fix the check or the card, test first.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Test organization"
+      ],
+      "body": "- [loop] (low) `npm run e2e:all` stops the `replay` journey at its 25-minute limit in this cloud container, so the journey's last checks are never read in the pass: the journey alone, with no limit, took 29.9 min (Dec 7, `a1add8b4`: 233 ok, 19 not ok), while the pass's own run and its rerun alone both ended at 25.0 min (211 ok; 14 and 12 not ok), so \"the run stopped: exit 1\" is a red of its own for `replay` and `replay-ceremony ui 12` and `ui 13` (both widths, red when the journey runs to its end) are not read at all. The whole pass took 275 min against 75 to 100 (the container restarted twice in it). Next: the per-journey limit in `scripts/e2e-all.js` (`runOnce`: `(isFull ? 60 : 25) * 60 * 1000`) wants to be above the longest journey's time here (45 min for `replay`), or the journey wants splitting by width.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Test organization"
+      ],
+      "body": "- [loop] (low) Load-sensitive checks seen in the Dec 7 full pass on `a1add8b4`, none a regression (each green on a rerun or red in too few runs to tell): `small-places` stops at `layer-places` (a 30 s `getAttribute`: red in the pass, alone, and 2 of 3 more runs, 4 of 5; green once, 7 ok), `curiosities` stops at the same `layer-places` (a 5 s wait: red in the pass and 1 of 2 more runs, 2 of 4; green with 9 ok), `dense` \"DC12: a Move map drag renders Explore 2 times (at most once)\" (red in the pass, green in 3 of 3 more runs, 1 of 4; the count is in the check's own words, so `e2e:all` read the alone run's \"1 times\" as another check and listed DC12 red) and `replay` \"RR23: a stand (the video's own still, or a skeleton field) stands in the video's card until it plays\" (red in 1 of 3 runs, \"the field itself was seen: false\" once and true twice). `e2e:all` listed `atlas` (the full flow's stop at `look-cancel`, green alone with 237 ok), `curiosities` and `edit` T43 as flaky and the other three as red or not at all. Nov 28's note already called `small-places` and `placeoffer` stops at `layer-places` flaky; `small-places` is now red in most runs. Next: wait for `layer-places` as the other layer checks do, and count DC12 without the number in its words.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "The weekly full pass on `d595ae95`",
+        "--reason",
+        "the weekly full pass of Dec 7 adds k of n evidence to the known reds"
+      ],
+      "body": "  Dec 7 (the weekly full pass on `a1add8b4`, `main`'s own export, each check 2 runs of 2, the pass and alone, so none is any run's): still red, replay's eighteen replay-ceremony checks (RC25, RC26, ui 1, 3, 5, 10, 12, 13, 14, at 390 and 320; all eighteen in one 30-minute run alone, ui 12 and 13 cut off by the pass's 25-minute limit), placeoffer \"PO5\" (both checks), resurface \"audit 12\", where \"WB10\", gaps \"GW1\", \"GW8\" and the stop at `gap-keep`, chronicle \"the card keeps the place passed as a low, by name\", scenic \"fix preview-clutter audit 1\", drive stopping at `atlas-card`, journal \"tend memories T53\", threads \"fix thread-log audit 2, 7, 9\". Atlas: the full flow stopped in it (56 ok, then a 30 s click on `look-cancel`, the known stop) and it ran green alone (237 ok, 0 not ok), so flaky. Green, 1 run each: nudge (12), qol (243), switches (13), reactions (47). Red that were not in the Nov 28 list are filed on their own: `capturehome` HC10, `edit` (three checks), `capthread` CT5, and `notepage` was already filed.\n",
+      "target": "sha256:87c1a9a58e4859872bf53e3fd5bbd18ed97c98d134bd89b6893f5b1307698d6a"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "The `scenic` journey's \"fix preview-clutter audit 1",
+        "--reason",
+        "the weekly full pass of Dec 7 adds k of n evidence on main's own export"
+      ],
+      "body": "  Dec 7 (the weekly full pass, `main`'s own export `a1add8b4`): red 2 of 2 (the pass and alone), so with `tend inbox G29`'s count (green 1 of 1 on `5281fe57`) `main`'s export is red in 2 of 3 runs.\n",
+      "target": "sha256:4a45101fc291c16675595b45452c6eab27b86fff29a50fa02beb7d6a77558e3c"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "The `notepage` journey's walk block is red",
+        "--reason",
+        "the weekly full pass of Dec 7 adds k of n evidence and names the build"
+      ],
+      "body": "  Dec 7 (the weekly full pass, on `main`'s own export `a1add8b4`): red 3 of 3 (the pass, alone, and once with the browser's clock in Asia/Tokyo, so the hour is not the cause); green 1 of 1 on `13a11a2c` (55 ok, 0 not ok) and on `e1f83c87`; red 1 of 1 on `552d2c27` (53 ok, 2 not ok), the end of Capture placed from agreeing fixes (AF1-AF9, decision 0280, Dec 2). So the red landed with that build, between `e1f83c87` and `552d2c27`: the question above is answered for the clock (not it), and the app or the check follows AF's record, as the `edit` and `capturehome` items under \"Captures, media and export\" do.\n",
+      "target": "sha256:d0872e568c102137682928a181028bb70393608a446e822ee12a6ddb8272f761"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend e2e: the weekly full pass** (2026-12-07, base a1add8b4), `--deploy main`. A run of its own (decision 0277): `npm run e2e:all` on a clean export of `main`, no source, journey or test changed; the record only.\n  - The pass: 74 journeys, 3453 checks ok, 38 not ok in the pass (36 red, 3 flaky after each failing journey ran again alone: atlas, curiosities, edit T43), 275 minutes of runs. The container restarted twice (after `responses` and after `hidden`), so the pass stopped there and finished from its own logs: the full flow and the 41 journeys it had run by name were read from their logs, the 28 it had not (18 by name and the 10 the full flow never reached, its stop in atlas) were run by name, then each failing journey alone, with the same parser (`scripts/e2e-all.js`'s own functions) and the same environment. The `replay` journey reached the script's 25-minute limit in the pass and alone; run alone without it, it took 29.9 minutes. `scripts/e2e/red.json` was not written (the loop may not edit `scripts/`).\n  - Known reds still red, each 2 of 2 on `main`'s export (noted on the weekly-pass item in Test organization): replay's eighteen (all 18 in the long run alone), placeoffer PO5 (2), resurface audit 12, where WB10, gaps GW1, GW8 and the stop at `gap-keep`, chronicle's passed-as-a-low check, scenic preview-clutter audit 1 (noted on its own item), drive at `atlas-card`, journal T53, threads thread-log audit 2, 7, 9, notepage's note-camera-photo pair (noted on its item: it came with Capture placed from agreeing fixes, not with the hour).\n  - Filed `[loop]`, each red at rest on `main`'s export (k of n and the base and head in the entries): `capturehome` HC10 (medium; first red `e1c52cbe`, the Capture-placed-from-agreeing-fixes code), `edit` media-editing audit 3 and two steps (medium; the same build), `capthread` CT5 (medium; first red `d3e3ac5c`, Contents pill), the `replay` journey cut at the pass's 25-minute limit (low) and the load-sensitive checks (low: small-places and curiosities at `layer-places`, dense DC12, replay RR23, edit T43). None is high, so nothing went to the owner.\n  - Green now, red or flaky in the Nov 28 pass: nudge (12), qol (243), switches (13); atlas stopped in the full flow at `look-cancel` as before and ran green alone (237 ok).\n  - Not run: nothing on a phone; each journey is web in Chromium. No reviewer (records only).\n"
+    }
+  ]
+}

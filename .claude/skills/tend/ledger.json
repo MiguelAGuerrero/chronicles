@@ -13,6 +13,7 @@
       "HK",
       "JP",
       "KS",
+      "NU",
       "OF",
       "OG",
       "PS",
@@ -25,9 +26,9 @@
       "YH"
     ],
     "commits": {
-      "growth": 34,
-      "refinement": 305,
-      "other": 207
+      "growth": 35,
+      "refinement": 310,
+      "other": 214
     },
     "areas": {
       "rough": [
@@ -89,7 +90,7 @@
       "resting": []
     },
     "states": {
-      "navigation": "settling: one unrated [loop] item; its latest sweep was not whole",
+      "navigation": "settling: waits on the owner: entries T90; one unrated [loop] item; its latest sweep was not whole",
       "replay": "rough: a change since its sweep added a screen or a control (b6e01c3, d7d2a86, 678bfda, 3d7c93d)",
       "walk-screen": "rough: a change since its sweep added a screen or a control (6dd26ea)",
       "tabs": "rough: a change since its sweep added a screen or a control (0e9a2e0, 1b4d486)",
@@ -107,19 +108,19 @@
       "line": "more than half of the areas swept twice or more, and more than three (ROUGH_SHARE 0.5, LIMITS.rough 3; decision 0250)"
     },
     "open": {
-      "openT": 3,
+      "openT": 4,
       "phoneT": 8,
       "openG": 7,
       "unansweredT": 2
     },
     "inbox": {
-      "items": 105,
-      "unanswered": 61,
+      "items": 107,
+      "unanswered": 63,
       "phone": 8,
       "bySection": {
         "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")": 3,
         "From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)": 6,
-        "From /tend": 11,
+        "From /tend": 12,
         "From the road engine's audit (2026-11-18)": 3,
         "From the outing journey's second audit (2026-11-18)": 1,
         "From the more-attractions audit (Nov 18)": 1,
@@ -129,7 +130,7 @@
         "From /slice reaction-links": 1,
         "From /slice: the row under the line": 3,
         "Next evolutions": 7,
-        "Open before the loop": 66
+        "Open before the loop": 67
       }
     },
     "unattributed": [
@@ -143,7 +144,7 @@
       "Contents pill",
       "Medium, engineering:"
     ],
-    "unrated": 58,
+    "unrated": 63,
     "reading": "outgrowing its base",
     "propose": false,
     "why": "seven of the eight areas swept twice or more are rough",
@@ -152,8 +153,8 @@
       "days": 30,
       "byClass": {
         "G": {
-          "owner": 15,
-          "recommended": 14,
+          "owner": 16,
+          "recommended": 15,
           "other": 1,
           "reshape": 0,
           "no": 0
@@ -260,7 +261,7 @@
       "first": 0,
       "second": 0
     },
-    "trend": "none",
-    "verdict": "too few refinement findings to say: 2 and 19 in the halves, 3 each at least"
+    "trend": "flat",
+    "verdict": "the compass is biting"
   }
 }
