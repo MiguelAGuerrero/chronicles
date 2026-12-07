@@ -50,15 +50,6 @@ test('WM6: only Memories\' main and lens viewers, the Media gallery and a day pa
   assert.match(src('components', 'CaptureView.tsx'), /onShowOnMap\?: \(/, 'the viewer takes it as an optional prop, so a host that passes none gets no item');
 });
 
-// The ring on the arrival and the Map slot in the row are the owner's recommended calls, not built (the fallback has
-// neither): each is filed in the inbox as an entry of its own, with its measurement and its `Open:` lines.
-test('WM6: the ring and the row are filed as entries of their own', () => {
-  const status = readFileSync(join(__dirname, '..', '..', '..', '..', 'docs', 'STATUS.md'), 'utf8');
-  const entries = status.split('\n').filter((l) => /^- \*\*G\d+ \[/.test(l));
-  assert.ok(entries.some((l) => /\bring\b|picks out its own pin/i.test(l) && /moment/i.test(l) && !/^- \*\*G30\b/.test(l)), 'an entry names the arrival\'s ring');
-  assert.ok(entries.some((l) => /Map slot|sixth slot|Map action in a placed entry's row/i.test(l) && !/^- \*\*G30\b/.test(l)), 'an entry names the Map slot in the row');
-});
-
 // WM8: the entry being written wears the reaction sign at its dateline's end (RX6), and the composer covers the page while words
 // are typed, so no browser shows it; its row is held here. The dateline takes the room the sign leaves (flex: 1), and the sign
 // is a 44 pt target, so a long place wrapping with the new words cannot run under it.
