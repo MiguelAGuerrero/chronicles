@@ -104,7 +104,7 @@ beats and the rhythm's timings in `replay.md`. Captions (RC38-RC44) wait for the
   `fit` defaults to `cover`, so the gallery, Chronicle, the pins, a memory's preview and the viewer stay as they were; its box is
   `theme.line` only when the fit is `contain`. A frame's size never follows the picture's (`cardSize`, `PICTURE`, `STACK`,
   the camera's pin settling stand). **Trap: a picture drawn `contain` shows no placeholder of its own**: a bar is the ground,
-  and G24's loading field is gone once the still has loaded, so no pulse shows in a bar. The journeys read the drawn rectangle,
+  and G24's loading field is gone once the still has loaded, so no pulse shows in a bar: a stand made anew (an edited video's view swap, the card's player taking over) keeps that, by `STILLS_LOADED` in `Cards.tsx`, outside the stand (audit 1). The journeys read the drawn rectangle,
   and the border of the test pictures at its corners (`scripts/e2e/wholePictures.js`).
 - **A moment of several pieces arrives whole** (`rhythm.ts` `stopSlots`). No video: two or more photos are one grid,
   memos and notes beside it on their own clock (MS17, as before); fewer play piece by piece. With a video: one card,

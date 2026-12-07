@@ -789,7 +789,7 @@ async function run(h) {
     await pg.waitForSelector('[data-testid=replay-clock]', { timeout: 60000 });
     // What the stage shows, recorded in the page every 50 ms: a card is up for about 2 s, quicker than a poll.
     await pg.evaluate(() => {
-      window.__rrSeen = { cards: [], later: [], notes: [], counted: [], memoPlay: null, videoEndedInCard: false, videoSkeleton: false, memoSkeleton: false, awakeOnPath: false, ends: [] };
+      window.__rrSeen = { cards: [], later: [], notes: [], counted: [], memoPlay: null, videoEndedInCard: false, videoSkeleton: false, videoStand: false, memoSkeleton: false, awakeOnPath: false, ends: [] };
       const add = (list, v) => v && !list.includes(v) && list.push(v);
       window.__rrTimer = setInterval(() => {
         document.querySelectorAll('[data-testid=replay-card]').forEach((e) => add(window.__rrSeen.cards, e.getAttribute('aria-label')));
@@ -801,7 +801,10 @@ async function run(h) {
           window.__rrSeen.memoPlay = [Math.round(b.width), Math.round(b.height)];
         }
         // A skeleton stands where a medium will be while it loads (RR23); the screen is held awake (RR24).
+        // The video's card stands on its stand while it loads: the video's own still, or the field. A still the card has already loaded
+        // stands at once with no field under it (whole-pictures audit 1), so the field is seen on the first sight of a still, not on every one.
         if (document.querySelector('[data-testid=replay-card] [data-testid=media-skeleton]') && document.querySelector('[data-testid=replay-card] video')) window.__rrSeen.videoSkeleton = true;
+        if (document.querySelector('[data-testid=replay-card] [data-testid=video-stand]') && document.querySelector('[data-testid=replay-card] video')) window.__rrSeen.videoStand = true;
         if (document.querySelector('[data-testid=memo-skeleton]')) window.__rrSeen.memoSkeleton = true;
         if (window.__wake.held > 0) window.__rrSeen.awakeOnPath = true;
         // Where the end marker sits while the path is told (tend replay 2).
@@ -947,7 +950,7 @@ async function run(h) {
     const tail = await pg.evaluate((n) => window.__media.slice(n).filter(([tag]) => tag === 'VIDEO'), afterViewer);
     const endAt = tail.findIndex(([, op]) => op === 'ended');
     check(afterViewer >= 0 && endAt >= 0 && !tail.slice(0, endAt).some(([, op]) => op === 'pause'), `replay-rhythm audit 34: the card's video plays on to its end with no pause (${JSON.stringify(tail)})`);
-    check(rec.videoSkeleton, 'RR23: a skeleton stands in the video\u2019s card until it plays');
+    check(rec.videoStand, `RR23: a stand (the video\u2019s own still, or a skeleton field) stands in the video\u2019s card until it plays (G24 amended; the field itself was seen: ${rec.videoSkeleton})`);
     check(rec.memoSkeleton, 'RR23: a skeleton waveform stands in the memo\u2019s bubble while it loads');
     check((await pg.locator('[data-testid=media-skeleton], [data-testid=memo-skeleton]').count()) === 0, 'RR23: no skeleton is left on the card');
     const wake = await pg.evaluate(() => window.__wake);
