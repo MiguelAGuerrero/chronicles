@@ -148,7 +148,7 @@ Routing inside a walk (`lib/nav`): walk me back, Route here, the route sources, 
     behind `atlas-town-head`.
   - A pin's viewer has Route here.
 - **Scenic routes** (SR1-SR15, decision 0095, the owner's calls, Nov 4): Route here offers Direct and one
-  route per leaning switched on (green, sights, storefronts), side by side, at most 30% longer.
+  route per leaning switched on (green, sights, storefronts, and New to you, below), side by side, at most 30% longer.
   - `nav/scenic.ts` (core): `scenicPlan` (who gets the preview: not `start`, not with all leanings off, not
     past `SCENIC.maxM` 5 km), `routeOptions`, `scenicRouteSource` (re-routes keep the leaning, SR10),
     `rowWords` and `passesLine` (in words, never a score). `SCENIC` lives in `nav/rules.ts`.
@@ -173,6 +173,21 @@ Routing inside a walk (`lib/nav`): walk me back, Route here, the route sources, 
   - Settings: meta `route_leanings` (`lib/routeLeanings`), loaded at launch; the switches are in both drawers.
   - E2E: `E2E_ONLY=scenic` (India Point Park, `scenicWorld`). Other journeys reach a route through the
     harness's `routed`, which takes Direct when a preview shows.
+- **New to you** (NU1-NU10, decision 0293, G29, the owner Dec 6): a fourth leaning, off until switched on
+  (`DEFAULT_LEANINGS` is the first three; a saved list is read as saved). It leans on `Signals.newToYou`, made by `newToYouFrom` from
+  the corridor's streets and the walked street keys: **the keys are the replay's** (`streetKey`; one `Db.streetKeysBefore(MAX)`, never
+  `visitedSegmentIds`, which holds ids only), so a street the row calls new is one the "first time down" clause would too.
+  - The read (`scenicRead.read(…, { newToYou, openTrace })`) happens only with the switch on or on a reload of a way chosen as New to
+    you (SR11); it is given 5 s and any failure is `unread` (no row, nothing called new). An unsnapped stopped walk with a fix in the
+    corridor, or more than eight unsnapped walks (a rules change, `clearSnappedBuilds`, leaves all of them so until their replay opens),
+    is `unread`.
+  - A sample is unwalked only with no walked named line within 5 m; the open walk's own trace within 20 m counts its streets as
+    walked (a walk has no visited rows until Stop). A row names at least one street run 50 m or more and gains 100 m on Direct.
+  - Words: "down Hope Street, not on your walks"; beside another leaning's words the clause first, closed by "and". Never a count, a
+    share, "No new streets on the way" (false when Direct is itself unwalked) or "familiar". "No walks of yours near here" only with
+    New to you the only leaning, only Direct back and no corridor street walked (`newToYouNotice`).
+  - The row wraps whole (no line limit); `previewFitBottom` clamps the map's fit (160 px of map above five rows at 390 x 844; at
+    320 x 568 the card covers the routes: a recorded limit). Other previews keep their padding (NU10).
 - **Only the routes while choosing** (fix preview-clutter, the owner's phone screenshot): with the preview open, the live map draws
   none of the walked trace, rides, gap stretches and links, fog, walked streets, storefront streets' shading, town borders, walkability tint or the earlier walks' lines (Where I've been)
   (`forPreview` in `nav/previewView.ts`, applied in `walk.tsx`); they come back as it closes. The e2e reads which of them carry anything

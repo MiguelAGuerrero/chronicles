@@ -390,7 +390,10 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   360 m · through India Point Park"): never a time or minutes compared, never
   naming a place not yet found. A tap highlights one on the map; Go starts it; off
   route it re-routes on the same leaning. Within 5 km; with nothing scenic,
-  the direct way at once. Walk me back stays the shortest way.
+  the direct way at once. Walk me back stays the shortest way. A fourth leaning, **New to you** (decision 0293, off until you turn it on),
+  goes down named streets none of your recorded walks has been down ("New to you · 1.2 km · down Hope Street, not on your walks"):
+  never a count or a share, offered only when every walk near the way has been read, and with only that leaning on and no walk of
+  yours near, "No walks of yours near here".
 - **Open in Maps** hands the destination to the phone's maps app (Apple Maps
   on iPhone, the Android chooser, Google Maps elsewhere) for walking
   directions, when Chronicles' route is wrong: in the blue bar, on a route
@@ -672,8 +675,8 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   test. Permission is asked only from a tap (first pause, a reminder saved, a
   switch turned on), never at launch. On the web, notifications come from a
   service worker and only work while the page is alive.
-- Scenic routes: three switches in the walk settings (Green, Sights, Streets
-  with life), all on by default; all off, Route here goes the direct way.
+- Scenic routes: four switches in the walk settings (Green, Sights, Storefronts on by default; New to you off until
+  switched on); all off, Route here goes the direct way.
 - Distances show in km or miles: a "Distances" choice in the walk settings (the ready bar pulled up),
   defaulting from the device's region. It reaches every distance the app shows,
   the scale bar included.
@@ -750,6 +753,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
 | Quality of life round 3: rename a walk later, edit a note, photos on their pins, months in the walks list | Shipped (web verified by the qol e2e; native unverified) |
 | Bridges and Open in Maps | Shipped on web, audited (native unverified) |
 | Scenic routes (Route here offers Direct and one route per leaning: green, sights, storefronts) | Shipped on web (native unverified) |
+| New to you, a fourth leaning: a way down streets none of your walks has been down (NU1-NU10, decision 0293, G29) | Built (web verified by the scenic journey; native unverified) |
 | Storefronts ("busy" becomes storefronts everywhere, nearest first; only places you walk into count; SF1-SF14, decision 0180) | Built (web verified by the e2e; native unverified) |
 | Explore's route preview, "Walk this way" | Deferred |
 | Media editing: crop, rotate, filters, drawing, text, video and voice-memo trim, all saved out (a memo is never saved out) | Shipped on web (native unverified; the video module never compiled) |

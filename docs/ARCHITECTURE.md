@@ -243,8 +243,8 @@ Navigation (inside a walk)
   nav/eta.ts                 time left on the bar: the walk's own pace, clamped (QL17, QL18)
   nav/previewView.ts         what the live map leaves undrawn while the route preview is open (`forPreview`)
   nav/scenic.ts              scenic routes: who gets the preview, one route per leaning within 30%, the rows in words
-  nav/scenicSignals.ts       green (landcover), sights and storefront streets of a corridor; their per-routing indexes
-  nav/scenicRead/            the corridor's tiles and Overture places for a scenic route (shell.ts, index.ts)
+  nav/scenicSignals.ts       green (landcover), sights and storefront streets of a corridor, the streets no walk has been down (New to you); their per-routing indexes
+  nav/scenicRead/            the corridor's tiles and Overture places for a scenic route, and with New to you on the walks' street keys (shell.ts, index.ts)
   routeLeanings/             the "Scenic routes" switches in meta `route_leanings` (`lib/routeLeanings`: shell.ts, index.ts)
   kindWalk/                  a suggested walk where a kind is dense (`lib/kindWalk`: density, plan, words, its settings and prefs)
   fixtures/                  a town's fixtures (specs/town-fixtures, decisions 0225, 0255, 0268; G13, the data set): kinds.ts (the Fixture, isFixture; the contract's thirteen kinds from `presence/fixtureKinds.ts`; core), read.ts (the fixtures pack's only reader: its tile decoder, an in-memory source, a view's z12 tiles, nine at most; adapter), pack.ts (the pack's tile read over the places archive's manifest, `fixturesFileAt`, and `net/tileReader`; shell). No screen reads it yet; nothing is stored
