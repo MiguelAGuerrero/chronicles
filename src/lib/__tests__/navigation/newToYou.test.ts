@@ -279,3 +279,24 @@ test('new-to-you-route audit 2: a ride and the chord across a pause drop no stre
   assert.deepEqual(asRuns.streets.map((s) => s.name), ['Transit Street'], 'two runs: a break is not walked, Transit Street stays new');
   assert.deepEqual(newToYouFrom(segs, WALKED_WICK, false, [[at(5, 1.0), at(5, 1.2)]]).streets, [], 'a run that does go down it hides it');
 });
+
+test('new-to-you-route audit 4: Green\'s way that goes down no new street is not given New to you\'s word at 80% shared', () => {
+  // A 2 km straight street with a 300 m middle that can be taken 40 m north (Hope Street, unwalked) or 40 m south (Brook Street, walked,
+  // through Brook Park): the two ways share their first and last 850 m, about 82% of each. Without the guard they would merge into one
+  // row on Green's path, "new to you" on a way that goes down no new street.
+  const one = (a: LngLat, b: LngLat, name: string | null = null) => seg([a, b], name);
+  const segs = [
+    one(at(0, 0), at(8.5, 0)), one(at(8.5, 0), at(11.5, 0)), one(at(11.5, 0), at(20, 0)),
+    one(at(8.5, 0), at(8.5, 0.4)), one(at(11.5, 0), at(11.5, 0.4)), one(at(8.5, 0), at(8.5, -0.4)), one(at(11.5, 0), at(11.5, -0.4)),
+    one(at(8.5, 0.4), at(11.5, 0.4), 'Hope Street'),
+    one(at(8.5, -0.4), at(11.5, -0.4), 'Brook Street'),
+  ];
+  const park = rect(8.5, 11.5, -0.6, -0.2, 'Brook Park');
+  const signals = { ...none, green: [park], newToYou: newToYouFrom(segs, new Set(['name:Brook Street']), false) };
+  const o = routeOptions({ streets: streetRouteSource(segs), signals, leanings: ['green', 'newToYou'], from: at(0, 0), to: at(20, 0) });
+  assert.deepEqual(o.map((x) => x.leanings), [[], ['green'], ['newToYou']], 'three ways: Green\'s is not New to you\'s');
+  assert.equal(o[1].passes.unwalked, undefined, 'Green\'s way names no unwalked street');
+  assert.deepEqual(o[2].passes.unwalked, ['Hope Street']);
+  assert.match(rowWords(o[1], 'km').label, /Brook Park/);
+  assert.doesNotMatch(rowWords(o[1], 'km').label, /not on your walks/, 'and never says it');
+});
