@@ -28,7 +28,7 @@ The entry (G29) costed this at "about nine source files and four test files" and
   walk's street keys, one call, existing in both stores. It is not "narrow": SQLite runs `SELECT DISTINCT … JOIN walk`, and the
   web store reads the whole `visited_segment` store and filters it (`index.web.ts`).
 - **Its cost** (measured on the app's own SQLite schema in Node, and on real IndexedDB in Chromium; walks x visited rows each;
-  `/tmp/…/g29/measure-sqlite.mjs`, `measure-idb.js`, not in the repo):
+  `/tmp/claude-0/s/052761076741/scratchpad/g29/measure-sqlite.mjs` and `measure-idb.js`, scratch files, not in the repo):
 
   | A library | Visited rows | SQLite, keys | SQLite, ids (the entry's) | IndexedDB, keys | IndexedDB, ids (the entry's) |
   |---|---|---|---|---|---|
@@ -38,7 +38,9 @@ The entry (G29) costed this at "about nine source files and four test files" and
 
   A phone's SQLite is slower than this desktop's (not measured: `docs/NATIVE_UNVERIFIED.md`). The read runs once per Go here with
   the switch on, beside the corridor's tile read (seconds, cancellable), inside "Finding a route", and is given 5 s of its own: past
-  it, no New to you row and the other leanings are untouched (NU3b). With the switch off nothing is read.
+  it, no New to you row and the other leanings are untouched (NU3b). With the switch off, and no way chosen as New to you, nothing
+  is read. A timed-out IndexedDB `getAll` cannot be cancelled and keeps running: repeated timeouts stack reads (2.5 s measured at
+  300k rows against the 5 s race: the margin is real, the stacking is filed, `docs/NATIVE_UNVERIFIED.md` and `docs/DEFERRED.md`).
 - **The files.** Eight source files and `scripts/features.js`, not nine named: `nav/scenic.ts`, `nav/scenicSignals.ts`,
   `nav/scenicRead/shell.ts`, `nav/useNavigation.ts`, `components/RouteLeaningSettings.tsx`, `routeLeanings/shell.ts`,
   `components/RoutePreview.tsx` (a New to you row wraps whole) and `app/walk.tsx` (the map's fit leaves room for a card taller than
@@ -53,10 +55,10 @@ The entry (G29) costed this at "about nine source files and four test files" and
 ```
 Idea: a way that leans toward streets your walks haven't been down, beside Direct and the three leanings (E-navigation-5; decision 0095's Deferred "Streets new to you"; VISION, "Who it is for").
 Verb: Earn (does it raise what you notice, or only what you are told)
-Touches: Never "Scores, streaks, completion, coverage, levels, badges, leaderboards" and "Tallies such as '12 of 87' or '40%'" (the row never counts or shares streets; the risk is the mechanism, kept a preference by the 30% detour, the 100 m floor, Direct first and highlighted, and the switch off until turned on); Never "Several ways ranked by minutes" (a distance, no time, as 0095); Always "A route is a suggestion", "Counts are words" and "Moments and the trace are truth" (the walked streets are read from the walker's own recorded walks, a cache, never patched); decisions 0095 (its sentence "'Streets new to you' is not offered" is superseded by the owner's yes: decision 0293), 0052 (the replay's "first time down" clause), 0066 (familiarity is said in words; not a reason to steer by it), 0212.
+Touches: Never "Scores, streaks, completion, coverage, levels, badges, leaderboards" and "Tallies such as '12 of 87' or '40%'" (the row never counts or shares streets; the risk is the mechanism, kept a preference by the 30% detour, the 100 m floor, Direct first and highlighted, and the switch off until turned on); Never "Several ways ranked by minutes" (a distance, no time, as 0095); Always "A route is a suggestion", "Counts are words" and "Moments and the trace are truth" (the walked streets are read from the walker's own recorded walks, a cache, never patched); decisions 0095 (its sentence "'Streets new to you' is not offered" is superseded by the owner's yes: decision 0293), 0052 (the replay's "first time down" clause), 0066 (familiarity is said in words; not a reason to steer by it), 0212, 0222 (the owner removed the bold, counted unwalked-streets emphasis on Nov 18: see "Against 0222").
 Verdict: aligned if reshaped
 Shape: the entry's, reshaped by the steward (before filing): a fourth switch and a fourth row "New to you", off until turned on; the walked streets read from every walk, matched by street key as the replay matches them; no row until every walk near the way is read; Direct stays first; the notices "No walks of yours near here" and "No new streets on the way"; one row for alike ways.
-Precedent: Apple Maps' walking Options avoid "hills, stairs, or busy roads" and none leans toward ground the person has not been on; Apple Maps' Visited Places and Google Maps Timeline read one's own past as data; Fog of World's percentage explored is the counter-example the row never becomes.
+Precedent: Apple Maps' walking Options avoid "hills, stairs, or busy roads" and none on the page read leans toward ground the person has not been on; Apple Maps' Visited Places "helps you keep track of places you've been" and Google Maps Timeline keeps a day on the device (both read one's own past as data); Fog of World's percentage explored, Google Maps' "minutes rank the stops" and Roadtrippers' itinerary list are the counter-examples the row never becomes.
 Criteria: NU1-NU10.
 Open: none (the three Open lines of G29 are the owner's yes: switch off, no row until every walk near the way is read, offered with a chosen destination).
 ```
@@ -76,18 +78,31 @@ The owner's calls, in person, Dec 6 (AskUserQuestion, "Yes, with the recommended
 Chosen as the build's own (named so the owner can overrule them):
 
 - **The read is `streetKeysBefore`, not `visitedSegmentIds`** (above): the one read that holds NU3; given a 5 s timeout of its own.
-- **A street is called unwalked by the nearest unwalked named line within 5 m of the way's own metres** (the route's points lie on
-  the street pieces' own geometry, so 5 m only tolerates a junction), not by a wider reach as storefronts use: a walked street
-  crossing unwalked ones does not count them (NU2's test).
+- **A street is called unwalked by an unwalked named line within 5 m of the way's own metres** (the route's points lie on the street
+  pieces' own geometry), not by a wider reach as storefronts use, and never with a walked named line within the same 5 m (below).
 - **More than eight unsnapped stopped walks** are not looked at one by one (each would read its trace): the row is not offered
-  (NU4), the safe side of "nothing is called new".
-- **The open walk's own earlier streets** are not read (a walk has no visited rows until it is stopped and snapped): "your walks"
-  are the recorded ones, which is also what the replay's "first time down" counts for the walk when it ends.
+  (NU4), the safe side of "nothing is called new", stricter than the owner's "every walk near the way": nine unsnapped walks far
+  from the way also give no row. **A rules change** (`SNAP_RULES`, `ensureTileBuild` calls `clearSnappedBuilds()`) leaves every walk
+  unsnapped until its replay next opens, so for a library of more than eight walks the row is absent after a bump, with the generic
+  "No scenic way nearby", until walks are read again. Re-reading walks in the background is a slice of its own (filed for the
+  owner; the steward's Silent 2). Written into decision 0293.
 - **A New to you row wraps whole** (its title and its line have no line limit) where the other rows keep today's limits, so with
   the switch off nothing is drawn differently (NU10); the map's fit leaves room for the taller card only for a preview with a New to
   you row.
 - **The row's words:** title "New to you"; the passes line "down Hope Street and Wickenden Street, not on your walks" (up to two
-  streets, in the order passed); the notices "No walks of yours near here" and "No new streets on the way".
+  streets, in the order passed); the notice "No walks of yours near here" (the entry's, kept for the case of no recorded walk near the
+  way). **The entry's second notice, "No new streets on the way", is not built** (the steward's plan review, ruled by the
+  orchestrator): it is false when Direct itself goes down unwalked streets, or when unwalked streets lie beyond the detour, and
+  heard often it reads as "you have walked it all" (a completion message). Where a walk is near and nothing gains 100 m, the
+  notice is today's "No scenic way nearby", true in every case. The words the entry named stand otherwise; a better pair is filed
+  (`docs/DEFERRED.md`).
+- **The streets the open walk has been down are not "not on your walks".** A walk has no visited rows until it is stopped, so the
+  read drops every corridor piece within 20 m of the open walk's own trace (the fog's own rule: `streets-fog-snapping.md`), from the
+  points `goTo` already holds; no extra read. This is the conservative reading of what the owner asked; whether such a street is
+  "not on your walks" is put to the owner (the steward's Silent 4).
+- **A sample is unwalked only if no walked named street lies within 5 m of it** (not only the nearest unwalked line): a bridge, a
+  service road or a crossing that shares the way's metres with a walked street counts none of them (the steward's finding 5). A
+  junction costs at most a few metres of a way's tally.
 
 ## Mock-up
 
@@ -109,10 +124,23 @@ visits and history (Return, Earn)").
   read Nov 17, 2026. **Verified**.
 - **Fog of World**: ground you have been on, as a percentage explored. The counter-example the row never becomes (a tally; VISION Never).
   Source: from memory, unverified. **Unverified**.
+- **Google Maps** (stops along a route) and **Roadtrippers**: minutes rank the stops; an itinerary is a list. Counter-examples in part
+  (`docs/research/adjacent-apps.md`, "Suggest a way on foot"): the row shows a distance and no minutes, and no list of what is left.
+  Source: from memory, unverified. **Unverified**.
 
 Departs: no adjacent app offers a way that favours ground the walker's own walks have not covered (none found among the apps the file
 lists; not yet recorded there); their job is the way there, and this person's is to notice. The data is their own recorded walks, on the
 device.
+
+## Against 0222
+
+Decision 0222 (Nov 18) removed the walk screen's unwalked-streets button, its bold fog and its pill "N unwalked nearby" in digits:
+the trace already says where you have been, and a count of what is left is a debt against "Counts are words". This row does not bring
+them back: it draws no emphasis on any street (the route is the route, drawn as every other), says no count and no "left to walk", names
+at most two streets of its own way and never the streets it did not take, and only when the walker has switched it on. Its reason for
+steering is a preference with Green's shape (a way that leans toward what you are into), not a measure of what remains. Where it
+departs from 0222's reason ("the trace already provides that information"): the trace shows where you have been, not where a way
+to a place could go that you have not.
 
 ## Where it is found (the finding criterion, decision 0167)
 
@@ -151,31 +179,41 @@ test id: the words are on screen.
   from one read of every walk (`streetKeysBefore`, no newest-N bound), matched by street key (`name:<street>` where the street has a
   name, the segment id where it has none) as the replay's "first time down" clause matches them, so a street the row calls unwalked
   is never one that clause calls familiar, whichever piece of it a walk was on. The read is for the corridor only and kept by
-  nothing (no table, no meta: nothing but the switch is stored); the corridor's streets are never patched with it.
-- **NU3b. The read is bounded, and only with the switch on.** With New to you off, no walk, trace or visited row is read for Go
-  here. With it on, the read is `streetKeysBefore`, `listWalks` and at most eight `getPoints`, run beside the corridor's tile read; it
-  is given 5 s, and past it no New to you row is offered and the other leanings are untouched.
+  nothing (no table, no meta: nothing but the switch is stored); the corridor's streets are never patched with it. The open walk has no
+  visited rows yet, so the corridor's pieces within 20 m of its own trace are dropped from the unwalked streets: a street the walker
+  has just been down is never offered as "not on your walks". The keys the snap writes (`snapWalk`) are the keys the row reads.
+- **NU3b. The read is bounded, and only with the switch on.** With New to you off, and no way chosen as New to you in use (a reload
+  of such a way reads once, SR11), no walk, trace or visited row is read for Go here. With it on, the read is `streetKeysBefore`,
+  `listWalks` and at most eight `getPoints`, run beside the corridor's tile read; it is given 5 s, and past it no New to you row is
+  offered and the other leanings are untouched.
 - **NU4. Only when every walk near the way is read.** The row is offered only when every stopped walk with a trace near the way (a
-  fix inside the corridor's box) has its visited rows (`snapped_build` set). With one unsnapped walk near the way, or more than
-  eight unsnapped walks (not looked at one by one), no row is offered and nothing is called new; an unsnapped walk far from the way
-  changes nothing.
+  fix inside the corridor's box) has its visited rows (`snapped_build` set). With one unsnapped walk near the way, no row is offered
+  and nothing is called new; an unsnapped walk far from the way changes nothing **while there are eight or fewer**. With more than
+  eight unsnapped stopped walks none is looked at (each would read its trace) and no row is offered: after a rules change
+  (`clearSnappedBuilds`) every walk is unsnapped until its replay next opens, so for a library of more than eight walks the row is
+  absent until then. This is stricter than "near the way", on purpose (decision 0293).
 - **NU5. Nothing to say, said in words.** With no recorded walk near the way (none of the corridor's streets has been walked), or
   when the way passes down under the floor of new street, no row is offered. When New to you is the only leaning on, the walk goes
-  Direct at once with the notice "No walks of yours near here" in the first case and "No new streets on the way" in the second
-  (never "Nothing new to you", never a count, never "familiar"); with an unread walk near (NU4) the notice is today's "No scenic way
-  nearby". With other leanings on, today's notices are unchanged.
+  Direct at once: with the notice "No walks of yours near here" when no recorded walk is near the way, and with today's "No scenic way
+  nearby" when a walk is near and nothing gains the floor, or an unread walk is near (NU4). Never "Nothing new to you", never "No new
+  streets on the way" (false when Direct itself goes down unwalked streets, or the unwalked lie beyond the detour), never a count,
+  never "familiar". With other leanings on, today's notices are unchanged.
 - **NU6. One row for alike ways.** Where New to you and another leaning give nearly the same way (80% shared, SR7), one row says
   both, each in its own words ("Through green, new to you"), with one distance, and that way passes down a named unwalked street;
   otherwise they are two rows.
 - **NU7. Off route, reload, Walk me back.** A re-route off a New to you way keeps the leaning (SR10; the direct way when none
   gains); a reload resumes it with the leaning saved in the destination, reading again (SR11); Walk me back never gets it and reads
   no walks (SR12).
-- **NU8. Whole at 390 px, 320 px and five rows.** At 390 and 320 px, and at 320 x 568 with five rows (Direct and four), the rows
-  and the switch wrap with the longest street name and no word is cut; each target is 44 pt; each row's spoken label says the whole
-  row (SR14's form); and the highlighted route stays drawn and in view above the card.
+- **NU8. Whole at 390 px, 320 px and five rows.** At 390 and 320 px, and with five rows (Direct and four), the rows and the switch
+  wrap with the longest street name and no word is cut; each target is 44 pt; each row's spoken label says the whole row (SR14's
+  form); and the highlighted route stays drawn and in view above the card, with **at least 160 px of map above the card at 390 x 844
+  with five rows** (the fit padding never exceeds the canvas: it is clamped). **At 320 x 568 with five rows the floor cannot hold**:
+  the card is about 400 px and the screen 568, so the card covers the routes there. This clause is a **recorded limit**, measured and
+  said in the report; the card's scroll ceiling is a new look (decision 0252) and is filed for the owner (a `G` entry, with a
+  mock-up), not built. The New to you row is the last row, so it is the one a scroll would hide.
 - **NU9. No tally.** `npm run check:vision` stays clean: no digit count of streets, no percent and no "never walked" tally anywhere
   the leaning draws.
-- **NU10. Nothing changes with the switch off.** With New to you off (every person's default), Go here's rows, their words, the
+- **NU10. Nothing changes with the switch off.** With New to you off (every person's default) and no way chosen as New to you in use, Go here's rows, their words, the
   card's look, the map's fit, Walk me back, Explore's Walk here and a scenic re-route are exactly today's: the old and new
   `routeOptions`, `rowWords`, `scenicRouteSource` and the preview's styles agree on every input without the fourth leaning.
 

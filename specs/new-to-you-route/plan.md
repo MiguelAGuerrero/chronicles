@@ -38,8 +38,11 @@ A warning: the slice builds only NU1-NU10 and takes none of the areas' items on.
    (`{ ground: 'none' | 'unread' | 'read'; streets: UnwalkedStreet[] }`, `UnwalkedStreet = { name: string; lines: LngLat[][] }`); absent
    means the switch was off or the read failed, and `bestFor` offers nothing. A pure `newToYouFrom(segments, walkedKeys, unread)`:
    `unread` gives `ground: 'unread'` and no street; with no corridor piece's `streetKey` in `walkedKeys`, `'none'`; otherwise `'read'` and
-   the corridor's named (`isNamedStreet`) pieces whose key is not walked, grouped by name. `Probe` gains `unwalked(p)`, a grid of the
-   unwalked lines (as the storefronts' probe is) answering the name within `NEW_TO_YOU.probeM` (5 m), built only for `'read'`. The
+   the corridor's named (`isNamedStreet`) pieces whose key is not walked, grouped by name, minus every piece within 20 m of the open walk's
+   own trace (`openTrace`: a walk has no visited rows until Stop; the steward's 1). `NewToYou` also carries the walked named lines
+   (`walked: LngLat[][]`). `Probe` gains `unwalked(p)`, a grid of both sets (as the storefronts' probe is) answering the unwalked name
+   within `NEW_TO_YOU.probeM` (5 m) **only when no walked named line lies within the same 5 m** (a bridge over an unwalked street, a
+   service road beside a walked boulevard, a crossing: counted as walked, the steward's 5), built only for `'read'`. The
    constants (`NEW_TO_YOU`: `probeM` 5, `runM` 50, `unreadCap` 8, `readMs` 5000) live beside it; `SCENIC.minGainM` (100) is the floor.
 3. **The search** (`nav/scenic.ts`). `bestFor` takes the `green` branch's shape for `newToYou`: an edge's appeal is 1 when its midpoint is
    within 5 m of an unwalked named line, the score is the metres of the path so appealing, the best of the three strengths within the
@@ -48,16 +51,17 @@ A warning: the slice builds only NU1-NU10 and takes none of the areas' items on.
    row's second leaning only if the other's path also names an unwalked street) get the same rule. `passesOf` gains `unwalked: string[]`
    (named streets run 50 m or more, in the order passed); `passesLine` says "down X and Y, not on your walks"; `Passes.unwalked` is
    optional so no existing literal changes. A pure `newToYouNotice(leanings, signals, options)` gives "No walks of yours near here"
-   (`ground: 'none'`) or "No new streets on the way" (`'read'`) only when New to you is the only leaning on and only Direct came back;
-   `'unread'` and anything else give null (the hook falls to today's "No scenic way nearby", NU5).
-4. **The read** (`nav/scenicRead/shell.ts`, shell). `read(from, to, shouldStop, opts?: { newToYou?: boolean })`: when asked, beside the
+   (`ground: 'none'`) only when New to you is the only leaning on and only Direct came back; `'read'`, `'unread'` and anything else
+   give null (the hook falls to today's "No scenic way nearby", NU5). **"No new streets on the way" is not built** (the steward's 2: false
+   when Direct itself goes down unwalked streets or the unwalked lie beyond the detour).
+4. **The read** (`nav/scenicRead/shell.ts`, shell). `read(from, to, shouldStop, opts?: { newToYou?: boolean; openTrace?: LngLat[] })` (`openTrace`: the open walk's points `goTo` already holds): when asked, beside the
    tiles' `Promise.all`, one `readWalked`: `db.listWalks()`; the stopped walks with `snapped_build == null`; none: not unread; at most
    `unreadCap` of them, each `db.getPoints`, unread when any fix is in `corridorBounds(from, to)` (more than the cap: unread without
    reading); then `db.streetKeysBefore(Number.MAX_SAFE_INTEGER)`. All of it raced against `NEW_TO_YOU.readMs` and any failure or timeout is
    `signals.newToYou = { ground: 'unread', streets: [] }` (no row, nothing called new), never a failed read of the corridor. Without
    the option nothing is read and `signals.newToYou` is absent: the switch off costs nothing (NU3b, NU10).
-5. **The hook** (`nav/useNavigation.ts`, view). `goTo` passes `{ newToYou: leanings.includes('newToYou') }` (the leanings of the
-   destination on a reload, else the setting: SR11); after `routeOptions`, `newToYouNotice` is shown instead of "No scenic way nearby"
+5. **The hook** (`nav/useNavigation.ts`, view). `goTo` passes `{ newToYou: leanings.includes('newToYou'), openTrace }` (the leanings of the
+   destination on a reload, else the setting: SR11; so a reload of a way chosen as New to you reads once, whatever the setting now is); after `routeOptions`, `newToYouNotice` is shown instead of "No scenic way nearby"
    when it answers; nothing else changes. A Walk me back (`kind: 'start'`) never reaches `scenicRead` (SR12: `scenicPlan` refuses it
    first; asserted).
 6. **The switch** (`components/RouteLeaningSettings.tsx`): the glyph `footsteps-outline` for `newToYou`, the sub line "up to four";
@@ -66,9 +70,12 @@ A warning: the slice builds only NU1-NU10 and takes none of the areas' items on.
    load, all three are on") is still true and untouched.
 7. **The row** (`components/RoutePreview.tsx`): a row whose leanings include `newToYou` draws its title and its line with no line limit;
    every other row keeps `numberOfLines` 1 and 2 as today (NU8, NU10). It reports the card's height with `onLayout` (`onHeight`).
-   **The fit** (`app/walk.tsx`): for a preview with a New to you row, `fitPadding.bottom` is `cardAt.bottom + max(300, measured card
-   height + 8)` and the fit key carries the height's step, so the map frames the routes above the taller card (NU8); any other preview
-   keeps `cardAt.bottom + 300` and its key exactly (NU10).
+   **The fit** (`app/walk.tsx`): for a preview with a New to you row, `fitPadding.bottom` is `previewFitBottom(...)` (a pure function in
+   `scenic.ts`): `cardAt.bottom + max(300, measured card height + 8)`, **clamped** so top plus bottom padding never exceed the canvas
+   and the map keeps at least 160 px above the card where the card leaves room; the fit key carries the height's step, so the map
+   frames the routes above the taller card (the camera re-fits a second time after the preview appears: said in the pictures'
+   notes); any other preview keeps `cardAt.bottom + 300` and its key exactly (NU10). At 320 x 568 with five rows the floor cannot hold
+   (card about 400 px, `cardAt.bottom` about 120): a recorded limit (NU8), the card's scroll ceiling filed for the owner, not built.
 
 ### Defaults taken that make something quieter, named so the owner can overrule them
 
@@ -106,32 +113,37 @@ IndexedDB `VERSION` and `MIGRATIONS` unchanged.
 
 Unit, test first (todos in their own commit), each seen failing with its wiring reverted:
 
-- `src/lib/__tests__/navigation/newToYou.test.ts` (new): NU2 (a ladder with one walked street: a way down an unwalked named street is
+- `src/lib/__tests__/navigation/newToYou.test.ts` (new; the steward's amendments in): NU3 `a street the open walk has been down is not offered as new`; NU3 `the keys snapWalk writes are the keys the row reads` (`snapWalk` on a fake collector, then `newToYouFrom` on the same tiles; it replaces a property that was true by construction); NU2 `a walked bridge over an unwalked street counts none of it`; NU5 `newToYouNotice: Direct itself down unwalked streets never says "No new streets on the way"` and `a walk near the way that credited nothing in it`; NU6 `rowWords: the merged line cannot read its closing clause as covering the whole line`; NU8 `previewFitBottom: five rows at 390 x 844 leave 160 px of map above the card, and the padding never exceeds the canvas at 320 x 568`. NU2 (a ladder with one walked street: a way down an unwalked named street is
   offered with its name; unnamed pieces never count; a walked street crossing unwalked ones counts none; Direct already unwalked: no row
   unless it gains 100 m; the words carry no digit, "%", "most", "all", "first", "never walked"), NU3 (`newToYouFrom` against
-  `streetKeysBefore` on the in-memory db: a street whose other piece a walk was on is walked; for every corridor piece, unwalked iff
-  the replay's key set lacks its `streetKey`, over a seeded property), NU5 (`newToYouNotice` for none/read/unread, only New to you on,
+  `streetKeysBefore` on the in-memory db: a street whose other piece a walk was on is walked; the keys, not a property by construction), NU5 (`newToYouNotice` for none/read/unread, only New to you on,
   the words), NU6 (a way equal to Green's is one row naming both, "Through green, new to you"; unnamed Green's path: two rows), NU7
   (`scenicRouteSource` keeps the leaning, direct when none gains; `scenicPlan` refuses a Walk me back), NU10 (a differential over
   `routeOptions`, `rowWords`, `passesLine` and `scenicRouteSource` with `Signals` with and without `newToYou` and `leanings` without the
   fourth: the same rows, the same words, the same routes on a seeded set of ladders).
 - `routeLeanings.test.ts`: NU1 (a person who never saved: the three; a list saved before the fourth: the three, not four; `[...,
   'newToYou']` kept; `[]` all off; unreadable: the three; the store's first value, before load, is the three).
-- `scenicRead.test.ts`: NU3b (off: no `listWalks`, `getPoints` or `streetKeysBefore` call; on: one `streetKeysBefore`, one `listWalks`;
+- `scenicRead.test.ts`: NU4 `after clearSnappedBuilds, nine unsnapped walks far from the way give unread` (documents the cap); NU3b (off: no `listWalks`, `getPoints` or `streetKeysBefore` call; on: one `streetKeysBefore`, one `listWalks`;
   a read that never answers gives `unread` after the timeout, injected short), NU4 (an unsnapped stopped walk with a fix in the corridor:
   `unread`; far from it: `read`; nine unsnapped: `unread` with no `getPoints`; an open walk is skipped), NU3 (the keys come from every walk).
-- `goHere.test.ts`: NU5 and NU7 (the hook's own source with fakes: only New to you on and only Direct back: the notice by ground; the
-  setting's leanings reach `scenicRead.read`; a destination's saved leanings reach it on a reload; a Walk me back never calls it).
+- `goHere.test.ts`: NU3b `a reload of a New to you way reads once, a fresh Go here with the switch off reads none`; NU5 and NU7 (the
+  hook's own source with fakes: only New to you on and only Direct back: the notice by ground; the setting's leanings reach
+  `scenicRead.read`; a destination's saved leanings reach it on a reload; a Walk me back never calls it).
 - Journey `scenic` (existing; covers the files; one new scene `scenicWorld.newToYou`): SR1's check changes to four switches, the
-  fourth off; NU1 (the fourth is off on a fresh page and after a reload, on once switched, kept); NU2 and E-navigation-5's check (a
-  recorded walk along Transit Street seeded through IndexedDB with its visited rows; the switch on; Go here across the block offers
-  Direct and "New to you": a distance, a named street not on the recorded walk, "not on your walks", no digit count, no "%"); NU5 (no
-  recorded walk: Direct alone and "No walks of yours near here"); NU6/NU8 (the rows at 390, 320 and 320 x 568, with the longest street
-  name, the spoken label, each target 44 pt, the highlighted route in view above the card; five rows if the scene can hold them, else the
-  most it can, said); NU10 (with the switch off the preview is as it was: `route-row-*` and the SR2-SR4 checks as before).
+  fourth off; NU1 (the fourth is off on a fresh page and after a reload, on once switched, kept); NU2 and E-navigation-5's check
+  (Direct's street asserted first, then a recorded walk along it seeded through IndexedDB with its visited rows; the switch on; Go here
+  across the block offers Direct and "New to you": a distance, a named street not on the recorded walk, "not on your walks", no digit
+  count, no "%", no minutes; and with no recorded walk near the way: Direct alone and "No walks of yours near here"). **E-navigation-5's
+  check is one `check(` carrying both halves**: `scenic NU2: a recorded walk along one street, Go here offers New to you down a street
+  not on that walk, in words with no count or minutes, and with no recorded walk near the way none is offered (`; NU3 (a street the open
+  walk has just been down is not offered); NU4 (after a rules change, `clearSnappedBuilds`, with nine walks the row is absent); NU6 and
+  NU8 (the rows at 390 and 320, with the longest street name, the spoken label, each target 44 pt, the highlighted route in view above the
+  card; the five-row card is **not** a scene of the world, which cannot hold five real rows: its height at 390 x 844 and 320 x 568 is
+  measured by cloning a row twice in the page after a preview shows, and the clamp is asserted by the pure unit above; the report says
+  what is visible at 320 x 568); NU10 (with the switch off the preview is as it was: `route-row-*` and the SR2-SR4 checks as before).
   `check:vision` (NU9) is its own gate.
 
-Pictures: the settings with four switches at 390 and 320; the preview with the New to you row at 390, 320 and 320 x 568; with the
+Pictures: the settings with four switches at 390 and 320; the preview with the New to you row at 390 and 320 (and the five-row card's measure at 320 x 568); with the
 longest street name.
 
 ## The testing's size
@@ -170,3 +182,21 @@ The loop with no destination (the owner's call); anything the steward's plan rev
 
 `npm run book:files -- HEAD --max-src 8` counts `scripts/features.js` as a source file: eight source files and `features.js` is nine, one
 over the default 8 and inside the brief's "stop at plan time if your count passes 10".
+
+## The steward's plan review (Dec 7): triage
+
+The review (aligned if amended; no Never line broken; three high, three medium, six low; none of the three tripwires holds) accepted
+the read (`streetKeysBefore`) and the file list. Each finding, as the orchestrator ruled:
+
+- 1 (high) accepted: the open walk's own trace within 20 m is dropped (NU3). 2 (high) accepted, narrower than the steward's words: no
+  invented words; "No new streets on the way" is not built, a walk near with nothing gaining the floor gets today's "No scenic way
+  nearby" (NU5); the better words are filed. 3 (high) accepted as a recorded limit: the padding is clamped, a floor of 160 px at
+  390 x 844 with five rows is asserted by a pure unit, 320 x 568 with five rows is a recorded limit and the card's scroll ceiling a
+  filed entry for the owner (decision 0252).
+- 4 (medium) accepted: the cap stays, written into NU4 and decision 0293; background re-reading is filed for the owner. 5 (medium)
+  accepted: a walked named line within 5 m makes the sample walked. 6 (medium) accepted: one `check(` with both halves; the snap-keys
+  test; the line is met for a person who switched the switch on, said in the log and the report.
+- 8-12 (low) accepted: NU3b and NU10 read "unless a way chosen as New to you is in use"; the precedent hedged, the counter-examples and
+  0222 in the spec; Direct's street asserted in the journey; the merged line's test, two near-identical rows filed `[loop]` low; the
+  timed-out `getAll` filed; the measure scripts named at their scratchpad path in the spec. 7 (low) filed with the suggested words.
+- Silent 1-4 go to the owner at the close, through the filed entries and the report; the build does not wait on them.
