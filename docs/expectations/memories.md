@@ -23,3 +23,7 @@ owner. Changed only through `npm run expectations`; a line's words, status and a
   Grounds: VISION "Who it is for"; adjacent-apps "A feed, resurfacing, 'a year ago today'" (Day One keeps On This Day's notifications a separate setting)
   Serves: Return; upholds "Restraint in motion, colour and copy": a memory waits to be looked at
   Answer: "Ratify as drafted (Recommended)" (the owner, 2026-11-21)
+- E-memories-5 [proposed] A person who goes out to notice, using memories, would reasonably expect, from a note they are looking at, to find where it was made on the map in one tap.
+  Check: placemap:"WM1: a tap on the words shows Chronicle's Map framed on that moment, 150 m around it ("
+  Grounds: VISION "Who it is for"; adjacent-apps "Go from one moment to its place on the map (Return)" (Day One's map and Apple Journal's map view go from the pin to the entries, not from an entry to its place; Photos' info panel shows where a photo was taken, unverified)
+  Serves: Return; upholds "A moment carries its context": the note says where it leads and one tap shows its place

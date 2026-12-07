@@ -198,6 +198,8 @@ async function run(h) {
   check(/Reminder set: change or stop/.test(menuRemind), `RA24: the menu says the reminder is set ("${menuRemind}")`);
   check(reads1 === reads0, `RA13: opening the list and a moment reads no location (${reads0} -> ${reads1})`);
   check(menuGo === 'When I get there', `RA12, RA25: with no destination saved the menu says When I get there ("${menuGo}")`);
+  // WM6 (moment-place-on-map): the Reminders list's viewer has no Show on the map beside its own (RA27), whatever the entry's line says.
+  check.todo((await visible('[data-testid=viewer-menu]').count()) === 1 && (await visible('[data-testid=viewer-show-map]').count()) === 0, 'WM6: the Reminders list\'s viewer has no Show on the map in its More (RA27 is the row\'s)');
   await pg.waitForTimeout(800);
   await shot(pg, 'reminders-04-viewer-menu');
   await closeViewer();
