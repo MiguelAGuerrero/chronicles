@@ -233,6 +233,11 @@ const ChronicleMap = forwardRef<ChronicleMapHandle, { section: 'walks' | 'days' 
         if (asked) {
           fittedTo.current = key;
           zoomOnMount.current = false;
+          // The map may already be mounted on Walks or Days (a day's replay was pushed over it): the sheet comes to rest with
+          // the bar, which already says Map (SB1; moment-place-on-map audit 1).
+          setSelected(null);
+          setSpot(null);
+          setMode({ kind: 'summary' });
           setFit((f) => ({ bounds: boundsOf([asked], MOMENT_FOCUS_M), key: f.key + 1 }));
         } else if (key !== fittedTo.current) {
           const fit = fitsOnRead(fittedTo.current, key, !refit);

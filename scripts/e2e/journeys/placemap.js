@@ -302,7 +302,7 @@ async function run(h) {
   const b6 = await view();
   const bar = await pg.locator('[data-testid=section-map][aria-selected=true]').count();
   const sheetOver = await visible('[data-testid=day-title], [data-testid=day-row], [data-testid=walk-row], [data-testid=sheet-days-back]').count();
-  check.todo(openedInApp && bar === 1 && sheetOver === 0 && framed(b6, PLACED),
+  check(openedInApp && bar === 1 && sheetOver === 0 && framed(b6, PLACED),
     `moment-place-on-map audit 1: from Days, a day, Replay this day, a told note, More, Show on the map: Map is selected, the sheet at rest (not the day's list) and the map framed on the moment (${JSON.stringify({ openedInApp, bar, sheetOver, b6, at: pg.url() })})`);
   await backToMemories();
 
