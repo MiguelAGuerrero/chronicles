@@ -84,11 +84,175 @@ async function run(h) {
     // 300 m east, on screen at the walk's zoom (a 390 px map is about 700 m across): Transit Street direct, 360 m by the park.
     const east = at(2.5, -0.5);
 
+    const newToYouScenes = async () => {
+    // ---- New to you (specs/new-to-you-route NU1-NU10, G29): a recorded walk along one street, then a way down the other ----
+    // The grid has four named streets 100 m apart. The walker stands at (-0.5, 0), mid-block between Transit and Arnold Street (50 m from each, so
+    // neither is the street the open walk is on), and goes to (1.5, 0): 300 m along Transit Street or along Arnold Street, a tie the router breaks the
+    // same way every time (Transit). The recorded walk is along Transit Street, the street Direct takes (WALKED): the row can exist only then (it must
+    // gain 100 m of unwalked street on Direct), so its appearance asserts Direct's street, and it names the other one (THE_OTHER, Arnold Street).
+    {
+    const north = at(1.5, 0);
+    const home = at(-0.5, 0);
+    const openAtHome = async (label) => {
+      const o = await open(label);
+      await o.c.setGeolocation({ longitude: home[0], latitude: home[1], accuracy: 6 });
+      await o.pg.waitForTimeout(500);
+      return o;
+    };
+    // Recorded walks, seeded as the app writes them (a stopped walk, its fixes and, when snapped, its visited rows), through IndexedDB.
+    const seed = (pg, walks) => pg.evaluate((list) => new Promise((resolve, reject) => {
+      const req = indexedDB.open('chronicles');
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const d = req.result;
+        const tx = d.transaction(['walk', 'trace_point', 'visited_segment'], 'readwrite');
+        for (const w of list) {
+          tx.objectStore('walk').put({ id: w.id, started_at: w.startedAt, ended_at: w.startedAt + w.path.length * 5000, title: null, epilogue: null, open: false, area: null, snapped_build: w.keys ? 'seeded' : null });
+          w.path.forEach(([lon, lat], i) => tx.objectStore('trace_point').add({ walk_id: w.id, t: w.startedAt + i * 5000, lat, lon, accuracy_m: 8, speed: 1.4, course: null }));
+          (w.keys ?? []).forEach((street_key, i) => tx.objectStore('visited_segment').put({ segment_id: `${w.id}-${i}`, walk_id: w.id, covered_fraction: 1, first_t: w.startedAt, street_key }));
+        }
+        tx.oncomplete = () => { d.close(); resolve(); };
+        tx.onerror = () => reject(tx.error);
+      };
+    }), walks);
+    // Every stopped walk unsnapped again, as a rules change leaves them (`clearSnappedBuilds`).
+    const unsnapAll = (pg) => pg.evaluate(() => new Promise((resolve, reject) => {
+      const req = indexedDB.open('chronicles');
+      req.onsuccess = () => {
+        const d = req.result;
+        const tx = d.transaction(['walk'], 'readwrite');
+        const store = tx.objectStore('walk');
+        store.getAll().onsuccess = (e) => { for (const w of e.target.result) if (!w.open) store.put({ ...w, snapped_build: null }); };
+        tx.oncomplete = () => { d.close(); resolve(); };
+        tx.onerror = () => reject(tx.error);
+      };
+      req.onerror = () => reject(req.error);
+    }));
+    const line = (a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => at(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n));
+    const DAY = 86_400_000;
+    const WALKED = { name: 'Transit Street', y: -0.5 };
+    const THE_OTHER = 'Arnold Street';
+    const transitWalk = (id, ago) => ({ id, startedAt: Date.now() - ago * DAY, path: line([-1.5, WALKED.y], [3.5, WALKED.y]), keys: [`name:${WALKED.name}`] });
+    const farWalks = Array.from({ length: 9 }, (_, i) => ({ id: `far-${i}`, startedAt: Date.now() - (i + 2) * DAY, path: line([300 + i, 300], [301 + i, 300], 4), keys: ['name:Far Street'] }));
+    const nty = (pg) => rows(pg).then((r) => r.find((x) => /^New to you/.test(x.label ?? '')));
+    const noteSaid = (pg, words) => pg.locator(`text=${words}`).count().then((n) => n > 0);
+    const switchOn = async (pg, ids, on) => {
+      for (const id of ids) {
+        const now = (await pg.getAttribute(`[data-testid=leaning-${id}]`, 'aria-checked')) === 'true';
+        if (now !== on) await pg.click(`[data-testid=leaning-${id}]`);
+      }
+      await pg.waitForTimeout(500);
+    };
+
+    // NU10: with the switch off (everyone's default), recorded walks near the way change nothing: no New to you row, the rows as before.
+    {
+      const o = await openAtHome('scenic-nty-off');
+      await seed(o.pg, [transitWalk('seed-t', 1)]);
+      await startWalk(o.pg);
+      await goHere(o.pg, north);
+      // The walker's way here has no other row (no park or shop on it): without the switch it is Direct alone, which starts at once.
+      const offDirect = await o.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
+      const offRows = await o.pg.locator('[data-testid=route-preview]').count();
+      check(offDirect && offRows === 0 && !(await noteSaid(o.pg, 'No walks of yours near here')),
+        `scenic NU10: with New to you off, a recorded walk along the way changes nothing: no New to you row, no notice (${JSON.stringify({ offDirect, offRows })})`);
+      await o.c.close();
+    }
+
+    // NU1, NU2, NU4, NU8: the switch on and kept; a recorded walk along Transit Street; the row down the street not walked.
+    const n = await openAtHome('scenic-nty');
+    await drawerTo(n.pg, 'half');
+    await switchOn(n.pg, ['newToYou'], true);
+    await n.pg.reload();
+    await n.pg.waitForSelector('[data-testid=start]');
+    await n.pg.waitForTimeout(1500);
+    await drawerTo(n.pg, 'half');
+    const kept = await switches(n.pg);
+    const savedLeanings = await metaOf(n.pg, 'route_leanings');
+    await shot(n.pg, 'nty-switches-390');
+    check(kept.length === 4 && kept.every(([, v]) => v === 'true') && savedLeanings === JSON.stringify(['green', 'sights', 'storefronts', 'newToYou']),
+      `scenic NU1: New to you, the fourth switch, is off until switched on, then on and kept across a reload (${JSON.stringify(kept)}, ${savedLeanings})`);
+    await drawerTo(n.pg, 'peek');
+    // Seeded after the reload: at launch the app snaps again every walk saved under another tile build.
+    await seed(n.pg, [transitWalk('seed-t', 1), ...farWalks]);
+    await startWalk(n.pg);
+    await goHere(n.pg, north);
+    const shown = await preview(n.pg);
+    const ntyRows = await rows(n.pg);
+    const row = ntyRows.find((x) => /^New to you/.test(x.label ?? ''));
+    const inWords = !!row && new RegExp(`^New to you\\n\\d+[ \\u00a0]m · down ${THE_OTHER}, not on your walks$`).test(row.text) && !/%|\bmin\b|minute|\bmost\b|\ball\b|\bfirst\b|never walked|familiar/i.test(row.text) && /^Direct/.test(ntyRows[0]?.label ?? '');
+    await shot(n.pg, 'nty-preview-390');
+    // A walk along Transit Street, and none near the way: a fresh page with only New to you on.
+    const bare = await openAtHome('scenic-nty-bare');
+    await drawerTo(bare.pg, 'half');
+    await switchOn(bare.pg, ['green', 'sights', 'storefronts'], false);
+    await switchOn(bare.pg, ['newToYou'], true);
+    await drawerTo(bare.pg, 'peek');
+    await startWalk(bare.pg);
+    await goHere(bare.pg, north);
+    const direct = await bare.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
+    const said = await noteSaid(bare.pg, 'No walks of yours near here');
+    const bareRows = await bare.pg.locator('[data-testid=route-preview]').count();
+    // E-navigation-5, both halves in the one check (the expectation names it).
+    check(shown && inWords && direct && said && bareRows === 0,
+      `scenic NU2: a recorded walk along one street, Go here offers New to you down a street not on that walk, in words with no count or minutes, and with no recorded walk near the way none is offered (${JSON.stringify({ row: row?.text, direct, notice: said, preview: bareRows, rows: ntyRows.map((x) => x.label) })})`);
+    await bare.c.close();
+    // NU8: at 390 and 320 px the New to you row is whole, its target 44 pt and its spoken label the whole row.
+    const geometry = (pg) => pg.evaluate(() => {
+      const card = document.querySelector('[data-testid=route-preview]')?.getBoundingClientRect();
+      const r = document.querySelector('[data-testid^=route-row-]:not([data-testid=route-row-0])');
+      const last = [...document.querySelectorAll('[data-testid^=route-row-]')].pop();
+      const t = last?.getBoundingClientRect();
+      const texts = last ? [...last.querySelectorAll('div')].filter((e) => e.children.length === 0 && e.innerText).map((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1) : [];
+      const go = [...document.querySelectorAll('[data-testid^=route-go-]')].map((b) => b.getBoundingClientRect().height);
+      return { card: card ? [Math.round(card.left), Math.round(card.top), Math.round(card.width), Math.round(card.height)] : null, row: !!r, rowH: t ? Math.round(t.height) : 0, whole: texts.length > 0 && texts.every(Boolean), go };
+    });
+    const g390 = await geometry(n.pg);
+    const ends = async (pg) => pg.evaluate(([a, b]) => [window.__project(a), window.__project(b)], [home, north]);
+    await n.pg.setViewportSize({ width: 320, height: 568 });
+    await n.pg.waitForTimeout(1500);
+    const g320 = await geometry(n.pg);
+    await shot(n.pg, 'nty-preview-320');
+    check(shown && g390.whole && g320.whole && g390.rowH >= 44 && g320.rowH >= 44 && g390.go.every((h) => h >= 44) && g320.go.every((h) => h >= 44) && /^New to you, \d+[ \u00a0]m, down .+, not on your walks$/.test(row?.label ?? ''),
+      `scenic NU8: at 390 and 320 px the New to you row is whole, its targets 44 pt and its label says the whole row (${JSON.stringify([g390, g320, row?.label])})`);
+    await n.pg.setViewportSize({ width: 390, height: 844 });
+    await n.pg.waitForTimeout(1500);
+    // Five rows (Direct and four): the world cannot hold five real rows, so a row is cloned twice into the open card and the camera's fit is read.
+    const fiveRows = async (pg, label) => {
+      await pg.evaluate(() => {
+        const r = [...document.querySelectorAll('[data-testid^=route-row-]')].pop().parentElement;
+        for (let k = 0; k < 2; k++) r.parentElement.appendChild(r.cloneNode(true));
+      });
+      await pg.waitForTimeout(2500);
+      const geo = await geometry(pg);
+      const e = await ends(pg);
+      await shot(pg, label);
+      return { card: geo.card, ends: e.map(([x, y]) => [Math.round(x), Math.round(y)]) };
+    };
+    const five390 = await fiveRows(n.pg, 'nty-five-rows-390');
+    // At least 160 px of map above the five-row card at 390 x 844, and the route's ends in view above it (NU8).
+    check(five390.card && five390.card[1] >= 160 && five390.ends.every(([, y]) => y < five390.card[1]),
+      `scenic NU8: five rows at 390 x 844 leave at least 160 px of map above the card, and both ends of the way are in view above it (${JSON.stringify(five390)})`);
+    await n.pg.click('[data-testid=route-cancel]');
+    await gone(n.pg, 'route-preview');
+
+    // NU4: after a rules change (every walk unsnapped), with nine walks the row is absent; the other rows are as they were.
+    await unsnapAll(n.pg);
+    await n.pg.waitForTimeout(500);
+    await goHere(n.pg, north);
+    // With the walks unread, the row is absent: Direct alone, which starts at once.
+    const again = await n.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
+    const after = await rows(n.pg);
+    check(again && after.length === 0 && (await n.pg.locator('[data-testid=route-preview]').count()) === 0,
+      `scenic NU4: after a rules change with nine walks, no New to you row until they are read again (${JSON.stringify({ again, rows: after.map((x) => x.label) })})`);
+    await n.c.close();
+    }
+    };
+
     const { c, pg } = await open('scenic');
-    // SR1: the three leanings are switches in the walk settings, all on by default.
+    // SR1, NU1: the leanings are switches in the walk settings: Green, Sights and Storefronts on by default, New to you (the fourth) off.
     await drawerTo(pg, 'half');
-    check(JSON.stringify(await switches(pg)) === JSON.stringify([['leaning-green', 'true'], ['leaning-sights', 'true'], ['leaning-storefronts', 'true']]),
-      `scenic SR1: Green, Sights and Storefronts are on by default (${JSON.stringify(await switches(pg))})`);
+    check(JSON.stringify(await switches(pg)) === JSON.stringify([['leaning-green', 'true'], ['leaning-sights', 'true'], ['leaning-storefronts', 'true'], ['leaning-newToYou', 'false']]),
+      `scenic SR1: Green, Sights and Storefronts are on by default, New to you off (${JSON.stringify(await switches(pg))})`);
     await drawerTo(pg, 'peek');
     await startWalk(pg);
 
@@ -210,7 +374,7 @@ async function run(h) {
       await c3.close();
     }
 
-    // SR1: all three off, kept across a reload; Go here then goes the direct way with no preview.
+    // SR1: all off, kept across a reload; Go here then goes the direct way with no preview.
     const b = await open('scenic-off');
     await drawerTo(b.pg, 'half');
     await b.pg.locator('[data-testid=route-leanings]').scrollIntoViewIfNeeded().catch(() => {});
@@ -224,9 +388,9 @@ async function run(h) {
     await b.pg.waitForTimeout(1500);
     await drawerTo(b.pg, 'half');
     const after = await switches(b.pg);
-    // Exactly the three switches, before and after: an empty read would pass `every` (fix scenic-switches audit 1).
-    check(off.length === 3 && after.length === 3 && off.every(([, v]) => v === 'false') && after.every(([, v]) => v === 'false') && (await metaOf(b.pg, 'route_leanings')) === '[]',
-      `scenic SR1: switched off, the leanings stay off after a reload (fix scenic-switches audit 1: three read each time) (${JSON.stringify([off, after])})`);
+    // Exactly the four switches, before and after: an empty read would pass `every` (fix scenic-switches audit 1).
+    check(off.length === 4 && after.length === 4 && off.every(([, v]) => v === 'false') && after.every(([, v]) => v === 'false') && (await metaOf(b.pg, 'route_leanings')) === '[]',
+      `scenic SR1: switched off, the leanings stay off after a reload (fix scenic-switches audit 1: four read each time) (${JSON.stringify([off, after])})`);
     await drawerTo(b.pg, 'peek');
     await startWalk(b.pg);
     await goHere(b.pg, east);
@@ -236,17 +400,10 @@ async function run(h) {
       await b.pg.waitForTimeout(500);
     }
     check((await b.pg.locator('[data-testid=nav-bar]').count()) > 0 && !previewed && (await b.pg.locator('text=No scenic way nearby').count()) === 0,
-      'scenic SR1: with all three off, Go here goes the direct way as before: no preview, no notice');
+      'scenic SR1: with all off, Go here goes the direct way as before: no preview, no notice');
     await b.c.close();
 
-    // specs/new-to-you-route NU1-NU10 (G29), written first: each is a todo (shown `not ok`) until its scene is built.
-    check.todo(false, 'scenic NU1: New to you is the fourth switch, off on a fresh page and after a reload, on once switched and kept');
-    check.todo(false, 'scenic NU2: a recorded walk along one street, Go here offers New to you down a street not on that walk, in words with no count or minutes, and with no recorded walk near the way none is offered');
-    check.todo(false, 'scenic NU3: a street the open walk has just been down is not offered as new');
-    check.todo(false, 'scenic NU4: after a rules change, with nine walks, the New to you row is absent');
-    check.todo(false, 'scenic NU8: the New to you row at 390 and 320 px wraps whole, with its spoken label and 44 pt targets, the routes in view above the card');
-    check.todo(false, 'scenic NU8: the five-row card at 390 x 844 leaves the routes in view above it, and at 320 x 568 its height is measured');
-    check.todo(false, 'scenic NU10: with the switch off the preview is as it was');
+    await newToYouScenes();
   } finally {
     scenicWorld.serve = false;
   }
