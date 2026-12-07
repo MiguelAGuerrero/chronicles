@@ -275,6 +275,37 @@ async function run(h) {
   check(opened && framed(b5, PLACED) && !/\/day\//.test(left) && dayGone, `WM4: it goes back to Chronicle and lands on Map framed on the moment, the day not left half-told (${left}; ${JSON.stringify(b5)}; ${dayGone})`);
   await backToMemories();
 
+  // moment-place-on-map audit 1 (the auditor's): a day opened from Chronicle (Days, a day, Replay this day: a push over the live
+  // Chronicle, not a deep link), then Show on the map from a moment told in it, lands on Map with the bar and the sheet in step
+  // (the sheet at rest, not the day's timeline) and the map framed on the moment.
+  await pg.goto(url);
+  await there('[data-testid=memories]', 20000);
+  await pg.click('[data-testid=section-days]').catch(() => {});
+  await there('[data-testid=day-row]', 15000);
+  await pg.locator('[data-testid=day-row]').first().click().catch(() => {});
+  await there('[data-testid=day-replay]', 10000);
+  await pg.click('[data-testid=day-replay]').catch(() => {});
+  await pg.waitForURL(/\/day\//, { timeout: 15000 }).catch(() => {});
+  let openedInApp = false;
+  for (let k = 0; k < 60 && !openedInApp; k++) {
+    if (await pg.locator('[data-testid=replay-note]:has-text("Placed note by the harbor wall.")').count()) {
+      await pg.locator('[data-testid=replay-note]:has-text("Placed note by the harbor wall.")').first().click().catch(() => {});
+      openedInApp = await there('[data-testid=viewer-close]', 4000);
+    } else {
+      await pg.waitForTimeout(500);
+    }
+  }
+  if (openedInApp) {
+    await openMore();
+    await item().first().click().catch(() => {});
+  }
+  const b6 = await view();
+  const bar = await pg.locator('[data-testid=section-map][aria-selected=true]').count();
+  const sheetOver = await visible('[data-testid=day-title], [data-testid=day-row], [data-testid=walk-row], [data-testid=sheet-days-back]').count();
+  check.todo(openedInApp && bar === 1 && sheetOver === 0 && framed(b6, PLACED),
+    `moment-place-on-map audit 1: from Days, a day, Replay this day, a told note, More, Show on the map: Map is selected, the sheet at rest (not the day's list) and the map framed on the moment (${JSON.stringify({ openedInApp, bar, sheetOver, b6, at: pg.url() })})`);
+  await backToMemories();
+
   // WM7: no count anywhere in the words or the arrival; WM6: the Reminders list's and the walk screen's viewers are guarded in
   // their own journeys (reminders RA27, tabs NH6).
   const lineWords = await visible('[data-testid=entry-map-words]').allInnerTexts().catch(() => []);
