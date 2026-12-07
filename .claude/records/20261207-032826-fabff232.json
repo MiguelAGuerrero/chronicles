@@ -1,0 +1,103 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Scenic routes"
+      ],
+      "body": "- [ ] **Do:** on a phone with a library of several hundred walks (a year or more of daily walks), switch \"New to you\" on, long press a destination 1-2 km away and tap Go here; time \"Finding a route\" to the preview, and again with the switch off. **Expect:** with it on the preview (or the direct way) comes up no more than a second or two after it does with it off, the corridor's tile read still being the long part; a library whose read of every walk's street keys passes 5 s gets no New to you row and the other rows untouched (`scenicRead`'s `readWalked`, `NEW_TO_YOU.readMs`; measured only in Node on SQLite, 15 ms at 15k visited rows to 222 ms at 298k, and in Chromium on IndexedDB, 92 ms to 2.5 s; never on a device). (NU3b, decision 0293)\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Scenic routes"
+      ],
+      "body": "- [ ] **Do:** at 320 pt wide and the largest text size, on iOS and Android, switch \"New to you\" on, long press a destination near streets you have not walked (one with a long name) and tap Go here; open the walk settings' Scenic routes with the same sizes. **Expect:** the New to you row wraps whole (no street name cut, its Go beside it, each target 44 pt), the settings' four switches and notes wrap whole, VoiceOver and TalkBack read the row as \"New to you, 360 metres, down Hope Street, not on your walks\", and the routes stay in view above the card with four rows; with five rows at 320 x 568 the card covers the routes (the recorded limit of NU8, its scroll ceiling filed for the owner). The web cannot picture the largest text size. (NU1, NU8, decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] New to you's notice words could say more. With only New to you on and no street of the corridor walked, the notice is \"No walks of yours near here\", which reads as if no walk went near when the truth is that none went down a street here; the steward suggested \"None of your walks went down streets here\" (no digit, no \"never\", no count). The build kept the entry's words so as not to invent new ones; changing them is a one-line edit of `newToYouNotice` (`nav/scenic.ts`) and its test, owner's wording to confirm (`tend inbox G29`, the steward's plan review finding 7, Dec 7, low; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [owner] Read the walks again in the background after a rules change, so New to you is not absent for a library of more than eight walks until each replay is opened. A rules change (`SNAP_RULES`, `ensureTileBuild` calling `clearSnappedBuilds()`) leaves every walk unsnapped, and New to you offers no row while more than eight unsnapped walks stand (a cap that keeps the read from reading traces one by one), or any unsnapped walk is near the way: the other leanings are untouched and the generic \"No scenic way nearby\" is said. A background re-snap (as old walks are placed in the background, decision 0137) would restore the row; it is a slice of its own with a cost on a phone, and not this slice's (`tend inbox G29`, the steward's plan review, silent question 2, Dec 7; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] Two New to you rows (or a New to you row and another leaning's) that are nearly alike but not 80% shared stay two rows, against 0095's \"routes that come out nearly the same are one row\"; the merge rule is SR7's 80% share, kept, and a New to you way that is Green's is one row naming both. Whether a looser share would read better is not known without a walk with the rows in hand; low (`tend inbox G29`, the steward's plan review finding 11, Dec 7; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [kept] A timed-out IndexedDB `getAll` cannot be cancelled and keeps running, so repeated Go heres with New to you on and a slow web store stack reads: the 5 s race (`NEW_TO_YOU.readMs`) gives up on the answer, not on the read. Measured: 2.5 s at 300k visited rows against a 5 s race, so the margin is real; the stacking would need a library several times larger and a slow device. Reopen with a measurement on a real web library that passes 5 s (`tend inbox G29`, the steward's plan review finding 12, Dec 7; `scenicRead/shell.ts`, `readWalked`; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **New to you is built (G29, decision 0293); two Deferred lines still say it is left out.** The loop never edits a spec that mirrors the owner's doc or removes a line from DEFERRED by hand: `specs/scenic-routes/spec.md` l.63 (\"Streets new to you\" as a leaning; a choice of detour size; water and riversides as green.) and `docs/DEFERRED.md` l.28 (Scenic routes (decision 0095), left out: … \"Streets new to you\" as a leaning; …) take the phrase \"Streets new to you\" as a leaning out (it is built as a fourth leaning, specs/new-to-you-route), keeping the rest. Decision 0095's sentence \"'Streets new to you' is not offered\" is superseded by 0293 and stays as written (`tend inbox G29`, Dec 7)\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **G? [S] Navigation: Go here's route preview card keeps its rows and the map visible on a small phone** (2026-12-07) · Navigate · aligned (a layout ceiling on a card that exists; no Never line touched)\n  Area: navigation. From: `tend inbox G29`'s plan review (the steward's finding 3 and silent question 1), Dec 7. Workflows: Go here's preview (a long press, a pin's viewer, a mark, a place; SR2, SR8), with up to five rows once New to you is on (decision 0293).\n  Touches: `navigation.md` \"Only the routes while choosing\" (the card covers the map it asks you to choose on); decision 0252 (a scrolling card is a new look, drawn for the owner first); NU8 (`specs/new-to-you-route`), whose floor holds at 390 x 844 and is a recorded limit at 320 x 568.\n  The slice: 1. The preview card has a ceiling of the screen's height less 160 px of map (the fit's floor), and its rows scroll inside it, Direct first and the head and the Go buttons in place; the New to you row, the last, is the one a scroll would hide, so the card scrolls to the highlighted row and a hint (\"more ways below\") is the open question. 2. At 320 x 568 with five rows the routes are then in view above the card (today the card, about 400 px beside `cardAt.bottom`, about 120 px, covers them: measured in the `scenic` journey at the build). 3. A card that fits is drawn as today (no scroll, no new element).\n  Done when: on the web build at 320 x 568 with five rows (a clone of a row twice in the open card, as the `scenic` journey does), at least 160 px of map shows above the card with both ends of the way in view, every row is reachable by scrolling the card, and the card at 390 x 844 with two rows is as it was.\n  Precedent: Apple Maps' walking directions list the ways under Directions and keep the map above (verified only for the Go and Steps buttons and the Options, support.apple.com, `docs/research/adjacent-apps.md`, \"Suggest a way on foot\"; how several routes sit on a small screen is not on the page); Google Maps' route cards sit in a bottom sheet over the map (unverified). Not yet recorded: a sheet that scrolls its rows above a floor of map. Mock-up: needed (decision 0252): the card at 320 x 568 with five rows, with and without the scroll, drawn for the owner.\n  Payoff: the one phone size where five rows are possible and the routes are the point of the card (a person with all four leanings on, at 320 pt wide or at a larger text size). Cost: S by criteria, two source files (`components/RoutePreview.tsx`, `app/walk.tsx`) and the `scenic` journey; no data, no native module. Reopens: navigation.\n  Open: the steward's silent question 1, verbatim: \"At 320 x 568 with five rows the card cannot be both whole and leave the map visible: should the card scroll inside a ceiling (the last row, New to you, may need a scroll), or should it keep every row on screen and take the map?\" Recommended: scroll inside a ceiling, the highlighted row kept in view; the alternative keeps today's card, whole, over the map, as built.\n",
+      "number": "G33"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [owner] E-navigation-5 says \"to be offered\" and New to you is off until switched on (the owner's call): the steward's silent question 3, verbatim: \"E-navigation-5 says 'to be offered', and the switch is off until turned on: should the line gain 'when they have switched it on', or stand as it is and be met only for a person who turned it on?\" The `scenic NU2` check turns the switch on first, so the line is met for a person who switched it on and not otherwise; the build logs it so and does not edit the expectation line (`docs/expectations/navigation.md` is the owner's to ratify; `tend inbox G29`, Dec 7)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [owner] Is a street the open walk has just been down \"not on your walks\"? The steward's silent question 4, verbatim: \"Is a street the open walk has just been down 'not on your walks'? The replay will call it 'first time down' at Stop, but the person has just been there.\" The build reads the conservative way: a street within 20 m of the open walk's own trace counts as walked (by key), so a street you have just been down is never offered as new; the other reading would offer it and the replay would then say \"first time down\" for a street the row named (`nav/scenicSignals.ts` `newToYouFrom`, NU3; `tend inbox G29`, Dec 7; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "set",
+        "A timed-out IndexedDB",
+        "--reason",
+        "the path named a file no src path matches (check:docs); same entry, full path"
+      ],
+      "body": "- [kept] A timed-out IndexedDB `getAll` cannot be cancelled and keeps running, so repeated Go heres with New to you on and a slow web store stack reads: the 5 s race (`NEW_TO_YOU.readMs`) gives up on the answer, not on the read. Measured: 2.5 s at 300k visited rows against a 5 s race, so the margin is real; the stacking would need a library several times larger and a slow device. Reopen with a measurement on a real web library that passes 5 s (`tend inbox G29`, the steward's plan review finding 12, Dec 7; `src/lib/nav/scenicRead/shell.ts`, `readWalked`; decision 0293)\n",
+      "target": "sha256:b29db44996b3e5ffa492ef1825c0d952f2f196dba958a6b47acd19806b714aa1"
+    }
+  ]
+}
