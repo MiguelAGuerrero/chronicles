@@ -9,6 +9,7 @@ import { aboutTimeLeft, DEFAULT_PACE_MPS, timeAtPaceMs } from '../../nav/eta';
 import { announceStep, navStep, passedStops, rejoinPlanned, routeTo, routeVia, startNav, tooFar, viaAhead, type NavState } from '../../nav/navigator';
 import type { Route, RouteSource, Waypoint } from '../../nav/types';
 import { mapReadLock } from '../../mapReads';
+import { liveRuns, readTrace } from '../../rides';
 import type { useNavigation } from '../../nav/useNavigation';
 import { newToYouNotice, scenicPlan as realScenicPlan } from '../../nav/scenic';
 import type { LngLat } from '../../types';
@@ -119,7 +120,7 @@ function mount(
   findGate: Record<string, unknown>,
   // `leanings` sets the switches (and uses the real `scenicPlan`); `onlyDirect` makes the routes found Direct alone; `ground` is what the
   // read says of the walks (G29); `resume` is a saved destination a reload finds.
-  o: { scenic?: boolean; leanings?: string[]; onlyDirect?: boolean; ground?: 'none' | 'read' | 'unread'; resume?: Waypoint } = {},
+  o: { scenic?: boolean; leanings?: string[]; onlyDirect?: boolean; ground?: 'none' | 'read' | 'unread'; resume?: Waypoint; points?: { lon: number; lat: number; t: number }[]; pauses?: { started_at: number; ended_at: number | null }[] } = {},
 ) {
   const reads: unknown[][] = [];
   const world = { streets: true, trace: true, open: true };
@@ -140,9 +141,9 @@ function mount(
   const stops: boolean[] = [];
   const stopFns: (() => boolean)[] = [];
   const db = {
-    getPauses: holdable('getPauses', () => []),
+    getPauses: holdable('getPauses', () => o.pauses ?? []),
     getStills: holdable('getStills', () => []),
-    getPoints: holdable('getPoints', () => [{ lon: FROM[0], lat: FROM[1], t: 0 }]),
+    getPoints: holdable('getPoints', () => o.points ?? [{ lon: FROM[0], lat: FROM[1], t: 0 }]),
     getSegmentsIn: holdable('getSegmentsIn', () => []),
     getWalk: holdable('getWalk', () => ({ id: 'w', open: world.open })),
   };
@@ -191,6 +192,7 @@ function mount(
       ...(o.onlyDirect ? [] : [{ leanings: ['green'], route: straight(from, to, 'scenic') }]),
     ],
     newToYouNotice,
+    liveRuns, readTrace,
     scenicPlan: o.leanings ? realScenicPlan : () => (o.scenic ? { scenic: true, notice: null } : { scenic: false, notice: null }),
     scenicRouteSource: (s: RouteSource) => s,
     scenicRead: {
@@ -490,7 +492,7 @@ void (null as unknown as NavState);
 
 // specs/new-to-you-route NU3b, NU5, NU7 (G29), written before the code (todos first, commit a8744d26): the hook's own source with fakes.
 /** The options the hook gave `scenicRead.read` (its fourth argument). */
-const askedFor = (h: ReturnType<typeof mount>) => h.reads.map((a) => a[3] as { newToYou?: boolean; openTrace?: LngLat[] } | undefined);
+const askedFor = (h: ReturnType<typeof mount>) => h.reads.map((a) => a[3] as { newToYou?: boolean; openTrace?: LngLat[][] } | undefined);
 
 test('NU3b: a fresh Go here with the switch off asks for no walks; with it on, it asks, with the open walk\'s trace', async (t) => {
   const findGate = await gate();
@@ -501,7 +503,7 @@ test('NU3b: a fresh Go here with the switch off asks for no walks; with it on, i
   const on = mount(t, findGate, { leanings: ['green', 'newToYou'] });
   await on.nav.goTo(dest());
   assert.equal(askedFor(on)[0]?.newToYou, true, 'the switch is on: the walks are read');
-  assert.deepEqual(askedFor(on)[0]?.openTrace, [FROM], 'with the open walk\'s own trace, the points Go here holds');
+  assert.deepEqual(askedFor(on)[0]?.openTrace, [[FROM]], 'with the open walk\'s own walked trace, in runs');
 });
 
 test('NU3b: a reload of a way chosen as New to you reads once, whatever the switch says now', async (t) => {
@@ -535,4 +537,19 @@ test('NU7: Walk me back never reads the corridor or the walks, whatever the swit
   await h.nav.goTo(dest('start'));
   assert.equal(h.reads.length, 0, 'no scenic read at all');
   assert.ok(!h.asked.includes('listWalks'), 'and no walk read');
+});
+
+test('new-to-you-route audit 2: the open walk\'s trace goes in as its walked runs: the fixes inside a pause are dropped and no run crosses it', async (t) => {
+  const findGate = await gate();
+  const fix = (p: LngLat, t0: number) => Array.from({ length: 6 }, (_, i) => ({ lon: p[0], lat: p[1], t: t0 + i * 5000, accuracy_m: 8 }));
+  const there = at(0, 400);
+  const h = mount(t, findGate, {
+    leanings: ['green', 'newToYou'],
+    points: [...fix(FROM, 0), ...fix(there, 100_000), ...fix(at(20, 0), 400_000)],
+    pauses: [{ started_at: 60_000, ended_at: 300_000 }],
+  });
+  await h.nav.goTo(dest());
+  const runs = askedFor(h)[0]?.openTrace ?? [];
+  assert.equal(runs.length, 2, 'a run before the pause and a run after it');
+  assert.ok(runs.every((r) => r.every((q) => distanceM(q, there) > 300)), 'nothing inside the pause is in a run');
 });

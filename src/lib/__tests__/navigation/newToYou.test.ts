@@ -39,7 +39,7 @@ const to = at(10, 0);
 const WALKED_WICK = new Set(['name:Wickenden Street']);
 
 /** The signals a read of `segs` gives when the walker has been down `walked` (street keys). */
-const signalsFor = (segs: StreetSegment[], walked: Set<string>, extra: Partial<Signals> = {}, openTrace?: LngLat[]): Signals => ({
+const signalsFor = (segs: StreetSegment[], walked: Set<string>, extra: Partial<Signals> = {}, openTrace?: LngLat[][]): Signals => ({
   ...none,
   ...extra,
   newToYou: newToYouFrom(segs, walked, false, openTrace),
@@ -100,10 +100,10 @@ test('NU2: with no street read, or only the other leanings on, the options are D
 test('NU3: a street the open walk has been down is not offered as new', () => {
   const segs = ladder();
   const trace = walkAlong([at(0, 1.1), at(10, 1.1)], 'open').map((p): LngLat => [p.lon, p.lat]);
-  const ny = newToYouFrom(segs, WALKED_WICK, false, trace);
+  const ny = newToYouFrom(segs, WALKED_WICK, false, [trace]);
   assert.ok(!ny.streets.some((s) => s.name === 'Transit Street'), 'the open walk has just been down Transit Street');
   assert.equal(offered(segs, { ...none, newToYou: ny }).length, 1, 'no row down it');
-  const elsewhere = newToYouFrom(segs, WALKED_WICK, false, walkAlong([at(0, 8), at(10, 8)], 'open').map((p): LngLat => [p.lon, p.lat]));
+  const elsewhere = newToYouFrom(segs, WALKED_WICK, false, [walkAlong([at(0, 8), at(10, 8)], 'open').map((p): LngLat => [p.lon, p.lat])]);
   assert.ok(elsewhere.streets.some((s) => s.name === 'Transit Street'), 'a trace far away drops nothing');
 });
 
@@ -266,4 +266,16 @@ test('new-to-you-route audit 1: after a tap on a row the routes stay above a tal
   assert.equal(previewCardHeight(stored, null, true), 0, 'closed: reset');
   assert.equal(previewCardHeight(stored, { options }, false), 0, 'no New to you row: the old 300 px fit');
   assert.equal(previewCardHeight(null, { options }, true), 0, 'not laid out yet');
+});
+
+test('new-to-you-route audit 2: a ride and the chord across a pause drop no street', () => {
+  // Transit Street (y 1.1) lies between two stretches of the walk 1.1 km apart on the same rung: a chord from one to the other would cross it.
+  const segs = ladder();
+  const rungX = at(5, -0.5);
+  const beyond = at(5, 2.5);
+  const asOneRun = newToYouFrom(segs, WALKED_WICK, false, [[rungX, beyond]]);
+  assert.deepEqual(asOneRun.streets, [], 'as one raw trace the chord hides Transit Street (what the walker never walked)');
+  const asRuns = newToYouFrom(segs, WALKED_WICK, false, [[rungX], [beyond]]);
+  assert.deepEqual(asRuns.streets.map((s) => s.name), ['Transit Street'], 'two runs: a break is not walked, Transit Street stays new');
+  assert.deepEqual(newToYouFrom(segs, WALKED_WICK, false, [[at(5, 1.0), at(5, 1.2)]]).streets, [], 'a run that does go down it hides it');
 });

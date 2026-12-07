@@ -63,13 +63,13 @@ export interface Signals {
 /**
  * NU3: the corridor's named streets nobody has walked, by the replay's own key (`streetKey`: the name, else the segment id), so
  * a street the replay calls familiar is never offered as new, whichever piece of it a walk was on. `openTrace` is the walk
- * under way: it has no visited rows until it is stopped, so a street within `openTraceM` of it counts as walked now.
+ * under way, its walked runs (`liveRuns` of `readTrace`: no pause, ride or bad fix, no chord across a break): it has no visited rows until it is stopped, so a street within `openTraceM` of it counts as walked now.
  */
-export function newToYouFrom(segments: StreetSegment[], walkedKeys: ReadonlySet<string>, unread: boolean, openTrace: LngLat[] = []): NewToYou {
+export function newToYouFrom(segments: StreetSegment[], walkedKeys: ReadonlySet<string>, unread: boolean, openTrace: LngLat[][] = []): NewToYou {
   if (unread) return { ground: 'unread', streets: [], walked: [] };
   if (!segments.some((s) => walkedKeys.has(streetKey(s)))) return { ground: 'none', streets: [], walked: [] };
   const keys = new Set(walkedKeys);
-  if (openTrace.length) for (const k of keysNear(segments, openTrace)) keys.add(k);
+  if (openTrace.some((r) => r.length)) for (const k of keysNear(segments, openTrace)) keys.add(k);
   const walked: LngLat[][] = [];
   const byName = new Map<string, LngLat[][]>();
   for (const s of segments) {
@@ -80,20 +80,23 @@ export function newToYouFrom(segments: StreetSegment[], walkedKeys: ReadonlySet<
   return { ground: 'read', streets: [...byName].map(([name, lines]) => ({ name, lines })), walked };
 }
 
-/** The keys of the named streets with a piece within `openTraceM` of the trace (a grid of the trace's points, every 10 m). */
-function keysNear(segments: StreetSegment[], trace: LngLat[]): Set<string> {
-  const proj = projector(trace[0]);
+/** The keys of the named streets with a piece within `openTraceM` of the walked runs (a grid of their points, every 10 m). */
+function keysNear(segments: StreetSegment[], runs: LngLat[][]): Set<string> {
+  const proj = projector(runs.find((r) => r.length)![0]);
   const R = NEW_TO_YOU.openTraceM;
   const cells = new Map<string, XY[]>();
   const put = (q: XY) => {
     const k = `${Math.floor(q[0] / R)},${Math.floor(q[1] / R)}`;
     (cells.get(k) ?? cells.set(k, []).get(k)!).push(q);
   };
-  const xy = trace.map(proj);
-  xy.forEach((q, i) => {
-    put(q);
-    if (i) for (const m of stepsOf(xy[i - 1], q)) put(m);
-  });
+  // Each run on its own: a ride, a pause or a gap breaks the walked trace, and no chord is drawn across the break (audit 2).
+  for (const run of runs) {
+    const xy = run.map(proj);
+    xy.forEach((q, i) => {
+      put(q);
+      if (i) for (const m of stepsOf(xy[i - 1], q)) put(m);
+    });
+  }
   const near = (q: XY) => {
     const cx = Math.floor(q[0] / R);
     const cy = Math.floor(q[1] / R);

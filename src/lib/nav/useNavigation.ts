@@ -6,6 +6,7 @@ import { db } from '../db';
 import { boundsOf, distanceM, type Bounds } from '../geo';
 import { mapReads } from '../mapReads';
 import { withTimeout } from '../placeAll';
+import { liveRuns, readTrace } from '../rides';
 import { deriveSegments } from '../streets';
 import { formatDistance } from '../summary';
 import type { LngLat, StreetSegment, Walk } from '../types';
@@ -205,7 +206,7 @@ export function useNavigation(opts: {
       if (plan.scenic) {
         // NU3b: the walks are read only for a way that leans on New to you (the switch on, or a reload of a way chosen as it); the
         // open walk's own trace, which `goTo` already holds, hides the streets it has just been down.
-        const forWalks = leanings.includes('newToYou') ? { newToYou: true, openTrace: points.map((q): LngLat => [q.lon, q.lat]) } : undefined;
+        const forWalks = leanings.includes('newToYou') ? { newToYou: true, openTrace: liveRuns(readTrace(points, walk.started_at, pauses, stills)) } : undefined;
         const read = await withTimeout(scenicRead.read(from, dest.at, () => !goesOn(), forWalks), SCENIC_READ_MS, 'The scenic read').catch(() => null);
         if (!goesOn()) return;
         if (read) {

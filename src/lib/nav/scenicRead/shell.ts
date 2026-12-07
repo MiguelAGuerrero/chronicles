@@ -30,7 +30,7 @@ export interface ScenicIo {
 /** What a read is asked for besides the corridor: the walks (New to you is switched on) and the open walk's own trace. */
 export interface ScenicOpts {
   newToYou?: boolean;
-  openTrace?: LngLat[];
+  openTrace?: LngLat[][];
 }
 
 /**

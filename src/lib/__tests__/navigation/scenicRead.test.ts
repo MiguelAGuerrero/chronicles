@@ -122,7 +122,7 @@ test('NU3: the walked streets come from every walk, by street key; the rest of t
   await walkOf(p, 'w2', farAway, ['name:Transit Street']);
   const both = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
   assert.deepEqual(newNames(both), [], 'a walk far from the way credited Transit Street too: every walk counts');
-  const open = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true, openTrace: [at(0, 1), at(3, 1)] });
+  const open = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true, openTrace: [[at(0, 1), at(3, 1)]] });
   assert.deepEqual(newNames(open), [], 'the open walk\'s own trace drops the street it has been down');
 });
 
