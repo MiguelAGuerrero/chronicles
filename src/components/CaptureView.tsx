@@ -1108,7 +1108,8 @@ export function CaptureViewer(props: {
                   accessibilityRole="button"
                   onPress={() => {
                     const c = current;
-                    setMenu(false);
+                    // A way out of the viewer like Close: its own close work and the host's run first (a lens reads again).
+                    close();
                     props.onShowOnMap?.(c);
                   }}
                   style={({ pressed }) => [styles.menuItem, pressed && styles.dim]}

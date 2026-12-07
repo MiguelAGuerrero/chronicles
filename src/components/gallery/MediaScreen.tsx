@@ -282,7 +282,6 @@ export function MediaScreen() {
         }}
         onSaveNote={(c, body) => resurface.saveNote(c, body)}
         onShowOnMap={(c) => {
-          setViewing(null);
           if (c.lat != null && c.lon != null) chronicleSection.showMoment([c.lon, c.lat]);
         }}
       />

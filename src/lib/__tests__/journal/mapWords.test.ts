@@ -74,13 +74,15 @@ test('WM8: the entry\'s header row gives the dateline the room the 44 pt reactio
 // so the viewer's own close() runs first (the reply stage and the sheet put away, then the host's onClose: Memories reads again,
 // a lens reads its moments again, the gallery loads), and each host's handler only asks for the place. A source test: the
 // lens, the gallery and Memories' reads are not reachable by one journey step each.
-test('moment-place-on-map audit 2: Show on the map closes the viewer the way Close does, so the host\'s close work runs before the map', { todo: 'test first' }, () => {
+test('moment-place-on-map audit 2: Show on the map closes the viewer the way Close does, so the host\'s close work runs before the map', () => {
   const row = /testID="viewer-show-map"[\s\S]*?<\/Pressable>/.exec(src('components', 'CaptureView.tsx'))?.[0] ?? '';
   assert.match(row, /close\(\);[\s\S]*props\.onShowOnMap\?\.\(c\)/, `the item closes, then asks the host: ${row}`);
-  for (const [file, shows] of [[['components', 'chronicle', 'MemoriesScreen.tsx'], 2], [['components', 'gallery', 'MediaScreen.tsx'], 1]] as const) {
-    const text = src(...file);
-    const handlers = [...text.matchAll(/onShowOnMap=\{\(c\) => \{([\s\S]*?)\n {8}\}\}/g)].map((m) => m[1]);
-    assert.equal(handlers.length, shows, `${file.join('/')} has ${shows} handlers`);
-    for (const h of handlers) assert.doesNotMatch(h, /setViewing\(null\)|setLensAt\(null\)/, `the handler leaves the close to the viewer: ${h}`);
+  const memories = src('components', 'chronicle', 'MemoriesScreen.tsx');
+  assert.equal([...memories.matchAll(/onShowOnMap=\{showOnMap\}/g)].length, 2, 'Memories\' two viewers pass the one helper');
+  const helper = /const showOnMap = \(c: Faced\) => \{([\s\S]*?)\n {2}\};/.exec(memories)?.[1] ?? '';
+  assert.match(helper, /chronicleSection\.showMoment/, 'the helper asks for the place');
+  for (const [name, text] of [['the Memories helper', helper], ['MediaScreen', /onShowOnMap=\{\(c\) => \{([\s\S]*?)\n {8}\}\}/.exec(src('components', 'gallery', 'MediaScreen.tsx'))?.[1] ?? ''], ['the day', /onShowOnMap=\{\(c\) => \{([\s\S]*?)\n {8}\}\}/.exec(src('app', 'day', '[key].tsx'))?.[1] ?? '']] as const) {
+    assert.ok(text.length > 0, `${name} has a handler`);
+    assert.doesNotMatch(text, /setViewing\(null\)|setLensAt\(null\)/, `${name} leaves the close to the viewer: ${text}`);
   }
 });

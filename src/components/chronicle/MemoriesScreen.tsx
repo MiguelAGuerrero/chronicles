@@ -903,10 +903,7 @@ export function MemoriesScreen() {
           resurface.patch(c.id, patch, c.piece_id);
         }}
         onSaveNote={(c, body) => resurface.saveNote(c, body)}
-        onShowOnMap={(c) => {
-          setViewing(null);
-          showOnMap(c);
-        }}
+        onShowOnMap={showOnMap}
       />
       {/* A lens's moment (RX25): the viewer steps through the lens in its order, with no position; Back is the lens. */}
       <CaptureViewer
@@ -931,10 +928,7 @@ export function MemoriesScreen() {
           resurface.patch(c.id, patch, c.piece_id);
         }}
         onSaveNote={(c, body) => resurface.saveNote(c, body)}
-        onShowOnMap={(c) => {
-          setLensAt(null);
-          showOnMap(c);
-        }}
+        onShowOnMap={showOnMap}
       />
       {/* A reminder's moment (RA11, RA12, RA24): the viewer steps through the list as it was when the row was opened, with no
           position; Back reads the list again. When I get there is offered here alone, for a moment with a fix and no walk open. */}

@@ -371,7 +371,6 @@ export default function DayReplay() {
         // Chronicle's Map is not under this route: the day goes back to Chronicle first, which ends the telling, and the
         // section store holds the moment's frame for Map (WM4, the same way "Back to Chronicle" leaves).
         onShowOnMap={(c) => {
-          setViewing(null);
           if (c.lat != null && c.lon != null) chronicleSection.showMoment([c.lon, c.lat]);
           router.dismissTo('/');
         }}
