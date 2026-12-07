@@ -216,11 +216,11 @@ async function run(h) {
       `scenic NU8: at 390 and 320 px the New to you row is whole, its targets 44 pt and its label says the whole row (${JSON.stringify([g390, g320, row?.label])})`);
     await n.pg.setViewportSize({ width: 390, height: 844 });
     await n.pg.waitForTimeout(1500);
-    // Five rows (Direct and four): the world cannot hold five real rows, so a row is cloned twice into the open card and the camera's fit is read.
+    // Five rows (Direct and four): the world cannot hold five real rows, so a row is cloned three times into the open card and the camera's fit is read.
     const fiveRows = async (pg, label) => {
       await pg.evaluate(() => {
         const r = [...document.querySelectorAll('[data-testid^=route-row-]')].pop().parentElement;
-        for (let k = 0; k < 2; k++) r.parentElement.appendChild(r.cloneNode(true));
+        for (let k = 0; k < 3; k++) r.parentElement.appendChild(r.cloneNode(true));
       });
       await pg.waitForTimeout(2500);
       const geo = await geometry(pg);
@@ -232,6 +232,15 @@ async function run(h) {
     // At least 160 px of map above the five-row card at 390 x 844, and the route's ends in view above it (NU8).
     check(five390.card && five390.card[1] >= 160 && five390.ends.every(([, y]) => y < five390.card[1]),
       `scenic NU8: five rows at 390 x 844 leave at least 160 px of map above the card, and both ends of the way are in view above it (${JSON.stringify(five390)})`);
+    // The recorded limit (NU8): the same five rows on a 320 x 568 phone. The floor cannot hold there; the card's top is measured and shown.
+    await n.pg.setViewportSize({ width: 320, height: 568 });
+    await n.pg.waitForTimeout(2500);
+    const geo320 = await geometry(n.pg);
+    const ends320 = (await ends(n.pg)).map(([x, y]) => [Math.round(x), Math.round(y)]);
+    await shot(n.pg, 'nty-five-rows-320x568');
+    check(!!geo320.card, `scenic NU8: five rows at 320 x 568 are a recorded limit, measured (${JSON.stringify({ card: geo320.card, ends: ends320 })})`);
+    await n.pg.setViewportSize({ width: 390, height: 844 });
+    await n.pg.waitForTimeout(1500);
     await n.pg.click('[data-testid=route-cancel]');
     await gone(n.pg, 'route-preview');
 
