@@ -80,6 +80,14 @@ export function dateline(o: DatelineInput): string {
   return [when, o.context?.place ?? null, o.context?.into ?? null].filter(Boolean).join(' · ');
 }
 
+/** What the map's way is called wherever a moment offers it: the entry's line, the opened moment's More, a thread's "…" (WM1). */
+export const SHOW_ON_MAP = 'Show on the map';
+
+/** The words that end a placed entry's dateline, the one tap to its place (WM1); null for a moment with no fix. No count in it (WM7). */
+export function mapWords(placed: boolean): string | null {
+  return placed ? ` · ${SHOW_ON_MAP}` : null;
+}
+
 const KIND_WORD: Record<CaptureKind, string> = { photo: 'Photo', video: 'Video', voice: 'Voice memo', text: 'Note' };
 
 /** What an entry says about itself to a screen reader (JN23): its kind, its words, its dateline. */

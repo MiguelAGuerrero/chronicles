@@ -139,6 +139,10 @@ export function MemoriesScreen() {
     });
   }, []);
   const [viewing, setViewing] = useState<Faced[] | null>(null);
+  // The moment's place on Chronicle's Map, from an opened moment's More or a thread's "…" (WM2, WM5): the one call the dateline makes.
+  const showOnMap = (c: Faced) => {
+    if (c.lat != null && c.lon != null) chronicleSection.showMoment([c.lon, c.lat]);
+  };
   // A note's page is headed by the line Lately reads for it (note pages NP2; note-pages audit 2).
   const headsOf = (list: { id: string }[] | null): Map<string, string> | undefined => {
     if (!list) return undefined;
@@ -851,6 +855,11 @@ export function MemoriesScreen() {
           setOwnMenuFor(null);
           if (m) open(m);
         }}
+        onMap={ownMenuMoment && ownMenuMoment.capture.lat != null && ownMenuMoment.capture.lon != null ? () => {
+          const m = ownMenuMoment;
+          setOwnMenuFor(null);
+          showOnMap(m.capture);
+        } : undefined}
         onRemove={() => {
           const m = ownMenuMoment;
           setOwnMenuFor(null);
@@ -894,6 +903,10 @@ export function MemoriesScreen() {
           resurface.patch(c.id, patch, c.piece_id);
         }}
         onSaveNote={(c, body) => resurface.saveNote(c, body)}
+        onShowOnMap={(c) => {
+          setViewing(null);
+          showOnMap(c);
+        }}
       />
       {/* A lens's moment (RX25): the viewer steps through the lens in its order, with no position; Back is the lens. */}
       <CaptureViewer
@@ -918,6 +931,10 @@ export function MemoriesScreen() {
           resurface.patch(c.id, patch, c.piece_id);
         }}
         onSaveNote={(c, body) => resurface.saveNote(c, body)}
+        onShowOnMap={(c) => {
+          setLensAt(null);
+          showOnMap(c);
+        }}
       />
       {/* A reminder's moment (RA11, RA12, RA24): the viewer steps through the list as it was when the row was opened, with no
           position; Back reads the list again. When I get there is offered here alone, for a moment with a fix and no walk open. */}

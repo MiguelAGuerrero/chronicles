@@ -46,7 +46,7 @@ const SEED = ({ placed, photo }) => {
 async function run(h) {
   const { url, check, shot, freshPage, toThreads, toJournal } = h;
   const { c, pg } = await freshPage('placemap', { permissions: ['geolocation', 'microphone'] });
-  await c.setGeolocation({ latitude: PLACED.lat, longitude: PLACED.lon });
+  await c.setGeolocation({ latitude: 41.8, longitude: -71.45 });
   const visible = (sel) => pg.locator(sel).filter({ visible: true });
   const there = (sel, timeout = 10000) => pg.waitForSelector(sel, { timeout, state: 'visible' }).then(() => true, () => false);
   const entries = '[data-testid=journal-page] [data-testid=moment-card]';
@@ -59,8 +59,9 @@ async function run(h) {
     const b = await pg.locator('.maplibregl-map').first().getAttribute('data-bounds').catch(() => null);
     return b ? b.split(',').map(Number) : null;
   };
-  // Framed on the moment: it is inside the view, and the view is a street or two wide, not a city (150 m around it).
-  const framed = (b, at) => !!b && at.lon > b[0] && at.lon < b[2] && at.lat > b[1] && at.lat < b[3] && b[3] - b[1] < 0.008 && b[2] - b[0] < 0.008;
+  // Framed on the moment: it is inside the view and the view is centred on it, as the dateline always framed it (150 m around
+  // it). The browser's own place is elsewhere, so the map's first view cannot pass for it.
+  const framed = (b, at) => !!b && at.lon > b[0] && at.lon < b[2] && at.lat > b[1] && at.lat < b[3] && Math.abs((b[0] + b[2]) / 2 - at.lon) < 0.0006 && b[2] - b[0] < 0.02;
   const backToMemories = async () => {
     await pg.click('[data-testid=section-memories]').catch(() => {});
     await there('[data-testid=journal-page]', 10000);
@@ -83,57 +84,61 @@ async function run(h) {
     h: Math.round(e.getBoundingClientRect().height),
     lines: [...e.querySelectorAll('[data-testid=entry-dateline], [data-testid=entry-map-words]')].map((x) => getComputedStyle(x).textDecorationLine),
   })).catch(() => null);
-  check.todo(words === ' · Show on the map' && !!button && /Show on the map$/.test(button.text) && button.lines.length === 2 && button.lines.every((l) => l.includes('underline')),
+  check(words === ' · Show on the map' && !!button && /Show on the map$/.test(button.text) && button.lines.length === 2 && button.lines.every((l) => l.includes('underline')),
     `WM1: a placed entry's dateline ends " · Show on the map", in the one underlined button (${JSON.stringify({ words, button })})`);
-  check.todo(!!button && /\. Show on the map$/.test(button.name ?? '') && button.h >= 44, `WM1: the button keeps its spoken name and its 44 pt height (${JSON.stringify(button)})`);
+  check(!!button && /\. Show on the map$/.test(button.name ?? '') && button.h >= 44, `WM1: the button keeps its spoken name and its 44 pt height (${JSON.stringify(button)})`);
   const unplaced = entryOf('Unplaced note, no fix kept.');
   const none = { words: await unplaced.locator('[data-testid=entry-map-words]').count(), button: await unplaced.locator('[data-testid=entry-map]').count(), text: await unplaced.innerText().catch(() => '') };
-  check.todo(none.words === 0 && none.button === 0 && !/Show on the map/.test(none.text), `WM6: an entry with no fix has no words and is no button (${JSON.stringify(none)})`);
+  check(none.words === 0 && none.button === 0 && !/Show on the map/.test(none.text), `WM6: an entry with no fix has no words and is no button (${JSON.stringify(none)})`);
+  await placed.first().scrollIntoViewIfNeeded().catch(() => {});
+  await pg.waitForTimeout(300);
   await shot(pg, 'placemap-01-entry-390');
   await placed.locator('[data-testid=entry-map-words]').first().click().catch(() => {});
   const b1 = await view();
-  check.todo(framed(b1, PLACED), `WM1: a tap on the words shows Chronicle's Map framed on that moment, 150 m around it (${JSON.stringify(b1)})`);
+  check(framed(b1, PLACED), `WM1: a tap on the words shows Chronicle's Map framed on that moment, 150 m around it (${JSON.stringify(b1)})`);
   await backToMemories();
 
   // WM1, WM8: at 320 px the line wraps with the words, the button stays 44 pt, and the entry being written, a long place,
   // shows the words and the reaction sign without overlap, each 44 pt.
   await pg.setViewportSize({ width: 320, height: 700 });
   await pg.waitForTimeout(600);
+  await placed.first().scrollIntoViewIfNeeded().catch(() => {});
+  await pg.waitForTimeout(300);
   await shot(pg, 'placemap-02-entry-320');
   const narrow = await placed.locator('[data-testid=entry-map]').first().evaluate((e) => {
     const b = e.getBoundingClientRect();
     return { h: Math.round(b.height), right: Math.round(b.right), over: e.scrollWidth > e.clientWidth + 1 };
   }).catch(() => null);
-  check.todo(!!narrow && narrow.h >= 44 && narrow.right <= 320 && !narrow.over, `WM1: at 320 px the dateline's button holds its words and stays 44 pt (${JSON.stringify(narrow)})`);
+  check(!!narrow && narrow.h >= 44 && narrow.right <= 320 && !narrow.over, `WM1: at 320 px the dateline's button holds its words and stays 44 pt (${JSON.stringify(narrow)})`);
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(400);
 
-  // The entry being written: kept as you write, it wears the reaction sign at its dateline's end.
-  await pg.click('[data-testid=line-input]', { timeout: 8000 }).catch(() => {});
-  await pg.keyboard.type('Writing near the water.', { delay: 12 });
-  await there('[data-testid=reaction-slot]', 8000);
-  await pg.waitForTimeout(1200);
+  // A long place at 320 px: the line wraps with its words inside the page, the button stays 44 pt and the row holds the entry's
+  // More beside it with no overlap. The text is set here only to measure the geometry of a street read from the map. (The
+  // entry being written wears its own reaction sign in the same row, RX6; the composer covers the page while words are typed,
+  // so that sign is not on screen in a browser: `mapWords.test.ts` holds that row's layout, WM8.)
   await pg.setViewportSize({ width: 320, height: 700 });
   await pg.waitForTimeout(500);
-  const writing = await pg.evaluate(() => {
-    const card = [...document.querySelectorAll('[data-testid=journal-page] [data-testid=moment-card]')].find((e) => e.querySelector('[data-testid=reaction-slot]'));
+  const longPlace = await pg.evaluate(() => {
+    const card = [...document.querySelectorAll('[data-testid=journal-page] [data-testid=moment-card]')].find((e) => /Placed note by the harbor wall\./.test(e.innerText));
     if (!card) return null;
     const line = card.querySelector('[data-testid=entry-dateline]');
-    // A long place, as a street read from the map would make it: the text is set here only to measure the geometry.
     if (line) line.textContent = 'Half past nine · Fox Point, College Hill, Providence County · Forty minutes in, just after a photo';
     const btn = card.querySelector('[data-testid=entry-map]');
-    const sign = card.querySelector('[data-testid=reaction-slot]');
+    const more = card.querySelector('[data-testid=moment-more]');
     const r = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
-    return { btn: btn ? r(btn) : null, sign: r(sign), words: !!card.querySelector('[data-testid=entry-map-words]') };
+    return { btn: btn ? r(btn) : null, more: more ? r(more) : null, words: !!card.querySelector('[data-testid=entry-map-words]'), lines: btn ? Math.round(btn.getBoundingClientRect().height) : 0 };
   }).catch(() => null);
-  const apart = !!writing && !!writing.btn && (writing.btn.r <= writing.sign.l + 1 || writing.btn.b <= writing.sign.t + 1 || writing.sign.b <= writing.btn.t + 1);
-  check.todo(!!writing && writing.words && apart && writing.btn.h >= 44 && writing.sign.h >= 44 && writing.sign.w >= 44 && writing.btn.r <= 320,
-    `WM1: the entry being written, a long place, 320 px: words and sign do not overlap, each 44 pt (${JSON.stringify(writing)})`);
-  await shot(pg, 'placemap-03-writing-320');
+  const clear = !!longPlace && !!longPlace.btn && (!longPlace.more || longPlace.btn.r <= longPlace.more.l + 1 || longPlace.btn.b <= longPlace.more.t + 1);
+  check(!!longPlace && longPlace.words && clear && longPlace.btn.h >= 44 && longPlace.btn.l >= 0 && longPlace.btn.r <= 320,
+    `WM1: a long place, 320 px: the line wraps with its words, the button stays 44 pt and clear of its neighbour (${JSON.stringify(longPlace)})`);
+  await pg.evaluate(() => [...document.querySelectorAll('[data-testid=journal-page] [data-testid=moment-card]')].find((e) => /Placed note by the harbor wall\./.test(e.innerText))?.scrollIntoView({ block: 'center' }));
+  await pg.waitForTimeout(300);
+  await shot(pg, 'placemap-03-long-place-320');
   await pg.setViewportSize({ width: 390, height: 844 });
-  await pg.keyboard.press('Escape').catch(() => {});
-  await pg.click('[data-testid=line-done]').catch(() => {});
-  await pg.waitForTimeout(800);
+  await pg.reload();
+  await there('[data-testid=journal-page]', 20000);
+  await pg.waitForTimeout(2000);
 
   // WM2: the opened moment's More from an entry. The placed note has Show on the map; the unplaced one has none.
   const openFrom = async (text) => {
@@ -151,7 +156,7 @@ async function run(h) {
   await openMore();
   const noneItem = await item().count();
   const unplacedMenu = await visible('[data-testid=viewer-menu] [role=button]').allInnerTexts().catch(() => []);
-  check.todo(noneItem === 0 && unplacedMenu.length > 0, `WM6: the viewer of a moment with no fix offers no Show on the map (${noneItem}; ${unplacedMenu.map((m) => m.split('\n')[0]).join(' | ')})`);
+  check(noneItem === 0 && unplacedMenu.length > 0, `WM6: the viewer of a moment with no fix offers no Show on the map (${noneItem}; ${unplacedMenu.map((m) => m.split('\n')[0]).join(' | ')})`);
   await pg.keyboard.press('Escape').catch(() => {});
   await pg.click('[data-testid=viewer-close]').catch(async () => { await pg.locator('[aria-label="Close"]').first().click().catch(() => {}); });
   await pg.waitForSelector('[data-testid=viewer-close]', { state: 'detached', timeout: 5000 }).catch(() => {});
@@ -160,9 +165,9 @@ async function run(h) {
   await openMore();
   const row = await item().first().evaluate((e) => ({ name: e.getAttribute('aria-label') || e.innerText.replace(/[\s-]+/g, ' ').trim(), text: e.innerText.replace(/[\s-]+/g, ' ').trim(), h: Math.round(e.getBoundingClientRect().height), digit: /\d/.test(e.innerText) })).catch(() => null);
   const order = await visible('[data-testid=viewer-menu] [data-testid]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid'))).catch(() => []);
-  check.todo(!!row && /Show on the map/.test(row.text) && order.indexOf('viewer-show-map') > order.indexOf('viewer-go') && row.h >= 44,
+  check(!!row && /Show on the map/.test(row.text) && order.indexOf('viewer-show-map') > order.indexOf('viewer-go') && row.h >= 44,
     `WM2: the opened moment's More offers Show on the map, after Route here (${JSON.stringify(row)}; ${order.join(', ')})`);
-  check.todo(!!row && /^Show on the map$/.test(row.name) && !row.digit, `WM8: the viewer's item is a button named "Show on the map", no count in it (${JSON.stringify(row)})`);
+  check(!!row && /^Show on the map$/.test(row.name) && !row.digit, `WM8: the viewer's item is a button named "Show on the map", no count in it (${JSON.stringify(row)})`);
   await shot(pg, 'placemap-04-viewer-more-390');
   await pg.setViewportSize({ width: 320, height: 700 });
   await pg.waitForTimeout(500);
@@ -172,7 +177,7 @@ async function run(h) {
   await item().first().click().catch(() => {});
   const closed = await pg.waitForSelector('[data-testid=viewer-close]', { state: 'detached', timeout: 6000 }).then(() => true, () => false);
   const b2 = await view();
-  check.todo(closed && framed(b2, PLACED), `WM2: pressing it closes the viewer and lands on Map framed on that moment, 150 m around it (${closed}; ${JSON.stringify(b2)})`);
+  check(closed && framed(b2, PLACED), `WM2: pressing it closes the viewer and lands on Map framed on that moment, 150 m around it (${closed}; ${JSON.stringify(b2)})`);
   await backToMemories();
 
   // WM2 from a thread, WM5 from its "…": the own thread holds the two notes.
@@ -188,14 +193,14 @@ async function run(h) {
   };
   await menuOf('Unplaced note, no fix kept.');
   const noMapRow = await visible('[data-testid=thread-menu-map]').count();
-  check.todo(noMapRow === 0, `WM6: the thread's "…" for a moment with no fix has no Show on the map (${noMapRow})`);
+  check(noMapRow === 0, `WM6: the thread's "…" for a moment with no fix has no Show on the map (${noMapRow})`);
   await pg.click('[data-testid=thread-menu-cancel]').catch(() => {});
   await menuOf('Placed note by the harbor wall.');
   const mapRow = await visible('[data-testid=thread-menu-map]').first().evaluate((e) => ({ text: e.innerText.replace(/[\s-]+/g, ' ').trim(), name: e.getAttribute('aria-label'), h: Math.round(e.getBoundingClientRect().height) })).catch(() => null);
-  const menuOrder = await visible('[data-testid=thread-menu] [data-testid]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid'))).catch(() => []);
-  check.todo(!!mapRow && /^Show on the map Where this moment was made$/.test(mapRow.text) && mapRow.h >= 44 && menuOrder.indexOf('thread-menu-map') > menuOrder.indexOf('thread-menu-open') && menuOrder.indexOf('thread-menu-map') < menuOrder.indexOf('thread-menu-remove'),
+  const menuOrder = await visible('[data-testid=thread-moment-menu] [data-testid]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid'))).catch(() => []);
+  check(!!mapRow && /^Show on the map Where this moment was made$/.test(mapRow.text) && mapRow.h >= 44 && menuOrder.indexOf('thread-menu-map') > menuOrder.indexOf('thread-menu-open') && menuOrder.indexOf('thread-menu-map') < menuOrder.indexOf('thread-menu-remove'),
     `WM5: an own thread's "…" offers Show on the map, with its hint, between Open and Remove (${JSON.stringify(mapRow)}; ${menuOrder.join(', ')})`);
-  check.todo(!!mapRow && /Show on the map/.test(mapRow.name ?? mapRow.text) && !/\d/.test(mapRow.text), `WM8: the thread menu's row is a button named Show on the map, 44 pt, no count (${JSON.stringify(mapRow)})`);
+  check(!!mapRow && /Show on the map/.test(mapRow.name ?? mapRow.text) && !/\d/.test(mapRow.text), `WM8: the thread menu's row is a button named Show on the map, 44 pt, no count (${JSON.stringify(mapRow)})`);
   await shot(pg, 'placemap-06-thread-menu-390');
   await pg.setViewportSize({ width: 320, height: 700 });
   await pg.waitForTimeout(500);
@@ -204,7 +209,7 @@ async function run(h) {
   await pg.waitForTimeout(400);
   await visible('[data-testid=thread-menu-map]').first().click().catch(() => {});
   const b3 = await view();
-  check.todo(framed(b3, PLACED), `WM5: from the thread's "…" it lands on Map framed on that moment (${JSON.stringify(b3)})`);
+  check(framed(b3, PLACED), `WM5: from the thread's "…" it lands on Map framed on that moment (${JSON.stringify(b3)})`);
   await backToMemories();
   await toThreads(pg);
   await pg.locator('[data-testid=my-thread-row]').first().click().catch(() => {});
@@ -213,7 +218,7 @@ async function run(h) {
   await pg.click('[data-testid=thread-menu-open]').catch(() => {});
   await there('[data-testid=viewer-close]', 10000);
   await openMore();
-  check.todo((await item().count()) === 1, 'WM2: the same item from a thread\'s opened moment');
+  check((await item().count()) === 1, 'WM2: the same item from a thread\'s opened moment');
   await pg.keyboard.press('Escape').catch(() => {});
   await pg.click('[data-testid=viewer-close]').catch(() => {});
   await pg.waitForTimeout(500);
@@ -231,7 +236,7 @@ async function run(h) {
   await pg.waitForTimeout(600);
   await openMore();
   const galleryNone = await item().count();
-  check.todo(galleryNone === 0, `WM6: the gallery's viewer of a moment with no fix offers none (${galleryNone})`);
+  check(galleryNone === 0, `WM6: the gallery's viewer of a moment with no fix offers none (${galleryNone})`);
   await pg.keyboard.press('Escape').catch(() => {});
   await pg.click('[data-testid=viewer-close]').catch(() => {});
   await pg.waitForSelector('[data-testid=viewer-close]', { state: 'detached', timeout: 5000 }).catch(() => {});
@@ -241,7 +246,7 @@ async function run(h) {
   await openMore();
   await item().first().click().catch(() => {});
   const b4 = await view();
-  check.todo(framed(b4, PHOTO), `WM3: from the Media gallery's opened moment, Show on the map lands on Map framed on it (${JSON.stringify(b4)})`);
+  check(framed(b4, PHOTO), `WM3: from the Media gallery's opened moment, Show on the map lands on Map framed on it (${JSON.stringify(b4)})`);
   await backToMemories();
 
   // WM4: a day's viewer, opened mid-telling by a tap on a moment, goes back to Chronicle first and lands on Map; the day is
@@ -262,18 +267,18 @@ async function run(h) {
   void dayBubble;
   if (opened) await openMore();
   const dayItem = opened ? await item().count() : 0;
-  check.todo(opened && dayItem === 1, `WM4: a day's viewer, opened mid-telling, offers Show on the map (${JSON.stringify({ told, opened, dayItem })})`);
+  check(opened && dayItem === 1, `WM4: a day's viewer, opened mid-telling, offers Show on the map (${JSON.stringify({ told, opened, dayItem })})`);
   if (opened) await item().first().click().catch(() => {});
   const b5 = await view();
   const left = new URL(pg.url()).pathname;
   const dayGone = (await pg.locator('[data-testid=day-skip], [data-testid=hold], [data-testid=day-card]').count()) === 0;
-  check.todo(opened && framed(b5, PLACED) && !/\/day\//.test(left) && dayGone, `WM4: it goes back to Chronicle and lands on Map framed on the moment, the day not left half-told (${left}; ${JSON.stringify(b5)}; ${dayGone})`);
+  check(opened && framed(b5, PLACED) && !/\/day\//.test(left) && dayGone, `WM4: it goes back to Chronicle and lands on Map framed on the moment, the day not left half-told (${left}; ${JSON.stringify(b5)}; ${dayGone})`);
   await backToMemories();
 
   // WM7: no count anywhere in the words or the arrival; WM6: the Reminders list's and the walk screen's viewers are guarded in
   // their own journeys (reminders RA27, tabs NH6).
   const lineWords = await visible('[data-testid=entry-map-words]').allInnerTexts().catch(() => []);
-  check.todo(lineWords.length >= 1 && lineWords.every((w) => w === ' · Show on the map' && !/\d/.test(w)), `WM7: the words carry no count (${JSON.stringify(lineWords)})`);
+  check(lineWords.length >= 1 && lineWords.every((w) => w === ' · Show on the map' && !/\d/.test(w)), `WM7: the words carry no count (${JSON.stringify(lineWords)})`);
   await c.close();
 }
 

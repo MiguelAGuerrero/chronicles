@@ -5,6 +5,7 @@ import { useStore } from '../lib/useStore';
 import { useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { forwardRef, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { HANDOFF_HINT } from '../lib/nav/openInMaps';
+import { SHOW_ON_MAP } from '../lib/journal/lines';
 import { AccessibilityInfo, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent, type LayoutRectangle, type StyleProp, type ViewStyle } from 'react-native';
 import { Modal } from './Modal';
 import { reactions } from '../lib/reactions';
@@ -433,6 +434,11 @@ export function CaptureViewer(props: {
   onMenu?: () => void;
   /** One line a caller has for the moment shown, said in a polite ink pill under the top bar (the reminders list: "Couldn’t keep the place."). */
   status?: string | null;
+  /**
+   * Show on the map (WM2-WM4): a moment with a fix is one tap from Chronicle's Map, from the More menu. Only the screens that are
+   * Chronicle's lists, the media gallery and a day pass it; the walk, the replay, the ready screen and the map's own viewers do not.
+   */
+  onShowOnMap?: (c: Faced) => void;
   /** Open in Maps (NH6): hands the capture's place to the phone's maps app, from the More menu. */
   onOpenInMaps?: (c: Faced) => void;
   /** Offers "Remind me here" (v1, R1); the viewer reads and writes the flags itself. */
@@ -1094,6 +1100,21 @@ export function CaptureViewer(props: {
                     <Text style={styles.menuText}>{props.goLabel ?? 'Route here'}</Text>
                     {props.goNote ? <Text style={styles.menuNote}>{props.goNote}</Text> : null}
                   </View>
+                </Pressable>
+              )}
+              {current.lat != null && current.lon != null && props.onShowOnMap && (
+                <Pressable
+                  testID="viewer-show-map"
+                  accessibilityRole="button"
+                  onPress={() => {
+                    const c = current;
+                    setMenu(false);
+                    props.onShowOnMap?.(c);
+                  }}
+                  style={({ pressed }) => [styles.menuItem, pressed && styles.dim]}
+                >
+                  <Icon name="map-outline" size={22} color={theme.ink} />
+                  <Text style={styles.menuText}>{SHOW_ON_MAP}</Text>
                 </Pressable>
               )}
               {(current.kind === 'photo' || current.kind === 'video') && current.file_path && (

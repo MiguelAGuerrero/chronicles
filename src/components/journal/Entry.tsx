@@ -7,7 +7,7 @@ import { ReactionSign } from '../reactions/ReactionSign';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { ENTRY_GOES_ON, noteBlocks, sheetBlocks, sheetWords } from '../../lib/journal/blocks';
-import { dateline, entrySpoken } from '../../lib/journal/lines';
+import { SHOW_ON_MAP, dateline, entrySpoken, mapWords } from '../../lib/journal/lines';
 import type { Slot, SlotId } from '../../lib/journal/actions';
 import { face as faceOf, facedAt, hasMore, pieceWhen, stackLine } from '../../lib/moment';
 import { parseRefs, plainRefs } from '../../lib/refs';
@@ -85,11 +85,20 @@ export function Entry(props: {
   // reactions are spelled out under the dateline (RX14), so choosing one moves nothing.
   const reacted = useReactions(c.id);
   const writingHere = !!props.onSign && c.pieces.some((p) => p.id === props.writing);
-  // A placed dateline wears a small pin, so it reads as the way to the map (ui 3); an unplaced one is plain words.
+  // A placed dateline wears a small pin, so it reads as the way to the map (ui 3), and ends in words that say so (WM1); an
+  // unplaced one is plain words. The words are a run of their own beside the dateline, which stays the time and place alone.
+  const words = placed && props.onMap ? mapWords(placed) : null;
   const lineText = (
     <View style={styles.lineRow}>
       {placed && props.onMap ? <Icon name="location-outline" size={13} color={theme.muted} /> : null}
-      <Text style={[styles.app, placed && props.onMap ? styles.linked : null]} testID="entry-dateline">{line}</Text>
+      {words ? (
+        <Text style={styles.app}>
+          <Text style={[styles.app, styles.linked]} testID="entry-dateline">{line}</Text>
+          <Text style={[styles.app, styles.linked]} testID="entry-map-words">{words}</Text>
+        </Text>
+      ) : (
+        <Text style={styles.app} testID="entry-dateline">{line}</Text>
+      )}
     </View>
   );
   return (
@@ -97,7 +106,7 @@ export function Entry(props: {
       {/* The dateline's row is the entry's header: where and when, and More trailing (ui 4). */}
       <View style={styles.head}>
         {placed && props.onMap ? (
-          <Pressable testID="entry-map" accessibilityRole="button" accessibilityLabel={`${line}. Show on the map`} onPress={props.onMap} style={styles.dateline}>
+          <Pressable testID="entry-map" accessibilityRole="button" accessibilityLabel={`${line}. ${SHOW_ON_MAP}`} onPress={props.onMap} style={styles.dateline}>
             {lineText}
           </Pressable>
         ) : (

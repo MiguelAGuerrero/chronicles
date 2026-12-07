@@ -281,6 +281,10 @@ export function MediaScreen() {
           resurface.patch(c.id, patch, c.piece_id);
         }}
         onSaveNote={(c, body) => resurface.saveNote(c, body)}
+        onShowOnMap={(c) => {
+          setViewing(null);
+          if (c.lat != null && c.lon != null) chronicleSection.showMoment([c.lon, c.lat]);
+        }}
       />
       <UndoToast style={{ bottom: 16 }} />
     </View>

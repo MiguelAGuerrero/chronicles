@@ -23,6 +23,7 @@ import { ceremonyFor } from '../../lib/ceremony/registry';
 import { dayStory, storySteps } from '../../lib/ceremony/story';
 import { buildDays, dayCaptures, dayCard, dayFrame, dayStart, dayWithout, nextDayStart, watchedKey, type Day } from '../../lib/days';
 import { launchRoute } from '../../lib/launchRoute';
+import { chronicleSection } from '../../lib/resurface/sectionStore';
 import type { Bounds } from '../../lib/geo';
 import { beatWords } from '../../lib/replay';
 import { loadReplay, type ReplayData } from '../../lib/summary';
@@ -366,6 +367,13 @@ export default function DayReplay() {
           await db.updatePiece(c.piece_id, change);
           setData((d) => d && withNote(d, c.id, change, c.piece_id));
           captureBus.patch(c.walk_id, c.id, change, null, c.piece_id);
+        }}
+        // Chronicle's Map is not under this route: the day goes back to Chronicle first, which ends the telling, and the
+        // section store holds the moment's frame for Map (WM4, the same way "Back to Chronicle" leaves).
+        onShowOnMap={(c) => {
+          setViewing(null);
+          if (c.lat != null && c.lon != null) chronicleSection.showMoment([c.lon, c.lat]);
+          router.dismissTo('/');
         }}
       />
 

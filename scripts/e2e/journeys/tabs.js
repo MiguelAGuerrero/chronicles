@@ -413,7 +413,7 @@ async function run(h) {
         await pg.click('[data-testid=viewer-more]');
         check((await pg.locator('[data-testid=viewer-handoff]').count()) === 1, 'the walk’s viewer has Open in Maps in its More menu (NH6)');
         // WM6 (moment-place-on-map): the walk screen's viewer keeps Open in Maps and gains no Chronicle-map item.
-        check.todo((await pg.locator('[data-testid=viewer-show-map]').count()) === 0, 'WM6: the walk’s viewer has no Show on the map beside Open in Maps (NH6)');
+        check((await pg.locator('[data-testid=viewer-show-map]').count()) === 0, 'WM6: the walk’s viewer has no Show on the map beside Open in Maps (NH6)');
         // The menu's backdrop covers the screen: a tap beside the menu closes it.
         await pg.mouse.click(20, 420);
         await pg.waitForSelector('[data-testid=viewer-menu]', { state: 'detached', timeout: 5000 });
