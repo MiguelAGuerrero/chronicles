@@ -1,0 +1,60 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "note",
+        "play a replay whose moment holds a video turned a quarter"
+      ],
+      "body": "  Added at the diff review (whole-pictures audit 5, ux 3): also a very light photo (overcast sky, a snowfield, a white wall) on the card's grey in the 36 px frame and the 44 x 50 stack entry, which should still read as a photo and not as an empty frame; an edited photo taken with the phone on its side (EXIF orientation), where `fitRect` of the edited size would show a squeeze between the bars if `useNaturalSize` returns the stored size and not the displayed one (the viewer has the same exposure); and an edited video's view swap, where a stand made anew keeps a still that has loaded (audit 1) and so shows no field in the bars.\n",
+      "target": "sha256:f2be80c43444075f0ffb51c3531b3e947d0a0d8fa819ff0074ce0c8bfd05adae"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay rhythm"
+      ],
+      "body": "- [loop] The replay's video-loading pictures cannot show \"no jump\" between the stand and the player (whole-pictures, the diff review's ux 1; Severity: low). The two pictures `card-video-kept-still-loading` and `card-video-no-still-field-loading` were taken while the card was still growing from its pin (scale about 0.89; the kept-still card about 258 x 335 and the field card about 229 x 299), so their boxes cannot be compared. Take them after the card has settled and assert that the stand's rectangle (the still, or the field) equals the player's contain frame at rest, in the `replay` journey's `lateVideo` passes (`VL8` already reads the still's box against the video's box once both are on screen). Test to write first: `whole pictures WF4 the loading stand and the player share one box at rest`. The card's frame and the player's `contentFit` read one constant (`VIDEO_FIT`) and `VL2` pins it, so this is a picture-and-journey gap and not a known jump.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay rhythm"
+      ],
+      "body": "- [loop] No picture shows the loaded state beside the field-loading one (whole-pictures, the diff review's ux 4; Severity: low). `card-video-no-still-field-loading-390.png` shows the field in a video with no still; a twin taken once the video has played its first picture (`-loaded`) would show the bars of the same card on the card's grey, which is what WF4 promises. Add the shot to the `lateVideo` pass for the video with no still (`watch(h, A.pg, 'field', w)`) after the stand has gone.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Replay rhythm"
+      ],
+      "body": "- [loop] A stack entry's bars are read by its fit and geometry only (whole-pictures, the diff review's auditor 3, optional hardening; Severity: low). The entries are tilted up to 3 degrees, so the journey reads no pixel there, and a wrong fit on one would be caught by `fit` alone. At 3 degrees the bars of a wide photo are still readable at the entry's edge midpoints: read the card's grey at the midpoint of each bar, inset a pixel or two toward the picture, in `measureShapes`' stack branch (`scripts/e2e/wholePictures.js`) and assert it with the standing pictures' own check (`WF3`). The same `Still` code is read in pixels on the map for three of the four shapes, so what is open is a stack-only regression in how an entry is drawn.\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "The replay shows every photo whole",
+        "--reason",
+        "the slice is built and closes in this run (G25, decision 0287)"
+      ],
+      "target": "sha256:4082a3f9feb36b99dfe4dfa0fe786fb66cb94abc78b4d3de684b5f95a5d08a6f"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| The replay shows every photo whole (G25: the card, the pictures standing on the map, the stack, a moment's grid and a video are each drawn whole inside the frame they have, centred on the card's own grey `#e3e0da`, with bars where the shape leaves room; an edited photo or video is placed at its edited shape by the viewer's own `fitRect`; a held photo's drift runs from 0.97 up to exactly whole, so it is never cropped; a video's still under the player takes the same fit, so the frame does not jump when the first picture arrives; the frames' sizes, the camera's settling, the overlap rule and the stack's bound are untouched; `MomentPicture`'s new `fit` defaults to `cover`, so the gallery, Chronicle, the journal, the pins and the viewer are as they were; WF1-WF8, WF1b, WF4b, WF4c, WF5b, decision 0287) | aligned; no mock-up (`mockup.md`: a fit within the existing frames and the app's tokens); the owner's yes in person, 2026-12-06 (\"Yes, build G25 (Recommended)\") and four plan-pause answers, each \"(Recommended)\": \"End the drift at the whole photo\", \"Keep it as it is\" (the Play mark), \"Yes, the card's grey everywhere\", \"Frames stay; judge from the pictures\" | built 2026-12-06 and 07 under `/tend inbox G25 yes`, test-first by history: unit tests (`replay/wholePictures.test.ts`: the six files read from their syntax trees, the plan's frames for the drift, WF7's scan shown to fail), the `replay` journey (eight shapes at 390 and 320 px, every frame of every photo card's life: scale 0.9706 to 0.999997, 0 frames outside the box, the drawn rectangle's border read at its corners) and `stacks` (the grid's shapes and grounds, a 1:1 video), 215 ok in `replay` with the 18 reds main's own export has, `stacks` 46, `launch` 76, `gallery` 45, `videothumbs` 16 green; the old and new differential passes; six source files, the shared journey helper and `scripts/features.js` (the one core change is the drift's range, the owner's call); web build only, Chromium only: nothing has run on a phone | `specs/whole-pictures/spec.md` | audited at the diff (the auditor and the ux-reviewer; nothing high): `whole-pictures audit 1` (a stand made anew forgot a still that had loaded, so the field could show in a bar), `2` (the ground behind a video in a turn, and every ground in the card, named by its style key) and `3` (a plain video's border read) accepted and fixed, the stale \"closer\" comments corrected; the rest filed in DEFERRED and NATIVE_UNVERIFIED |\n"
+    }
+  ]
+}
