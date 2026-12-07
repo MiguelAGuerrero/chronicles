@@ -98,7 +98,7 @@ const FEATURES = [
     rule: 'navigation',
     source: ['src/lib/nav/**', 'src/lib/here/**', 'src/lib/routeLeanings/**', 'src/components/{RoutePreview,RouteLeaningSettings}.tsx'],
     journeys: ['scenic', 'drive'],
-    specs: ['v0.5-places', 'bridges-and-open-in-maps', 'quality-of-life', 'scenic-routes', 'drive-then-walk'],
+    specs: ['v0.5-places', 'bridges-and-open-in-maps', 'quality-of-life', 'scenic-routes', 'drive-then-walk', 'new-to-you-route'],
   },
   {
     name: 'replay',
@@ -647,6 +647,7 @@ const IN_PROGRESS = {
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-11-28' },
   'offline-shell': { branch: 'tend/offline-shell-20261203', since: '2026-12-03' },
+  'new-to-you-route': { branch: 'tend/inbox-g29-20261207-0200', since: '2026-12-07' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
