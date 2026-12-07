@@ -1,0 +1,21 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G25",
+        "--reason",
+        "the owner's yes in person, 2026-12-06: \"Yes, build G25 (Recommended)\", and at the plan's pause \"End the drift at the whole photo (Recommended)\", \"Keep it as it is (Recommended)\", \"Yes, the card's grey everywhere (Recommended)\" and \"Frames stay; judge from the pictures (Recommended)\"; built as whole-pictures (decision 0287)"
+      ],
+      "target": "sha256:6c408b1523e4b4b806a93b4588180afa8546043a423bb61714221024dfca5043"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G25 yes** (2026-12-06 and 07, base fb121440, area replay), `--deploy main`. The owner's answers in person (AskUserQuestion, 2026-12-06): \"Yes, build G25 (Recommended)\", and at the plan's pause \"End the drift at the whole photo (Recommended)\", \"Keep it as it is (Recommended)\" (the video's Play mark), \"Yes, the card's grey everywhere (Recommended)\" (the grid's bars) and \"Frames stay; judge from the pictures (Recommended)\". G25 as main held it: \"The replay shows every photo whole: the card, the pictures standing on the map, the stack, a moment's grid and a video, with bars on the card's own grey\".\n  - Built one: G25 as a `/slice --from=G25` on `tend/inbox-g25-20261206` (`specs/whole-pictures/spec.md`, WF1-WF8, WF1b, WF4b, WF4c, WF5b; decision 0287), test-first by history. The card, the picture standing on the map, the stack entry, a moment's grid cell and a video's card and still are drawn `contain` inside the frames they had, on the card's `#e3e0da`; an edited photo or video is placed by the viewer's own `fitRect`; a held photo's drift runs 0.97 up to exactly whole (the one core change, `rhythm.ts`); `MomentPicture`'s new `fit` defaults to `cover`, so the gallery, Chronicle, the journal, the pins and the viewer are as they were (an old and new differential passes). Six source files, the shared journey helper and `scripts/features.js`; no dependency, migration or data-model change. The web build only: nothing has run on a phone (two `docs/NATIVE_UNVERIFIED.md` items).\n  - Review: auditor and ux-reviewer at the diff (0 high; the auditor 2 medium, 3 low; the ux-reviewer 4 low): `whole-pictures audit 1` (a stand made anew forgot a still that had loaded, so the field could show in a bar: `STILLS_LOADED` outside the stand; `RR23`'s journey line now reads the stand, the video's still or the field), `2` (every ground in the card named by its style key, the 1:1 video's bars asserted) and `3` (a plain video's border read) accepted and fixed, with the two stale \"closer\" comments corrected; the ux-reviewer's 1 and 4 and the auditor's stack-entry pixel read filed as `[loop]` lows (DEFERRED, \"Replay rhythm\"); the pale-photo and EXIF checks added to the second NATIVE_UNVERIFIED item; the panorama's sliver and the Play mark's share recorded in the spec for the owner.\n  - Expectations (lens 0, nothing ratified or reworded): E-replay-1 to 3 met with their own checks (`unsaved` T41, `replay` RR7, the U13 test); none concerns a picture's fit and none was filed.\n  - Journeys: `replay` (215 ok, 18 not ok: the same 18 main's own export has, none this change's; run with `E2E_SOFT=1`), `stacks` (46), `launch` (76), `gallery` (45), `videothumbs` (16), `unsaved` (47), no console errors; `npm test` 4564 ok, 1 todo; typecheck and lint clean. `node scripts/tend.js base --here replay` says the area lands on a rough base (a screen or control added since its sweep, none of them this change's).\n"
+    }
+  ]
+}
