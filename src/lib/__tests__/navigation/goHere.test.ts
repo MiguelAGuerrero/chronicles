@@ -10,6 +10,7 @@ import { announceStep, navStep, passedStops, rejoinPlanned, routeTo, routeVia, s
 import type { Route, RouteSource, Waypoint } from '../../nav/types';
 import { mapReadLock } from '../../mapReads';
 import type { useNavigation } from '../../nav/useNavigation';
+import { newToYouNotice, scenicPlan as realScenicPlan } from '../../nav/scenic';
 import type { LngLat } from '../../types';
 
 // Go here's find and its Cancel (navigation.md, "The street read" and "One route is found at a time"). The decisions are
@@ -113,7 +114,14 @@ const straight = (a: LngLat, b: LngLat, source: string): Route => ({ path: [a, b
  * where each view stood, and the streets route only from within 150 m of a street read (the cache holds none), while
  * `world.streets` is true; the trace (walk me back) routes anywhere while `world.trace` is.
  */
-function mount(t: TestContext, findGate: Record<string, unknown>, o: { scenic?: boolean } = {}) {
+function mount(
+  t: TestContext,
+  findGate: Record<string, unknown>,
+  // `leanings` sets the switches (and uses the real `scenicPlan`); `onlyDirect` makes the routes found Direct alone; `ground` is what the
+  // read says of the walks (G29); `resume` is a saved destination a reload finds.
+  o: { scenic?: boolean; leanings?: string[]; onlyDirect?: boolean; ground?: 'none' | 'read' | 'unread'; resume?: Waypoint } = {},
+) {
+  const reads: unknown[][] = [];
   const world = { streets: true, trace: true, open: true };
   const held = new Map<string, ReturnType<typeof later<void>>>();
   const asked: string[] = [];
@@ -173,22 +181,28 @@ function mount(t: TestContext, findGate: Record<string, unknown>, o: { scenic?: 
     withTimeout: <T>(p: Promise<T>) => p,
     deriveSegments: (roads: Seg[]) => roads,
     formatDistance: (m: number) => `${Math.round(m)} m`,
-    routeLeanings: { store: { get: () => (o.scenic ? ['green'] : []) } },
+    routeLeanings: { store: { get: () => o.leanings ?? (o.scenic ? ['green'] : []) } },
     getUnits: () => 'metric',
     aboutTimeLeft, DEFAULT_PACE_MPS, timeAtPaceMs,
     announceStep, navStep, passedStops, rejoinPlanned, routeTo, routeVia, startNav, tooFar, viaAhead,
     // Scenic routes: a corridor read that answers when told, and two routes offered on it.
     routeOptions: ({ from, to }: { from: LngLat; to: LngLat }) => [
       { leanings: [], route: straight(from, to, 'streets') },
-      { leanings: ['green'], route: straight(from, to, 'scenic') },
+      ...(o.onlyDirect ? [] : [{ leanings: ['green'], route: straight(from, to, 'scenic') }]),
     ],
-    scenicPlan: () => (o.scenic ? { scenic: true, notice: null } : { scenic: false, notice: null }),
+    newToYouNotice,
+    scenicPlan: o.leanings ? realScenicPlan : () => (o.scenic ? { scenic: true, notice: null } : { scenic: false, notice: null }),
     scenicRouteSource: (s: RouteSource) => s,
-    scenicRead: { read: holdable('scenicRead', () => ({ segments: [], signals: {} })) },
+    scenicRead: {
+      read: async (...a: unknown[]) => {
+        reads.push(a);
+        return holdable('scenicRead', () => ({ segments: [], signals: o.ground ? { green: [], sights: [], storefronts: [], newToYou: { ground: o.ground, streets: [], walked: [] } } : {} }))();
+      },
+    },
     clearNav: async () => {
       cleared.push(Date.now());
     },
-    loadNav: async () => null,
+    loadNav: async () => o.resume ?? null,
     saveNav: async (_id: string, dest: Waypoint) => {
       saved.push(dest);
     },
@@ -211,7 +225,7 @@ function mount(t: TestContext, findGate: Record<string, unknown>, o: { scenic?: 
   host.render();
   void t;
   return {
-    world, asked, saved, cleared, errors, notices, stops, stopFns,
+    world, asked, saved, cleared, errors, notices, stops, stopFns, reads,
     get nav(): Nav {
       return host!.result;
     },
@@ -473,3 +487,53 @@ test('tend navigation audit 3: a route started during a re-read takes none of th
 });
 
 void (null as unknown as NavState);
+
+// specs/new-to-you-route NU3b, NU5, NU7 (G29), written before the code: the hook's own source with fakes. Each is a todo until its wiring lands.
+const TODO = { todo: 'test first' };
+/** The options the hook gave `scenicRead.read` (its fourth argument). */
+const askedFor = (h: ReturnType<typeof mount>) => h.reads.map((a) => a[3] as { newToYou?: boolean; openTrace?: LngLat[] } | undefined);
+
+test('NU3b: a fresh Go here with the switch off asks for no walks; with it on, it asks, with the open walk\'s trace', TODO, async (t) => {
+  const findGate = await gate();
+  const off = mount(t, findGate, { leanings: ['green'] });
+  await off.nav.goTo(dest());
+  assert.equal(off.reads.length, 1, 'the corridor is read');
+  assert.ok(!askedFor(off)[0]?.newToYou, 'but no walks: the switch is off');
+  const on = mount(t, findGate, { leanings: ['green', 'newToYou'] });
+  await on.nav.goTo(dest());
+  assert.equal(askedFor(on)[0]?.newToYou, true, 'the switch is on: the walks are read');
+  assert.deepEqual(askedFor(on)[0]?.openTrace, [FROM], 'with the open walk\'s own trace, the points Go here holds');
+});
+
+test('NU3b: a reload of a way chosen as New to you reads once, whatever the switch says now', TODO, async (t) => {
+  const findGate = await gate();
+  const h = mount(t, findGate, { leanings: [], resume: { ...dest(), leanings: ['newToYou'] } as Waypoint });
+  await flush(20);
+  assert.equal(h.reads.length, 1, 'the way is routed again, once');
+  assert.equal(askedFor(h)[0]?.newToYou, true, 'reading the walks again, from the destination\'s own leanings (SR11)');
+});
+
+test('NU5: New to you alone with no walk near says "No walks of yours near here" and goes Direct; a walk near says today\'s words', TODO, async (t) => {
+  const findGate = await gate();
+  const none = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'none' });
+  await none.nav.goTo(dest());
+  assert.deepEqual(none.notices, ['No walks of yours near here']);
+  assert.ok(none.nav.nav, 'Direct is followed at once');
+  const read = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'read' });
+  await read.nav.goTo(dest());
+  assert.deepEqual(read.notices, ['No scenic way nearby']);
+  const unread = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'unread' });
+  await unread.nav.goTo(dest());
+  assert.deepEqual(unread.notices, ['No scenic way nearby'], 'an unread walk near: today\'s words');
+  const other = mount(t, findGate, { leanings: ['green', 'newToYou'], onlyDirect: true, ground: 'none' });
+  await other.nav.goTo(dest());
+  assert.deepEqual(other.notices, ['No scenic way nearby'], 'with another leaning on: today\'s words');
+});
+
+test('NU7: Walk me back never reads the corridor or the walks, whatever the switches say', TODO, async (t) => {
+  const findGate = await gate();
+  const h = mount(t, findGate, { leanings: ['green', 'newToYou'] });
+  await h.nav.goTo(dest('start'));
+  assert.equal(h.reads.length, 0, 'no scenic read at all');
+  assert.ok(!h.asked.includes('listWalks'), 'and no walk read');
+});

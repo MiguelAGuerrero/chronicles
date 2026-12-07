@@ -238,6 +238,15 @@ async function run(h) {
     check((await b.pg.locator('[data-testid=nav-bar]').count()) > 0 && !previewed && (await b.pg.locator('text=No scenic way nearby').count()) === 0,
       'scenic SR1: with all three off, Go here goes the direct way as before: no preview, no notice');
     await b.c.close();
+
+    // specs/new-to-you-route NU1-NU10 (G29), written first: each is a todo (shown `not ok`) until its scene is built.
+    check.todo(false, 'scenic NU1: New to you is the fourth switch, off on a fresh page and after a reload, on once switched and kept');
+    check.todo(false, 'scenic NU2: a recorded walk along one street, Go here offers New to you down a street not on that walk, in words with no count or minutes, and with no recorded walk near the way none is offered');
+    check.todo(false, 'scenic NU3: a street the open walk has just been down is not offered as new');
+    check.todo(false, 'scenic NU4: after a rules change, with nine walks, the New to you row is absent');
+    check.todo(false, 'scenic NU8: the New to you row at 390 and 320 px wraps whole, with its spoken label and 44 pt targets, the routes in view above the card');
+    check.todo(false, 'scenic NU8: the five-row card at 390 x 844 leaves the routes in view above it, and at 320 x 568 its height is measured');
+    check.todo(false, 'scenic NU10: with the switch off the preview is as it was');
   } finally {
     scenicWorld.serve = false;
   }

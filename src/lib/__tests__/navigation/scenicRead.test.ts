@@ -96,3 +96,114 @@ test('presence-and-kinds audit 6: a choice saved before Community spaces existed
   const again = await createScenicRead(p, withArts).read(from, to, () => false);
   assert.ok(again!.signals.sights.some((s) => s.name === 'Banana Factory'), 'saved since: the walker\'s own choice');
 });
+
+// specs/new-to-you-route NU3, NU3b, NU4 (G29), written before the code: each is a todo until its wiring lands. The walks the
+// row reads are the replay's own: `streetKeysBefore` for the walked keys, and an unsnapped stopped walk near the way is unread.
+const TODO = { todo: 'test first' };
+const summary = (walk_id: string) => ({
+  walk_id, build: 'b1', distance_m: 100, duration_ms: 60_000, new_streets: 1, streets_walked: 1,
+  photos: 0, videos: 0, voices: 0, notes: 0, streets_read: true,
+});
+/** A stopped walk, snapped (its visited rows say the streets it credited) or not, with fixes along `path`. */
+async function walkOf(p: Awaited<ReturnType<typeof setup>>['p'], id: string, path: LngLat[], keys: string[] | null, more: { open?: boolean } = {}) {
+  await p.db.createWalk({ id, started_at: 1000 * (1 + Number(id.replace(/\D/g, '') || 0)), ended_at: more.open ? null : 5_000_000, title: null, epilogue: null, open: !!more.open, area: null, snapped_build: null });
+  await p.db.appendPoints(path.map((q, i) => ({ walk_id: id, t: 1000 + i * 5000, lat: q[1], lon: q[0], accuracy_m: 8, speed: 1.4, course: null })));
+  if (keys) await p.db.saveSnap(id, [], keys.map((street_key, i) => ({ segment_id: `${id}-${i}`, walk_id: id, covered_fraction: 1, first_t: 1, street_key })), summary(id), null, true);
+}
+const nearTheWay = [at(0.2, 0.05), at(2.8, 0.05)];
+const farAway = [at(500, 500), at(500.5, 500)];
+const newNames = (r: Awaited<ReturnType<ReturnType<typeof createScenicRead>['read']>>) => r?.signals.newToYou?.streets.map((s) => s.name).sort();
+
+test('NU3: the walked streets come from every walk, by street key; the rest of the corridor is new', TODO, async () => {
+  const { p, io } = await setup();
+  await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);
+  const r = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.equal(r?.signals.newToYou?.ground, 'read');
+  assert.deepEqual(newNames(r), ['Transit Street'], 'Wickenden Street was walked; Transit Street was not');
+  await walkOf(p, 'w2', farAway, ['name:Transit Street']);
+  const both = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.deepEqual(newNames(both), [], 'a walk far from the way credited Transit Street too: every walk counts');
+  const open = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true, openTrace: [at(0, 1), at(3, 1)] });
+  assert.deepEqual(newNames(open), [], 'the open walk\'s own trace drops the street it has been down');
+});
+
+test('NU3: with no walk at all, the ground is none', TODO, async () => {
+  const { p, io } = await setup();
+  const r = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.equal(r?.signals.newToYou?.ground, 'none');
+});
+
+test('NU3b: with the switch off nothing is read: no walk, no trace, no visited row, and no signal', TODO, async () => {
+  const { p, io } = await setup();
+  await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);
+  p.log.clear();
+  const r = await createScenicRead(p, io).read(from, to, () => false);
+  assert.ok(r, 'the corridor is read as before');
+  assert.equal(r.signals.newToYou, undefined);
+  const asked = p.log.calls('db.');
+  for (const call of ['db.listWalks', 'db.getPoints', 'db.streetKeysBefore', 'db.visitedSegmentIds']) assert.ok(!asked.includes(call), `${call} is not asked`);
+  const off = await createScenicRead(p, io).read(from, to, () => false, { newToYou: false });
+  assert.equal(off?.signals.newToYou, undefined);
+});
+
+test('NU3b: with it on, one streetKeysBefore and one listWalks; a read that never answers gives unread after its time, the rest untouched', TODO, async () => {
+  const { p, io } = await setup();
+  await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);
+  p.log.clear();
+  await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  const asked = p.log.calls('db.');
+  assert.equal(asked.filter((c) => c === 'db.streetKeysBefore').length, 1);
+  assert.equal(asked.filter((c) => c === 'db.listWalks').length, 1);
+  assert.ok(!asked.includes('db.getPoints'), 'a snapped walk is not read by its trace');
+  (p.db as unknown as { streetKeysBefore: () => Promise<Set<string>> }).streetKeysBefore = () => new Promise(() => {});
+  const r = await createScenicRead(p, io, 20).read(from, to, () => false, { newToYou: true });
+  assert.deepEqual(r?.signals.newToYou, { ground: 'unread', streets: [], walked: [] }, 'past its time: no row, nothing called new');
+  assert.equal(r?.signals.green.length, 1, 'the other leanings are untouched');
+});
+
+test('NU3b: a failed read of the walks gives unread, never a failed corridor read', TODO, async () => {
+  const { p, io } = await setup();
+  p.db.failNext('listWalks', new Error('disk'));
+  const r = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.ok(r, 'the corridor is read');
+  assert.equal(r.signals.newToYou?.ground, 'unread');
+});
+
+test('NU4: an unsnapped stopped walk with a fix in the corridor is unread; one far from the way changes nothing', TODO, async () => {
+  const { p, io } = await setup();
+  await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);
+  await walkOf(p, 'w2', farAway, null);
+  const far = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.equal(far?.signals.newToYou?.ground, 'read', 'an unsnapped walk far from the way');
+  assert.ok(p.log.calls('db.getPoints').length >= 1, 'its trace was read to see');
+  await walkOf(p, 'w3', nearTheWay, null);
+  const near = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.deepEqual(near?.signals.newToYou, { ground: 'unread', streets: [], walked: [] }, 'an unsnapped walk near the way: no row, nothing called new');
+});
+
+test('NU4: an open walk is not one of the walks read', TODO, async () => {
+  const { p, io } = await setup();
+  await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);
+  await walkOf(p, 'w2', nearTheWay, null, { open: true });
+  const r = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.equal(r?.signals.newToYou?.ground, 'read');
+});
+
+test('NU4: more than eight unsnapped stopped walks are not looked at one by one: unread, no trace read', TODO, async () => {
+  const { p, io } = await setup();
+  for (let i = 1; i <= 9; i++) await walkOf(p, `w${i}`, farAway, null);
+  p.log.clear();
+  const r = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.equal(r?.signals.newToYou?.ground, 'unread');
+  assert.ok(!p.log.calls('db.getPoints').length, 'no trace was read');
+});
+
+test('NU4: after clearSnappedBuilds, nine unsnapped walks far from the way give unread (the cap, documented)', TODO, async () => {
+  const { p, io } = await setup();
+  for (let i = 1; i <= 9; i++) await walkOf(p, `w${i}`, farAway, ['name:Wickenden Street']);
+  const before = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.equal(before?.signals.newToYou?.ground, 'read', 'snapped: read');
+  await p.db.clearSnappedBuilds();
+  const after = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.equal(after?.signals.newToYou?.ground, 'unread', 'a rules change leaves every walk unsnapped: no row until the walks are read again');
+});
