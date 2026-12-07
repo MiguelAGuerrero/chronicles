@@ -143,8 +143,8 @@ function readers(): string[] {
 
 test('QE5: every reader of a finished walk\'s trace reads it up to its end; only Share GPS log, the export bundle and the backup read it whole', () => {
   // Up to the end (`untilEnd`): the replay and the day, the summary, streets, areas and moments' places, Where I've been,
-  // Plan an outing's "visited on foot", the empty-walk drop, a piece split out of its moment.
-  const UNTIL_END = ['lib/summary.ts', 'lib/finish.ts', 'lib/pastLines/shell.ts', 'lib/outing/app.ts', 'lib/emptyWalk/shell.ts', 'lib/split/shell.ts', 'lib/quietEnd/shell.ts'];
+  // Plan an outing's "visited on foot", the empty-walk drop, a piece split out of its moment, New to you's read of the walks near the way.
+  const UNTIL_END = ['lib/summary.ts', 'lib/finish.ts', 'lib/pastLines/shell.ts', 'lib/outing/app.ts', 'lib/emptyWalk/shell.ts', 'lib/split/shell.ts', 'lib/quietEnd/shell.ts', 'lib/nav/scenicRead/shell.ts'];
   // Whole: every reading kept (QE8; the trace is truth).
   const WHOLE = ['lib/shareLog/shell.ts', 'lib/export/bundle/shell.ts', 'lib/backup/shell.ts'];
   // The walk still recording, which has no end: the live trace, navigation's route, the planner's last fix.

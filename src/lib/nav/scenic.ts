@@ -4,7 +4,7 @@ import { formatDistance } from '../format';
 import type { LngLat } from '../types';
 import type { Units } from '../units';
 import { SCENIC } from './rules';
-import { inCorridor, probeOf, type GreenArea, type Probe, type Signals } from './scenicSignals';
+import { inCorridor, NEW_TO_YOU, probeOf, type GreenArea, type Probe, type Signals } from './scenicSignals';
 import type { EdgeCost, StreetSource } from './streetRoute';
 import type { Route, RouteHint, RouteSource, Waypoint } from './types';
 
@@ -15,17 +15,21 @@ export { SCENIC };
  * switched on, each at most SCENIC.detour longer. Green and storefront streets are found by a search
  * where an appealing metre costs less, tried at a few strengths, the one that gains most within
  * the detour kept; sights by stopping on the way at the places that add the most for the least
- * extra walk. Pure: the streets and the signals are given.
+ * extra walk. Pure: the streets and the signals are given. A fourth leaning, New to you (specs/new-to-you-route, decision 0293),
+ * leans toward named streets none of the walker's walks has been down, as green leans toward parks.
  */
 
-export type Leaning = 'green' | 'sights' | 'storefronts';
-export const LEANINGS: readonly Leaning[] = ['green', 'sights', 'storefronts'];
+export type Leaning = 'green' | 'sights' | 'storefronts' | 'newToYou';
+export const LEANINGS: readonly Leaning[] = ['green', 'sights', 'storefronts', 'newToYou'];
+/** NU1: the leanings on for a person who never saved their switches; New to you is off until switched on. */
+export const DEFAULT_LEANINGS: readonly Leaning[] = ['green', 'sights', 'storefronts'];
 
 /** SF8: each leaning's switch, in words (the walk settings' Scenic routes); its icon is the view's. */
 export const LEANING_WORDS: Record<Leaning, { label: string; note: string }> = {
   green: { label: 'Green', note: 'Through parks, gardens and woods' },
   sights: { label: 'Sights', note: 'Past places worth seeing, of the kinds you’re into' },
   storefronts: { label: 'Storefronts', note: 'Along streets of shops and cafés, the high street' },
+  newToYou: { label: 'New to you', note: 'Through streets your walks haven’t been down' },
 };
 
 /** SF12: a leaning saved before specs/storefronts, under the old word. */
@@ -45,6 +49,8 @@ export interface Passes {
   streets: string[];
   found: string[];
   unfound: number;
+  /** New to you (NU2): the named streets run 50 m or more that no walk of the walker's has been down, in the order passed. */
+  unwalked?: string[];
 }
 
 /** One row of the preview: Direct has no leanings. */
@@ -108,6 +114,7 @@ const sightsPassed = (path: LngLat[], signals: Signals): number[] => {
 };
 
 const greenM = (path: LngLat[], probe: Probe) => samplesAlong(path).reduce((m, [p, w]) => m + (probe.green(p) ? w : 0), 0);
+const unwalkedM = (path: LngLat[], probe: Probe) => samplesAlong(path).reduce((m, [p, w]) => m + (probe.unwalked(p) ? w : 0), 0);
 const storefrontMetres = (path: LngLat[], probe: Probe) => samplesAlong(path).reduce((m, [p, w]) => m + ((probe.storefront(p)?.grade ?? 0) / 3) * w, 0);
 
 /** How much of what each leaning wants a path has (SR6): metres of green, graded metres of storefront street, places passed. */
@@ -142,15 +149,15 @@ interface Context {
   hint?: RouteHint;
 }
 
-/** An edge's appeal for a leaning, 0 to 1: its share inside green, or its grade of storefront street. */
-function appealOf(ctx: Context, leaning: 'green' | 'storefronts'): EdgeCost {
+/** An edge's appeal for a leaning, 0 to 1: its share inside green, its grade of storefront street, or its share on a street not walked. */
+function appealOf(ctx: Context, leaning: 'green' | 'storefronts' | 'newToYou'): EdgeCost {
   const cache = new Map<string, number>();
   return (a, b, m, key) => {
     let v = key != null ? cache.get(key) : undefined;
     if (v === undefined) {
       const s = samplesAlong([a, b]);
       const total = s.reduce((x, [, w]) => x + w, 0) || 1;
-      v = s.reduce((x, [p, w]) => x + w * (leaning === 'green' ? (ctx.probe.green(p) ? 1 : 0) : (ctx.probe.storefront(p)?.grade ?? 0) / 3), 0) / total;
+      v = s.reduce((x, [p, w]) => x + w * (leaning === 'green' ? (ctx.probe.green(p) ? 1 : 0) : leaning === 'newToYou' ? (ctx.probe.unwalked(p) ? 1 : 0) : (ctx.probe.storefront(p)?.grade ?? 0) / 3), 0) / total;
       if (key != null) cache.set(key, v);
     }
     return v;
@@ -162,7 +169,9 @@ function bestFor(ctx: Context, leaning: Leaning, from: LngLat, to: LngLat, direc
   const budget = direct.lengthM * (1 + SCENIC.detour) + 1e-6;
   const id = `scenic:${leaning}`;
   if (leaning === 'sights') return viaSights(ctx, from, to, direct, budget, id);
-  const score = (path: LngLat[]) => (leaning === 'green' ? greenM(path, ctx.probe) : storefrontMetres(path, ctx.probe));
+  // New to you leans only on a read of the walks that found streets: none, or an unread walk near the way, offers nothing (NU4, NU5).
+  if (leaning === 'newToYou' && ctx.signals.newToYou?.ground !== 'read') return null;
+  const score = (path: LngLat[]) => (leaning === 'green' ? greenM(path, ctx.probe) : leaning === 'newToYou' ? unwalkedM(path, ctx.probe) : storefrontMetres(path, ctx.probe));
   const base = score(direct.path);
   const appeal = appealOf(ctx, leaning);
   let best: { route: Route; gain: number } | null = null;
@@ -172,7 +181,10 @@ function bestFor(ctx: Context, leaning: Leaning, from: LngLat, to: LngLat, direc
     const gain = score(r.path) - base;
     if (!best || gain > best.gain + 1e-6 || (Math.abs(gain - best.gain) <= 1e-6 && r.lengthM < best.route.lengthM)) best = { route: { ...r, source: id }, gain };
   }
-  return best && best.gain >= SCENIC.minGainM ? best.route : null;
+  if (!best || best.gain < SCENIC.minGainM) return null;
+  // A row never claims what it cannot name (NU2).
+  if (leaning === 'newToYou' && !passesOf(best.route.path, ['newToYou'], ctx).unwalked?.length) return null;
+  return best.route;
 }
 
 /**
@@ -279,6 +291,15 @@ function passesOf(path: LngLat[], leanings: Leaning[], ctx: Context): Passes {
     // SF8 (steward S1): in the order you pass them, never by how many storefronts.
     out.streets = [...along].filter(([, v]) => v.m >= SCENIC.storefrontRunM).map(([n]) => n);
   }
+  if (leanings.includes('newToYou')) {
+    const along = new Map<string, number>();
+    for (const [p, w] of samplesAlong(path)) {
+      const u = ctx.probe.unwalked(p);
+      if (u) along.set(u.name, (along.get(u.name) ?? 0) + w);
+    }
+    // In the order you pass them, never by how much (as storefronts, SF8).
+    out.unwalked = [...along].filter(([, m]) => m >= NEW_TO_YOU.runM).map(([n]) => n);
+  }
   if (leanings.includes('sights')) {
     for (const i of sightsPassed(path, ctx.signals)) {
       const s = ctx.signals.sights[i];
@@ -304,7 +325,8 @@ export function routeOptions(o: { streets: StreetSource; signals: Signals; leani
     const r = bestFor(ctx, l, o.from, o.to, direct);
     if (!r || shared(r.path, direct.path) >= SCENIC.directShare) continue;
     const same = scenic.find((s) => shared(s.route.path, r.path) >= SCENIC.sameShare);
-    if (same) same.leanings.push(l);
+    // NU6: a way is New to you's second leaning only if that row's own path names a street not on the walker's walks.
+    if (same && (l !== 'newToYou' || passesOf(same.route.path, ['newToYou'], ctx).unwalked?.length)) same.leanings.push(l);
     else scenic.push({ leanings: [l], route: r });
   }
   return [
@@ -336,7 +358,7 @@ export function scenicRouteSource(streets: StreetSource, signals: Signals, leani
   };
 }
 
-const TITLES: Record<Leaning, string> = { green: 'Through green', sights: 'Past the sights', storefronts: 'Along storefronts' };
+const TITLES: Record<Leaning, string> = { green: 'Through green', sights: 'Past the sights', storefronts: 'Along storefronts', newToYou: 'New to you' };
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const both = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]);
 
@@ -352,7 +374,36 @@ export function passesLine(p: Passes): string | null {
   if (p.unfound === 1) past.push('a place to find');
   else if (p.unfound > 1) past.push(p.unfound < WORDS.length ? `${WORDS[p.unfound]} places to find` : 'places to find');
   if (past.length) parts.push(`past ${both(past)}`);
+  // NU2, NU6: "down Hope Street, not on your walks"; beside other parts it comes first, closed by "and", so the clause cannot read as covering them.
+  if (p.unwalked?.length) {
+    const down = `down ${both(p.unwalked.slice(0, 2))}, not on your walks`;
+    return parts.length ? `${down}, and ${parts.join(', ')}` : down;
+  }
   return parts.length ? parts.join(', ') : null;
+}
+
+/**
+ * NU5: what to say when New to you is the only leaning on and only Direct came back, or null (today's "No scenic way nearby"):
+ * "No walks of yours near here" when no street of the corridor has been walked. Never a claim about streets left, which is false
+ * in some cases (Direct itself goes down unwalked streets) and, heard often, would read as a completion message.
+ */
+export function newToYouNotice(leanings: readonly Leaning[], signals: Signals, options: readonly RouteOption[]): string | null {
+  if (leanings.length !== 1 || leanings[0] !== 'newToYou' || options.length > 1) return null;
+  return signals.newToYou?.ground === 'none' ? 'No walks of yours near here' : null;
+}
+
+/** NU8: the least map the fit leaves above a preview's card, in px. */
+const FIT_MAP_MIN_PX = 160;
+
+/**
+ * NU8: the bottom padding that frames the routes above the preview's card: today's `cardBottom + 300`, or the card's own height
+ * and a margin when it is taller (a New to you row wraps whole), but never so much that less than `FIT_MAP_MIN_PX` of map is left
+ * between the top padding and the card, nor more than the canvas holds. On a phone too short for five rows the floor wins over the
+ * card (a recorded limit).
+ */
+export function previewFitBottom(o: { cardBottom: number; cardHeight: number; top: number; canvasHeight: number }): number {
+  const wanted = o.cardBottom + Math.max(300, o.cardHeight + 8);
+  return Math.max(0, Math.min(wanted, o.canvasHeight - o.top - FIT_MAP_MIN_PX));
 }
 
 /**

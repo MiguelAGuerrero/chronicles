@@ -45,18 +45,17 @@ test('SR1: an unreadable value or a failed read gives the defaults', async () =>
   assert.deepEqual(s.store.get(), ['green', 'sights', 'storefronts']);
 });
 
-// specs/new-to-you-route NU1 (G29), written before the code: the fourth leaning is off until switched on.
-const TODO = { todo: 'test first' };
+// specs/new-to-you-route NU1 (G29), written before the code (todos first, commit a8744d26): the fourth leaning is off until switched on.
 const THREE = ['green', 'sights', 'storefronts'];
 
-test('NU1: a person who never saved has the three on and New to you off, before and after the load', TODO, async () => {
+test('NU1: a person who never saved has the three on and New to you off, before and after the load', async () => {
   const r = createRouteLeanings(fakePorts());
   assert.deepEqual(r.store.get(), THREE, 'before the load');
   await r.load();
   assert.deepEqual(r.store.get(), THREE, 'nothing saved yet: New to you is off');
 });
 
-test('NU1: a list saved before the fourth does not gain it, a saved list is read as saved, an empty list is all four off', TODO, async () => {
+test('NU1: a list saved before the fourth does not gain it, a saved list is read as saved, an empty list is all four off', async () => {
   const p = fakePorts();
   await p.db.setMeta(ROUTE_LEANINGS_KEY, JSON.stringify(THREE));
   const r = createRouteLeanings(p);
@@ -74,7 +73,7 @@ test('NU1: a list saved before the fourth does not gain it, a saved list is read
   assert.deepEqual(again.store.get(), [], 'all off stays all off');
 });
 
-test('NU1: an unreadable value, a failed read, or nothing known in a list gives the three, not four', TODO, async () => {
+test('NU1: an unreadable value, a failed read, or nothing known in a list gives the three, not four', async () => {
   const p = fakePorts();
   await p.db.setMeta(ROUTE_LEANINGS_KEY, '["purple"');
   const r = createRouteLeanings(p);

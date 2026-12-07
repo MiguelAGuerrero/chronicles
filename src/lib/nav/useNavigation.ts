@@ -14,7 +14,7 @@ import { getUnits } from '../units';
 import { aboutTimeLeft, DEFAULT_PACE_MPS, timeAtPaceMs } from './eta';
 import { cancelFind, endFind, endReread, findGoesOn, NO_FINDS, rereadStops, startFind, startReread, type Finds } from './findGate';
 import { announceStep, navStep, passedStops, rejoinPlanned, routeTo, routeVia, startNav, tooFar, viaAhead, type NavState } from './navigator';
-import { routeOptions, scenicPlan, scenicRouteSource, type RouteOption } from './scenic';
+import { newToYouNotice, routeOptions, scenicPlan, scenicRouteSource, type RouteOption } from './scenic';
 import { scenicRead } from './scenicRead';
 import type { Signals } from './scenicSignals';
 import { clearNav, loadNav, saveNav } from './store';
@@ -203,7 +203,10 @@ export function useNavigation(opts: {
       const plan = dest.suggested ? { scenic: false as const, notice: null } : scenicPlan(dest, from, leanings, getUnits());
       if (!plan.scenic && plan.notice) latest.current.onNotice(plan.notice);
       if (plan.scenic) {
-        const read = await withTimeout(scenicRead.read(from, dest.at, () => !goesOn()), SCENIC_READ_MS, 'The scenic read').catch(() => null);
+        // NU3b: the walks are read only for a way that leans on New to you (the switch on, or a reload of a way chosen as it); the
+        // open walk's own trace, which `goTo` already holds, hides the streets it has just been down.
+        const forWalks = leanings.includes('newToYou') ? { newToYou: true, openTrace: points.map((q): LngLat => [q.lon, q.lat]) } : undefined;
+        const read = await withTimeout(scenicRead.read(from, dest.at, () => !goesOn(), forWalks), SCENIC_READ_MS, 'The scenic read').catch(() => null);
         if (!goesOn()) return;
         if (read) {
           const cached = await db.getSegmentsIn(boundsOf([from, dest.at], AREA_PAD_M)!).catch(() => [] as StreetSegment[]);
@@ -222,7 +225,8 @@ export function useNavigation(opts: {
               AccessibilityInfo.announceForAccessibility(`${options.length} routes to ${dest.label}`);
               return;
             }
-            latest.current.onNotice('No scenic way nearby');
+            // NU5: only New to you on and no walk near the way has its own words; else today's.
+            latest.current.onNotice(newToYouNotice(leanings, read.signals, options) ?? 'No scenic way nearby');
             if (options.length === 1) return await begin(walk.id, dest, options[0].route, [streets]);
           }
         } else if (!dest.leanings) latest.current.onNotice('No scenic way nearby');

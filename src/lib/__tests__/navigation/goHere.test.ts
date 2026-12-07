@@ -488,12 +488,11 @@ test('tend navigation audit 3: a route started during a re-read takes none of th
 
 void (null as unknown as NavState);
 
-// specs/new-to-you-route NU3b, NU5, NU7 (G29), written before the code: the hook's own source with fakes. Each is a todo until its wiring lands.
-const TODO = { todo: 'test first' };
+// specs/new-to-you-route NU3b, NU5, NU7 (G29), written before the code (todos first, commit a8744d26): the hook's own source with fakes.
 /** The options the hook gave `scenicRead.read` (its fourth argument). */
 const askedFor = (h: ReturnType<typeof mount>) => h.reads.map((a) => a[3] as { newToYou?: boolean; openTrace?: LngLat[] } | undefined);
 
-test('NU3b: a fresh Go here with the switch off asks for no walks; with it on, it asks, with the open walk\'s trace', TODO, async (t) => {
+test('NU3b: a fresh Go here with the switch off asks for no walks; with it on, it asks, with the open walk\'s trace', async (t) => {
   const findGate = await gate();
   const off = mount(t, findGate, { leanings: ['green'] });
   await off.nav.goTo(dest());
@@ -505,7 +504,7 @@ test('NU3b: a fresh Go here with the switch off asks for no walks; with it on, i
   assert.deepEqual(askedFor(on)[0]?.openTrace, [FROM], 'with the open walk\'s own trace, the points Go here holds');
 });
 
-test('NU3b: a reload of a way chosen as New to you reads once, whatever the switch says now', TODO, async (t) => {
+test('NU3b: a reload of a way chosen as New to you reads once, whatever the switch says now', async (t) => {
   const findGate = await gate();
   const h = mount(t, findGate, { leanings: [], resume: { ...dest(), leanings: ['newToYou'] } as Waypoint });
   await flush(20);
@@ -513,7 +512,7 @@ test('NU3b: a reload of a way chosen as New to you reads once, whatever the swit
   assert.equal(askedFor(h)[0]?.newToYou, true, 'reading the walks again, from the destination\'s own leanings (SR11)');
 });
 
-test('NU5: New to you alone with no walk near says "No walks of yours near here" and goes Direct; a walk near says today\'s words', TODO, async (t) => {
+test('NU5: New to you alone with no walk near says "No walks of yours near here" and goes Direct; a walk near says today\'s words', async (t) => {
   const findGate = await gate();
   const none = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'none' });
   await none.nav.goTo(dest());
@@ -530,7 +529,7 @@ test('NU5: New to you alone with no walk near says "No walks of yours near here"
   assert.deepEqual(other.notices, ['No scenic way nearby'], 'with another leaning on: today\'s words');
 });
 
-test('NU7: Walk me back never reads the corridor or the walks, whatever the switches say', TODO, async (t) => {
+test('NU7: Walk me back never reads the corridor or the walks, whatever the switches say', async (t) => {
   const findGate = await gate();
   const h = mount(t, findGate, { leanings: ['green', 'newToYou'] });
   await h.nav.goTo(dest('start'));

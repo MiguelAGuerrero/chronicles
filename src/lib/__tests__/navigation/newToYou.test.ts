@@ -10,7 +10,7 @@ import { streetKey } from '../../streets';
 import type { LngLat, StreetSegment } from '../../types';
 import { walkAlong } from '../foxPoint';
 
-// specs/new-to-you-route NU2-NU8, NU10 (G29), written before the code: each is a todo until its wiring lands.
+// specs/new-to-you-route NU2-NU8, NU10 (G29), written before the code (todos first, commit a8744d26).
 // The ladder of scenic.test.ts: Wickenden Street (the direct way) along y=0 for 1 km, Transit Street 110 m north of it
 // (a 22% detour), Brook Street 110 m south, unnamed rungs at the ends. Wickenden is the street the walker has been down.
 
@@ -48,9 +48,8 @@ const offered = (segs: StreetSegment[], signals: Signals, leanings: Leaning[] = 
   routeOptions({ streets: streetRouteSource(segs), signals, leanings, from, to });
 const north = (p: LngLat[]) => Math.max(...p.map((q) => (q[1] - O[1]) / dLat));
 const southmost = (p: LngLat[]) => Math.min(...p.map((q) => (q[1] - O[1]) / dLat));
-const TODO = { todo: 'test first' };
 
-test('NU2: a way down an unwalked named street is offered beside Direct, naming it, in words with no count', TODO, () => {
+test('NU2: a way down an unwalked named street is offered beside Direct, naming it, in words with no count', () => {
   const segs = ladder();
   const o = offered(segs, signalsFor(segs, WALKED_WICK));
   assert.deepEqual(o.map((x) => x.leanings), [[], ['newToYou']]);
@@ -63,7 +62,7 @@ test('NU2: a way down an unwalked named street is offered beside Direct, naming 
   assert.doesNotMatch(`${w.title} ${w.passes}`, /\d|%|\bmost\b|\ball\b|\bfirst\b|never walked|familiar|minute/i, 'no count, share, "most", "all", "first"');
 });
 
-test('NU2: an unnamed piece never counts as a new street', TODO, () => {
+test('NU2: an unnamed piece never counts as a new street', () => {
   const segs = [wick(), along(1.1, 0, 10, null), rung(0, 0, 1.1), rung(10, 0, 1.1)];
   const ny = newToYouFrom(segs, WALKED_WICK, false);
   assert.equal(ny.ground, 'read');
@@ -71,7 +70,7 @@ test('NU2: an unnamed piece never counts as a new street', TODO, () => {
   assert.equal(offered(segs, { ...none, newToYou: ny }).length, 1, 'only Direct');
 });
 
-test('NU2: a walked street crossing or beside an unwalked one counts none of it (a bridge, a service road)', TODO, () => {
+test('NU2: a walked street crossing or beside an unwalked one counts none of it (a bridge, a service road)', () => {
   // Bridge Street, walked, lies 2 m beside Transit Street over its whole length: every metre of Transit has a walked named line within 5 m.
   const bridge = seg(Array.from({ length: 11 }, (_, i) => at(i, 1.12)), 'Bridge Street');
   const segs = ladder(transit(), bridge);
@@ -79,7 +78,7 @@ test('NU2: a walked street crossing or beside an unwalked one counts none of it 
   assert.equal(o.length, 1, 'a walked bridge over an unwalked street counts none of it: no row');
 });
 
-test('NU2: a way that gains under 100 m of new street is no row, and Direct already down unwalked streets gets none unless it gains', TODO, () => {
+test('NU2: a way that gains under 100 m of new street is no row, and Direct already down unwalked streets gets none unless it gains', () => {
   // Transit Street is unnamed but for its last 60 m.
   const short = [along(1.1, 0, 9, null), seg([at(9, 1.1), at(9.4, 1.1)]), seg([at(9.4, 1.1), at(10, 1.1)], 'Short Street')];
   const segs = ladder(...short);
@@ -89,7 +88,7 @@ test('NU2: a way that gains under 100 m of new street is no row, and Direct alre
   assert.equal(offered(all, signalsFor(all, new Set(['name:Brook Street']))).length, 1, 'Direct is as new as the other way: no row');
 });
 
-test('NU2: with no street read, or only the other leanings on, the options are Direct and the other rows alone', TODO, () => {
+test('NU2: with no street read, or only the other leanings on, the options are Direct and the other rows alone', () => {
   const segs = ladder();
   const park = rect(2, 8, 0.95, 1.25, 'Prospect Park');
   const o = offered(segs, signalsFor(segs, WALKED_WICK, { green: [park] }), ['green']);
@@ -98,7 +97,7 @@ test('NU2: with no street read, or only the other leanings on, the options are D
   assert.equal(offered(segs, { ...none, newToYou: { ground: 'unread', streets: [], walked: [] } }, ['newToYou']).length, 1, 'an unread walk near the way: no row (NU4)');
 });
 
-test('NU3: a street the open walk has been down is not offered as new', TODO, () => {
+test('NU3: a street the open walk has been down is not offered as new', () => {
   const segs = ladder();
   const trace = walkAlong([at(0, 1.1), at(10, 1.1)], 'open').map((p): LngLat => [p.lon, p.lat]);
   const ny = newToYouFrom(segs, WALKED_WICK, false, trace);
@@ -108,7 +107,7 @@ test('NU3: a street the open walk has been down is not offered as new', TODO, ()
   assert.ok(elsewhere.streets.some((s) => s.name === 'Transit Street'), 'a trace far away drops nothing');
 });
 
-test('NU3: the keys snapWalk writes are the keys the row reads', TODO, () => {
+test('NU3: the keys snapWalk writes are the keys the row reads', () => {
   const segs = ladder(transit(), ...brook());
   const visited = snap('w', walkAlong([at(0, 0), at(10, 0)], 'w'), segs, 0);
   assert.ok(visited.length > 0, 'the snap credited the street');
@@ -118,7 +117,7 @@ test('NU3: the keys snapWalk writes are the keys the row reads', TODO, () => {
   assert.deepEqual(ny.streets.map((s) => s.name).sort(), ['Brook Street', 'Transit Street'], 'what the snap credited is walked, the rest is new');
 });
 
-test('NU3: a street is walked by any piece of it, as the replay counts it; no walked street at all is ground none', TODO, () => {
+test('NU3: a street is walked by any piece of it, as the replay counts it; no walked street at all is ground none', () => {
   const halves = [along(0, 0, 5, 'Wickenden Street'), along(0, 5, 10, 'Wickenden Street'), transit(), rung(0, 0, 1.1), rung(10, 0, 1.1)];
   const ny = newToYouFrom(halves, WALKED_WICK, false);
   assert.deepEqual(ny.streets.map((s) => s.name), ['Transit Street'], 'both pieces of Wickenden Street are walked by the key');
@@ -126,7 +125,7 @@ test('NU3: a street is walked by any piece of it, as the replay counts it; no wa
   assert.deepEqual(newToYouFrom(halves, WALKED_WICK, true), { ground: 'unread', streets: [], walked: [] }, 'unread says nothing is new');
 });
 
-test('NU5: newToYouNotice says "No walks of yours near here" only for New to you alone and only Direct back, by ground', TODO, () => {
+test('NU5: newToYouNotice says "No walks of yours near here" only for New to you alone and only Direct back, by ground', () => {
   const direct: RouteOption[] = [{ leanings: [], route: { path: [from, to], lengthM: 1000, source: 's' }, passes: { parks: [], streets: [], found: [], unfound: 0 } }];
   const sigs = (ground: 'none' | 'read' | 'unread'): Signals => ({ ...none, newToYou: { ground, streets: [], walked: [] } });
   assert.equal(newToYouNotice(['newToYou'], sigs('none'), direct), 'No walks of yours near here');
@@ -137,7 +136,7 @@ test('NU5: newToYouNotice says "No walks of yours near here" only for New to you
   assert.equal(newToYouNotice(['newToYou'], sigs('none'), [...direct, ...direct]), null, 'a row was offered: no notice');
 });
 
-test('NU5: Direct itself down unwalked streets never says "No new streets on the way", nor "familiar", "nothing new", a count', TODO, () => {
+test('NU5: Direct itself down unwalked streets never says "No new streets on the way", nor "familiar", "nothing new", a count', () => {
   const segs = [...ladder(), ...brook()];
   const signals = signalsFor(segs, new Set(['name:Brook Street']));
   const o = offered(segs, signals);
@@ -147,7 +146,7 @@ test('NU5: Direct itself down unwalked streets never says "No new streets on the
   assert.doesNotMatch(String(notice), /no new streets|nothing new|familiar|\d/i);
 });
 
-test('NU5: a walk that credited only an unnamed path near the way gives its named streets as new, not "No walks of yours near here"', TODO, () => {
+test('NU5: a walk that credited only an unnamed path near the way gives its named streets as new, not "No walks of yours near here"', () => {
   const segs = ladder();
   const unnamed = segs.find((s) => s.name === null)!;
   const ny = newToYouFrom(segs, new Set([streetKey(unnamed)]), false);
@@ -155,7 +154,7 @@ test('NU5: a walk that credited only an unnamed path near the way gives its name
   assert.deepEqual(ny.streets.map((s) => s.name).sort(), ['Transit Street', 'Wickenden Street']);
 });
 
-test('NU6: a way New to you shares with Green is one row naming both, with a line its closing clause cannot cover whole', TODO, () => {
+test('NU6: a way New to you shares with Green is one row naming both, with a line its closing clause cannot cover whole', () => {
   const segs = ladder();
   const park = rect(2, 8, 0.95, 1.25, 'Prospect Park');
   const o = offered(segs, signalsFor(segs, WALKED_WICK, { green: [park] }), ['green', 'newToYou']);
@@ -166,7 +165,7 @@ test('NU6: a way New to you shares with Green is one row naming both, with a lin
   assert.ok(!w.passes!.endsWith('not on your walks'), 'the clause is not the last words of a line that is partly about the park');
 });
 
-test('NU6: two ways that are not alike are two rows; Green\'s way through no new street is no claim of New to you', TODO, () => {
+test('NU6: two ways that are not alike are two rows; Green\'s way through no new street is no claim of New to you', () => {
   const segs = [...ladder(), ...brook()];
   const park = rect(2, 8, 0.95, 1.25, 'Prospect Park');
   // New to you goes south down Brook Street only: the walked street is Wickenden and Transit is walked too.
@@ -174,17 +173,17 @@ test('NU6: two ways that are not alike are two rows; Green\'s way through no new
   assert.deepEqual(o.map((x) => x.leanings), [[], ['green'], ['newToYou']]);
   assert.ok(southmost(o[2].route.path) < -1, 'New to you goes south down Brook Street');
   assert.deepEqual(o[2].passes.unwalked, ['Brook Street']);
-  assert.equal(o[1].passes.unwalked ?? [], [], 'Green\'s row names no new street');
+  assert.deepEqual(o[1].passes.unwalked ?? [], [], 'Green\'s row names no new street');
 });
 
-test('NU6: passesLine says the unwalked clause on its own, and the words are the leaning\'s', TODO, () => {
+test('NU6: passesLine says the unwalked clause on its own, and the words are the leaning\'s', () => {
   const p = { parks: [], streets: [], found: [], unfound: 0 };
   assert.equal(passesLine({ ...p, unwalked: ['Hope Street', 'Wickenden Street'] }), 'down Hope Street and Wickenden Street, not on your walks');
   assert.equal(passesLine({ ...p, unwalked: [] }), null);
   assert.deepEqual(LEANING_WORDS.newToYou, { label: 'New to you', note: 'Through streets your walks haven’t been down' });
 });
 
-test('NU7: a re-route keeps the leaning from where you are, and goes Direct when none gains; Walk me back never gets it', TODO, () => {
+test('NU7: a re-route keeps the leaning from where you are, and goes Direct when none gains; Walk me back never gets it', () => {
   const segs = ladder();
   const signals = signalsFor(segs, WALKED_WICK);
   const src = scenicRouteSource(streetRouteSource(segs), signals, ['newToYou']);
@@ -197,7 +196,7 @@ test('NU7: a re-route keeps the leaning from where you are, and goes Direct when
   assert.deepEqual(scenicPlan(back, from, DEFAULT_LEANINGS), { scenic: false, notice: null });
 });
 
-test('NU8: previewFitBottom keeps 160 px of map above five rows at 390 x 844, and never pads past the canvas at 320 x 568', TODO, () => {
+test('NU8: previewFitBottom keeps 160 px of map above five rows at 390 x 844, and never pads past the canvas at 320 x 568', () => {
   const card = { cardBottom: 24, cardHeight: 440, top: 120 };
   const roomy = previewFitBottom({ ...card, canvasHeight: 844 });
   assert.ok(844 - card.top - roomy >= 160, 'at least 160 px of map between the top padding and the card');
@@ -209,16 +208,16 @@ test('NU8: previewFitBottom keeps 160 px of map above five rows at 390 x 844, an
   assert.equal(previewFitBottom({ cardBottom: 24, cardHeight: 120, top: 120, canvasHeight: 844 }), 24 + 300, 'a card under 292 px keeps today\'s 300');
 });
 
-test('NU1: the leanings are four, the fourth last, and the defaults are the first three', TODO, () => {
+test('NU1: the leanings are four, the fourth last, and the defaults are the first three', () => {
   assert.deepEqual(LEANINGS, ['green', 'sights', 'storefronts', 'newToYou']);
   assert.deepEqual(DEFAULT_LEANINGS, ['green', 'sights', 'storefronts']);
 });
 
-test('NU3b: the constants of the read are the plan\'s', TODO, () => {
+test('NU3b: the constants of the read are the plan\'s', () => {
   assert.deepEqual(NEW_TO_YOU, { probeM: 5, runM: 50, unreadCap: 8, readMs: 5000, openTraceM: 20 });
 });
 
-test('NU10: with the switch off the signals and the rows are as they were, over a seeded set of ladders', TODO, () => {
+test('NU10: with the switch off the signals and the rows are as they were, over a seeded set of ladders', () => {
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const three: Leaning[] = ['green', 'sights', 'storefronts'];
@@ -239,4 +238,21 @@ test('NU10: with the switch off the signals and the rows are as they were, over 
     assert.deepEqual(b, a, 'and so does a re-route');
   }
   assert.equal(passesLine({ parks: [{ name: 'Prospect Park', kind: 'park' }], streets: ['Thayer Street'], found: [], unfound: 0 }), 'through Prospect Park, along Thayer Street', 'a Passes without the new field reads as before');
+});
+
+test('NU9: nothing the leaning says is a tally: no count of streets, no percent, no "never walked"', () => {
+  const segs = [...ladder(), ...brook()];
+  const o = offered(segs, signalsFor(segs, new Set(['name:Wickenden Street'])));
+  const row = o.find((x) => x.leanings.includes('newToYou'));
+  assert.ok(row, 'a New to you row to read');
+  const said = [
+    LEANING_WORDS.newToYou.label,
+    LEANING_WORDS.newToYou.note,
+    rowWords(row!, 'km').title,
+    rowWords(row!, 'km').passes ?? '',
+    passesLine({ parks: [{ name: 'Prospect Park', kind: 'park' }], streets: [], found: [], unfound: 0, unwalked: ['Transit Street', 'Brook Street', 'Hope Street'] }) ?? '',
+    newToYouNotice(['newToYou'], { ...none, newToYou: newToYouFrom(segs, new Set(), false) }, [o[0]]) ?? '',
+  ].join('\n');
+  assert.match(said, /not on your walks/);
+  assert.doesNotMatch(said, /\d|%|never walked|\bmost\b|\ball\b|\bfirst\b|familiar|minute|\bnew streets\b/i);
 });
