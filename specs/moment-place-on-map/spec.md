@@ -61,8 +61,9 @@ own thread's "...", answers reasons 2 and 3. The fallback has **no ring** (the e
 G30's criterion 8) and the Map slot are **not dropped**: each is filed as an entry of its own in "Next evolutions" with the
 owner's call verbatim, the measurement and the files it needs (the ring needs twelve: the section store's focus carrying the moment's
 id, the map's prop type and both maps beside the entry's ten, and a walk's moment, which Chronicle's map draws no pin for, would
-need its own), for the owner's answer. `check:docs` and `check:records` hold that they are filed (the run's record commit adds
-them; `placemap: the ring and the row are filed as entries of their own` is a unit test reading the inbox).
+need its own), for the owner's answer: G31 (the Map slot) and G32 (the ring), filed in the run's record commit. (A unit test that
+read the inbox for them was written and then deleted, moment-place-on-map audit 3: a test of a record document is red on the committed
+range without the record, and goes red the day an entry is built.)
 
 ## What this slice answers, and what it does not
 
@@ -206,4 +207,22 @@ count, no map of many): WM7. 10 (names, targets, pictures): WM8.
 
 ## Record
 
-(Written at the close: what passed, what was deferred, the base the slice left each area on.)
+Built Dec 7 under `/tend inbox G30 yes` as the entry's fallback (B + D): WM1-WM8 met, each tested first (`check:test-first`: 8 of 8),
+no sixth slot, no ring. Evidence: `mapWords.test.ts` (WM1, WM6, WM8 and audit 2), the `placemap` journey (23 ok at the last run), the
+guards in `reminders` (RA27's neighbour) and `tabs` (NH6's), and the pictures at 390 and 320 px. `journal`, `threads` and `reminders ui 2`
+are red on main's own export in the same places (filed `[loop]`).
+
+One diff review (the auditor and the ux-reviewer), one round: **accepted** 3 (audit 1: a day opened from Chronicle then Show on the
+map left the sheet on the day's list while the bar said Map, fixed in `(tabs)/index.tsx`'s focus read, the journey now drives
+Days > a day > Replay this day; audit 2: the item closes the viewer the way Close does, so Memories, a lens and the gallery read again;
+audit 3: the test that read the inbox is deleted); **deferred** 4 `[loop]` low (the WM5 landing cannot fail on a host that only sets the
+section; the pin at the middle of a wrapped dateline; no picture of the arrival; the phrase repeating on every placed entry is a note
+for the owner in G31); **rejected** 1, kept as built (a day's viewer mid-telling ends the telling: the owner named Days), filed to the
+owner as T89.
+
+**Not measured:** the entry being written wears its reaction sign beside the dateline (RX6); the composer covers the page while words
+are typed, so no browser draws that row, and the 228 px the wrapped words have beside the 44 pt sign is measured nowhere: a source
+test pins the layout intent only (the dateline `flex: 1`, the sign 44 pt).
+
+**Base each area left on:** journal, threads and memories unseen (never swept, nothing above low open); gallery and captures rough as
+the plan said (nothing of theirs was taken on). Native: never run (`docs/NATIVE_UNVERIFIED.md`, three new items).

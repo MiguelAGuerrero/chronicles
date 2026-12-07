@@ -1,6 +1,6 @@
 # A moment's place on the map: investigation (2026-12-06)
 
-From: the owner's /investigate, 2026-12-06: "Currently, there's no ability to jump to the place in the map for which a note was made. So for example, when I'm looking at the chronicle, I would sometimes wonder where this happened, and it's not clear how to look on the map for it." Queued as G30. Status: queued.
+From: the owner's /investigate, 2026-12-06: "Currently, there's no ability to jump to the place in the map for which a note was made. So for example, when I'm looking at the chronicle, I would sometimes wonder where this happened, and it's not clear how to look on the map for it." Queued as G30. Status: built as the entry's fallback (B + D) on 2026-12-07 (specs/moment-place-on-map); the Map slot is filed as G31 and the arrival's ring as G32.
 
 ## What the owner saw
 
