@@ -479,7 +479,10 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
     that has an entry begins with its date in full; a day with nothing does not appear. An entry has no card: a dateline
     in the app's voice ("8:15 this morning · Elm Street, Fox Point"; on a walk, "Forty minutes in, just after a photo"),
     then every piece in the order captured. Your words are in a serif, everything the app says in its sans. A tap on a
-    placed entry's dateline shows it on Chronicle's Map; a tap on the entry opens it; "From …" opens its walk's replay.
+    placed entry's dateline, which ends in the words " · Show on the map", shows it on Chronicle's Map; a tap on the entry
+    opens it, and its More has Show on the map too (from Memories' lists and lenses, the Media gallery and a day; a day goes back
+    to Chronicle first), as an own thread's "…" does; "From …" opens its walk's replay. (Moment place on map, WM1-WM8, decision
+    0290: built as the entry's fallback, with no sixth slot in the row and no ring on the arrival.)
   - **Quick actions under every entry** (decision 0197, SW1-SW20): a row of five icons, each with a one-word caption:
     **Reaction** (the reactions, any day), **Respond** (a new linked moment), **Thread** (Add to a thread), **Edit** and
     **Stack** (Stack with previous). A slot that does not apply is empty and moves no other; the entry being written has no row.

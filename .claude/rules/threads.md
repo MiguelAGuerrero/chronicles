@@ -26,4 +26,5 @@ Threads the owner makes: a moment stays whole, and a thread, its members and a d
 - **No digit but a date** leaves `threads/lines.ts`; a test checks the size words are the four-phrase set.
 - **Independence** is by import: `lib/threads` imports nothing from `lib/resurface` and `lib/resurface` nothing from `lib/threads` (`threads/arch.test.ts`). Components may use both; Keep as my thread copies, one way.
 - **"in a thread" opens a thread** through `threads.requestOpen` / `takeOpen` and the store, then `router.navigate('/')` (Chronicle, since 0112); `MemoriesScreen` takes the request on focus and on any later change.
+- **An own thread's moment menu** (`ThreadMomentMenu`) offers Show on the map (`onMap`, row `thread-menu-map`, hint "Where this moment was made") only for a moment with a fix; `MemoriesScreen` passes it (WM5, `placemap`). The Reminders list's viewer never gets the viewer's own Show on the map (RA27 is its row's, WM6).
 - **E2E:** `E2E_ONLY=threads` (seeds IndexedDB, checks the stores directly).

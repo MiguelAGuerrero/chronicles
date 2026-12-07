@@ -192,9 +192,10 @@ different, local component): WM1. `ThreadMomentMenu` has one host, `MemoriesScre
 - **WM7. One moment, no count.** The words, the item and the arrival show no count and offer no map of many moments: the one
   moment's frame is the only thing asked for, and the arrival names no other moment.
 - **WM8. Named and reachable.** The viewer's More item and the thread menu's row are buttons named "Show on the map", at least 44
-  pt tall; the dateline's button keeps its 44 pt height and its name, and the entry being written, with a long place at 320 px,
-  shows the words and the reaction sign without overlap, each 44 pt; the pictures of the entry's line, the viewer's More and the
-  thread menu at 390 and at 320 px go in the report.
+  pt tall; the dateline's button keeps its 44 pt height and its name, and with a long place at 320 px the line wraps with its
+  words inside the page. The entry being written wears its reaction sign in the same row (RX6); the composer covers the page
+  while words are typed, so no browser shows it, and the row's layout (the dateline takes the room the 44 pt sign leaves) is a
+  source test; the pictures of the entry's line, the viewer's More and the thread menu at 390 and at 320 px go in the report.
 
 ## G30's ten criteria, and what became of each
 
