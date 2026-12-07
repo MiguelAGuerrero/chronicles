@@ -6,7 +6,7 @@ by the steward, not held for the owner (slice `--from`). No mock-up: words on an
 
 ## What it answers, and what it does not
 
-The owner could not find where a note was made. After this a placed entry's line ends "on the map" (the same button it always
+The owner could not find where a note was made. After this a placed entry's line ends "Show on the map" (the same button it always
 was), and the opened moment's More and an own thread's "…" offer Show on the map. It adds no slot to the row, no ring on the arrival
 and no map of many moments, and leaves the Reminders list's and the walk screen's viewers as they are.
 
@@ -42,9 +42,10 @@ A warning: the slice builds only WM1-WM8 and takes none of the areas' items on.
 1. **The dateline's words (WM1).** `Entry.tsx`: for a placed entry that has `onMap` (Chronicle's page, the only host), the dateline's
    text is wrapped in one outer `Text` (the app's muted 13/18, underlined, ink: the existing `linked` style) whose children are the
    dateline's own `Text` (still `testID="entry-dateline"`, still the time and place alone, still underlined itself so SW22's computed
-   style check holds) and a second run, `testID="entry-map-words"`, ` · on the map`. The words come from a core function,
-   `mapWords(placed)`, in `lib/journal/lines.ts` (`// @layer core`, beside `dateline`): the words when the entry is placed, null
-   otherwise, so WM1's words are a unit test and an unplaced entry's absence is too. The pin icon, the button, its spoken name
+   style check holds) and a second run, `testID="entry-map-words"`, ` · Show on the map`. The words come from one constant in
+   `lib/journal/lines.ts` (`// @layer core`, beside `dateline`), `SHOW_ON_MAP`, and a core function `mapWords(placed)`: the words when the entry is placed,
+   null otherwise. The viewer's item, the thread row and the button's spoken name (`<line>. Show on the map`) use the same constant, so the
+   words, the item and the name cannot drift, and WM1's words are a unit test and an unplaced entry's absence is too. The pin icon, the button, its spoken name
    (`"<line>. Show on the map"`) and its 44 pt height are as they were. The line wraps with the words at 320 px (`flexShrink`).
 2. **The viewer's item (WM2-WM4).** `CaptureViewer` takes `onShowOnMap?: (c: Faced) => void` and, in its More menu, for a moment with
    a fix, after Route here and before Save, a `viewer-show-map` row: the `map-outline` glyph, "Show on the map", 44 pt or more, like its
@@ -78,8 +79,7 @@ owner asked to look on the map from a note; the words and the More item are the 
 
 Source counted by `book:files`: seven, as above, of about eight allowed. Beside them: the spec and plan, the unit test, the new journey
 `placemap` and checks in `reminders`, `tabs` and `threads` (guards), `.claude/rules/journal.md` and `.claude/rules/threads.md` (a line
-each), `docs/PRODUCT.md`, `docs/research/moment-place-on-map.md` (its `Status:`), a decision record (0290's amendment of 0197 is
-not applied; this build's call), and the record documents through `npm run records`.
+each), `docs/PRODUCT.md`, `docs/research/moment-place-on-map.md` (its `Status:`), no decision record (the fallback is the entry's own licence; 0290 is the owner's and is not edited), and the record documents through `npm run records`.
 
 ## Data
 
@@ -89,19 +89,26 @@ None: no truth, no cache, no migration, no derivation rule, no host, no dependen
 
 Unit (`src/lib/__tests__/journal/mapWords.test.ts`, test first, each seen failing with its wiring reverted):
 
-- WM1 `mapWords`: a placed entry says "on the map", an unplaced one nothing; the words carry no digit and no count (WM7).
+- WM1 `mapWords`: a placed entry says " · Show on the map", an unplaced one nothing; the words carry no digit and no count (WM7).
+- WM1 `mapWords: the words are the item's label and the spoken name's tail (one constant)`.
+- WM6 `placemap WM6: only Memories' main and lens viewers, the Media gallery and a day pass onShowOnMap` (source-reading, like
+  `threadMore.test.ts`: it guards a future host).
+- `placemap: the ring and the row are filed as entries of their own` (reads the record's inbox: a G entry naming the ring and one
+  naming the Map slot; green once the run's record commit adds them).
 
 Journey `placemap` (new, `scripts/e2e/journeys/placemap.js`; covers `Entry.tsx`, `lines.ts`, `CaptureView.tsx`,
 `MemoriesScreen.tsx`, `ThreadMomentMenu.tsx`, `MediaScreen.tsx`, `day/[key].tsx`), seeded through IndexedDB as `stackjoin` is: a
 placed note, an unplaced note, a placed photo with a long place line, an own thread holding the placed note:
 
-- WM1: the placed entry's `entry-map-words` reads "on the map" inside `entry-map`, underlined, in the same button as the dateline;
+- WM1: the placed entry's `entry-map-words` reads " · Show on the map" inside `entry-map`, underlined, in the same button as the dateline;
   its click shows Map framed on it (`data-bounds` is 150 m around it); the unplaced entry has no words and no button; the words
-  wrap with a long line at 320 px, the button 44 pt or more tall.
+  wrap with a long line at 320 px, the button 44 pt or more tall; the entry being written, a long place, 320 px: words and sign do
+  not overlap, each 44 pt (`placemap WM1: the entry being written, a long place, 320 px: words and sign do not overlap, each 44 pt`).
 - WM2: the placed note's viewer from an entry: More has `viewer-show-map` "Show on the map"; pressing it closes the viewer and lands
   on Map framed on that moment; the unplaced note's viewer has none. The same from a thread and from a lens.
 - WM3: the same from the Media gallery's tile.
-- WM4: the same from a day's viewer, the route going back to Chronicle first.
+- WM4: the same from a day's viewer opened mid-telling, the route going back to Chronicle first (`placemap WM4: a day's viewer opened
+  mid-telling, Show on the map, lands on Map framed 150 m and the day is not left half-told behind it`).
 - WM5: the own thread's "…" has `thread-menu-map` for the placed note, lands on Map framed; none for the unplaced.
 - WM6: the Reminders list's viewer (`reminders` journey, beside its RA24 check): More has no `viewer-show-map`; the walk screen's
   viewer (`tabs`, beside NH6): `viewer-handoff` is there and `viewer-show-map` is not. Existing journeys that open a viewer from
@@ -120,9 +127,12 @@ new journey holds the gallery and day hosts); named so the owner can ask.
 
 ## What is deferred, and why
 
-- **The Map slot in the row** and **the arrival's ring**: the owner's recommended calls, not built (above). Filed as the entry's
-  remainder, with the measurement and the twelve-file count.
-- **The replay's viewer, Chronicle's Map's own viewer and the walk's ready screen's viewer** get no item (the spec's table).
+- **The Map slot in the row** and **the arrival's ring**: the owner's recommended calls, not built (above). Each is filed as a
+  Next-evolutions `G` entry of its own at the close, with the measurement, the twelve-file count and `Open:` lines (Join's case; capping the captions at
+  1.05 times; the shrink-to-fit route); decision 0290 is not edited (the owner's record).
+- **Today's row of five clips at 1.3 on 320 px**: filed `[phone]` `[loop]` low in DEFERRED with `fix quick-actions-leading audit 5: at 320
+  the captions forced to 14.3 px are not cut`, not built.
+- **The replay's viewers, Chronicle's Map's viewers, the recalled viewer and the walk's ready screen's viewer** get no item (the spec's table).
 
 ## Native paths that will not run on a device
 
@@ -138,7 +148,7 @@ page of entries (the journal draws its latest page). No harness needed.
 
 | Goal, when | Control | Matrix row | Adjacent apps |
 |---|---|---|---|
-| "Where was this?", looking back at an entry | the entry's own line, which now says "on the map" | a labelled control (T5); a link in the entry's header | none documents it (Day One, Apple Journal) |
+| "Where was this?", looking back at an entry | the entry's own line, which now says "Show on the map" | a labelled control (T5); a link in the entry's header | none documents it (Day One, Apple Journal) |
 | "Where was this?", with the moment open | More's Show on the map | rare actions in More (`ui-patterns.md`) | Photos' info panel (unverified) |
 | "Where was this?", in an own thread | the card's "…", Show on the map | the same menu as the lists' cards | none |
 

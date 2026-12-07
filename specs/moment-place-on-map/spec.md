@@ -2,7 +2,9 @@
      /investigate, "there's no ability to jump to the place in the map for which a note was made"), answered yes in person
      2026-12-06 ("Yes, build G30 (Recommended)"), built under `/tend inbox G30 yes`. Not a tab of the concept doc
      (https://claude.ai/artifact/6P9aUdZJAdReBi6yFVtwa7). The brief is `docs/research/moment-place-on-map.md`; the owner's calls
-     are decision 0290 (amends 0197). Built as the entry's own fallback (B + D), for the reason in "Why the fallback". -->
+     are decision 0290, accepted by the owner and built here as its fallback B + D (the entry's own "Instead"); 0290's amendment of
+     0197 (a sixth slot) is not applied and 0197 stands as written. The row's Map slot and the arrival's ring are filed as
+     entries of their own and wait on the owner. See "Why the fallback". -->
 
 # A moment's place is one tap from the map (WM)
 
@@ -19,13 +21,14 @@ and in an own thread's "…".
 G30's recommended shape was a sixth captioned action, Map, in the entry's row. Its criterion 3 reads: six slots are 44 pt targets
 at 320 px at the default text size, the first caption still starts at the entry's edge and "Reaction" is whole at caption scale
 1.3; "if six slots cannot do this, B + D is built instead (the dateline named in words, Show on the map in the viewer: S) and the
-report says so". They cannot, by measurement.
+report says so". They cannot, by measurement (the steward's plan review re-derived it, Dec 7).
 
 The page is 320 px wide with 24 px of padding each side (`JournalPage.tsx`, `page`), so the row has 272 px, the first caption
-standing at the entry's edge. The captions in the font the e2e's browser draws (Inter; measured with Playwright, the row's
-11 px and its 1.3 cap, 14.3 px), each slot at least 44 wide (the target):
+standing at the entry's edge. In the code every slot is equal: `width: 64, flexShrink: 1, minWidth: 44` (`QuickActions.tsx`), so five
+slots at 320 px are about 54 to 55 each and six would be about 45. The captions' widths were measured with Playwright in the e2e
+browser's own `system-ui` (at 11 px, the row's size, and 14.3 px, its 1.3 cap; the script is not in the repo):
 
-| Caption | 11 px | 14.3 px (1.3) | Slot needed at 1.3 |
+| Caption | 11 px | 14.3 px (1.3) | Slot a whole caption needs at 1.3 (at least 44) |
 |---|---|---|---|
 | Reaction | 45.3 | 58.8 | 58.8 |
 | Respond | 45.7 | 59.4 | 59.4 |
@@ -35,25 +38,37 @@ standing at the entry's edge. The captions in the font the e2e's browser draws (
 | Join | 22.0 | 28.7 | 44 |
 | **Row of six** | | | **298.3** |
 
-At the default size six slots need 45.3 + 45.7 + 4 x 44 = 267 px and fit 272; at caption scale 1.3 they need 298.3 and do not, by
-26 px, and no order or unequal slot width shortens the sum (each caption must sit whole in its own slot, and the two longest are
-neighbours). The row of five (today's) needs 254.3 at 1.3 and fits; six also pushes the 270 px check of `fix quick-actions-leading
-audit 4` (five slots stay inside the entry) past what 270 px holds (6 x 44 = 264 against 222). A phone's font is narrower than
-Inter's, but the caption's measure on the phone (San Francisco 11 pt, about 44) at 1.3 is 57, so the same sum holds. The one
-mechanism that would keep six slots whole at 1.3 is a caption that shrinks to its slot (`adjustsFontSizeToFit`), which the web
-build cannot draw or check (the largest text size is a [phone] entry), so it is not built here: it is filed with the entry.
+- Six slots need 298.3 px at 1.3 and the row has 272: 26 px short (8.7 %), whatever the order or slot width, since the two longest
+  captions are neighbours and each must sit whole in its own slot. A phone's font is about 3 % narrower: the same sum holds.
+- Six equal slots fail even at the default size without new slot-sizing code: each is about 45, and "Respond" is 45.7.
+- Six slots also fail the 270 px check of `fix quick-actions-leading audit 4` (264 needed against 222).
+- **The six-slot failure at 1.3 is when Join is also offered** (the entry just kept, before a reaction: SW5). On every other
+  placed entry the sixth slot is trailing-empty and content-sized slots would need 254.3, which fits; the entry's criterion 3 reads
+  as the six-slot case and is not met when Join is present. Whether a Map slot is worth building for every other entry, with Join
+  clipped or moved on the entry just kept, is the owner's (filed).
+- **Today's row of five already clips at 1.3 on 320 px**: five equal slots of about 54 to 55 hold "Reaction" (58.8) and "Respond"
+  (59.4) too narrowly, and no web check applies `maxFontSizeMultiplier` or checks it (`stackjoin.js` checks the five at the default
+  size only). A pre-existing limit, filed `[phone]` `[loop]` low in DEFERRED with the test it would take, `fix quick-actions-leading
+  audit 5: at 320 the captions forced to 14.3 px are not cut`; not built here.
+- The one mechanism that keeps six slots whole at 1.3 without losing the scale is a caption that shrinks to its slot
+  (`adjustsFontSizeToFit`, about 0.91 times); the 1.3 clause cannot be checked red on the web at all, so it is a [phone] matter and
+  is filed with the row. Capping the captions at 1.05 times would hold all six (271.6 of 272) and drops the 1.3 clause: the owner's
+  call, filed too.
 
-So the row stays five slots (0197 stands as written; decision 0290's amendment of it is not applied) and G30 is built as its
-fallback, whose first half, the dateline named in words, answers the brief's reason 1 (the one route reads as a time) without a
-slot, and whose second half, the viewer's More and the own thread's "…", answers reasons 2 and 3. The fallback has **no ring**
-(the entry's "Instead" line); the arrival's own pin picked out (the brief's E, G30's criterion 8) is filed, with the files it
-needs (the section store's focus carrying the moment's id, the map's props and both maps), as the entry's remainder.
+So the row stays five slots (0197 stands as written) and G30 is built as its fallback, whose first half, the dateline named in
+words, answers the brief's reason 1 (the one route reads as a time) without a slot, and whose second half, the viewer's More and the
+own thread's "...", answers reasons 2 and 3. The fallback has **no ring** (the entry's "Instead" line). The ring (the brief's E,
+G30's criterion 8) and the Map slot are **not dropped**: each is filed as an entry of its own in "Next evolutions" with the
+owner's call verbatim, the measurement and the files it needs (the ring needs twelve: the section store's focus carrying the moment's
+id, the map's prop type and both maps beside the entry's ten, and a walk's moment, which Chronicle's map draws no pin for, would
+need its own), for the owner's answer. `check:docs` and `check:records` hold that they are filed (the run's record commit adds
+them; `placemap: the ring and the row are filed as entries of their own` is a unit test reading the inbox).
 
 ## What this slice answers, and what it does not
 
 - **It answers three readings** of the owner's ask: the placed entry's one route to the map is a dateline that reads as a time;
   the opened moment has no way to its place; an own thread's "…" has none.
-- **It adds no slot, no ring, no map of many.** The row of five, the arrival's framing (150 m around the one moment, JN6) and
+- **It adds no slot, no ring, no map of many** (the slot and the ring are filed, above). The row of five, the arrival's framing (150 m around the one moment, JN6) and
   the map's pins are as they were. Show on the map frames exactly one moment, never "all flagged" (decisions 0230, 0278).
 - **It leaves the Reminders list's viewer as it is** (RA27, the owner's call of Dec 6) and the walk screen's viewer, which keeps
   Open in Maps (NH6) and gains no Chronicle-map item; the replay's, the walk's ready screen's and Chronicle's Map's own viewers
@@ -79,21 +94,30 @@ Open: none.
 
 The owner's calls, in person, Dec 6 (decision 0290; the brief's "The owner's calls"), words verbatim:
 
-- **Entry's map:** "A Map action in the row (Recommended)". Not built here: the entry's own fallback applies (above).
+- **Entry's map:** "A Map action in the row (Recommended)". Not built here: the entry's own fallback applies (above); filed.
 - **Opened moment:** "Show on the map in More (Recommended)": built (WM2-WM5).
-- **On arrival:** "Its own pin picked out (Recommended)". Not built here: the fallback has no ring (above), filed.
+- **On arrival:** "Its own pin picked out (Recommended)". Not built here: the fallback has no ring (above); filed.
 - **Reminders:** "Leave reminders' viewer as it is (Recommended)": kept (WM6).
 - **G30:** "Yes, build G30 (Recommended)", with its fallback "only if six slots cannot hold criterion 3".
 
 Chosen as the build's own (named so the owner can overrule them):
 
-- **The words are "on the map"**, the brief's own example, after the place, in the same underlined ink as the dateline and inside
-  its one button, so a tap anywhere on the line is the map. They are a separate run of text beside the dateline's (its test id
-  `entry-dateline` still holds the time and place alone, which the journeys and the spoken name read).
+- **The words are "Show on the map"** (the steward's amendment of the brief's example "on the map": "Show on the map" is the viewer's
+  item, the thread row's and the button's spoken name, and a bare "on the map" after a place and a walk part reads as one more fact),
+  one constant in `lines.ts` shared by the dateline's words, the viewer's item, the thread row and the spoken name, after the place
+  in the same underlined ink as the dateline and inside its one button, so a tap anywhere on the line is the map. They are a
+  separate run of text beside the dateline's (its test id `entry-dateline` still holds the time and place alone, which the
+  journeys and the spoken name read). The owner may reshape the words at the close: the report quotes the line old and new
+  ("8:15 this morning · Hope Street" and "8:15 this morning · Hope Street · Show on the map") with the pictures.
 - **The viewer's item reads "Show on the map"**, the words the lists' cards already use (`MemoryMenu`), with the same glyph family
   as its neighbours.
+- **The day's viewer is the day's replay** (`day/[key].tsx` is the ceremony: `useReplay`, `Watch again`): the owner named Days (call
+  2), so the item is there; Show on the map from it ends the telling and Chronicle's Map replaces it. Named so the owner can
+  reshape it.
+- **The recalled-on-arrival viewer** (a reminder fired) is not a list and RA27 names the list's viewer: it gets no item, the
+  build's own call.
 - **A moment opened from the Memories lens (a reaction's list)** gets the item with the rest of Memories' viewers; the Reminders
-  list's and the recalled-on-arrival viewer do not.
+  list's does not (RA27).
 
 ## Mock-up
 
@@ -123,49 +147,53 @@ details, which is the lead for the viewer's item (unverified).
 ## Where it is found (the finding criterion, decision 0167)
 
 A person who was not told where to look finds the map from a note on the screen they would look on: the entry's own line, which
-says where and when and now says "on the map" at its end, and, in the opened moment, the "…" they already open for its other
+says where and when and now says "Show on the map" at its end, and, in the opened moment, the "…" they already open for its other
 actions. Neither is a control found only by its test id: the words are on screen.
 
 ## Every surface, from the code (decision 0167)
 
-Hosts of the dateline (`Entry`): Chronicle's journal page, the only one (`grep -rn "<Entry" src`): WM1. Hosts of `CaptureViewer`
-(`grep -rn "<CaptureViewer" src`) and what each does:
+Hosts of the dateline (`Entry`): Chronicle's journal page, the only one (`grep -rn "<Entry\b" src`: `ceremony/Stack.tsx`'s `Entry` is a
+different, local component): WM1. `ThreadMomentMenu` has one host, `MemoriesScreen`. `CaptureViewer` has fourteen hosts
+(`grep -rn "<CaptureViewer" src`), and what each does:
 
 | Host | The item | Criterion |
 |---|---|---|
-| Memories' viewer (an entry, the slip, a thread, Hidden) | yes | WM2 |
+| Memories' main viewer (an entry, the slip, a thread, Hidden) | yes | WM2 |
 | Memories' lens viewer (a reaction's moments) | yes | WM2 |
-| The Media gallery's viewer | yes | WM3 |
-| A day's viewer (`day/[key].tsx`) | yes, going back to Chronicle first | WM4 |
-| An owner's own thread's "…" (`ThreadMomentMenu`) | yes | WM5 |
 | Memories' Reminders-list viewer | no (RA27) | WM6 |
-| Memories' recalled-on-arrival viewer | no (a reminder fired, not a list) | WM6 |
-| Chronicle's Map's own viewer (a pin, a timeline row) | no: the person is on the map | WM6 |
-| The replay's viewer (`replay/[id].tsx`) | no: the replay is itself the map | WM6 |
-| The walk screen's viewer | no: Open in Maps stays | WM6 |
+| Memories' recalled-on-arrival viewer | no: a reminder fired, not a list (the build's call, "Decisions") | WM6 |
+| The Media gallery's viewer | yes | WM3 |
+| A day's viewer (`day/[key].tsx`, the day's replay) | yes: the owner named Days; it goes back to Chronicle first and ends the telling | WM4 |
+| The walk screen's first viewer (the walk's own moments) | no: it has Open in Maps (NH6) and gains no Chronicle-map item | WM6 |
+| The walk screen's other two viewers ("Memories here", "What happened here") | no: not Chronicle's lists | WM6 |
+| The replay's two viewers (`replay/[id].tsx`) | no: the owner named Days, not replays | WM6 |
+| Chronicle's Map's two viewers (`(tabs)/index.tsx`: the recalled one and a pin's or timeline row's) | no: the person is on the map | WM6 |
 | The walk's ready screen's viewer (`useReady`) | no | WM6 |
+| An owner's own thread's "..." (`ThreadMomentMenu`, not a viewer) | yes | WM5 |
 
 ## Criteria
 
-- **WM1. The dateline says where it leads.** A placed entry on Chronicle's page ends its dateline with "on the map", inside the
-  same underlined button as the time and place, so a tap on any of it shows the moment on Chronicle's Map, framed 150 m around it,
+- **WM1. The dateline says where it leads.** A placed entry on Chronicle's page ends its dateline with " · Show on the map" (one
+  constant, `lines.ts`), inside the same underlined button as the time and place, so a tap on any of it shows the moment on Chronicle's Map, framed 150 m around it,
   as the dateline did; the button's spoken name still says "Show on the map"; an unplaced entry has no such words and is not a
   button. The words are a part of the button's 44 pt target and wrap with the line at 320 px.
 - **WM2. Show on the map in More, from Memories.** The opened moment's More, from an entry, the slip, a thread, Hidden or a
   reaction's lens, offers Show on the map for a moment with a fix; it closes the viewer and lands on Map framed on that moment, 150
   m around it.
 - **WM3. From the Media gallery.** The same item, the same landing, from a tile's opened moment.
-- **WM4. From a day.** The same item from a day's opened moment; the day's route goes back to Chronicle first, then Map framed on
-  that moment.
+- **WM4. From a day.** The same item from a day's opened moment, opened mid-telling too; the day's route goes back to Chronicle
+  first, then Map framed on that moment, 150 m around it, and the day is not left half-told behind it.
 - **WM5. From an own thread's "…".** An owner's own thread's card "…" offers Show on the map for a moment with a fix, as the lists'
   cards do, with the same landing.
 - **WM6. Where it is not.** A moment with no fix offers none of it (no words, no item). The Reminders list's viewer has no Show on
   the map (RA27); the walk screen's viewer keeps Open in Maps and gains no Chronicle-map item; no other viewer (the recalled one,
-  Chronicle's Map's, the replay's, the ready screen's) gains it.
+  Chronicle's Map's, the replay's, the ready screen's) gains it: only Memories' main and lens viewers, the Media gallery and a day
+  pass the prop.
 - **WM7. One moment, no count.** The words, the item and the arrival show no count and offer no map of many moments: the one
-  moment's frame is the only thing asked for.
+  moment's frame is the only thing asked for, and the arrival names no other moment.
 - **WM8. Named and reachable.** The viewer's More item and the thread menu's row are buttons named "Show on the map", at least 44
-  pt tall; the dateline's button keeps its 44 pt height and its name; the pictures of the entry's line, the viewer's More and the
+  pt tall; the dateline's button keeps its 44 pt height and its name, and the entry being written, with a long place at 320 px,
+  shows the words and the reaction sign without overlap, each 44 pt; the pictures of the entry's line, the viewer's More and the
   thread menu at 390 and at 320 px go in the report.
 
 ## G30's ten criteria, and what became of each
