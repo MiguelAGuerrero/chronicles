@@ -392,6 +392,15 @@ export function newToYouNotice(leanings: readonly Leaning[], signals: Signals, o
   return signals.newToYou?.ground === 'none' ? 'No walks of yours near here' : null;
 }
 
+/**
+ * NU8 (audit 1): the card's measured height while the same Go here's preview is open. A tap on a row or a route line makes a new
+ * preview object over the same ways, so the height is kept by the ways, and reset only when the preview closes or is another one; a
+ * card with no New to you row keeps the old fit.
+ */
+export function previewCardHeight(stored: { options: readonly unknown[]; h: number } | null, preview: { options: readonly unknown[] } | null, wraps: boolean): number {
+  return wraps && stored && preview && stored.options === preview.options ? stored.h : 0;
+}
+
 /** NU8: the least map the fit leaves above a preview's card, in px. */
 const FIT_MAP_MIN_PX = 160;
 

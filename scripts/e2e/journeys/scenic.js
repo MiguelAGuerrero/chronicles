@@ -168,6 +168,8 @@ async function run(h) {
     await drawerTo(n.pg, 'half');
     const kept = await switches(n.pg);
     const savedLeanings = await metaOf(n.pg, 'route_leanings');
+    await n.pg.locator('[data-testid=leaning-newToYou]').scrollIntoViewIfNeeded().catch(() => {});
+    await n.pg.waitForTimeout(300);
     await shot(n.pg, 'nty-switches-390');
     check(kept.length === 4 && kept.every(([, v]) => v === 'true') && savedLeanings === JSON.stringify(['green', 'sights', 'storefronts', 'newToYou']),
       `scenic NU1: New to you, the fourth switch, is off until switched on, then on and kept across a reload (${JSON.stringify(kept)}, ${savedLeanings})`);
@@ -191,6 +193,7 @@ async function run(h) {
     await goHere(bare.pg, north);
     const direct = await bare.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
     const said = await noteSaid(bare.pg, 'No walks of yours near here');
+    await shot(bare.pg, 'nty-notice-390');
     const bareRows = await bare.pg.locator('[data-testid=route-preview]').count();
     // E-navigation-5, both halves in the one check (the expectation names it).
     check(shown && inWords && direct && said && bareRows === 0,
@@ -232,6 +235,14 @@ async function run(h) {
     // At least 160 px of map above the five-row card at 390 x 844, and the route's ends in view above it (NU8).
     check(five390.card && five390.card[1] >= 160 && five390.ends.every(([, y]) => y < five390.card[1]),
       `scenic NU8: five rows at 390 x 844 leave at least 160 px of map above the card, and both ends of the way are in view above it (${JSON.stringify(five390)})`);
+    // new-to-you-route audit 1: a tap on a real row makes a new preview object; the card is as tall as before, so the routes must stay above it.
+    await n.pg.locator('[data-testid=route-row-1]').first().click();
+    await n.pg.waitForTimeout(2500);
+    const picked = await geometry(n.pg);
+    const endsPicked = (await ends(n.pg)).map(([x, y]) => [Math.round(x), Math.round(y)]);
+    await shot(n.pg, 'nty-row-selected-390');
+    check(picked.card && picked.card[1] >= 160 && endsPicked.every(([, y]) => y < picked.card[1]),
+      `new-to-you-route audit 1: after a tap on a row the routes stay above a tall card (${JSON.stringify({ card: picked.card, ends: endsPicked })})`);
     // The recorded limit (NU8): the same five rows on a 320 x 568 phone. The floor cannot hold there; the card's top is measured and shown.
     await n.pg.setViewportSize({ width: 320, height: 568 });
     await n.pg.waitForTimeout(2500);

@@ -117,7 +117,7 @@ import { scaleInsetBottom } from '../lib/stackSlots';
 import { BAR_H, CAP, GUTTER, raisedHeight, SCALE_BOTTOM, STACK_GAP, useStackLayout } from '../components/walk/layout';
 import { useReady } from '../components/walk/useReady';
 import { aboutTimeLeft, formatTimeLeft, paceMps, timeLeftMs } from '../lib/nav/eta';
-import { optionAt, previewFitBottom } from '../lib/nav/scenic';
+import { optionAt, previewCardHeight, previewFitBottom } from '../lib/nav/scenic';
 import { useVisible } from '../lib/deletion/useDeletions';
 import { deletions } from '../lib/deletion';
 import { UndoToast } from '../components/UndoToast';
@@ -850,9 +850,9 @@ function WalkScreen(props: { onMinimize: () => void }) {
   const previewFit = useMemo(() => (navigation.preview ? boundsOf(navigation.preview.options.flatMap((o) => o.route.path), 30) : null), [navigation.preview]);
   // NU8: a New to you row wraps whole, so its card can stand taller than the 300 px the fit leaves; the card reports its height and the
   // map frames the routes above it (the camera fits once more after the preview shows). Any other preview keeps its padding and key.
-  const [cardH, setCardH] = useState<{ preview: unknown; h: number } | null>(null);
+  const [cardH, setCardH] = useState<{ options: readonly unknown[]; h: number } | null>(null);
   const wraps = !!navigation.preview?.options.some((o) => o.leanings.includes('newToYou'));
-  const previewH = wraps && cardH?.preview === navigation.preview ? cardH.h : 0;
+  const previewH = previewCardHeight(cardH, navigation.preview, wraps);
   const previewKey = previewFit ? 300000 + (Math.abs(Math.round((previewFit[0] + previewFit[1]) * 1e5)) % 99999) + Math.round(previewH / 20) : 0;
   // Walkability (WK13, WK15): the layer around you, and a quiet line before a stretch built around cars on the route.
   // The layers every map shares (decision 0260): the walk starts with what the ready map shows; a switch here is remembered.
@@ -2458,7 +2458,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
             onSelect={navigation.select}
             onGo={navigation.choose}
             onCancel={navigation.dismiss}
-            onHeight={(h) => setCardH({ preview: routePreview, h })}
+            onHeight={(h) => setCardH({ options: routePreview.options, h })}
           />
         </View>
       )}

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_LEANINGS, LEANINGS, LEANING_WORDS, newToYouNotice, passesLine, previewFitBottom, routeOptions, rowWords, scenicPlan, scenicRouteSource, type Leaning, type RouteOption } from '../../nav/scenic';
+import { DEFAULT_LEANINGS, LEANINGS, LEANING_WORDS, newToYouNotice, passesLine, previewCardHeight, previewFitBottom, routeOptions, rowWords, scenicPlan, scenicRouteSource, type Leaning, type RouteOption } from '../../nav/scenic';
 import { newToYouFrom, NEW_TO_YOU, type GreenArea, type Signals } from '../../nav/scenicSignals';
 import { streetRouteSource } from '../../nav/streetRoute';
 import type { Waypoint } from '../../nav/types';
@@ -255,4 +255,15 @@ test('NU9: nothing the leaning says is a tally: no count of streets, no percent,
   ].join('\n');
   assert.match(said, /not on your walks/);
   assert.doesNotMatch(said, /\d|%|never walked|\bmost\b|\ball\b|\bfirst\b|familiar|minute|\bnew streets\b/i);
+});
+
+test('new-to-you-route audit 1: after a tap on a row the routes stay above a tall card (the measured height is kept while the preview is open)', () => {
+  const options = [{}, {}] as RouteOption[];
+  const stored = { options, h: 372 };
+  assert.equal(previewCardHeight(stored, { options }, true), 372, 'the card as measured');
+  assert.equal(previewCardHeight(stored, { options, selected: 1 } as { options: RouteOption[] }, true), 372, 'a tap on a row makes a new preview object over the same ways: the height stays');
+  assert.equal(previewCardHeight(stored, { options: [{}, {}] as RouteOption[] }, true), 0, 'another Go here is another card: nothing is known until it is laid out');
+  assert.equal(previewCardHeight(stored, null, true), 0, 'closed: reset');
+  assert.equal(previewCardHeight(stored, { options }, false), 0, 'no New to you row: the old 300 px fit');
+  assert.equal(previewCardHeight(null, { options }, true), 0, 'not laid out yet');
 });
