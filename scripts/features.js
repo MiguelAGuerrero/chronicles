@@ -364,8 +364,8 @@ const FEATURES = [
     about: "Chronicle's Memories as a journal: one sheet in book order, ending in an open line where writing is the capture (decision 0155)",
     rule: 'journal',
     source: ['src/lib/journal/**', 'src/components/journal/**'],
-    journeys: ['journal'],
-    specs: ['chronicle-journal', 'brought-back-date', 'contents-pill'],
+    journeys: ['journal', 'placemap'],
+    specs: ['chronicle-journal', 'brought-back-date', 'contents-pill', 'moment-place-on-map'],
   },
   {
     name: 'gallery',
@@ -647,6 +647,7 @@ const IN_PROGRESS = {
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-11-28' },
   'offline-shell': { branch: 'tend/offline-shell-20261203', since: '2026-12-03' },
+  'moment-place-on-map': { branch: 'tend/inbox-g30-20261207-0107', since: '2026-12-07' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));
