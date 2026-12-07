@@ -1,8 +1,8 @@
 {
-  "lastT": 88,
-  "lastG": 30,
+  "lastT": 89,
+  "lastG": 32,
   "balance": {
-    "date": "2026-12-06",
+    "date": "2026-12-07",
     "days": 14,
     "slicesGrown": [
       "AF",
@@ -25,8 +25,8 @@
     ],
     "commits": {
       "growth": 33,
-      "refinement": 300,
-      "other": 193
+      "refinement": 301,
+      "other": 201
     },
     "areas": {
       "rough": [
@@ -97,7 +97,7 @@
       "map": "rough: a change since its sweep added a screen or a control (b9fc26b)",
       "captures": "rough: a change since its sweep added a screen or a control (b97de33, 59f432c)",
       "chronicle": "rough: a change since its sweep added a screen or a control (3331723)",
-      "gallery": "rough: one above low open (the latest sweep found three high and three medium, shipped five; DEFERRED: At 390 and 320 px a day with three untitled walks (\"A morning walk in Alfama, an afternoon walk in Baixa and an evening walk in Chiado, and); waits on the owner: entries T74",
+      "gallery": "rough: one above low open (the latest sweep found three high and three medium, shipped five; DEFERRED: At 390 and 320 px a day with three untitled walks (\"A morning walk in Alfama, an afternoon walk in Baixa and an evening walk in Chiado, and); waits on the owner: entries T88",
       "deletion": "rough: a change since its sweep added a screen or a control (3331723)"
     },
     "share": {
@@ -108,11 +108,11 @@
     "open": {
       "openT": 2,
       "phoneT": 8,
-      "openG": 5,
+      "openG": 6,
       "unansweredT": 1
     },
     "inbox": {
-      "items": 101,
+      "items": 103,
       "unanswered": 61,
       "phone": 8,
       "bySection": {
@@ -127,8 +127,8 @@
         "From /fix carousel-snap-back": 1,
         "From /slice reaction-links": 1,
         "From /slice: the row under the line": 3,
-        "Next evolutions": 5,
-        "Open before the loop": 65
+        "Next evolutions": 6,
+        "Open before the loop": 66
       }
     },
     "unattributed": [
@@ -145,21 +145,21 @@
     "unrated": 58,
     "reading": "outgrowing its base",
     "propose": false,
-    "why": "seven of the eight areas swept twice or more are rough; no G filed by the loop in fourteen days while navigation is settling: the next run evolves it",
-    "evolve": "navigation",
+    "why": "seven of the eight areas swept twice or more are rough",
+    "evolve": null,
     "answers": {
       "days": 30,
       "byClass": {
         "G": {
-          "owner": 13,
-          "recommended": 12,
+          "owner": 14,
+          "recommended": 13,
           "other": 1,
           "reshape": 0,
           "no": 0
         },
         "T [owner]": {
-          "owner": 10,
-          "recommended": 10,
+          "owner": 12,
+          "recommended": 12,
           "other": 0,
           "reshape": 0,
           "no": 0
@@ -253,13 +253,13 @@
   },
   "declined": [],
   "compass": {
-    "date": "2026-12-06",
+    "date": "2026-12-07",
     "runs": 12,
     "shares": {
       "first": null,
       "second": 0
     },
     "trend": "none",
-    "verdict": "too few refinement findings to say: 0 and 7 in the halves, 3 each at least"
+    "verdict": "too few refinement findings to say: 0 and 18 in the halves, 3 each at least"
   }
 }

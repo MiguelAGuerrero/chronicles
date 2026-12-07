@@ -1,0 +1,152 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **G? [M] Chronicle: a Map action in a placed entry's row, whole at 320 px, so the place is one tap from the entry** (2026-12-07) · Return · aligned\n  Area: memories. From: /tend's build of G30 (2026-12-07), the owner's call \"A Map action in the row (Recommended)\" (decision 0290, amends 0197's slots), not built there: G30's criterion 3 sent the build to its fallback because six slots cannot hold \"Reaction\" whole at caption scale 1.3 at 320 px. Brief: docs/research/moment-place-on-map.md; spec: specs/moment-place-on-map/spec.md (\"Why the fallback\").\n  Touches: decisions 0197 (the row's slots and \"the dateline stays the map button\", amended by 0290), SW18 (a slot is a 44 pt target at 320 px), the fix quick-actions-leading (the first caption starts at the entry's edge), SW22 (the dateline underlined: unchanged); VISION Always \"A moment carries its context: place, time, its walk, what came just before\"; no Never line.\n  The slice: 1. A placed entry's quick-action row has a Map slot, with its one-word caption and glyph, that does what the dateline does (Chronicle's Map framed on that one moment, 150 m around it); an unplaced entry has none and no other slot moves. 2. At 320 px and caption scale 1.3 every slot is a 44 pt target, the first caption starts at the entry's edge and \"Reaction\" is whole; the same at the default text size and at 390 px. 3. The row's measurement is a unit test (the slot widths, the captions at 1.3, the row's width), so a slot added later fails it, not a phone. 4. No count, no ring is needed for it; the dateline's words (\" · Show on the map\", moment-place-on-map WM1) stay. Pictures at 390 and 320 px.\n  Done when: on the web build at 320 x 568 with the text at 1.3, a placed entry's row shows Map with its caption and \"Reaction\" whole, the row's first caption at the entry's edge, and a tap on Map frames Chronicle's Map on that moment; an unplaced entry's row is as it is today.\n  Precedent: Day One's Map view opens entries from their pins and its guide documents no link from an entry to its place (https://dayoneapp.com/guides/day-one-ios/journal-views-in-day-one-for-ios/, read Dec 6: Verified); Apple Journal reaches its map through Places in the sidebar with no per-entry jump documented (https://support.apple.com/guide/iphone/view-and-search-journal-entries-iph6257be047/ios, read Dec 6: Verified); Apple and Google Photos put where a photo was taken in the info panel (from memory, unverified). Departs: a placed entry offers its place in its own row, where the verified apps have only the map beside the list, because the owner asked to look on the map from a note. docs/research/adjacent-apps.md, \"Go from one moment to its place on the map (Return)\". Mock-up: needed (the row's regrouping at 320 px, `.claude/skills/mockup.md`).\n  Payoff: Return, every time a person looks back at a note and wonders where it was: the place is a captioned action beside Reaction, Respond and Thread, not only words on the line. Cost: M; the measurement (the e2e's font, the row's 272 px at 320: today's five captions need 254.3 px at 1.3 and six need 298.3, 267 at the default size; no order or slot width brings six under 272) means the row itself must change: the files are `src/lib/journal/actions.ts`, `src/components/journal/QuickActions.tsx`, `src/components/journal/Entry.tsx` and a unit test of the row. Native unverified: the row on a phone. Reopens: memories (the row), quick-actions. After it: any further action would meet the same measurement, as a unit test.\n  Open: how six slots fit at scale 1.3 on 320 px: recommended capping the captions at 1.05 times the base size (they stay words, and a person who sets the largest text still reads the icon and the first caption whole); the alternatives are a caption that shrinks to its slot on a phone (`adjustsFontSizeToFit`, which no web picture can show, so native-unverified) or an icon-only Map slot named for a screen reader; each changes criterion 2 only.\n  Open: Join's case: the entry just kept already carries a fifth slot, Stack with previous (SW5), so a placed entry just kept would have six slots with Map; recommended Map yields its place to Join on that entry alone (the dateline's words still say it), the alternative lets the row wrap to two lines there.\n  Instead: the fallback already built (the dateline's words \" · Show on the map\", Show on the map in the opened moment's More and an own thread's \"…\", moment-place-on-map), which is what the owner has.\n",
+      "number": "G31"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **G? [M] Chronicle's Map: the arrival from a moment picks out its own pin** (2026-12-07) · Return · aligned\n  Area: map. From: /tend's build of G30 (2026-12-07), the owner's call \"Its own pin picked out (Recommended)\" (decision 0290), not built there: it needs twelve source files, not the entry's ten (the section store's focus must carry the moment's id, and the map's prop type; a walk's moment has no pin on Chronicle's Map to pick out). Brief: docs/research/moment-place-on-map.md; spec: specs/moment-place-on-map/spec.md.\n  Touches: VISION Always \"A moment carries its context: place, time, its walk, what came just before\" and \"Counts are words\"; decisions 0230 and 0278 (Show on the map frames exactly one moment, never \"all flagged\": held), the pin's states in `.claude/rules/map.md`; no Never line.\n  The slice: 1. `chronicleSection.showMoment` carries the moment's id as well as its place, and `takeFocus` returns both (`src/lib/resurface/sectionStore.ts`, with its unit test). 2. Chronicle's Map, arriving from one moment, picks out that moment's pin with a ring in the app's accent, in both maps (`src/components/map/WalkMap.web.tsx` and the native map, `src/components/map/types.ts` for the prop), and drops it on the next tap or pan; no other pin changes. 3. A moment made on a walk has no pin of its own on Chronicle's Map (it pins loose moments only, `placedMoments`: `walk_id` null): the arrival shows its walk's pin or none, and says so in words, never a ring on the wrong pin. 4. The ring is not a count and names no other moment; a screen reader is told which pin is picked out, in words. Pictures at 390 and 320 px; the native map's ring is native-unverified.\n  Done when: on the web build at 390 x 844, Show on the map from a loose moment's line, its More or an own thread's \"…\" lands on Chronicle's Map with a ring on that moment's pin and none on its neighbours; from a moment made on a walk it lands on the map with no ring on any pin and says why in words.\n  Precedent: Day One's Map view opens entries from their pins and its guide documents no pin picked out from an entry (https://dayoneapp.com/guides/day-one-ios/journal-views-in-day-one-for-ios/, read Dec 6: Verified); Apple Journal's map view the same (https://support.apple.com/guide/iphone/view-and-search-journal-entries-iph6257be047/ios, read Dec 6: Verified); a selected pin drawn larger or ringed after a search or a share is the habit of Apple Maps and Google Maps (from memory, unverified). Departs: none known; the ring only tells the one moment from its neighbours on arrival. docs/research/adjacent-apps.md, \"Go from one moment to its place on the map (Return)\". Mock-up: needed (a new look on the map, decision 0252).\n  Payoff: Return, every time a person looks at a note's place and the map is busy: which pin is that moment. Cost: M by criteria, twelve source files: the two maps, the map's prop type, the section store, `src/app/(tabs)/index.tsx`, the callers of `showMoment` (`Entry.tsx`, `MemoriesScreen.tsx`, `MediaScreen.tsx`, `day/[key].tsx`), the pin's drawing; a native path. Reopens: map, memories. Risk: reads, writes nothing; one commit reverts it. After it: the viewer's \"Show on the map\" can say which pin it will show.\n  Open: whether a moment made on a walk is shown by its walk's pin ringed, or by no ring: recommended no ring on a walk's pin that holds other moments (criterion 3), the alternative rings the walk's pin and the report says it stands for the walk.\n  Instead: the arrival as built, framed 150 m around the moment and no ring (moment-place-on-map).\n",
+      "number": "G32"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [loop] **Today's row of five clips \"Reaction\" and \"Respond\" at caption scale 1.3 on a 320 px page** (found measuring G30's sixth slot, moment-place-on-map, Dec 7; low): the row's slots are equal widths (`width: 64, flexShrink: 1, minWidth: 44`, `QuickActions.tsx`) and the page leaves 272 px at 320 px, so five captions at 1.3 in the e2e's font need 254.3 px but the slots they sit in cannot give a long word its width: the equal slots shrink and \"Reaction\" and \"Respond\" are cut. The fix quick-actions-leading audit 5 check (`at 320 the captions forced to 14.3 px are not cut`) holds at the default size and the e2e does not set 1.3 on a 320 px page, so nothing fails; a phone with the largest text size settles it. Fix: size each slot to its caption (or cap the captions at 1.05 times, as the G31 entry's Open line says), with a unit test of the row's measurement. Test: `fix quick-actions-leading audit 5` extended to scale 1.3 at 320 px.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Capture from Chronicle and the journal (HC1-HC15, decision 0112; JN1-JN24, decision 0155)"
+      ],
+      "body": "- [ ] **Do:** on a phone, at the default text size and at the largest, open Memories with a placed note whose place line is long (a street, a district and \"Forty minutes in, just after a photo\"), then tap the line's last words. **Expect:** the line wraps with \" · Show on the map\" at its end, underlined, inside one 44 pt target beside the pin; the words are read as part of the one button (\"<line>. Show on the map\"); the tap frames Chronicle's Map on that one moment (moment-place-on-map WM1; web-only today).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Capture from Chronicle and the journal (HC1-HC15, decision 0112; JN1-JN24, decision 0155)"
+      ],
+      "body": "- [ ] **Do:** on a phone, open a placed moment from Memories, the Media gallery and a day (tap a note or picture while the day is told), open its More and tap Show on the map; then do the same from an own thread's \"…\". **Expect:** More has the row after Remind me here (and Route here on a walk), the sheet closes, and Chronicle's Map comes up framed on that moment; from a day the replay is left behind and Chronicle is in front (moment-place-on-map WM2-WM5; web-only today). A moment with no fix offers none.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [loop] **The `journal` journey stops at `tend memories T53` on main** (found Dec 7 running `journal` for moment-place-on-map, which does not touch Contents; low): the check expects the contents' order `threads reactions hidden | off | your-data | forget close`, and Contents has held a Reminders row since `bbfdc8fb` (Dec 1, RA1-RA25), so the order read is `threads reactions reminders hidden | off | your-data | forget close` and the spoken name lists \"reminders\" too; the journey fails there and never reaches the checks after it. Fix: the check's order string and the name's words take `reminders`; run the journey to its end once and file what it then reports. Test: `tend memories T53` itself.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [loop] **Two journey checks are red on main's own export, in a browser started clean** (found Dec 7 running `threads` and `reminders` for moment-place-on-map, which touches neither check; low): `threads`: `fix thread-log audit 2, 7, 9: a plain note is one named group with its words and time, said once` reads the group `Note, Someone said I looked strong at the pier., In October` with the words and the time said as `Someone said I looked strong at the pier. In October` (66 ok, 1 not ok on main at `2eeda20f`; the seed's notes are dated relative to today, so the date's words may be what moved); `reminders`: `reminders ui 2 (RA25): with a destination saved the item says When I get there with \"Replaces the place you saved\" beneath` reads only `When I get there` and fails without `E2E_SOFT`, while the same journey under `E2E_SOFT=1` passes it (the note beneath is read from `reminders.savedDestination()` when the menu opens, `onMenu`, and the check reads the row at once). Fix: the first, read what the check expects against the date the seed makes; the second, wait for the note before reading the row. Test: each check itself.\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] A day's viewer: Show on the map while the day is being told ends the telling** (2026-12-07)\n  Area: memories. Seen: `moment-place-on-map`'s diff review (the ux-reviewer's 2, medium; the auditor ruled leaving correct): the day's replay opens moments into its viewer mid-telling (a picture or a note bubble), the viewer pauses the telling and Close goes back to it; Show on the map (WM4) leaves the day for Chronicle's Map (`router.dismissTo('/')`), so a person who taps it to glance at a place cannot come back to where the telling was, and Watch again restarts it. The owner named Days in the opened-moment call (\"Show on the map in More (Recommended)\"), so it was built that way; the replay's own viewer (`replay/[id].tsx`) offers no such item.\n  Recommended: keep it as built (the owner named Days; leaving a half-told day writes nothing, `watched` is written only when the card is reached). The alternative: offer it only on the told day's card (`onShowOnMap` passed when `onCard`), where it is the same as Back to Chronicle, as the replay's viewer has none while it tells.\n  Precedent: none found among the adjacent apps in `docs/research/adjacent-apps.md` for an item that leaves a story being told for a map (Day One and Apple Journal tell no day aloud; Apple Photos' Memories play over the photo, from memory, unverified).\n  Otherwise: leave it as built.\n",
+      "number": "T89"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [loop] **`placemap` WM5's landing check passes if a host only sets the section** (moment-place-on-map's auditor 5, Dec 7; low): after `WM2`'s landing the map keeps its camera on the same place, so the thread row's `framed(b3, PLACED)` would pass for a host that called `chronicleSection.set('map')` and no `showMoment`; WM3 (a second place) and WM1 and WM2 (first after a load) are sound. Fix: seed a third place and frame the thread's second moment, or reload before WM5. Test: `moment-place-on-map audit 5: the thread row frames a place the map was not already on` (`placemap`).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [loop] **The dateline's pin floats at the middle line of a wrapped dateline, and a wrapped one has half the gap above it** (moment-place-on-map's auditor 6 and ux-reviewer 3, Dec 7; low; picture `placemap-03-long-place-320`): `lineRow` is `alignItems: 'center'` (`Entry.tsx`, the base's own), so with a three-line place the 13 px pin sits beside line 2, and the dateline, bottom-aligned in its 44 pt minimum, leaves about 22 px above it against 45 when it is one line. Fix: `alignItems: 'flex-start'` with a 2 px top margin on the pin so it sits on line 1; optionally `paddingTop: 6` on the dateline while it wraps. Test: `moment-place-on-map audit 6: the long place's pin sits on the first line` (`placemap`, a geometry read).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Chronicle journal, cut 1 (`specs/chronicle-journal/spec.md`, decision 0155)"
+      ],
+      "body": "- [loop] **No picture shows the arrival on Chronicle's Map, and a moment kept at a shared spot arrives on a pin that may say a count** (moment-place-on-map's ux-reviewer 4, Dec 7; low, process): every picture of the slice ends at the tap, and decision 0290's ring (G32) is not built, so Show on the map from a moment kept where others were also kept lands framed on a pin that may read \"3\" with nothing saying which is the moment. Fix: a placed note whose spot another moment shares, in `placemap`, and a `shot()` of the map after Show on the map at 390 px (`E2E_SHOTS`); and G32 follows soon. Test: `moment-place-on-map audit 7: the arrival at a shared spot is pictured` (`placemap`, a shot, no check).\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "@1"
+      ],
+      "body": "  Note (moment-place-on-map's diff review, Dec 7): lead with Join's case: Map yielding its slot to Join on the entry just kept, so the row is never six at once, costs no width and needs none of the other Open lines' changes. The dateline's words \" · Show on the map\" stay either way; the auditor noted they repeat on every placed entry (twenty underlined phrases on a page of twenty placed entries), which is the owner's to weigh when a Map slot makes them redundant.\n",
+      "target": "sha256:8feb68d1f41521532f5c0cc535f46533895d9547bafbe062dd43734a781b0ede"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Capture from Chronicle and the journal (HC1-HC15, decision 0112; JN1-JN24, decision 0155)"
+      ],
+      "body": "- [ ] **Do:** on a phone, open Chronicle's Days, tap a day, tap Replay this day, tap a note or picture while it is told, open its More and tap Show on the map. **Expect:** the day is left, Chronicle's Map is up framed on that moment with the sheet at rest (not the day's list) and the bar on Map; the map mounted beneath the day's full-screen modal while it was unfocused takes the moment when Chronicle is in front again (moment-place-on-map audit 1; the MapLibre view mounting unfocused under a `fullScreenModal` was never run; web-only today).\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "A moment's place is one tap from the map (the dateline says"
+      ],
+      "target": "sha256:4df7920c1abebbe74481f71db86fc39773d7b978a5db88ac160b457e9c43a3a6"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| A moment's place is one tap from the map (G30, built as its fallback, B + D: a placed entry's dateline ends \" · Show on the map\", still one underlined 44 pt button to Chronicle's Map framed 150 m around the moment; the opened moment's More offers Show on the map for a moment with a fix, from Memories' lists and a reaction's lens, the Media gallery and a day, which goes back to Chronicle first and brings the sheet to rest with the bar; an own thread's \"…\" offers it too; the Reminders list's viewer, the walk's, the replay's and the ready screen's get none; no sixth slot in the row, since six captions at caption scale 1.3 need 298.3 px of the row's 272 at 320 px, and no ring on the arrival's pin, both filed as G31 and G32; WM1-WM8, decision 0290) | aligned; no mock-up (decision 0259: words on an existing dateline and a row in two existing menus); the owner's yes in person, 2026-12-06 (\"Yes, build G30 (Recommended)\") and four calls, each \"(Recommended)\": \"A Map action in the row\", \"Show on the map in More\", \"Its own pin picked out\", \"Leave reminders' viewer as it is\"; the first and third not built, the entry's own fallback applying (criterion 3) | built 2026-12-07 under `/tend inbox G30 yes`, test-first by history (8 of 8): unit tests (`journal/mapWords.test.ts`: `mapWords` and its one constant, which files pass `onShowOnMap`, the viewer's close, the header row's layout), the `placemap` journey (23 ok: the words and their 44 pt button at 390 and 320 px, the item and its landing from an entry, a thread, the gallery and a day, from a day opened over Chronicle, the thread row, the guards) with guards in `reminders` and `tabs`, `stackjoin`, `tabs` 69, `launch` 76, `days` 41 and `gallery` 45 green; `journal`, `threads` and `reminders ui 2` are red on main's own export the same way (filed); `npm test` 4570 (4569 pass, 1 todo not mine); eight source files and `scripts/features.js`, no native module, no data change; native unverified: the words' wrap, the two rows, a day's leave-first route (`docs/NATIVE_UNVERIFIED.md`) | `specs/moment-place-on-map/spec.md` | audited at the diff (the auditor and the ux-reviewer; nothing high): `moment-place-on-map audit 1` (a day opened over Chronicle then Show on the map left the sheet on the day's list while the bar said Map), `2` (the item closes the viewer as Close does, so Memories, a lens and the gallery read again) and `3` (the test that read the inbox deleted) accepted and fixed; four lows filed `[loop]`, a day's viewer mid-telling filed to the owner as T89 |\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G30",
+        "--reason",
+        "the owner's yes in person, 2026-12-06: \"Yes, build G30 (Recommended)\", built as the entry's own fallback (B + D) under /tend inbox G30 (specs/moment-place-on-map); the Map slot and the ring are filed as G31 and G32"
+      ],
+      "target": "sha256:16f4fe49b0e66bf7aeafae7086ceb2485e45d5aa7bb5be3e3a2c1b8a6307bf10"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G30 yes** (2026-12-07, base 2eeda20f, area memories), `--deploy main`. The owner's answers in person (2026-12-06): \"Yes, build G30 (Recommended)\" and four calls, each \"(Recommended)\": \"A Map action in the row\", \"Show on the map in More\", \"Its own pin picked out\", \"Leave reminders' viewer as it is\" (decision 0290). The plan's steward review ruled the entry's own fallback (B + D) the build, since six captions at caption scale 1.3 need 298.3 px of the row's 272 at 320 px.\n  - Built one: G30 as a `/slice --from=G30` on `tend/inbox-g30-20261207-0107` (`specs/moment-place-on-map/spec.md`, WM1-WM8), test-first by history (8 of 8). A placed entry's dateline ends \" · Show on the map\" (a run beside `entry-dateline`, one underlined 44 pt button); the opened moment's More and an own thread's \"…\" offer Show on the map for a moment with a fix, from Memories' lists and a reaction's lens, the Media gallery and a day (which goes back to Chronicle first). No sixth slot and no ring: filed as G31 and G32 with the measurement and `Open:` lines.\n  - Review: auditor and ux-reviewer at the diff (0 high; 3 medium, 4 low and 3 medium, 1 low): `moment-place-on-map audit 1` (a day opened over Chronicle then Show on the map left the sheet on the day's list while the bar said Map: `(tabs)/index.tsx` brings the sheet to rest as it frames the moment), `2` (the item closes the viewer as Close does) and `3` (a test that read the inbox deleted) fixed, test first; four lows filed `[loop]`; a day's viewer mid-telling kept as built and filed to the owner as T89.\n  - Expectations (lens 0, nothing ratified or reworded): E-memories-5 drafted as proposed (\"from a note they are looking at, to find where it was made on the map in one tap\"), met by `placemap` WM1; the four ratified lines are untouched.\n  - Journeys: `placemap` (23 ok), `stackjoin`, `tabs` (69), `launch` (76), `days` (41), `gallery` (45) green; `journal` (129 ok, 1 not ok), `threads` (66 ok, 1 not ok) and `reminders ui 2` are red the same way on main's own export, filed `[loop]`; `npm test` 4570 (4569 pass, 1 todo not mine); typecheck and lint clean.\n"
+    }
+  ]
+}
