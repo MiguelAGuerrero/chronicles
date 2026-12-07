@@ -49,6 +49,30 @@ async function readWalked(p: Pick<Ports, 'db'>, from: LngLat, to: LngLat): Promi
   return { keys: await p.db.streetKeysBefore(Number.MAX_SAFE_INTEGER), unread: false };
 }
 
+/** How often the read of the walks asks whether the find was cancelled (audit 3). */
+const STOP_POLL_MS = 50;
+
+/**
+ * `p`'s answer, or null as soon as `shouldStop` says so (polled) or `p` fails: a read that cannot be cancelled (a store's `getAll`)
+ * never holds a cancelled find up, so a new Go here is accepted at once (tend navigation 2, 3: Cancel holds wherever it lands).
+ */
+function whileGoing<T>(p: Promise<T>, shouldStop: () => boolean): Promise<T | null> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v: T | null) => {
+      done = true;
+      resolve(v);
+    };
+    const poll = () => {
+      if (done) return;
+      if (shouldStop()) finish(null);
+      else setTimeout(poll, STOP_POLL_MS);
+    };
+    p.then(finish, () => finish(null));
+    poll();
+  });
+}
+
 /**
  * The read behind a scenic route (SR13, SR9): the z14 tiles of the corridor between the two ends
  * from the tile host, and Overture's places for the same tiles, as "What's here?" reads them.
@@ -69,7 +93,7 @@ export function createScenicRead(p: Pick<Ports, 'db'>, io: ScenicIo, readMs: num
         const [features, overture, walked] = await Promise.all([
           io.fetchTiles(url, tiles, undefined, shouldStop),
           io.readOverture(tiles, shouldStop).catch(() => null),
-          opts.newToYou ? withTimeout(readWalked(p, from, to), readMs, 'The read of your walks').catch(() => null) : null,
+          opts.newToYou ? whileGoing(withTimeout(readWalked(p, from, to), readMs, 'The read of your walks').catch(() => null), shouldStop) : null,
         ]);
         if (shouldStop()) return null;
         const segments = deriveSegments(features.roads, features.names, build);

@@ -191,6 +191,23 @@ test('NU4 (QE5): a fix after a stopped walk\'s end is not the walk\'s: it makes 
   assert.equal(r?.signals.newToYou?.ground, 'none', 'read up to the walk\'s end, the late fix is not counted: not unread, and no walked street near');
 });
 
+test('new-to-you-route audit 3: Cancel during a read of the walks that never answers ends the find at once', async () => {
+  const { p, io } = await setup();
+  await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);
+  (p.db as unknown as { streetKeysBefore: () => Promise<Set<string>> }).streetKeysBefore = () => new Promise(() => {});
+  let cancelled = false;
+  setTimeout(() => { cancelled = true; }, 30);
+  const started = Date.now();
+  // The read's own time-out is far off (a minute): only the cancel can end it.
+  const r = await Promise.race([
+    createScenicRead(p, io, 60_000).read(from, to, () => cancelled, { newToYou: true }),
+    new Promise<'hung'>((res) => setTimeout(() => res('hung'), 1500)),
+  ]);
+  assert.notEqual(r, 'hung', 'the find ended when Cancel landed, not when the walks answered');
+  assert.equal(r, null, 'a cancelled read gives nothing');
+  assert.ok(Date.now() - started < 1000, 'within a poll or two of the cancel');
+});
+
 test('NU4: an open walk is not one of the walks read', async () => {
   const { p, io } = await setup();
   await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);
