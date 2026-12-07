@@ -1,5 +1,5 @@
 {
-  "lastT": 89,
+  "lastT": 90,
   "lastG": 33,
   "balance": {
     "date": "2026-12-07",
@@ -20,13 +20,14 @@
       "RA",
       "TF",
       "VL",
+      "WM",
       "XN",
       "YH"
     ],
     "commits": {
-      "growth": 33,
-      "refinement": 301,
-      "other": 201
+      "growth": 34,
+      "refinement": 305,
+      "other": 207
     },
     "areas": {
       "rough": [
@@ -89,13 +90,13 @@
     },
     "states": {
       "navigation": "settling: one unrated [loop] item; its latest sweep was not whole",
-      "replay": "rough: a change since its sweep added a screen or a control (d7d2a86, 678bfda, 3d7c93d)",
+      "replay": "rough: a change since its sweep added a screen or a control (b6e01c3, d7d2a86, 678bfda, 3d7c93d)",
       "walk-screen": "rough: a change since its sweep added a screen or a control (6dd26ea)",
       "tabs": "rough: a change since its sweep added a screen or a control (0e9a2e0, 1b4d486)",
       "presence": "rough: two above low open (the latest sweep found no high and two medium, shipped no); waits on the owner: Open before the loop: \"`.claude/rules/presence.md` l.17 still says `ATLAS_CODE` (`a14.p4`)\"; its log line cannot show that what it shipped was above low",
       "explore": "rough: a change since its sweep added a screen or a control (323bcea, db7c6ba, e51f4e9, d14f6fa)",
       "map": "rough: a change since its sweep added a screen or a control (b9fc26b)",
-      "captures": "rough: a change since its sweep added a screen or a control (b97de33, 59f432c)",
+      "captures": "rough: a change since its sweep added a screen or a control (b6e01c3, b97de33, 59f432c)",
       "chronicle": "rough: a change since its sweep added a screen or a control (3331723)",
       "gallery": "rough: one above low open (the latest sweep found three high and three medium, shipped five; DEFERRED: At 390 and 320 px a day with three untitled walks (\"A morning walk in Alfama, an afternoon walk in Baixa and an evening walk in Chiado, and); waits on the owner: entries T88",
       "deletion": "rough: a change since its sweep added a screen or a control (3331723)"
@@ -106,19 +107,19 @@
       "line": "more than half of the areas swept twice or more, and more than three (ROUGH_SHARE 0.5, LIMITS.rough 3; decision 0250)"
     },
     "open": {
-      "openT": 2,
+      "openT": 3,
       "phoneT": 8,
-      "openG": 6,
-      "unansweredT": 1
+      "openG": 7,
+      "unansweredT": 2
     },
     "inbox": {
-      "items": 103,
+      "items": 105,
       "unanswered": 61,
       "phone": 8,
       "bySection": {
         "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")": 3,
         "From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)": 6,
-        "From /tend": 10,
+        "From /tend": 11,
         "From the road engine's audit (2026-11-18)": 3,
         "From the outing journey's second audit (2026-11-18)": 1,
         "From the more-attractions audit (Nov 18)": 1,
@@ -127,7 +128,7 @@
         "From /fix carousel-snap-back": 1,
         "From /slice reaction-links": 1,
         "From /slice: the row under the line": 3,
-        "Next evolutions": 6,
+        "Next evolutions": 7,
         "Open before the loop": 66
       }
     },
@@ -151,8 +152,8 @@
       "days": 30,
       "byClass": {
         "G": {
-          "owner": 14,
-          "recommended": 13,
+          "owner": 15,
+          "recommended": 14,
           "other": 1,
           "reshape": 0,
           "no": 0
@@ -256,10 +257,10 @@
     "date": "2026-12-07",
     "runs": 12,
     "shares": {
-      "first": null,
+      "first": 0,
       "second": 0
     },
     "trend": "none",
-    "verdict": "too few refinement findings to say: 0 and 18 in the halves, 3 each at least"
+    "verdict": "too few refinement findings to say: 2 and 19 in the halves, 3 each at least"
   }
 }

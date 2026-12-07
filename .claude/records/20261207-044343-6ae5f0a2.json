@@ -1,0 +1,65 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] The NU7 hook test's \"no walk read\" half cannot fail: in `goHere.test.ts` \"NU7: Walk me back never reads ...\", `scenicRead` is a fake, so `!asked.includes('listWalks')` holds whatever the code does and only `reads.length === 0` can fail. The half needs a `createScenicRead`-level case: a `kind: 'start'` goTo asking for no `listWalks`. Reopen when `goHere.test.ts` is next edited (`tend inbox G29`, the auditor's finding 5, Dec 7; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] New to you reads up to eight unsnapped walks' traces one after another to see whether any has a fix in the corridor (`readWalked`), about 240k fixes on the JS thread on native SQLite after a rules change, probably 1-3 s inside the 5 s race but unmeasured (the failure is safe: unread). A query bounded by the corridor's box (a narrow `Db` method, held by the contract suite) would read only the fixes that matter. Already a device check in `docs/NATIVE_UNVERIFIED.md` (\"Scenic routes\"); reopen with a measurement on a real library that passes 2 s (`tend inbox G29`, the auditor's finding 8, Dec 7; `src/lib/nav/scenicRead/shell.ts`; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] A merged New to you row can carry the \"new to you\" word with less unwalked ground than Direct: the merge guard in `routeOptions` checks only that the row it merges into names an unwalked run of 50 m or more, while the 100 m gain over Direct is checked on New to you's own discarded way. Inferred, not built as a case; fix by comparing the merged path's unwalked metres with Direct's before merging (`tend inbox G29`, the auditor's finding 4's related note, Dec 7; `src/lib/nav/scenic.ts` `routeOptions`; decision 0293)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] The `scenic` journey's \"fix preview-clutter audit 1: the trace was drawn before the preview and is drawn again as it closes\" is flaky: it reads the live map's drawn layers one second after the walk starts and before Go here is pressed (`drawnBefore` is empty when the first fixes have not drawn the trace yet). Seen red in 2 of 4 full runs on the `tend inbox G29` branch (nothing in that diff runs before the read) and green in 1 of 1 on main's own export (5281fe57): too few runs to tell main's rate. Wait for the trace to be drawn (poll `drawn` up to a few seconds) instead of a fixed 1100 ms; reopen with a count of reds over four runs of main's export (`tend inbox G29`, Dec 7; `scripts/e2e/journeys/scenic.js`)\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] Go here's notices for New to you: the words** (2026-12-07)\n  Area: navigation. Seen: `tend inbox G29`'s diff reviews (the ux-reviewer's 3 and 4 and the auditor's 7 and ruling a), and the steward's plan review (finding 7, already filed under Navigation and routes in `docs/DEFERRED.md`: \"New to you's notice words could say more\"). The owner's yes to G29 was to the entry's shape, not to these words, so the proxy does not reword them. Four cases, each a notice Go here says today, with the words suggested:\n  1. **The walks are not read yet** (a rules change leaves every walk unsnapped; more than eight, or one near the way, is unread): New to you gives no row and the notice is today's \"No scenic way nearby\", which is untrue (there may be) and not about scenic. Suggested: \"Your walks aren't read yet\".\n  2. **The person's first walk, the open walk being the only one near** (ground `none`, with no earlier walk): the notice says \"No walks of yours near here\", literally false while the walk under way is. Suggested: \"None of your walks went down streets here\".\n  3. **A walk that credited nothing near the way** (a ride-only walk, one that credited under a block of each named street): the same \"No walks of yours near here\" (the steward's 7). Suggested: the same words as case 2.\n  4. **The voice**: the notice (\"No walks of yours near here\"), the switch's note (\"Through streets your walks haven't been down\") and the row's line (\"down Hope Street, not on your walks\") say the same thing in three tones; the ux-reviewer asks whether the notice should speak as the row does. Suggested: \"None of your walks are near here\" for the plain none.\n  Recommended: change the words as suggested for cases 1 to 3 (they are untrue or false today, and cost one line each in `newToYouNotice` and its test); keep case 4's phrasing the owner's to pick among \"None of your walks went down streets here\" and \"None of your walks are near here\".\n  Precedent: none found among the adjacent apps in `docs/research/adjacent-apps.md` for a notice that says no recorded walk went near a way (the review searched `docs/research/`: 0 hits).\n  Otherwise: leave the words as built.\n",
+      "number": "T90"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G29",
+        "--reason",
+        "built as new-to-you-route (NU1-NU10, decision 0293) under the owner's yes in person, 2026-12-06: \"Yes, with the recommended answers (Recommended)\""
+      ],
+      "target": "sha256:204c933692690068bdac908e41791ba7c9932c16a50636043b9a7f8bac5f83fc"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G29 yes** (2026-12-07, base 5281fe57, area navigation), `--deploy main`. The owner's answer in person (2026-12-06): \"Yes, with the recommended answers (Recommended)\": the New to you switch off until turned on (for a person who saved their switches and one who never did), no row until every walk near the way is read, offered with a chosen destination (decision 0293, which supersedes the sentence of 0095 that \"Streets new to you\" is not offered). The plan's steward review ruled the open walk's own streets (within 20 m of its trace) not new, \"No new streets on the way\" not built, the fit's floor of 160 px at 390 x 844 with five rows, 320 x 568 a recorded limit, a cap of eight unsnapped walks, 5 m for a walked line beside an unwalked one.\n  - Built one: G29 as a `/slice --from=G29` on `tend/inbox-g29-20261207-0200` (`specs/new-to-you-route/spec.md`, NU1-NU10 and NU3b), test-first by history (9 of 10: NU9 is a guard that held from the start). A fourth switch, \"New to you\", off until switched on; with it on Go here reads the walks near the way (bounded by a cap of eight unsnapped walks and 5 s) and offers a row \"down Arnold Street, not on your walks\", with no count; \"No walks of yours near here\" when it is the only leaning and no walk went near; its row wraps whole and the preview's fit keeps 160 px of map above it. Eight source files plus `scripts/features.js`; no native module, no schema change.\n  - Review: auditor and ux-reviewer at the diff (0 high; auditor 4 medium and 4 low, ux 1 medium and 3 low): `new-to-you-route audit 1` (a tap on a row dropped the card's measured height, so the routes went under a tall card), `2` (the open walk's trace goes in as its walked runs, no chord across a ride or a pause), `3` (Cancel ends the read of the walks at once) and `4` (the merge guard tested, the spec's Record corrected) fixed, test first; the auditor's 5, 8 and the merged row's inferred hole and the flaky `fix preview-clutter audit 1` check filed `[loop]` low; the ux-reviewer's 2 (the five-row card at 320 x 568 covers the way, the Cancel X off screen) rejected as the recorded limit (G33); the notices' words filed to the owner as T90.\n  - Expectations (lens 0, nothing ratified or reworded): E-navigation-5, met by `scenic` NU2 only for a person who has switched New to you on (it is off for everyone until turned on).\n  - Journeys: `scenic` (30 ok, 0 not ok) and `launch` (76) green; `npm test` 4612 (4611 pass, 1 todo not mine); typecheck and lint clean. Filed to the owner: G33 (the preview card's scroll ceiling, a new look with a mock-up, decision 0252), T90, and two hand-edits under Open before the loop (`specs/scenic-routes/spec.md` l.63; `docs/DEFERRED.md` l.28).\n"
+    }
+  ]
+}
