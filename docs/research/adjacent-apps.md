@@ -521,6 +521,20 @@ Recorded for Everyday places (`docs/research/everyday-places.md`, Dec 12).
   hidden until the map zooms in. Not followed: a hidden mark is a place lost from the walk. Source: from memory,
   unverified (the page returned no body). **Unverified**.
 
+### Choose among a journal's views (Return)
+
+Recorded for Chronicle's section bar (`docs/research/chronicle-chips.md`, G36).
+
+- **Day One** (iOS): a journal's views are List, Calendar, Media and Map: "The view options are along the top of the
+  app. Each one is a tap away." One control per view. Source:
+  https://dayoneapp.com/guides/tips-and-tutorials/journal-views-in-day-one-for-ios/ , read Dec 3, 2026. **Verified**
+  (the views and the wording; the page shows no second control for the same view).
+- **Journey** (iOS, Android): the views are named Journey, Calendar, Media and Atlas (the map of geo-tagged entries):
+  "When you select an entry from Journey, Calendar, Media, or Atlas view, Journey opens the timeline interface."
+  Source: https://support.journey.cloud/en/categories/app-interface-functionalities/articles/timeline-interface-in-journey ,
+  read Dec 12, 2026. **Verified** (the names only; how a person switches between them is not said, and the Android help
+  page answered 503).
+
 ### Where you have been: visits and history (Return, Earn)
 
 - **Google Maps Timeline** (Android): kept on the device ("saving each of your devices' precise locations to that
