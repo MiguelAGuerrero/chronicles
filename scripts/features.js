@@ -645,7 +645,7 @@ const IN_PROGRESS = {
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
-  'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-11-28' },
+  'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-12-12' },
   'offline-shell': { branch: 'tend/offline-shell-20261203', since: '2026-12-03' },
 };
 
