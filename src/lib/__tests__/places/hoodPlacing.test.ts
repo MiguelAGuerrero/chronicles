@@ -15,10 +15,10 @@ const cands = () => [baltimoreTown(), ...baltimorePoints()];
 const hoodNames = (r: ReturnType<typeof assignAreas>) => r.rows.map((x) => r.areas.get(x.area_key)!).filter((a) => a.level === 'neighborhood').map((a) => a.name).sort();
 
 test('HB7: AREA_RULES is 5, so every walk is placed again; a walk whose shapes could not be read is placed by points and tried again', () => {
-  assert.equal(AREA_RULES, '5');
+  assert.equal(AREA_RULES, '6');
   const mv = overturePoint('Mount Vernon');
   const r = assignAreas('w', walk([mv, stepToward(mv, [mv[0] + 0.01, mv[1]], 120)]), [], cands(), testBoundaries, null, [], [], baltimoreSet());
-  assert.ok([...r.areas.values()].every((a) => a.rules.startsWith('5/')), 'rows carry the new rules tag');
+  assert.ok([...r.areas.values()].every((a) => a.rules.startsWith('6/')), 'rows carry the new rules tag');
   // The shapes unread: placed by points as before, and not done (placesRead is false) so it is tried again.
   const byPoints = assignAreas('w', walk([mv, stepToward(mv, [mv[0] + 0.01, mv[1]], 120)]), [], cands(), testBoundaries, null, [], [], null);
   assert.deepEqual(hoodNames(byPoints), ['Mount Vernon']);

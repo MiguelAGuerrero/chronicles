@@ -339,6 +339,7 @@ Tags at the start of an item say who may take it (decision 0128; `/tend triage` 
 - Outlines bundled for a first launch offline: until a tile is read once, its towns go by points (TO3)
 - Where to read next on an exploring walk (`readCentre` in `useExplore`) still goes by points: the reads' candidates are stored without outlines
 - A neighborhood inside an outline town that isn't listed on the Explore tab still shows on the open town's page (`townOf` answers none)
+- **A community is placed, but Explore still lists it as a town** (fix community-in-township, decision 0297, the owner's scope): a walk in Lake Hiawatha is titled by it and filed under Parsippany-Troy Hills, while Explore's town row still shows Lake Hiawatha as a town card of its own and `areaFor` (checklists) still gives such a point the township or the village by its old rules. Nothing the app shows says what a community, a village or a hamlet is, or that it is part of its township: the owner's /investigate of 2026-12-12 takes that up. A community is reached by its label's kilometre only (it has no border), so a walk at the far side of a large one (Hicksville, about 18 km²) is titled by the township there.
 
 ## Atlas grading (AG1-AG6, decision 0084)
 

@@ -3,7 +3,7 @@ import { distanceM, isBreak, type PauseSpan } from '../geo';
 import { readTrace, smoothKept } from '../rides';
 import type { Fill, LngLat, TracePoint } from '../types';
 import { hoodAt } from './hoods';
-import { townAt, withOutlines, type OutlineSet } from './outlines';
+import { townAt, withCommunities, withOutlines, type OutlineSet } from './outlines';
 import { AREA_RULES, AREA_SAMPLE_M } from './rules';
 import type { Area, AreaLevel, BoundarySource, PlaceCandidate, Region, WalkArea } from './types';
 
@@ -50,7 +50,7 @@ interface Sample {
  * pieces. Each piece takes its country and state from real outlines where
  * the boundary source has them, its town (the outline holding it where the
  * outlines were read, else the nearest town within reach, TO1-TO3, TO7) in that
- * same state, and the nearest neighborhood within reach inside that town (TO6). Each neighborhood then
+ * same state, and the nearest neighborhood or community within reach inside that town (TO6). Each neighborhood then
  * hangs under the one town most of its metres were in; with no town it is
  * left out. A walk across two neighborhoods counts in both. A walk with no
  * distance (a standstill) is placed where it stood, with no metres.
@@ -74,7 +74,8 @@ export function assignAreas(
   const ridden = (t: number) => tr.rides.some((r) => t >= r.t0 && t <= r.t1);
   // The outlines' release is not in the tag (TO9): a new edition alone never places every walk again.
   const rules = `${AREA_RULES}/${boundaries.id}`;
-  candidates = withOutlines(candidates, outlines);
+  // A settlement with no border inside a town's is a community of that town (fix community-in-township).
+  candidates = withCommunities(withOutlines(candidates, outlines), outlines);
 
   const nearest = (level: AreaLevel, p: LngLat, allowed: (c: PlaceCandidate) => boolean = () => true): PlaceCandidate | null => {
     let best: { c: PlaceCandidate; score: number } | null = null;

@@ -236,6 +236,27 @@ export function withHoods(candidates: PlaceCandidate[], set: OutlineSet | null |
   return out.filter((c) => c.level !== 'neighborhood' || c.hoodOutline || !(coveredBy(set, c.at) && shaped.some((o) => inOutline(c.at, o.hoodOutline!))));
 }
 
+/** The kind a community of a town carries (fix community-in-township): a settlement inside a town's border with none of its own. */
+export const COMMUNITY = 'community';
+
+/**
+ * Fix community-in-township: placing's candidates with each settlement that has no border of its own, inside another
+ * town's border, made a community of that town. Lake Hiawatha (a census-designated place, mapped as a village) lies wholly
+ * inside Parsippany-Troy Hills' border, so the border decided every piece and the walk was titled by the township. As a
+ * community it is placed below the town as neighborhoods are, at a neighborhood's reach, so a walk there is titled by it and
+ * filed under the township. Only where the label's own tile was read (so "no border" means none) and a border holds it; a
+ * village with its own border, one outside every border and one in a tile not read stay towns. Candidates come through
+ * `withOutlines` first. Placing only: Explore lists towns as before.
+ */
+export function withCommunities(candidates: PlaceCandidate[], set: OutlineSet | null | undefined): PlaceCandidate[] {
+  if (!set?.towns.length) return candidates;
+  return candidates.map((c) =>
+    c.level !== 'town' || c.outline || !coveredBy(set, c.at) || !set.towns.some((t) => inOutline(c.at, t))
+      ? c
+      : { level: 'neighborhood', name: c.name, at: c.at, reachM: AREA_REACH_M.neighborhood, kind: COMMUNITY },
+  );
+}
+
 /** The town a point is in, and how it was decided. */
 export interface TownPick {
   c: PlaceCandidate;
@@ -286,7 +307,8 @@ export function townAt(
  */
 export function hoodAllowed(hood: PlaceCandidate, town: TownPick | null, set: OutlineSet | null | undefined): boolean {
   // Whole-towns audit 7: a hamlet is a neighborhood only inside the town border that decided the piece; out of town, never.
-  if (hood.kind === 'hamlet') return !!town && town.by === 'outline' && !!town.c.outline && coveredBy(set, hood.at) && inOutline(hood.at, town.c.outline);
+  // Fix community-in-township: a community is its town's, as a hamlet is.
+  if (hood.kind === 'hamlet' || hood.kind === COMMUNITY) return !!town && town.by === 'outline' && !!town.c.outline && coveredBy(set, hood.at) && inOutline(hood.at, town.c.outline);
   if (!town || town.by !== 'outline' || !town.c.outline || !coveredBy(set, hood.at)) return true;
   return inOutline(hood.at, town.c.outline);
 }

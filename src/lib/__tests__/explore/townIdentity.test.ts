@@ -209,7 +209,7 @@ test('TI7: town rows of the code before are listed again, its neighborhood rows 
 // ---- TI8: placing is untouched
 
 test('TI8: placing joins as before (3 km), AREA_RULES is unchanged, and a town card counts the same walks', () => {
-  assert.equal(AREA_RULES, '5');
+  assert.equal(AREA_RULES, '6');
   const [x, y] = outlineTileOf(HERE);
   const set = outlineSet([{ key: outlineTileKey(x, y), z: 12, x, y, release: 't', read_at: 1, pieces: [{ id: 'c', name: 'Bigcity', polygons: square(HERE, 1) }], points: [] }]);
   const near: PlaceCandidate = { level: 'town', name: 'Bigcity', at: km(3.5, 0), reachM: AREA_REACH_M.city };

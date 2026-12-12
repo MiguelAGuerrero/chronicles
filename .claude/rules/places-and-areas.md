@@ -87,6 +87,13 @@ Placing walks in neighborhoods, towns, cities and states (`lib/areas`), the boun
   - **Hamlets inside a town are neighborhoods** (whole-towns audit 7, decision 0132; `AREA_RULES` 4): `finish.ts` adds
     `hamletsFromTiles` to the candidates, and `hoodAllowed` takes a hamlet only inside the outline that decided the
     piece's town (never by a town's point, never out of town), so a hamlet listed on Explore's town page is walked too.
+  - **A community is its town's** (fix community-in-township, decision 0297; `AREA_RULES` 6): a settlement label
+    (village, town) with no border of its own, whose tile was read and which lies inside another town's border (Lake
+    Hiawatha, a census-designated place in Parsippany-Troy Hills), is made a community of that town by `withCommunities`
+    (`areas/outlines.ts`, after `withOutlines`, in `assignAreas` only): stored at the neighborhood level with kind
+    `community`, reach 1 km, taken only inside the border that decided the piece's town (`hoodAllowed`, as a hamlet). The
+    walk is titled by it and filed under the town. Never call one a neighborhood in words. Explore and `areaFor` don't
+    take communities (the owner's scope): Explore still lists one as a town card.
   - **Traps:** outlines are clipped at tile edges, so "not inside" means
     something only where the point's own tile was read (`coveredBy`).
     Of nested outlines the smaller wins by area of the pieces read (Midtown
