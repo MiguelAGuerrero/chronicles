@@ -777,6 +777,35 @@ What they share: one file, made from settings on a tap, holding the media with t
 file back; Apple Journal and Polarsteps export a copy you can keep but not restore. Used by
 `docs/research/app-backup.md` (decision 0241).
 
+### Say what kind of place an area is, and what it is part of (Earn, Return)
+
+Looked up Dec 12, 2026, for the owner's `/investigate` of a place that is not quite a neighborhood (a hamlet, a village,
+a community inside a township; `docs/research/place-hierarchy.md`).
+
+- **Wikipedia** (a settlement's article): the lead names the kind and the parent in one sentence, "Lake Hiawatha is an
+  unincorporated community and census-designated place (CDP) located within Parsippany–Troy Hills Township in Morris
+  County"; the infobox's type line, "Census-designated place in New Jersey, United States", then a line each for its
+  County ("Morris") and Township ("Parsippany-Troy Hills"). Source: https://en.wikipedia.org/wiki/Lake_Hiawatha,_New_Jersey ,
+  read Dec 12, 2026. **Verified**.
+- **Overture Maps divisions** (our outline source): a locality's `class` is one of `megacity`, `city`, `town`,
+  `village` ("A smallish permanent human settlement that is smaller than a town, but larger than a hamlet"), `hamlet`
+  ("A very small, isolated human settlement in a rural area"), "more specific than its `subtype`". Lake Hiawatha's
+  record is class `village`, its parent the township. Source:
+  https://docs.overturemaps.org/schema/reference/divisions/types/division_class/ , read Dec 12, 2026. **Verified**.
+- **Nominatim** (OpenStreetMap's geocoder): a reverse lookup names a point's parents by kind, most specific first,
+  `village`, `town`, `city`, `county`, `country` ("Wylde Green", "Sutton Coldfield", "City of Birmingham", "West
+  Midlands (county)", "United Kingdom"), and `display_name` joins them with commas; `addresstype` says what kind the
+  result itself is. Source: https://nominatim.org/release-docs/latest/api/Reverse/ , read Dec 12, 2026. **Verified**.
+- **Apple Maps / MapKit**: a place's area carries a `locality` and, under it, a `subLocality` (a neighborhood or named
+  area) and `dependentLocalities`; a place card's subtitle names the kind and its parent ("Neighborhood · Brooklyn").
+  Source: from memory, unverified (the MapKit JS page rendered no text when read Dec 12). **Unverified**.
+- **Google Maps**: a searched settlement's panel names it with a kind line from its knowledge panel ("Census-designated
+  place in New Jersey"). Source: from memory, unverified. **Unverified**.
+
+What they share: the kind is a short word or phrase beside the name, never a badge, and the parent is named after it
+("within", "in", a comma), most specific first. Nobody calls a community a neighborhood; the reference works say what it
+is and what holds it.
+
 ### Know where you are when a screen lists or plans from it (Earn)
 
 Looked up Nov 27, 2026, for the owner's `/investigate` of Plan an outing planning from a town left hours before
