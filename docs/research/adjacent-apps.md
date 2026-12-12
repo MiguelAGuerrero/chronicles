@@ -487,6 +487,25 @@ Seen only as search summaries from a cloud session (Nov 20; the pages could not 
 - **Foursquare / Swarm** (iOS): a town hall or a station is a place to check in to, counted and ranked. A counter-example
   (VISION Never: tallies). Source: from memory, unverified. **Unverified**.
 
+### Show the kinds of everyday place you care about on the map, unnamed (Earn)
+
+Recorded for Everyday places (`docs/research/everyday-places.md`, Dec 12).
+
+- **OsmAnd** (Android, iOS): "Menu → Configure map → POI overlay…" picks one or more categories (Android: "switch between
+  selecting one or more points of interest"), and every place of them is shown on the map, "with an orange circle (starting
+  at zoom level 9)"; "By default, Favorites and points of interest (POI) are displayed without names", names being a
+  separate setting ("Point Labels"); a tap opens the place's context menu. Source:
+  https://docs.osmand.net/docs/user/map/point-layers-on-map and https://docs.osmand.net/docs/user/map/configure-map-menu
+  (read Dec 12). **Verified**. The model: chosen kinds, a mark each, no name; Chronicles departs in drawing the mark in
+  quiet ink rather than a loud circle, under its finds.
+- **Google Maps** (Android, iOS): "use the category buttons for search suggestions" at the top of the screen; results
+  come as "red mini-pins or red dots, where mini-pins show the top results. The square pins are ads", and a pin's details
+  carry "ratings or reviews". Source: https://support.google.com/maps/answer/3092445 (read Dec 12; the page does not
+  name the Coffee button itself). **Verified**. A counter-example (VISION Never: ratings, "top results", ads); a search
+  you start each time, not a layer that stays.
+- **Apple Maps** (iOS): cafés and shops are drawn on the base map with a glyph of their kind and their name at the zooms
+  the map chooses, with no switch for which kinds. Source: from memory, unverified. **Unverified**.
+
 ### Places that share a spot on the map (Earn)
 
 - **Leaflet.markercluster** (web map library): markers that stay together at the bottom zoom are spread out when

@@ -1,0 +1,11 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-12T12:00:00Z"},"title":"Everyday places mock-up","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"Today at 390 px: Navigate's Layers"},
+"LayersAfter.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"Recommended at 390 px: Everyday places in Layers"},
+"MapAfter.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"Recommended at 390 px: the signs, a café tapped"},
+"IntoBefore.dc.html":{"x":0,"y":964,"w":390,"h":844,"title":"Today at 390 px: What I'm into, its end"},
+"IntoAfter.dc.html":{"x":470,"y":964,"w":390,"h":1200,"title":"Recommended at 390 px: the new section, scrolled"},
+"Into320.dc.html":{"x":940,"y":964,"w":320,"h":1200,"title":"Recommended at 320 px: the longest row"}},
+"order":["Main.dc.html","LayersAfter.dc.html","MapAfter.dc.html","IntoBefore.dc.html","IntoAfter.dc.html","Into320.dc.html"],
+"notes":{"legend":{"x":1410,"y":0,"w":420,"size":"m","fill":"gray","text":"Everyday places: what changes\n\n• A new layer, “Everyday places”, in the map's Layers panel (on every map that has the panel), on as soon as one kind is picked.\n• Each place of a picked kind is a small sign: a white disc with the kind's glyph in muted grey, under the “?” marks, never in the accent and never with a name on the map.\n• A tap opens a small card: the kind and the distance in words (“A café”, “A two-minute walk”), Walk here and Open in Maps. No name, hours, rating or count.\n• What I'm into gains a last section, “Everyday places”: every kind of shop and food the map's data knows, under Food and drink and Shops, all off at first. Chains included.\n• Not a find: never a “?”, never marked found, never in an area's card, never counted.\n\nRests on: the owner's /investigate answers (Dec 12); the town-fixtures look TF11; decisions 0044 and 0194 amended.\n\nChoices drawn as recommended: the sign's look (a disc, as the map's other signs), the selected sign ringed in ink."}},
+"designSystems":[]}
