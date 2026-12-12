@@ -789,6 +789,25 @@ What they share: the position a screen plans from is read when that screen asks 
 current is marked as such (Google's gray dot), never shown as you; location off is said where it matters, with the
 way to turn it on. None needs tracking between uses to do this.
 
+### See where a chosen place lies from you (Earn)
+
+Looked up Dec 12, 2026, for the owner's `/investigate` of framing the selected area and their dot together
+(`docs/research/selection-relative-to-me.md`).
+
+- **Apple Maps** (iOS 27): "You can zoom out to see your entire route onscreen, from the starting point to the
+  destination"; an "Overview Mode button" shows it, a "Turn-by-Turn Mode button" goes back. Source:
+  https://support.apple.com/en-ie/guide/iphone/iph1b3553719/ios , read Dec 12, partly as a summary (the words may not
+  be exact). **Verified**.
+- **Apple Maps** (iOS 14): walking or transit, "Tap the route card at the bottom of the screen, then tap Overview."
+  Source: https://support.apple.com/guide/iphone/overview-route-directions-a-list-iphd18fd55e5/14.0 , read Dec 12,
+  partly as a summary. **Verified**.
+- **Google Maps** (Android): the navigation help page has no overview of the whole route; "Show route overview" is
+  listed as a voice command by androidcentral. Source: https://support.google.com/maps/answer/3273406?hl=en (read Dec
+  12, whole: the absence is verified); the voice command from a search summary. **Unverified**.
+
+Both of Apple's overviews frame a route, start to destination, by one tap and a way back. Chronicles has no route to
+a selected area, so its shape keeps the one tap and frames you and the area.
+
 ### Come back to the app after dictating in another one (Honour)
 
 The owner dictates into Chronicles' text fields with Wispr Flow's keyboard; the keyboard cannot record in some states,
