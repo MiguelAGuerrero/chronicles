@@ -188,7 +188,7 @@ const FEATURES = [
       'src/app/into.tsx', 'src/lib/intoNav.ts', 'src/lib/intoGate.ts', 'src/lib/walkName.ts',
     ],
     journeys: ['marks', 'atlas', 'grading', 'snap', 'carousel', 'curiosities', 'freelook', 'small-places', 'placesearch', 'subtypes', 'openmaps', 'openmaps-chronicle', 'into', 'placeoffer', 'hidekind', 'position', 'exploresheet'],
-    specs: ['v1-discovery', 'explore-atlas', 'pocket-alert-nudge', 'reminder-bell', 'atlas-grading', 'town-presence', 'discrete-navigation', 'explore-carousel', 'places-worth-the-stop', 'places-pipeline', 'remarkable-and-public', 'places-out-of-town', 'presence-and-kinds', 'whole-towns', 'community-parks', 'free-look', 'small-places', 'place-search', 'explore-go-here', 'go-here-everywhere', 'explore-subtypes', 'more-attractions', 'open-in-maps-here', 'what-im-into-page', 'sights-and-local-life', 'tap-to-capture-places', 'capture-at-a-place', 'places-layer', 'modes-to-layers', 'town-identity', 'moment-assignment-fallback', 'poi-hide-from-card', 'current-position', 'explore-in-navigate'],
+    specs: ['v1-discovery', 'explore-atlas', 'pocket-alert-nudge', 'reminder-bell', 'atlas-grading', 'town-presence', 'discrete-navigation', 'explore-carousel', 'places-worth-the-stop', 'places-pipeline', 'remarkable-and-public', 'places-out-of-town', 'presence-and-kinds', 'whole-towns', 'community-parks', 'free-look', 'small-places', 'place-search', 'explore-go-here', 'go-here-everywhere', 'explore-subtypes', 'more-attractions', 'open-in-maps-here', 'what-im-into-page', 'sights-and-local-life', 'tap-to-capture-places', 'capture-at-a-place', 'places-layer', 'modes-to-layers', 'town-identity', 'moment-assignment-fallback', 'poi-hide-from-card', 'current-position', 'explore-in-navigate', 'you-and-the-area'],
   },
   {
     name: 'kind-walk',
@@ -647,6 +647,7 @@ const IN_PROGRESS = {
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-12-12' },
   'offline-shell': { branch: 'tend/offline-shell-20261203', since: '2026-12-12' },
+  'you-and-the-area': { branch: 'tend/inbox-20261213-1611', since: '2026-12-13' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));

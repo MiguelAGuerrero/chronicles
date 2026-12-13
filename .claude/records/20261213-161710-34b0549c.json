@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| One tap frames you and the selected area together (a round edge button above Locate on the Explore tab and on Navigate's raised Explore sheet, drawn with an area selected and a position known; one tap fits the map once to your dot and the area; no state; YA1-YA5, G35) | `tend/inbox-20261213-1611` | started 2026-12-13 under `/tend inbox G35 yes`: spec and plan, the steward's plan review next |\n"
+    }
+  ]
+}
