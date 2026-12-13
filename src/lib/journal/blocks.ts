@@ -1,5 +1,6 @@
 // @layer core
 import { Lexer, type Token, type Tokens } from 'marked';
+import { noteLexing } from '../notePage/escapes';
 
 /**
  * A page-written note on the journal's sheet (chronicle journal JN26, JN27; decisions 0151, 0155): its Markdown read
@@ -90,7 +91,7 @@ export function noteBlocks(md: string): NoteBlock[] {
   const kept = md.replace(HELD, (m) => `\uE000${held.push(m) - 1}\uE001`);
   const safe = kept.replace(MENTION, (m) => `\uE000${held.push(m) - 1}\uE001`);
   const out: NoteBlock[] = [];
-  walk(new Lexer({ gfm: true }).lex(safe), out);
+  walk(new Lexer(noteLexing()).lex(safe), out);
   return out
     .map((b) => ({ ...b, text: b.text.replace(HELD, (m, i: string) => held[Number(i)] ?? m) }))
     .filter((b) => b.text.trim().length > 0 && !/^\[[ xX]?\]$/.test(b.text.trim()));

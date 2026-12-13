@@ -5,13 +5,14 @@
  * null, every note written before) is read literally: each of its lines a paragraph of plain text, so `# 3 buses`
  * stays as typed, and once written in it is kept as Markdown that shows the same characters.
  */
-import type { AnyExtension, JSONContent, MarkdownToken, NodeViewRenderer } from '@tiptap/core';
+import { Extension, decodeHtmlEntities, type AnyExtension, type JSONContent, type MarkdownToken, type NodeViewRenderer } from '@tiptap/core';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Mention } from '@tiptap/extension-mention';
 import { MarkdownManager } from '@tiptap/markdown';
 import { Paragraph } from '@tiptap/extension-paragraph';
 import { StarterKit } from '@tiptap/starter-kit';
 import { parseRefs, refToken } from '../refs';
+import { unescapeMarks, webAddress, webAddressStart } from './escapes';
 
 export type BodyFormat = 'md' | null;
 
@@ -42,7 +43,9 @@ const keepLeading = (line: string) =>
     // A line of three or more -, * or _ would read as a rule (note-pages audit 7).
     .replace(/^(\u00a0*)([-*_])((?:\s*\2){2,}\s*)$/, '$1\\$2$3')
     .replace(LEADING, (_m, sp: string, mark: string) => `${sp}${/^\d/.test(mark) ? mark : `\\${mark[0]}${mark.slice(1)}`}`)
-    .replace(/^(\s*\d+)([.)])(?=\s)/, '$1\\$2');
+    .replace(/^(\s*\d+)([.)])(?=\s)/, '$1\\$2')
+    // A line of only |, :, - or = would read as a table's dividing row or a heading's underline (fix note-escapes 3).
+    .replace(/^(\u00a0*)([|:=-])(?=[|:=\- \t]*$)/, '$1\\$2');
 
 const SafeParagraph = Paragraph.extend({
   renderMarkdown(node, helpers, ctx) {
@@ -77,23 +80,54 @@ export function noteExtensions(o: EditorOptions = {}): AnyExtension[] {
   ];
 }
 
-let manager: MarkdownManager | null = null;
-const markdown = () => (manager ??= new MarkdownManager({ extensions: noteExtensions() }));
-
 /** One line of a literal note: its words and its mentions, nothing read as a mark. */
-const literalLine = (line: string): JSONContent => {
+const literalLine = (line: string, words: (text: string) => string = (t) => t): JSONContent => {
   const content: JSONContent[] = [];
   for (const p of parseRefs(line)) {
-    if ('text' in p) content.push({ type: 'text', text: p.text });
+    if ('text' in p) {
+      const text = words(p.text);
+      if (text) content.push({ type: 'text', text });
+    }
     else content.push({ type: 'mention', attrs: { id: p.ref, label: p.label } });
   }
   return content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
 };
 
+/** Reading only (fix note-escapes 1, 2): a web address is words, its backslashes undone (`escapes.ts`). */
+const WebAddress = Extension.create({
+  name: 'noteWebAddress',
+  markdownTokenizer: {
+    name: 'noteWebAddress',
+    level: 'inline',
+    start: webAddressStart,
+    tokenize: (src: string) => webAddress(src) as MarkdownToken | undefined,
+  },
+});
+
+/**
+ * Reading only (fix note-escapes 4): the page has no table, so a body that a line broken with Shift+Enter turned into
+ * one before the fix reads as the lines it was written from, never as an empty page.
+ */
+const TableAsLines = Extension.create({
+  name: 'noteTableAsLines',
+  markdownTokenName: 'table',
+  parseMarkdown: (token: MarkdownToken) => {
+    const content: JSONContent[] = [];
+    String(token.raw ?? '').replace(/\n+$/, '').split('\n').forEach((line, i) => {
+      if (i) content.push({ type: 'hardBreak' });
+      content.push(...(literalLine(line.replace(/ {2,}$/, ''), (t) => decodeHtmlEntities(unescapeMarks(t))).content ?? []));
+    });
+    return { type: 'paragraph', content };
+  },
+});
+
+let manager: MarkdownManager | null = null;
+const markdown = () => (manager ??= new MarkdownManager({ extensions: [...noteExtensions(), WebAddress, TableAsLines] }));
+
 /** A body as the editor's document. */
 export function toDoc(body: string, format: BodyFormat): JSONContent {
   if (format === 'md') return markdown().parse(body);
-  return { type: 'doc', content: body.split('\n').map(literalLine) };
+  return { type: 'doc', content: body.split('\n').map((line) => literalLine(line)) };
 }
 
 /** The editor's document as the body it is kept as (always Markdown). */

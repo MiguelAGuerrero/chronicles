@@ -1,5 +1,6 @@
 // @layer core
 import { Lexer, type Token, type Tokens } from 'marked';
+import { noteLexing } from './escapes';
 
 /**
  * Note pages (NP10, decision 0151): a note the page wrote, as words. Its Markdown is read with `marked`, the lexer
@@ -49,7 +50,7 @@ function blocks(tokens: Token[], lines: string[]): void {
 
 export function stripMarks(md: string): string {
   const lines: string[] = [];
-  blocks(new Lexer({ gfm: true }).lex(md), lines);
+  blocks(new Lexer(noteLexing()).lex(md), lines);
   // A bare box with no words is no words (note-pages audit 6).
   return lines.map((l) => l.trim()).filter((l) => l.length > 0 && !/^\[[ xX]?\]$/.test(l)).join('\n');
 }

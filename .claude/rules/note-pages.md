@@ -19,6 +19,12 @@ paths:
     task lists; the mention as `@[id|words]` (0125) through its own Markdown tokenizer; a paragraph's leading `#`, `1.`,
     `-`, `>` kept as text. `toDoc(body, format)` reads a body the page wrote (`body_format` 'md') as Markdown and any
     other note literally (a paragraph per line); `toBody` always writes Markdown. Unit tests run it in Node.
+    **Every reader reads back what the writer wrote** (fix note-escapes): the writer backslashes `\`, `` ` ``, `*`, `_`,
+    `[`, `]`, `~` in words, but GFM reads a web address as a link and keeps those backslashes (`a_b` came back `a\_b`, one
+    more each save); so `toDoc`, `stripMarks` and `noteBlocks` all lex with `noteLexing()` (`lib/notePage/escapes.ts`,
+    core), which takes an address first as words, escapes undone. A Shift+Enter line of only `|`, `:`, `-`, `=` is
+    escaped too (a table's dividing row or a setext underline emptied the page), and a body that already holds a table
+    reads as its lines (`TableAsLines`). A new reader of a page's Markdown uses `noteLexing()`, never `{ gfm: true }`.
   - **Words elsewhere** come from `plainNote(body, body_format)` (`lib/refs.ts`), which drops the marks of a page with
     `marked`, the lexer `@tiptap/markdown` uses (a pure package in core). Every reader of a note passes `body_format`;
     one that doesn't reads a page's marks as words.
