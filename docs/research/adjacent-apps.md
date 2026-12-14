@@ -697,6 +697,23 @@ until it is cleared.
 - **Google Maps**: a route with its arrival time, spoken turns, "faster route available" prompts and rerouting said aloud. Source:
   from memory, unverified. **Unverified**. A counter-example: the prompt to change route is the nag this product leaves out.
 
+### See the towns ahead on the road you're driving (Earn)
+
+- **Garmin Drive** (Drive 52, Drive 5 Pro): "While you are traveling on a highway or navigating a route that includes a highway,
+  the Cities Ahead tool provides information about upcoming cities along the highway"; for each city "the distance to the highway
+  exit and the services available". Source: https://www8.garmin.com/manuals/webhelp/drive52/EN-US/GUID-346636C4-D7A6-41F3-92F1-C9218CA3A685.html ,
+  read Dec 13, 2026 through a fetcher. **Verified**. The model: no route needed, a list along the road. Recorded by `/investigate towns-ahead`.
+- **Garmin DriveTrack 71**: "From the map, select Map tools > Up Ahead"; the road-signs list "is available only while you are
+  traveling on a highway or when your route includes a highway". Source:
+  https://www8.garmin.com/manuals/webhelp/garmindrivetrack71/EN-US/GUID-033B9E44-1B66-4923-9E36-F2DB57CA85A4.html , read Dec 13, 2026
+  through a fetcher. **Verified**. Opened by the user from the map's tools, never pushed.
+- **iExit** (iOS): "It figures out where you are on the Interstate, and shows you what's ahead"; only on US limited-access highways;
+  no destination is asked. Source: https://apps.apple.com/us/app/iexit-interstate-exit-guide/id401746066 , read Dec 13, 2026 (the
+  developer's listing). **Verified**. The model for no destination; a counter-example in part: "which station is cheapest" ranks.
+- **Apple Maps** (iPadOS 16): stops are found along a route only "while following a route", from Add Stop on the route card.
+  Source: https://support.apple.com/guide/ipad/find-stops-along-your-route-ipad590dd01f/16.0/ipados , read Dec 13, 2026 through a
+  fetcher's summary (cut off). **Partly verified**. The counter-model: it needs a destination.
+
 ### Keep a drive as part of the day (Honour, Return)
 
 - **Apple Voice Memos**: the Action button can start a recording, saved with the name of your location. Source: support.apple.com,
