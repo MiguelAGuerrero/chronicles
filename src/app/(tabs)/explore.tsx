@@ -9,7 +9,7 @@ import { AtlasTile } from '../../components/atlas/AtlasTile';
 import { CentreMark, MoveMapToggle, ShowAreasPill } from '../../components/atlas/FreeLookControls';
 import { YouAndAreaButton } from '../../components/atlas/YouAndAreaButton';
 import { youAndArea, youAndAreaLabel, youAndAreaShown } from '../../lib/atlas/sheet';
-import { exploreColumn, exploreFits } from '../../lib/stackSlots';
+import { exploreClearRight, exploreColumn, exploreFits } from '../../lib/stackSlots';
 import { focusOn } from '../../lib/focus';
 import { SearchButton, SearchSheet } from '../../components/atlas/PlaceSearch';
 import { centreOf, emptyLook, listedAround, lookPage, lookRowLabel, lookWords, lookedList, type NamedLook } from '../../lib/atlas/freeLook';
@@ -857,8 +857,8 @@ export default function Explore() {
     if (!youBox) return;
     // The camera is the reader's now, as a neighborhood's selection marks it: a border that arrives later never frames over it.
     framed.current = readerTook(framed.current, pickFrom.current.page, pickFrom.current.build);
-    // Your dot is often at the box's edge: kept clear of the edge column (its 12 inset, the 44 pt button and 12 more).
-    setFit((f) => ({ bounds: youBox, key: f.key + 1, pad: { ...mapPad, right: Math.max(mapPad.right, 12 + 44 + 12) } }));
+    // Your dot is often at the box's edge: kept clear of the columns drawn (audit 2: the second on a short phone), inside the 640 column.
+    setFit((f) => ({ bounds: youBox, key: f.key + 1, pad: { ...mapPad, right: Math.max(mapPad.right, Math.max(0, (screen.w - 640) / 2) + exploreClearRight(column)) } }));
   };
   // The card alone says location is blocked: no banner says it again (tend walk-screen audit 10, the owner, Nov 14).
   const error = exploreBanner(walkStart.error ?? locError, finding.blocked);

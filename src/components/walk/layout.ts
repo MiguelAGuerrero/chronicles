@@ -2,7 +2,7 @@ import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { topClear, Z_ORDER } from '../../lib/atlas/sheet';
 import { sheetRide } from '../../lib/atlas/sheetRide';
-import { edgeIndex, edgePlace, layersCorner, pillsBottom, type ColumnSlot, type EdgeSlot } from '../../lib/stackSlots';
+import { DOT_CLEAR, edgeIndex, edgePlace, layersCorner, pillsBottom, type ColumnSlot, type EdgeSlot } from '../../lib/stackSlots';
 import { useStore } from '../../lib/useStore';
 
 /**
@@ -71,6 +71,7 @@ export function useStackLayout() {
   // bar under it) stand beside it (`edgePlace`, YA5).
   const fits = sheetUp ? Math.floor((height - colTop - capsTop - EDGE_LIFT + STACK_GAP) / (EDGE + STACK_GAP)) : 4;
   const place = (s: ColumnSlot) => edgePlace(edgeIndex(s, sheetUp), fits);
+  const edgeRightOf = (s: ColumnSlot) => right + (CAP - EDGE) / 2 + place(s).col * (EDGE + STACK_GAP);
   const edgeBottom = (s: ColumnSlot) => capsTop + EDGE_LIFT + place(s).index * (EDGE + STACK_GAP);
   /** The Layers button (ML3): the bottom-left corner above the scale bar, clear of the top's navigation bar. */
   const layers = layersCorner({ barTop: barTop + lift, sideInset, scaleBottom: SCALE_BOTTOM, scaleH: SCALE_H, edge: EDGE });
@@ -83,7 +84,9 @@ export function useStackLayout() {
     /** An edge button's right edge: centred on the captures' column. */
     edgeRight: right + (CAP - EDGE) / 2,
     /** A slot's right edge: the column's, or a column to its left when the slot stands beside it on a short phone (YA5). */
-    edgeRightOf: (s: ColumnSlot) => right + (CAP - EDGE) / 2 + place(s).col * (EDGE + STACK_GAP),
+    edgeRightOf,
+    /** What a fit of you and the area pads on the right (you-and-the-area audit 2): the capture stack and the columns of the slots drawn, clear of your dot. */
+    fitClearRight: (drawn: ColumnSlot[]) => Math.max(right + CAP, ...drawn.map((s) => edgeRightOf(s) + EDGE)) + DOT_CLEAR,
     capBottom,
     edgeBottom,
     layers,

@@ -62,6 +62,14 @@ export function exploreColumn(p: { selected: boolean; locate: boolean; fits?: nu
   return { frame: frame.bottom, compass: compass.bottom, moveMap: moveMap.bottom, frameRight: frame.right, compassRight: compass.right, moveMapRight: moveMap.right };
 }
 
+/** What a fit of you and the area keeps clear of your dot beside a button (you-and-the-area audit 2): 8, and the dot's 9 (7 and a 2 px ring) rounded up. */
+export const DOT_CLEAR = 8 + 12;
+
+/** The tab's fit of you and the area pads its right side by this (audit 2): the widest column drawn, its 44 pt button, and clear of your dot. */
+export function exploreClearRight(c: { frameRight: number; compassRight: number; moveMapRight: number }): number {
+  return Math.max(TAB_RIGHT, c.frameRight, c.compassRight, c.moveMapRight) + 44 + DOT_CLEAR;
+}
+
 /** How many of the tab's edge slots the map's height holds: from Locate's 8 up to 12 under the Layers button at the map's top. */
 export function exploreFits(mapH: number, topInset: number): number {
   return Math.max(1, Math.floor((mapH - TAB_LOCATE - (topInset + 8 + 44 + 12) + 12) / TAB_STEP));

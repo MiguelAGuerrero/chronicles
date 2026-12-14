@@ -39,6 +39,8 @@ export type ExploreSheetHost = {
   starting: boolean;
   /** The map's padding for a fit: what the sheet and the pill leave of it. */
   fitPadding: { top: number; right: number; bottom: number; left: number };
+  /** The right padding of the fit of you and the area (you-and-the-area audit 2): the stack and the edge columns drawn, clear of your dot. */
+  bothRight?: number;
   /** Set the ready screen's destination (near, fresh: Walk to; When I get there). */
   onSetDestination: (dest: Waypoint) => void;
   /** Start the walk in place toward it (the far question's Walk now, ready). */
@@ -106,9 +108,11 @@ export function useExploreSheet(o: ExploreSheetHost) {
   // change frames the area as before; a second tap fits the same box again.
   const [both, setBoth] = useState<{ nonce: number; box: Bounds } | null>(null);
   const areaFrame = useMemo<Bounds | null>(() => (sel ? boundsOf([sel.area.at], frameM(sel.area)) : null), [sel]);
-  const frame = both && both.nonce === nonce ? both.box : areaFrame;
+  const bothOn = !!both && both.nonce === nonce;
+  const frame = both && bothOn ? both.box : areaFrame;
   const fitKey = FIT_KEY0 + nonce * 2 + (frame ? 1 : 0);
-  const { top: padTop, right: padRight, bottom: padBottom, left: padLeft } = o.fitPadding;
+  const { top: padTop, bottom: padBottom, left: padLeft } = o.fitPadding;
+  const padRight = bothOn ? Math.max(o.fitPadding.right, o.bothRight ?? 0) : o.fitPadding.right;
   useEffect(() => {
     sheetDraw.set({ areaPoints, ring: map.ring, borders: borders ?? undefined, fitBounds: frame, fitKey, fitPadding: { top: padTop, right: padRight, bottom: padBottom, left: padLeft } });
   }, [areaPoints, map.ring, borders, frame, fitKey, padTop, padRight, padBottom, padLeft]);

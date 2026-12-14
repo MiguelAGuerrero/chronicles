@@ -37,7 +37,15 @@ async function run(h) {
     return { bg: s.backgroundColor, border: s.borderColor, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, label: e.getAttribute('aria-label'), glyph: glyph ? getComputedStyle(glyph).color : null };
   });
   const locateStyle = (pg) => pg.locator(id('locate')).filter({ visible: true }).first().evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundColor, border: s.borderColor }; });
+  // Your dot (7 px and its 2 px white ring) clear of each button by `gap`: the distance from its centre to the button's box.
+  const clearOf = (xy, boxes, gap = 8, r = 9) => !!xy && boxes.filter(Boolean).every((b) => Math.hypot(Math.max(b.x - xy[0], 0, xy[0] - b.r), Math.max(b.y - xy[1], 0, xy[1] - b.b)) >= r + gap);
+  const youOn = async (pg) => {
+    const w = ((await pg.locator('[data-walker]').first().getAttribute('data-walker').catch(() => null)) || '').split(',').map(Number);
+    return w.length === 2 && w.every(Number.isFinite) ? w : h.start;
+  };
   const buttons = (pg, ts) => Promise.all(ts.map((t) => box(pg, id(t))));
+  const TAB_BUTTONS = ['locate', 'you-and-area', 'atlas-move-map', 'compass'];
+  const SHEET_BUTTONS = ['locate', 'recenter', 'you-and-area', 'walk-back', 'compass', 'moment-photo', 'moment-voice', 'moment-note', 'cap-photo', 'cap-voice', 'cap-note'];
   const camOf = async (pg) => ((await pg.locator('.maplibregl-map').first().getAttribute('data-center')) || '0,0').split(',').map(Number);
   const mAway = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180), (a[1] - b[1]) * 111320);
 
@@ -87,6 +95,10 @@ async function run(h) {
     check(b1.length === 4 && inside([you1], view) && inside(c1, view) && you1[0] + 9 <= loc.x && JSON.stringify(tilesAfter) === JSON.stringify(preTap) && (await selectedName(pg)) === far
       && tilesAfter.length === tilesBefore.length && (await shown(pg, 'atlas-card')) === 0,
       `YA2: on the tab one tap frames your dot and the selected area together, the dot clear of the edge column, the selection and the row unchanged (${JSON.stringify({ far, b1, you1, c1, view, columnX: loc.x })})`);
+    {
+      const bs = await buttons(pg, TAB_BUTTONS);
+      check(clearOf(you1, bs), `you-and-the-area audit 2: after the tap your dot is clear of every edge and capture button by 8 px: the tab at 390 x 844 (${JSON.stringify({ you1, bs })})`);
+    }
     await shot(pg, 'youandarea-tab-390');
     // YA3: a second tap fits the same box again; selecting another card frames that card as today.
     const cam1 = await camOf(pg);
@@ -123,6 +135,11 @@ async function run(h) {
       const lay = await box(pg, id('layers'));
       check(within(m, vw, vh) && !!lay && m.y >= lay.b && !overlap(m, b) && !overlap(m, l) && (await reachable(pg, id('atlas-move-map'))),
         `YA5: on the tab at ${vw} x ${vh} Move map stays on the map, under the Layers button and clear of the column (${JSON.stringify({ m, lay, b, l })})`);
+      await pg.click(id('you-and-area'));
+      await pg.waitForTimeout(2500);
+      const [dot] = await onScreen(pg, [start]);
+      const bs = await buttons(pg, TAB_BUTTONS);
+      check(clearOf(dot, bs), `you-and-the-area audit 2: after the tap your dot is clear of every edge and capture button by 8 px: the tab at ${vw} x ${vh} (${JSON.stringify({ dot, bs })})`);
       await shot(pg, `youandarea-tab-${vw}x${vh}`);
     }
     await c.close();
@@ -208,6 +225,10 @@ async function run(h) {
     const view = await sheetView(pg, 390);
     check(b1.length === 4 && inside([youXY], view) && inside(cs, view) && (await selectedName(pg)) === far && (await shown(pg, 'atlas-card')) === 0,
       `YA2: on the sheet one tap frames your dot and the selected area together above the sheet, the selection unchanged (${JSON.stringify({ far, b1, youXY, cs, view })})`);
+    {
+      const bs = await buttons(pg, SHEET_BUTTONS);
+      check(clearOf(youXY, bs), `you-and-the-area audit 2: after the tap your dot is clear of every edge and capture button by 8 px: the sheet at 390 x 844 (${JSON.stringify({ youXY, bs })})`);
+    }
     await shot(pg, 'youandarea-sheet-390');
     // The area's card at full height: no button (the edge column is under the card).
     await pg.locator(`${id('atlas-tile')}[data-selected="1"]`).filter({ visible: true }).first().click();
@@ -242,6 +263,21 @@ async function run(h) {
     check(within(b, 320, 568) && !!pill && b.y >= pill.b && !!l && b.b <= l.y && (await reachable(s.pg, id('you-and-area'))),
       `YA5: on the sheet at 320 x 568 the button is whole, below the pill's row, above Locate and one tap (${JSON.stringify({ b, pill, l })})`);
     await shot(s.pg, 'youandarea-sheet-320x568');
+    // After the tap at 320 x 568 and 320 x 700, your dot clear of the column and the stack.
+    // The other town, its tile peeking at the row's right edge: tapped on its visible part, so you stand at the box's east edge.
+    const other = (await names(s.pg)).find((t) => t.sel !== '1')?.name;
+    await s.pg.locator(`${id('atlas-tile')}[data-name="${other}"]`).filter({ visible: true }).first().click({ position: { x: 10, y: 30 } }).catch(() => {});
+    await s.pg.waitForTimeout(2500);
+    for (const [vw, vh] of [[320, 568], [320, 700]]) {
+      await s.pg.setViewportSize({ width: vw, height: vh });
+      await s.pg.waitForTimeout(1500);
+      await s.pg.click(id('you-and-area'));
+      await s.pg.waitForTimeout(2500);
+      const [dot] = await onScreen(s.pg, [await youOn(s.pg)]);
+      const bs = await buttons(s.pg, SHEET_BUTTONS);
+      check(clearOf(dot, bs), `you-and-the-area audit 2: after the tap your dot is clear of every edge and capture button by 8 px: the sheet at ${vw} x ${vh} (${JSON.stringify({ dot, bs })})`);
+      await shot(s.pg, `youandarea-sheet-tap-${vw}x${vh}`);
+    }
     await s.c.close();
   }
 
@@ -274,6 +310,10 @@ async function run(h) {
     const view = await sheetView(pg, 390);
     const colX = (await box(pg, id('you-and-area')))?.x ?? 0;
     check(walker.length === 2 && inside([youXY], view) && inside(cs, view) && youXY[0] + 9 <= colX, `YA2: walking, one tap frames the walker and the selected area above the sheet, clear of the edge column (${JSON.stringify({ walker, b1, youXY, cs, view, colX })})`);
+    {
+      const bs = await buttons(pg, SHEET_BUTTONS);
+      check(clearOf(youXY, bs), `you-and-the-area audit 2: after the tap your dot is clear of every edge and capture button by 8 px: the sheet walking at 390 x 844 (${JSON.stringify({ youXY, bs })})`);
+    }
     await shot(pg, 'youandarea-walk-390');
     // YA4: the camera stays on the box while the sheet is up, the walker moving on; lowered, it follows the walker again.
     const camA = await camOf(pg);

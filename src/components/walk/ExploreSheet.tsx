@@ -12,6 +12,7 @@ import { AtlasTile } from '../atlas/AtlasTile';
 import { YouAndAreaButton } from '../atlas/YouAndAreaButton';
 import { Icon } from '../icons';
 import { theme } from '../ui';
+import type { ColumnSlot } from '../../lib/stackSlots';
 import { CAP, useStackLayout } from './layout';
 
 type PressableRef = ComponentRef<typeof Pressable>;
@@ -93,7 +94,9 @@ export function ExploreSheet(props: SheetProps) {
   // The row's height as laid out: the capture stack rides this far above the strip (XN5).
   const [rowH, setRowH] = useState(0);
   const { insetsTop, topColBottom, edge, onClose, ...host } = props;
-  const ex = useExploreSheet({ ...host, fitPadding: { top: clear, right: 24 + CAP, bottom: rowH + 16, left: 24 } });
+  // The fit of you and the area pads its right side by the stack and the columns drawn (audit 2): your dot at the box's edge stays clear of them.
+  const drawn: ColumnSlot[] = ['locate', 'frame', ...(edge.back ? (['back'] as const) : []), ...(edge.turned ? ([edge.back ? 'compass' : 'back'] as const) : [])];
+  const ex = useExploreSheet({ ...host, fitPadding: { top: clear, right: 24 + CAP, bottom: rowH + 16, left: 24 }, bothRight: at.fitClearRight(drawn) });
   const full = !!ex.card;
   const cap = rowHeight({ contentH: Number.MAX_SAFE_INTEGER, screenH: height, barTop: at.barTop, topClear: clear, topColBottom, edgeSlots: sheetEdgeSlots({ frame: !!ex.youAndArea, back: edge.back, turned: edge.turned }) });
 
