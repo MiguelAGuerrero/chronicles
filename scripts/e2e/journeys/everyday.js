@@ -6,7 +6,7 @@
 const INTO = 'What I’m into';
 
 async function run(h) {
-  const { navUrl, exploreUrl, at, check, shot, freshPage, features, style, openInto, closeInto, intoScrollTo, intoSettled } = h;
+  const { navUrl, exploreUrl, at, check, shot, freshPage, features, style, openInto, closeInto, intoScrollTo, intoSettled, drawerTo } = h;
   // A chain's café (EP4), an antiques shop and a restaurant no one picks, each a short walk from the start.
   features.push({ type: 'Feature', properties: { class: 'cafe', subclass: 'cafe', name: 'Starbucks', brand: 'Starbucks' }, geometry: { type: 'Point', coordinates: at(-0.9, -0.7) } });
   features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'antiques', name: 'Old Things' }, geometry: { type: 'Point', coordinates: at(-0.2, -0.3) } });
@@ -43,17 +43,17 @@ async function run(h) {
 
   // EP1: the layer is last in the panel, on at first, and with no kind picked its line says where to pick one; nothing is drawn.
   await openPanel(pg);
-  const order = await pg.locator(`${id('layers-panel')} [data-testid^=layer-]:not([data-testid^=layer-note]):not([data-testid^=layer-legend])`).evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
-  check.todo(order[order.length - 1] === 'layer-everyday', `EP1: Everyday places is the panel's last layer (${order.join(', ')})`);
-  check.todo(await layerOn(pg), 'EP1: on at first');
-  check.todo((await panelLine(pg)) === `Pick the kinds in ${INTO}.`, `EP1: with no kind picked, the line says where to pick one (${await panelLine(pg)})`);
-  check.todo((await signs(pg)).length === 0 && (await drawn(pg)).length === 0, 'EP7: no kind picked, no sign drawn');
+  const order = await pg.locator(`${id('layers-panel')} [data-testid^=layer-]:not([data-testid^=layer-status]):not([data-testid^=layer-legend])`).evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
+  check(order[order.length - 1] === 'layer-everyday', `EP1: Everyday places is the panel's last layer (${order.join(', ')})`);
+  check(await layerOn(pg), 'EP1: on at first');
+  check((await panelLine(pg)) === `Pick the kinds in ${INTO}.`, `EP1: with no kind picked, the line says where to pick one (${await panelLine(pg)})`);
+  check((await signs(pg)).length === 0 && (await drawn(pg)).length === 0, 'EP7: no kind picked, no sign drawn');
   await shot(pg, 'everyday-panel-none');
   await pg.keyboard.press('Escape');
 
   // EP2: the section after Complexes: its heading pinned, its line, Food and drink then Shops, every row off.
   const shown = await openInto(pg);
-  check.todo(shown && (await intoScrollTo(pg, 'kind-heading-everyday')), 'EP2: What I\'m into has an Everyday places section');
+  check(shown && (await intoScrollTo(pg, 'kind-heading-everyday')), 'EP2: What I\'m into has an Everyday places section');
   const section = await pg.evaluate(() => {
     const page = document.querySelector('[data-testid=into-page]');
     const ids = [...page.querySelectorAll('[data-testid^=kind-heading-], [data-testid^=everyday-]')].map((e) => e.getAttribute('data-testid'));
@@ -61,49 +61,53 @@ async function run(h) {
     return { ids, off: rows.every((r) => r.getAttribute('aria-checked') === 'false'), n: rows.length, text: page.innerText };
   });
   const at0 = section.ids.indexOf('kind-heading-everyday');
-  check.todo(at0 > section.ids.indexOf('kind-heading-complexes') && section.ids.indexOf('kind-heading-complexes') >= 0, `EP2: after Complexes (${section.ids.slice(-4).join(', ')})`);
-  check.todo(section.n >= 16 && section.off, `EP2: every kind, each off at first (${section.n})`);
-  check.todo(section.text.includes('On the map as a small sign, never as a place to find. Off until you pick one.') && section.text.includes('Food and drink') && section.text.includes('Shops'),
+  check(at0 > section.ids.indexOf('kind-heading-complexes') && section.ids.indexOf('kind-heading-complexes') >= 0, `EP2: after Complexes (${section.ids.slice(-4).join(', ')})`);
+  check(section.n >= 16 && section.off, `EP2: every kind, each off at first (${section.n})`);
+  check(section.text.includes('On the map as a small sign, never as a place to find. Off until you pick one.') && section.text.includes('Food and drink') && section.text.includes('Shops'),
     'EP2: the line and the two subheads, in the drawing\'s words');
-  check.todo(!/\d/.test(section.text.slice(section.text.indexOf('Everyday places'))), 'EP6: no number in the section');
+  check(!/\d/.test(section.text.slice(section.text.indexOf('Everyday places'))), 'EP6: no number in the section');
   await shot(pg, 'everyday-into');
 
   // EP1, EP3: the first pick turns the layer on and names the kinds; the signs stand where the café and the antiques shop are.
   await pick(pg, 'antiques');
   await pick(pg, 'cafes');
-  check.todo((await pg.locator(`${id('into-page')} ${id('everyday-kind-cafes')}`).first().getAttribute('aria-checked')) === 'true', 'EP2: Cafés is picked');
+  check((await pg.locator(`${id('into-page')} ${id('everyday-kind-cafes')}`).first().getAttribute('aria-checked')) === 'true', 'EP2: Cafés is picked');
   await closeInto(pg);
+  await drawerTo(pg, 'peek');
   await pg.waitForTimeout(2500);
   await openPanel(pg);
-  check.todo((await panelLine(pg)) === `Cafés and Antiques. Set in ${INTO}.`, `EP1: the line names the kinds in the page's order (${await panelLine(pg)})`);
+  check((await panelLine(pg)) === `Cafés and Antiques. Set in ${INTO}.`, `EP1: the line names the kinds in the page's order (${await panelLine(pg)})`);
   await pg.keyboard.press('Escape');
   await pg.waitForTimeout(600);
   const now = await signs(pg);
-  check.todo(now.some((s) => s.startsWith('cafes')) && now.some((s) => s.startsWith('antiques')) && !now.some((s) => s.startsWith('restaurants')),
+  check(now.some((s) => s.startsWith('cafes')) && now.some((s) => s.startsWith('antiques')) && !now.some((s) => s.startsWith('restaurants')),
     `EP3, EP7: a sign for each picked kind, none for the restaurant (${now.join(' ')})`);
-  check.todo(now.filter((s) => s.startsWith('cafes')).length >= 2, `EP4: the chain's café is a café like the other (${now.join(' ')})`);
+  check(now.filter((s) => s.startsWith('cafes')).length >= 2, `EP4: the chain's café is a café like the other (${now.join(' ')})`);
   const rendered = await drawn(pg);
-  check.todo(rendered.length > 0 && rendered.every((s) => /^everyday:(cafes|antiques)$/.test(s)), `EP3: the map draws them (${rendered.join(' ')})`);
-  check.todo(!(await pg.locator('.maplibregl-map').last().innerText()).includes('Old Things'), 'EP3: the sign is never named');
-  check.todo(/cafes/.test((await attr(pg, 'data-label-filter')) || ''), `EP3: the base map's name for a picked kind is hidden (${await attr(pg, 'data-label-filter')})`);
-  check.todo(((await attr(pg, 'data-layer-order')) || '').indexOf('everyday') < ((await attr(pg, 'data-layer-order')) || '').indexOf('waiting-dots'), 'EP3: the signs lie under the waiting dots and every pin');
+  check(rendered.length > 0 && rendered.every((s) => /^everyday:(cafes|antiques)$/.test(s)), `EP3: the map draws them (${rendered.join(' ')})`);
+  check(!(await pg.locator('.maplibregl-map').last().innerText()).includes('Old Things'), 'EP3: the sign is never named');
+  check(/cafes/.test((await attr(pg, 'data-label-filter')) || ''), `EP3: the base map's name for a picked kind is hidden (${await attr(pg, 'data-label-filter')})`);
+  check(((await attr(pg, 'data-layer-order')) || '').indexOf('everyday') < ((await attr(pg, 'data-layer-order')) || '').indexOf('waiting-dots'), 'EP3: the signs lie under the waiting dots and every pin');
   await shot(pg, 'everyday-signs-390');
 
   // EP5: a sign is never a find: no "?" or mark for a café or the antiques shop, and a tap on one opens nothing.
   const pins = await pg.locator('[data-testid=mark-pin], [data-testid=discovery-pin]').count();
-  check.todo(pins === 0, `EP5: no pin for a picked kind (${pins})`);
+  check(pins === 0, `EP5: no pin for a picked kind (${pins})`);
 
   // EP1: off in the panel, the signs are gone; on again they return; a reload keeps both the picks and the switch.
   await openPanel(pg);
   await pg.locator(`${id('layer-everyday')}:visible`).first().click().catch(() => {});
   await pg.waitForTimeout(700);
-  check.todo((await signs(pg)).length === 0 && (await drawn(pg)).length === 0, 'EP1: switched off, no sign is drawn');
+  check((await signs(pg)).length === 0 && (await drawn(pg)).length === 0, 'EP1: switched off, no sign is drawn');
   await pg.locator(`${id('layer-everyday')}:visible`).first().click().catch(() => {});
+  await pg.waitForTimeout(700);
+  check(await layerOn(pg) && (await signs(pg)).some((s) => s.startsWith('cafes')), 'EP1: on again, the signs return');
   await pg.keyboard.press('Escape');
+  await pg.waitForTimeout(500);
   await pg.reload();
   await pg.waitForSelector(id('layers'), { timeout: 30000 }).catch(() => {});
   await pg.waitForTimeout(3000);
-  check.todo((await signs(pg)).some((s) => s.startsWith('cafes')), 'EP1: a reload keeps the picks and the layer');
+  check((await signs(pg)).some((s) => s.startsWith('cafes')), `EP1: a reload keeps the picks and the layer (${(await signs(pg)).length}, ${await pg.evaluate(() => [...document.querySelectorAll('[data-everyday]')].map((e) => e.getAttribute('data-everyday')).join(' / '))})`);
 
   // EP1: the Explore tab names the kinds without pointing to a page it cannot open.
   await pg.goto(exploreUrl);
@@ -111,7 +115,7 @@ async function run(h) {
   await pg.waitForTimeout(2500);
   await openPanel(pg);
   const tabLine = await panelLine(pg);
-  check.todo(tabLine === 'Cafés and Antiques.', `EP1: the Explore tab's line names the kinds alone (${tabLine})`);
+  check(tabLine === 'Cafés and Antiques.', `EP1: the Explore tab's line names the kinds alone (${tabLine})`);
   await shot(pg, 'everyday-explore-panel');
   await pg.keyboard.press('Escape');
 
@@ -131,9 +135,10 @@ async function run(h) {
       range.selectNodeContents(leaf);
       return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1 ? leaf.textContent : null;
     }).filter(Boolean));
-    check.todo(wrapped.length === 0, `EP9: every label on one line at 320 px (${wrapped.join(', ')})`);
+    check(wrapped.length === 0, `EP9: every label on one line at 320 px (${wrapped.join(', ')})`);
     await closeInto(pg);
-  } else check.todo(false, 'EP9: the page opens at 320 px');
+    await drawerTo(pg, 'peek');
+  } else check(false, 'EP9: the page opens at 320 px');
   await pg.waitForTimeout(1500);
   await shot(pg, 'everyday-signs-320');
   await openPanel(pg);
