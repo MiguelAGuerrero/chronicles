@@ -47,17 +47,35 @@ The owner's calls, Dec 12 (`/investigate`, AskUserQuestion; decision 0294), verb
 - **Chains:** "Yes, include chains (Recommended)".
 - **The look:** "Approve as drawn (Recommended)" (the mock-up below).
 
+The owner's answers at the plan review, Dec 14 (in person, AskUserQuestion, to the steward's questions), verbatim; decision 0302
+amends 0294 for the first and third:
+
+- The base map's own name labels beside a sign (the steward's Silent 1): "Hide them on web (Recommended)".
+- Which kinds are listed (Silent 2): "Every kind, as decided (Recommended)".
+- The drawing's glyphs that repeat a kind of find's (steward 2: Antiques' and Bakeries' hourglass is Time capsules', Pubs and bars'
+  beer is Taverns', Records and music's notes are Concert halls', Florists' flower is Small memorials'): "Own icons for all
+  (Recommended)": every everyday kind wears a glyph no kind of find uses, and no two everyday kinds share one, the drawn ones
+  included.
+- A way from the Explore tab to What I'm into (steward 3): "Later, as its own item (Recommended)": filed in the inbox, not built
+  here.
+
 Chosen as the build's own (named so the owner can overrule them; see the plan):
 
-- **The kinds and their glyphs:** the drawing's sixteen, in its words and glyphs, and the other food and shop kinds the tiles' `poi`
-  layer carries under the same two headings ("… and every other kind of shop OpenStreetMap knows, under the same headings", the
-  drawing's note), each with an Ionicons outline glyph; a kind with no fitting glyph wears `bag-handle-outline`.
+- **The kinds and their glyphs:** the drawing's sixteen in its words, and the other food and shop kinds the tiles' `poi` layer
+  carries under the same two headings ("… and every other kind of shop OpenStreetMap knows, under the same headings", the drawing's
+  note), each with an Ionicons outline glyph of its own (the owner's "Own icons for all"); the drawn glyphs kept where no kind of
+  find wears them (the cup, the ice cream, the restaurant, the wine glass, the book, the price tag, the shirt, the gift, the glasses,
+  the bicycle).
 - **The signs start at zoom 14** (the tiles' `poi` layer is whole only at z14; below it the tiles hold a ranked few): a zoomed-out map
   shows none, so a town seen whole is not peppered with signs.
-- **Signs make room for each other**: two that would overlap draw one (the map's own collision on the web; on a phone the nearest
-  forty to the map's centre, decluttered as the marks are).
-- **The Layers line** names up to three picked kinds ("Cafés and Antiques. Set in What I’m into."); with more, the first two and
-  "and others"; with none, "Pick the kinds in What I’m into.".
+- **Signs make room for each other**: two that would overlap draw one, chosen by place alone (its key), never by the tiles' rank, a
+  name or a brand (on a phone the nearest forty to the map's centre).
+- **The Layers line** names up to three picked kinds in the page's order ("Cafés and Antiques. Set in What I’m into."); with more,
+  the first two and "and others"; with none, "Pick the kinds in What I’m into.". On the Explore tab, which has no way to the page
+  yet, the line names the kinds alone, or says "No kinds picked yet." (steward 3).
+- **The Layers row is last in the panel**, as drawn (the entry and 0294 say "beside Storefronts"; the drawing, which the owner
+  approved, puts it last).
+- **Picking the first kind turns the layer on**, as the drawing's legend says ("on as soon as one kind is picked"; steward 7).
 
 ## Mock-up
 
@@ -90,7 +108,8 @@ Google's, nothing is ranked, rated or searched.
   their rows: a switch per kind with its glyph and name, as every other row of the page. Reached as the page is today
   (its row in the walk's settings and on the ready screen, a place's card).
 - **The switch:** the map's Layers panel, a row "Everyday places" with a cup glyph, its line under it naming the kinds picked, or
-  saying to pick them in What I'm into.
+  saying to pick them in What I'm into (on Navigate, where its row is).
+- **The way to the page:** What I'm into's row in Navigate's settings shows with Places, Sights or Everyday places on (steward 4).
 - **The signs:** on the map around you, a white disc with a grey glyph, smaller than a "?" and under it.
 
 ## Every surface, from the code (decision 0167)
@@ -104,24 +123,32 @@ The maps with a Layers panel (`grep -rn "<LayersControl" src`) and the other map
 | Navigate's raised Explore sheet (the same two maps) | yes: the sheet draws on the screen's map | EP8 |
 | The Explore tab (`app/(tabs)/explore.tsx`), its Layers | yes, and the Layers row | EP1, EP8 |
 | Chronicle's Map, a day, a walk's replay, the outing page, a moment's map, the walk planner (`WalkMap` without a Layers panel) | no: no panel, no layer (EP8) | EP8 |
-| What I'm into (`components/IntoPage.tsx`, from Walk settings, Explore and a place's card) | the section | EP2, EP9 |
+| What I'm into (`components/IntoPage.tsx`, from its row in the walk's settings and on the ready screen, and a place's card; the Explore tab has no way to it, filed for later by the owner's answer) | the section | EP1, EP2, EP9 |
 | An area's card, the landing, the atlas, Storefronts, the outing's stores | no: never a find (EP5) | EP5 |
 
 ## Criteria
 
 - **EP1. Everyday places in Layers.** The Layers panel of Navigate (ready and walking) and of the Explore tab lists "Everyday
   places", its glyph a cup, last in the panel as drawn, on at first and remembered with the other layers (one setting for every map,
-  ML7). While it is on, its line under it names the picked kinds in words ("Cafés and Antiques. Set in What I’m into.") or, with
-  none picked, says to pick them ("Pick the kinds in What I’m into."). No number.
+  ML7); picking the first kind turns it on. While it is on, its line under it names the picked kinds in words, in the page's order,
+  whatever the map shows ("Cafés and Antiques. Set in What I’m into."), or, with none picked, says to pick them ("Pick the kinds in
+  What I’m into."). No number. The line is true wherever it shows: a map whose line names What I'm into has a way to it, so the
+  Explore tab's line names the kinds alone ("Cafés and Antiques.") or says "No kinds picked yet.". What I'm into's row in
+  Navigate's settings shows while Places, Sights or Everyday places is on.
 - **EP2. The kinds in What I'm into.** The page gains a last section, "Everyday places", its muted line "On the map as a small sign,
   never as a place to find. Off until you pick one.", then "Food and drink" and "Shops" over their rows: every food and shop kind
   the tiles' `poi` layer carries (the drawing's sixteen and the rest), each a switch with its glyph, all off at first, each saved as
-  it changes (no Save) and heard at once by an open map.
+  it changes (no Save) and heard at once by an open map. No everyday glyph is one a kind of find wears, and no two everyday kinds
+  share one (the owner's "Own icons for all").
 - **EP3. A quiet sign.** A place of a picked kind is drawn as its kind's glyph in the map's muted ink on a white disc with a grey
-  edge, smaller than a "?", under the "?" marks and the waiting dots, never in the accent, with no name at any zoom.
-- **EP4. Chains are signs.** A chain's café is a café: a place is a sign by its kind alone, whatever its name or brand.
+  edge, smaller than a "?", under the "?" marks and the waiting dots, never in the accent, with no name at any zoom. On the web the
+  base map's own name label of a place of a picked kind is hidden while the layer is on (the owner's "Hide them on web").
+- **EP4. Chains are signs.** A chain's café is a café: a place is a sign by its kind alone, whatever its name or brand. Where two
+  signs would overlap, the one drawn is chosen by place alone (its key), never by the tiles' rank, a name or a brand.
 - **EP5. Never a find.** No sign is a "?", is marked found, or reaches an area's card, the landing, the atlas or `isMarkable`; a tap
-  on a sign opens nothing in this slice. Presence, Storefronts, `PRESENCE_CODE` and `ATLAS_CODE` are unchanged.
+  on a sign opens nothing in this slice. No sign starts the pocket alert or a haptic, bends a suggested way or the Sights leaning,
+  reaches a walk's record, replay or Chronicle, or changes its look once passed. Presence, Storefronts, `PRESENCE_CODE` and
+  `ATLAS_CODE` are unchanged.
 - **EP6. Nothing counts them.** No screen counts the signs or the kinds picked, in digits or in words.
 - **EP7. Read from the tiles the map already reads.** The signs come from the `poi` layer of the tiles the map itself has loaded
   for what is on screen; no new host, no new fetch, nothing stored.
@@ -130,7 +157,8 @@ The maps with a Layers panel (`grep -rn "<LayersControl" src`) and the other map
   them.
 - **EP9. Whole at 320 px.** At 320 px no row of the section wraps, and the heading and its line show whole.
 - **EP10. The phone draws the same.** The native map draws the same signs from its own tiles (unverified on a device:
-  `docs/NATIVE_UNVERIFIED.md`).
+  `docs/NATIVE_UNVERIFIED.md`, with whether the sign reads on the real base map at zoom 14-16; hiding the base map's labels of a
+  picked kind is not done on a phone, which cannot read the style: filed `[phone]`).
 
 ## Routes and data
 

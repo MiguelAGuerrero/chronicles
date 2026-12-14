@@ -5,7 +5,7 @@ reads "lands on a rough base: explore (a change since its sweep added a screen o
 d14f6fa))" and "lands on a rough base: map (a change since its sweep added a screen or a control (b9fc26b))": resets by new controls,
 no open medium or high named. The slice builds only its own criteria.
 
-## Files to touch (thirteen source files, one new, and `scripts/features.js`)
+## Files to touch (fifteen source files, one new, and `scripts/features.js`; after the steward's review)
 
 | File | Layer | What |
 |---|---|---|
@@ -22,16 +22,20 @@ no open medium or high named. The slice builds only its own criteria.
 | `src/components/walk/useReady.tsx` | view | `mapProps.everyday = layers.on.everyday ? [...settings.everyday] : null`; the Layers notes gain `everyday: everydayLine(settings.everyday)` (EP1, EP8) |
 | `src/app/walk.tsx` | view | the walk's map: the same prop from its own `settings` and `layers`; its Layers notes the same (EP1, EP8) |
 | `src/app/(tabs)/explore.tsx` | view | reads the explore settings (`loadSettings`, `onSettings`, as `useAtlas` does), passes the prop and the note (EP1, EP8) |
+| `src/lib/explore/explore.ts` | core | `intoRowShown({ places, sights, everyday })`: the row shows with any of the three on (EP1, steward 4) |
+| `src/components/StartSettings.tsx` | view | passes `everyday: layers.on.everyday` to `intoRowShown` (EP1) |
 | `scripts/features.js` | | the spec under `explore`, `IN_PROGRESS`; the new journey under `explore` |
 
-`npm run book:files -- HEAD --max-src 12` before each commit. **This plan is over the brief's wire:** thirteen source files under
-`src/` and `scripts/features.js`, fourteen by `book:files`, against 12 (the entry counted "about eleven"; it did not list
-`meta.ts`, `backup/core.ts`, `explore/settings.ts` as the settings key's shell, `explore/intoPage.ts`, the page's core, or
-`map/types.ts`, the map's prop type). The thinner shapes considered, each refused: the prop beside the two maps instead of in
-`WalkMapProps` (13 by `book:files`; one prop outside the map's type); the kinds kept in `map_layers` (11; a list of kinds stored
-as layer switches, a data model bent to a count); the section drawn by `IntoPage.tsx` alone (12; its heading outside `intoPin`,
-so the page's pinned headings would stack wrongly, WI22). No dependency, no host, no migration, no derivation code, nothing
-`PRESENCE_CODE`, `ATLAS_CODE`, Storefronts or `isMarkable` read moves.
+`npm run book:files -- HEAD --max-src 16` before each commit: the orchestrator's ruling at the plan pause (Dec 14) set the cap at the
+fifteen source files above and `scripts/features.js`, no file beyond them; any further file is a stop. The thinner shapes the
+plan considered and refused, each a bend to a count (the steward agreed): the prop outside `WalkMapProps`; the kinds kept as layer
+switches in `map_layers`; the section drawn by `IntoPage.tsx` alone, outside `intoPin`. No dependency, no host, no migration, no
+derivation code; nothing `PRESENCE_CODE`, `ATLAS_CODE`, Storefronts or `isMarkable` read moves.
+
+Also in the web map: the base style's `poi` symbol layers (`poiLabelLayers`) get a filter that leaves out a picked kind's places
+while the layer is on (`everydayLabelFilter(picked)` from the core, joined to each layer's own filter, restored when off; the
+owner's "Hide them on web", EP3). `data-label-filter` on the map's box names the layers filtered, for the journey. The phone cannot
+read the style: filed `[phone]`.
 
 ## Data
 
@@ -47,11 +51,11 @@ shop and one chain café beside it (`features.push`, as `atlas` does, so `harnes
 
 | Id | Unit (`everyday.test.ts`) | Journey (`everyday`) |
 |---|---|---|
-| EP1 | `EP1: Everyday places is in the registry, last, on at first, with a cup`; `EP1: the line names up to three kinds, then "and others", and says to pick one with none; no digit` | `EP1: Navigate's Layers lists Everyday places last, on, its line naming Cafés and Antiques`; the same on the walk and on the Explore tab; `EP1: with no kind picked, the line says to pick them in What I’m into` |
-| EP2 | `EP2: every kind is food or shops, with a label and a glyph the font has, no id twice`; `EP2: the drawing's sixteen are there in its words and glyphs`; `EP2: the section follows Complexes: a pinned heading, its line, Food and drink, then Shops, every row off at first`; `EP2: picked kinds are read back, an unknown id dropped` | `EP2: the page ends with Everyday places, its line, Food and drink and Shops, every kind off`; `EP2: a switch saves as it changes and the map hears it` (the sign appears with the page closed, without a reload) |
-| EP3 | `EP3: a sign carries its kind and glyph and no name` | `EP3: the café and the antiques shop show as their signs, under the "?" layer` (`__renderedIn` holds `everyday:cafes` and `everyday:antiques`; the layer stands under `waiting-dots`); `EP3: the sign's look: no name drawn, never the accent` (the layer's paint and layout, read in the page) |
-| EP4 | `EP4: a chain's café is a café, whatever its name or brand` | `EP4: the chain café shows as a café sign` |
-| EP5 | `EP5: no sign is markable: presence and curation unchanged` (`isMarkFor` over every kind's classes is as before; `PRESENCE_CODE` is `p12`; `ATLAS_CODE` unchanged); `EP5: presence, curation and the atlas never import the everyday table` | `EP5: a tap on a sign opens nothing` |
+| EP1 | `EP1: the line names kinds in the page's order, whatever the map shows`; `EP1: every map whose Layers line names What I'm into has a way to it` (the Explore tab's line never names the page); `EP1: picking the first kind turns Everyday places on` (`firstPick`); `EP1: with Places and Sights off and Everyday places on, the walk's settings show What I'm into` (`intoRowShown`); `EP1: Everyday places is in the registry, last, on at first, with a cup`; `EP1: the line names up to three kinds, then "and others", and says to pick one with none; no digit` | `EP1: Navigate's Layers lists Everyday places last, on, its line naming Cafés and Antiques`; the same on the walk and on the Explore tab; `EP1: with no kind picked, the line says to pick them in What I’m into` |
+| EP2 | `EP2: no everyday glyph is a kind of place worth the stop's, and no two everyday kinds share one`; `EP2: every kind is food or shops, with a label and a glyph the font has, no id twice`; `EP2: the drawing's sixteen are there in its words`; `EP2: the section follows Complexes: a pinned heading, its line, Food and drink, then Shops, every row off at first`; `EP2: picked kinds are read back, an unknown id dropped` | `EP2: the page ends with Everyday places, its line, Food and drink and Shops, every kind off`; `EP2: a switch saves as it changes and the map hears it` (the sign appears with the page closed, without a reload) |
+| EP3 | `EP3: a sign carries its kind and glyph and no name`; `EP3: the label filter hides a picked kind's base labels and keeps the rest` (evaluated with the style spec's `featureFilter`) | `EP3: the café and the antiques shop show as their signs, under the "?" layer` (`__renderedIn` holds `everyday:cafes` and `everyday:antiques`; the layer stands under `waiting-dots`); `EP3: the sign's look: no name drawn, never the accent` (the layer's paint and layout, read in the page); `EP3: on the web the base map's label layer is filtered while the layer is on, and not when off` (`data-label-filter`, a `poi` label layer the journey adds to the served style) |
+| EP4 | `EP4: a chain's café is a café, whatever its name or brand`; `EP4: overlapping signs are thinned by key, never by rank or name` (the order and the sort key read no `rank` or name) | `EP4: the chain café shows as a café sign` |
+| EP5 | `EP5: no sign is markable: presence and curation unchanged` (`isMarkFor` over every kind's classes is as before; `PRESENCE_CODE` is `p12`; `ATLAS_CODE` unchanged); `EP5: presence, curation and the atlas never import the everyday table`; `EP5: a sign never alerts, never bends a route, never changes once passed` (only the two maps and the page's core read `everydayKinds`; the pocket alert, the route leanings, the recorder and the replay never import it; the sign's paint reads no state) | `EP5: a tap on a sign opens nothing`; `EP5: after the walker passes a sign it looks the same` |
 | EP6 | `EP6: no word of the layer or the section counts` (every string of `everydayKinds.ts` and the line for 0-40 kinds: no digit, no number word) | `EP6: no digit in the Layers line or the section` |
 | EP7 | `EP7: signs come only from poi points of a picked kind, one per place` (an unpicked kind, a line, a duplicate across two tiles) | `EP7: no request leaves for a host the map did not already use` (`h.nothingLeaves`, and no new tile URL after the signs draw) |
 | EP8 | `EP8: the maps with a Layers panel pass the kinds; no other WalkMap does` (reads the source: the three hosts pass `everyday=`, no other `<WalkMap` host does) | `EP8: the layer off takes the signs away; on again they return`; `EP8: every kind off takes them away`; `EP8: on the walk and on the Explore tab the signs show` |
@@ -67,10 +71,8 @@ minutes), and `launch` (the smoke). `grep` for what is renamed or removed: nothi
 ## Deferred
 
 - The tap's card ("A café", the distance, Walk here, Open in Maps): the next slice, as the entry says.
-- **What I'm into's row is shown only with Places or Sights on** (`intoRowShown`, `explore.ts:574`): with both off and Everyday places
-  on, the walk's settings offer no way to the page that holds the kinds (a place's card still does). Making the row show for
-  Everyday places too touches `explore.ts` and `StartSettings.tsx`, past this plan's files: filed `[owner]` for the owner, unless the
-  steward rules it inside EP1's finding.
+- A way from the Explore tab to What I'm into: the owner's "Later, as its own item (Recommended)", an inbox entry.
+- Hiding the base map's labels of a picked kind on a phone: filed `[phone]`.
 
 ## Native paths that will not run on a device
 
@@ -104,7 +106,28 @@ its end, under its muted line; for the switch, the map's Layers button, its last
 named so the owner can overrule it: the signs are muted ink, not each kind's colour (the drawing's, the owner's pick over "signs in
 each kind's colour"); smaller than a "?"; none below zoom 14; no name; the section is the page's last.
 
-## Judgment calls for the steward
+## The steward's review (Dec 14) and the rulings
+
+The steward: aligned, no breach, seven drifts, one tone. Accepted 7, deferred 0, rejected 0; three to the owner, answered.
+
+- steward 1 (EP5 gaps): accepted, its sentence in EP5 with its test.
+- steward 2 (glyphs that repeat a kind of find's): accepted; the owner, "Own icons for all (Recommended)": every everyday kind a glyph
+  no kind of find uses and no two alike, the drawn kinds included (decision 0302); the What I'm into section and a map of signs
+  pictured at the diff for the owner.
+- steward 3 (the Explore tab's line): accepted in part: the spec's line 107 corrected, EP1's line true wherever it shows; the way in
+  from the Explore tab is the owner's "Later, as its own item (Recommended)", filed in the inbox.
+- steward 4 (`intoRowShown`): accepted inside the slice, `places || sights || everyday` (`explore.ts`, `StartSettings.tsx`).
+- steward 5, 6, 7: accepted as criteria lines with their tests (thinned by key; the page's order; the first pick turns the layer
+  on, the row last as drawn).
+- steward 8 (tone of the section's line): no change; the words are the drawing's.
+- Silent 1: the owner, "Hide them on web (Recommended)": EP3, on the web; the phone filed `[phone]`.
+- Silent 2: the owner, "Every kind, as decided (Recommended)": no change.
+- Silent 5 (legibility on real tiles): pictured on real tiles at the diff if they can be served; otherwise in EP10's native item.
+- Judgment calls 1-5: the file count (the orchestrator: fifteen and `scripts/features.js`); Bakeries `pizza-outline`; "Art supplies"
+  kept; zoom 14 and forty kept; What I'm into's row inside the slice.
+- The steward's expectation line, drafted (`npm run expectations -- draft explore`, Serves: Earn), for the owner.
+
+The plan's original judgment calls, kept for the record:
 
 1. The file count (above).
 2. The drawing gives Bakeries the same hourglass as Antiques (`hourglass-outline`, both rows): built as drawn, or a glyph of its own
