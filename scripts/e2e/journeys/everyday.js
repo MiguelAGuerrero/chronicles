@@ -11,6 +11,10 @@ async function run(h) {
   features.push({ type: 'Feature', properties: { class: 'cafe', subclass: 'cafe', name: 'Starbucks', brand: 'Starbucks' }, geometry: { type: 'Point', coordinates: at(-0.9, -0.7) } });
   features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'antiques', name: 'Old Things' }, geometry: { type: 'Point', coordinates: at(-0.2, -0.3) } });
   features.push({ type: 'Feature', properties: { class: 'restaurant', subclass: 'restaurant', name: 'Supper Room' }, geometry: { type: 'Point', coordinates: at(-0.3, -0.8) } });
+  // Degenerate geometry (the diff review): a crowd of twelve cafés 10 m apart east of the start, and an antiques shop on one café's own point.
+  const crowd = at(1.5, -0.5);
+  for (let i = 0; i < 12; i++) features.push({ type: 'Feature', properties: { class: 'cafe', subclass: 'cafe', name: `Crowd ${i}` }, geometry: { type: 'Point', coordinates: at(1.5 + (i % 4) * 0.1, -0.5 + Math.floor(i / 4) * 0.1) } });
+  features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'antiques', name: 'Same Spot' }, geometry: { type: 'Point', coordinates: crowd } });
   // A base label layer for points of interest, as the real style has: EP3 hides a picked kind's names from it.
   style.layers.push({ id: 'poi-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', filter: ['==', '$type', 'Point'],
     layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11 }, paint: { 'text-color': '#596273' } });
@@ -89,6 +93,27 @@ async function run(h) {
   check(/cafes/.test((await attr(pg, 'data-label-filter')) || ''), `EP3: the base map's name for a picked kind is hidden (${await attr(pg, 'data-label-filter')})`);
   check(((await attr(pg, 'data-layer-order')) || '').indexOf('everyday') < ((await attr(pg, 'data-layer-order')) || '').indexOf('waiting-dots'), 'EP3: the signs lie under the waiting dots and every pin');
   await shot(pg, 'everyday-signs-390');
+
+  // EP4: where signs would overlap, MapLibre places some and not others, by key alone; two kinds on one point stay two signs (two keys).
+  await pg.evaluate((c) => window.__zoomTo(c, 17), crowd);
+  await pg.waitForTimeout(2500);
+  const crowdData = (await signs(pg)).filter((x) => /@-71\.3(8|9)/.test(x));
+  const crowdDrawn = await pg.evaluate((c) => {
+    const [x, y] = window.__project(c);
+    const r = document.querySelectorAll('canvas.maplibregl-canvas');
+    const b = r[r.length - 1].getBoundingClientRect();
+    return (window.__renderedIn?.([[x - b.left - 60, y - b.top - 60], [x - b.left + 60, y - b.top + 60]]) ?? []).filter((v) => v.startsWith('everyday'));
+  }, crowd);
+  check((await signs(pg)).some((x) => x.startsWith('antiques@')) && (await signs(pg)).filter((x) => x.startsWith('antiques@')).length >= 2,
+    `EP4: an antiques shop on a café's own point is its own sign (${(await signs(pg)).filter((x) => x.startsWith('antiques@')).join(' ')})`);
+  await shot(pg, 'everyday-crowd-390');
+  await pg.evaluate((c) => window.__zoomTo(c, 13.5), crowd);
+  await pg.waitForTimeout(2000);
+  check((await drawn(pg)).length === 0, `EP3: below zoom 14 no sign is drawn (${(await drawn(pg)).join(' ')})`);
+  await shot(pg, 'everyday-z13-390');
+  await pg.evaluate((c) => window.__zoomTo(c, 16), h.start);
+  await pg.waitForTimeout(2000);
+  console.log(`# crowd: ${crowdData.length} signs in the data, drawn near it: ${JSON.stringify(crowdDrawn)}`);
 
   // EP5: a sign is never a find: no "?" or mark for a café or the antiques shop, and a tap on one opens nothing.
   const pins = await pg.locator('[data-testid=mark-pin], [data-testid=discovery-pin]').count();

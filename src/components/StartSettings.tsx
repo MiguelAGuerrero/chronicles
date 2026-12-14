@@ -51,6 +51,9 @@ export function StartSettings(props: {
   const { dest, fix, settings } = props;
   const grouping = useStore(momentPill.store, (st) => st.grouping);
   const sightsOn = useStore(routeLeanings.store, (s) => s.includes('sights'));
+  // EP1: the row shows with Places, Sights or Everyday places on (read here: an optional chain in the JSX's test skips the compiler).
+  const on = props.layers ? props.layers.on : null;
+  const intoShown = intoRowShown({ places: !!on && !!on.places, sights: sightsOn, everyday: !!on && !!on.everyday });
   // Distances in km or miles (QL16): saved as it changes, every screen redraws at once. Every line below takes the
   // units as an input, so the React Compiler builds it again on a switch (tend map 23).
   const { units, range } = useDistance();
@@ -86,7 +89,7 @@ export function StartSettings(props: {
       )}
       {/* WI1: one row where the list was; the kinds and Complexes are on its page (decision 0192). Scenic routes' Sights
           read the kinds too, so it shows with Explore or Sights on (what-im-into-page audit 6, the owner, Nov 18). */}
-      {intoRowShown({ places: !!props.layers?.on.places, sights: sightsOn, everyday: !!props.layers?.on.everyday }) && <IntoRow />}
+      {intoShown && <IntoRow />}
 
       {props.layers ? <LayersKey map="navigate" layers={props.layers} heading="On the map" headingStyle={styles.section} /> : null}
 
