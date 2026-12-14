@@ -268,7 +268,7 @@ export default function JournalEditor(props: Props) {
     .page .pic-play { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.55); }
     .page .pic-play::after { content: ''; position: absolute; left: 17px; top: 12px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
     .page .pic-context { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: ${p.muted}; }
-    .page .card, .page .pic-context { font-family: ${SANS}; }
+    .page .card, .page .pic-context { font-family: ${SANS}; line-height: 1.3; }
     .page .card { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; padding: 8px 10px; border: 1px solid ${p.edge}; border-radius: 12px; background: ${p.surface}; cursor: pointer; white-space: normal; }
     .page .card-name { font-weight: 600; font-size: 15px; }
     .page .card-line { font-size: 13px; color: ${p.muted}; }

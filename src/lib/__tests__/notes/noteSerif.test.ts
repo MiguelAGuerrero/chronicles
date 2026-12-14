@@ -41,3 +41,9 @@ test('fix note-page-serif: what the app says on the page stays in its sans (jour
   const app = rule('.page .card, .page .pic-context');
   assert.match(app, /font-family: \$\{SANS\};/, `a mention's card and a picture's line are the app's: ${app}`);
 });
+
+test('fix note-page-serif audit 1: a mention\'s card and a picture\'s line keep their own line height under the serif page', () => {
+  // `.page`'s 28 px is a length, inherited as it is: the card's 15 and 13 px lines would sit 28 px apart.
+  const app = rule('.page .card, .page .pic-context');
+  assert.match(app, /line-height: 1\.3;/, `the app's lines set their own height: ${app}`);
+});

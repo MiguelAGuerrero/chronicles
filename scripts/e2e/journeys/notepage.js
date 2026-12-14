@@ -13,7 +13,7 @@ const SEED = () => {
   const piece = (id, t, body, body_format) => ({ id, moment_id: id, t, kind: 'text', file_path: null, body, body_format });
   const long = 'A long line to scroll past, the queue and the bread and the street. '.repeat(90);
   const moments = [
-    { id: 'page', t: now - 2 * DAY, body: `# Bakery\n\nSmelled it **two** blocks *off*.\n\n- rye\n- warm\n\n1. one\n2. two\n\n- [ ] come back\n- [x] ask her name\n\n> the queue went round the corner\n\n${long}\n\nThe last line.`, body_format: 'md' },
+    { id: 'page', t: now - 2 * DAY, body: `# Bakery\n\nSmelled it **two** blocks *off*, past @[fig|The fig tree].\n\n- rye\n- warm\n\n1. one\n2. two\n\n- [ ] come back\n- [x] ask her name\n\n> the queue went round the corner\n\n${long}\n\nThe last line.`, body_format: 'md' },
     { id: 'old', t: now - 3 * DAY, body: '> 5 km\n*sigh*\nsnake_case\n# 3 buses', body_format: null },
     { id: 'fig', t: now - 4 * DAY, body: 'The fig tree on Hope Street.', body_format: null },
     { id: 'placed', t: now - 5 * DAY, body: 'Kept at the corner, with its place.', body_format: 'md', lat: 41.8195, lon: -71.4006 },
@@ -235,6 +235,13 @@ async function run(h) {
   await shot(pg, 'np-05-reader-320');
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(400);
+  // fix note-page-serif audit 1: a mention's card in the reader keeps the app's sans and its own line height, not the page's 28 px.
+  const refCard = await pg.locator('[data-testid=note-reader] [data-testid=ref-card] .card-line').first().evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { family: s.fontFamily, size: s.fontSize, line: s.lineHeight };
+  }).catch(() => null);
+  check(!!refCard && !/Georgia|ui-serif/.test(refCard.family) && parseFloat(refCard.line) < 20,
+    `fix note-page-serif audit 1: a mention's card keeps the app's sans and its own line height (${JSON.stringify(refCard)})`);
   const read = {
     h1: await pg.locator('[data-testid=note-reader] h1').count(), task: await pg.locator('[data-testid=note-reader] ul[data-type=taskList] li').count(),
     quote: await pg.locator('[data-testid=note-reader] blockquote').count(), strong: await pg.locator('[data-testid=note-reader] strong').count(),
