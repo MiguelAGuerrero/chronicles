@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)"
+      ],
+      "body": "- [ ] **Do:** on iOS and Android, on the Explore tab with your position found and a town other than your own selected, tap the round button right above Locate (\"Show you and <the town>\"); then on a walk, raise the \"Explore\" sheet, select a far card and tap the same button, walk on a little with the sheet up, then lower it. **Expect:** each tap eases the one MapLibre RN map once to a box holding your dot and the whole area (the town's border when drawn), inside the screen's padding (`WalkMap.native.tsx`'s `fitBounds`/`fitKey`); on the walk the camera stays there while the sheet is up and follows you again once it is lowered; the button is a 44 pt white disc with VoiceOver and TalkBack saying \"Show you and <the area>\". (YA2, YA4, YA5)\n"
+    }
+  ]
+}
