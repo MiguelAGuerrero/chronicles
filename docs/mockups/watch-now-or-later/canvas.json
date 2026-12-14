@@ -1,0 +1,12 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-13T16:18:30Z"},"title":"Watch it now or later mock-up","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"Today: Stop held (the paused walk)"},
+"TodayCard.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"Today: the first replay's card"},
+"Ask390.dc.html":{"x":1020,"y":0,"w":390,"h":844,"title":"Recommended at 390 px: asked as the replay opens"},
+"Ask320.dc.html":{"x":1490,"y":0,"w":320,"h":640,"title":"Recommended at 320 px"},
+"AskOnWalk390.dc.html":{"x":1890,"y":0,"w":390,"h":844,"title":"Alternative at 390 px: asked on the walk screen"}},
+"order":["Main.dc.html","TodayCard.dc.html","Ask390.dc.html","Ask320.dc.html","AskOnWalk390.dc.html"],
+"notes":{
+"legend":{"x":0,"y":964,"w":860,"size":"m","fill":"gray","text":"What changes: holding Stop still ends and keeps the walk. Before anything plays, one choice: Watch it now (the first replay as today) or Later (Chronicle's Memories, the walk listed like any other, its first replay saved for its first open). Recommended: asked on the replay's own screen, so both Stops (the walk screen's and the recording bar's) reach the same place; nothing is read until Watch it now. The ground is the reading beat's grey with the walk's own line (as G23 draws it), before its streets are read.\n\nChoices drawn as recommended: the words 'Watch it now', 'Later' and 'Kept in Chronicle either way.'; Watch it now as the one filled button, as Name it is on the card; the title and distance as the card shows them.\n\nWhat it does not do: no count, badge or reminder of walks not watched; no word on whether the walk was worth it; no new control on the strip; the lows stay in."},
+"title":{"x":0,"y":-300,"text":"After Stop: watch it now, or later","kind":"title1","maxW":2280}},
+"designSystems":[]}

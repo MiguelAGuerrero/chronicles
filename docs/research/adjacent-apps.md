@@ -431,6 +431,25 @@ the page, so all are leads. Recorded by `/investigate` (`docs/research/walkabili
   not a filled interior. Source: https://desktop.arcgis.com/en/arcmap/latest/extensions/aviation-charting/symbolizing-restricted-airspace.htm
   (search summary, page unreachable Nov 19). **Unverified**.
 
+### See a recording now, or later, as it ends (Return)
+
+Recorded by `/investigate walk-review-opt-in` (Dec 13; `docs/research/walk-review-opt-in.md`): what a person is shown the moment they
+end a recording, and whether looking at it can wait.
+
+- **Apple Watch** (Workout, watchOS 7 guide): "Swipe right, then tap End", then "Turn the Digital Crown to scroll through the results
+  summary, then tap Done at the bottom"; the fuller look (route, pace, history) is in the Fitness app on iPhone, later, by tapping a
+  workout. The summary comes at once and Done dismisses it. Source: https://support.apple.com/en-asia/guide/watch/apd91635a9e6/7.0 .
+  **Verified**.
+- **Strava** (iOS, Android): "Pressing the Finish button will take you to the save activity screen"; Save Activity, or Discard Activity
+  with a confirm ("there is no way for Strava to recover the activity"); the details are viewed later, "after it is done syncing". A step
+  between ending and the record, but its choice is keep or throw away, not now or later. Source:
+  https://support.strava.com/hc/en-us/articles/216917397-Recording-an-Activity . **Verified**.
+- **Relive** (iOS, Android): the video is made from an activity on request ("All users can create a video with up to 10 photos and
+  video clips"); the page read does not show what comes right after a recording ends. Source:
+  https://support.relive.com/kb/guide/en/how-to-create-a-relive-video-GC0y9odBLN/Steps/3682288 . **Unverified** (the flow).
+- **AllTrails**: Finish saves the recording, found later under Activities in the profile. Source: a search summary of
+  support.alltrails.com, "How to track and record an activity" (the page answered 403 to the fetch, Dec 13). **Unverified**.
+
 ### Ask how it went, just after (Honour, Return)
 
 Seen only as search summaries from a cloud session (Nov 20; the pages could not be fetched). Recorded by `/investigate`
