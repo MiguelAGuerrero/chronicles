@@ -1,0 +1,139 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)",
+        "--new"
+      ],
+      "body": "- [loop] low (G34 diff review, auditor 4): each time the map settles with kinds picked, the web map reads every loaded `poi` point (`querySourceFeatures` in `WalkMap.web.tsx`'s Everyday places effect), about once a fix on the walk screen; a dense downtown holds a few thousand; not measured (no perf harness run with picks). Fix: pass the picked subclasses as the query's filter; measure with `perf-walk.js` and `perf-explore.js`, two kinds picked. Test: \"the idle read asks the source for the picked kinds only\" (a source scan seen failing on a mutation), numbered by `book:next-audit`.\n",
+      "intro": "The quiet signs of the kinds a person picks (specs/everyday-places, EP1-EP10, G34; decisions 0294, 0302).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [loop] low (G34 diff review, auditor 5): a stale set of signs can win: a read waiting on `document.fonts.load` for a new glyph (`signImages`) resolves after a later read whose glyphs were cached, and sends the older signs; `last` already holds the newer key, so they stay until the view changes. Fix: a sequence number checked before `setData`. Test: \"an older read never overwrites a newer one\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [loop] low (G34 diff review, auditor 6): `DEFAULT_SETTINGS.everyday` is an empty set (`src/lib/explore/settings.ts`), so a save from settings never read (`useReady`'s start, or `loadSettings().catch(() => DEFAULT_SETTINGS)`) writes `everyday_kinds = []`; the same hole exists for `hidden`. Fix: leave `everyday` undefined in the defaults. Test: \"a save from unread defaults leaves everyday_kinds as stored\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [loop] low (G34 diff review, auditor 7): a kind of find switched on What I'm into while a pick's save is in flight saves the hook's older `settings.everyday` back (`IntoPage`'s `pick`, `useExploreSettings`' `setKind`); the page keeps showing the pick through its local state. Window: the save's latency (the shared SQLite queue during a walk). Fix: the picks in the hook's state, so both build on one copy. Test: \"a kind switched right after a pick keeps the pick\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [loop] low (G34 diff review, auditor 9): `scripts/features.js` gives `src/lib/presence/**` to presence while `everyday.test.ts` sits under explore, so `test:coverage` for neither lists `everydayKinds.ts`; and the Layers button's `anyOn` (`LayersControl.tsx`, about line 145) reads \"on\" by default with Everyday places on and nothing picked, when nothing is drawn. Fix: the file under explore's sources in the map (or the test under presence); `anyOn` counting Everyday places only with a kind picked. Test: \"the Layers button reads off with Places off and no kind picked\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [loop] low (G34 diff review, ux 5): the walk settings' key under \"On the map\" shows Everyday places as words only (a note, `src/lib/layers/registry.ts`), where Places has a swatch; its last line is under the Start bar until scrolled (into-ready-row at 390). Fix: a legend row drawing the 22 px disc with the cup beside the note. Test: \"the walk key draws the sign beside its note\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [loop] low (G34 diff review, ux 6): at 320 x 640 the Layers panel's last row, \"Everyday places\", is half under the panel's foot and its label wraps (everyday-panel-320); the first slice where the panel scrolls at that size. Fix: the label on one line (shrink, or a narrower switch column, as at 390). Test: \"at 320 px the Layers rows' labels sit on one line\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [loop] low (G34 diff review, ux 7, an opinion): on What I'm into the pinned \"Complexes\" heading sits directly over \"Everyday places\" as it scrolls in, so Complexes reads empty for a moment (everyday-into at 390). Fix: the incoming heading pushes the pinned one up, as iOS Contacts' letters do (adjacent-apps, What I'm into, unverified). Test: \"the next pinned heading pushes the last one out\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34, decisions 0294, 0302)"
+      ],
+      "body": "- [phone] Everyday places: on a phone the base map's own name label of a picked kind's place stays beside its sign (the owner's \"Hide them on web (Recommended)\", decision 0302): the native map cannot read the style's poi label layers to filter them (`WalkMap.native.tsx`). Do: on a development build, pick Cafés, stand by a café the base map names. Expect: the sign and the base map's name both show; whether a style filter can reach the native label layer is the item.\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **G? [S] Everyday places: own signs for Pets, Florists, Garden centres and Bakeries, drawn as a sheet for the owner's pick** (2026-12-14) · Earn · aligned\n  From: G34's look pause, the owner in person (2026-12-14): for Pets, Florists and Garden centres, which Ionicons has no fair glyph for, \"let's look into pulling in our own icons\", then \"Ship now, icons as own item (Recommended)\". G34 shipped with the fish (beside Zoos and aquariums' paw), the heart (a like) and the scissors (a hairdresser); Bakeries keep the pizza (\"Pizza, egg, bag-handle (Recommended)\").\n  Calls: none yet: the sheet is the slice's first step and the owner picks from it.\n  Done when: on the web build, with Pets, Florists, Garden centres and Bakeries picked, Navigate's map draws each as a 22 px sign whose glyph reads as its kind beside every kind of find's and every map button's glyph, in the line weight of the other signs, as the owner picked from the sheet.\n  Area: explore, map layers. Touches: decisions 0294, 0302 (each kind a glyph of its own, no find's); VISION Always \"Restraint\"; `everyday-places audit 5` (the look-alike pairs: fish, heart and scissors leave its named exceptions).\n  The slice: 1. A sheet at map size (390 px, the 22 px disc, the 13 px glyph) with two candidates for each of the four kinds, each beside its worst case: Material Community Icons, already installed in @expo/vector-icons (dog-side, cat, flower-tulip-outline, sprout-outline, shovel, bread-slice-outline), and drawings of our own in the signs' line weight. 2. The owner's pick applied on web (the sign's canvas draws from the chosen font or path) and on the phone (unverified on a device). 3. No pick is a kind of find's glyph, a map button's or another everyday kind's (audit 5's table, the exceptions dropped). 4. A second icon font, if chosen, is loaded before a sign is drawn, so none shows blank.\n  Precedent: OsmAnd draws its POI overlay with an icon set of its own per category (docs.osmand.net/docs/user/map/point-layers-on-map, read Dec 12: verified that categories are drawn as marks; its own icon set not yet recorded); Apple Maps draws cafés and shops with a glyph of their kind (unverified). docs/research/adjacent-apps.md, \"Show the kinds of everyday place you care about on the map, unnamed\".\n  Payoff: Earn: four signs that read as their kinds, not as a find, a like or a barber. Cost: S, about three source files (`lib/presence/everydayKinds.ts`, `WalkMap.web.tsx`'s sign drawing, `WalkMap.native.tsx`), a second icon font's weight and a different line style if Material Community Icons is chosen; native unverified.\n",
+      "number": "G41"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] Explore: Everyday places' Layers line has no way to What I'm into** (2026-12-14)\n  Area: explore. Seen: on the Explore tab the Layers panel's Everyday places line says \"Cafés and Antiques.\" or \"No kinds picked yet.\" (`everydayLine(…, false)` in `src/lib/presence/everydayKinds.ts`, `src/app/(tabs)/explore.tsx`), because the tab has no way to the page; Navigate's says \"Set in What I’m into.\" and reaches it through Walk settings. Rests on: the steward's 3 at G34's plan review, and the owner's answer in person, 2026-12-12 to 14: \"Later, as its own item (Recommended)\" (`specs/everyday-places/spec.md`, Decisions; decision 0302).\n  Recommended: on the Explore tab, the Everyday places line ends \"Set in What I’m into.\" with those words a link that opens What I'm into over the tab, as Walk settings' row does, and Back returns to the map; /vision: aligned (a way to a page that exists; no count, no find).\n  Precedent: OsmAnd opens its category picker from the map's own menu (\"Menu → Configure map → POI overlay…\", docs.osmand.net/docs/user/map/configure-map-menu, read Dec 12: verified); Google Maps' category buttons sit on the map itself (support.google.com/maps/answer/3092445, verified), a search rather than a setting. docs/research/adjacent-apps.md, \"Show the kinds of everyday place you care about on the map, unnamed\". Mock-up: not needed (a link in a line the panel already shows).\n  Otherwise: a row \"What I'm into\" at the foot of the Explore tab's Layers panel, or leave it.\n",
+      "number": "T91"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "Everyday places: the kinds of shop and food you pick",
+        "--reason",
+        "built and shipped by this run (/tend inbox G34 yes)"
+      ],
+      "target": "sha256:e144eae73fa7365c1d41c79b16c89643a3b8ffbd792214e4706a3b768ada8f4f"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G34",
+        "--reason",
+        "built as everyday-places (EP1-EP10) under the owner's yes in person, 2026-12-13: \"G35 then G34 (Recommended)\""
+      ],
+      "target": "sha256:a9b801a8064fd15fae2b7ed156cdd8cd2ac70a57b3b02709e64c6e805da64677"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| Everyday places: the kinds of shop and food you pick, as quiet unnamed signs on the map (G34: a layer last in Layers, on at first, its line naming the picked kinds in words; a last section of What I'm into, every food and shop kind under Food and drink and Shops, all off, the first pick turning the layer on; a 22 px white disc with the kind's glyph in quiet ink under the \"?\" marks and every pin, from zoom 14, no name, never a find; thinned by key at the zoom's half step; on the web the base map's own label of a picked kind hidden; Navigate ready and walking, and the Explore tab; EP1-EP10) | aligned if reshaped (the owner's own reshaping); the mock-up approved \"Approve as drawn (Recommended)\", 2026-12-12; the owner's yes in person, 2026-12-13 (\"G35 then G34 (Recommended)\"); at the plan review \"Hide them on web\", \"Every kind, as decided\", \"Own icons for all\" and \"Later, as its own item\" (all Recommended), 2026-12-14; at the diff review \"Show me a sheet first\" and \"Rename it \"Art and crafts\"\" (Recommended), and from the sheet \"Take all seven\", \"Pizza, egg, bag-handle\", \"Drawer\" and \"Ship now, icons as own item\" (all Recommended), 2026-12-14; decisions 0294, 0302 | built 2026-12-14 under `/tend inbox G34 yes`, test-first by history (9 of 9): unit tests (`explore/everyday.test.ts`, 27: the kinds, the line, the label filter as the style spec classifies it, the thinning, the glyphs apart from finds, map buttons and look-alike pairs), the `everyday` journey (30 ok: the panel, the section, the signs drawn and never named, MapLibre's own label probe before and after a pick, no two signs' boxes meeting at z16 over a crowd, below zoom 14, off and on, a reload, the Explore tab, 320 px), `into` 52, `layers` 37 and `launch` 76 green, each alone; `npm test` 4663 (4662 pass, 1 todo not mine); fifteen source files and `scripts/features.js`, no dependency, no host, no data change; native unverified: the signs on a phone, the thinning there, the base map's labels kept (`docs/NATIVE_UNVERIFIED.md`, `docs/DEFERRED.md` [phone]) | `specs/everyday-places/spec.md` | audited at the diff (the auditor and the ux-reviewer; one high): `everyday-places audit 1` (signs stacked in a crowd: thinned in core by key; high), `2` (the label filter's evidence and its syntax), `3` (Art and crafts), `4` (the line names Walk settings) and `5` (the owner's glyphs; none a map button's or half a look-alike pair but by the owner's keep) accepted and fixed; eight lows filed `[loop]`; own icons for Pets, Florists, Garden centres and Bakeries filed as G41 |\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G34 yes** (2026-12-14, base e819fc7d6), `--deploy main`. The owner's yes in person, 2026-12-13: \"G35 then G34 (Recommended)\"; G35 was built the run before.\n  - Built: **G34, Everyday places** (`specs/everyday-places`, EP1-EP10): a layer last in Layers, the kinds in a last section of What I'm into, a quiet 22 px sign for each place of a picked kind from zoom 14, no name, never a find; thinned by key; the base map's own label of a picked kind hidden on the web.\n  - Commits: the spec and plan; the steward's review and the owner's answers; tests first (EP1-EP10, failing); the build; the native item and the phone's style key; the journeys; the StartSettings compile fix; the docs; the diff review's tests and fixes (audit 1-4); the owner's glyphs (audit 5); out of IN_PROGRESS.\n  - Reviews: the plan (the steward): accepted 7, deferred 0, rejected 0, and the owner's four answers. The diff (the auditor, 1 high, 1 medium, 7 low; the ux-reviewer, 4 medium, 3 low): accepted 5 (audit 1-4 and auditor 9's docs), deferred 8 (filed `[loop]` low), rejected 0, to the owner 1 (the glyphs, as a sheet: answered, audit 5); high 1.\n  - Filed: G41 (own signs for Pets, Florists, Garden centres and Bakeries), T91 (a way from the Explore tab's Layers line to What I'm into); DEFERRED's new \"Everyday places\" section, eight `[loop]` lows and one `[phone]` item.\n  - Balance: not read (an inbox build). Lenses not run (an inbox build). Inbox age: nothing to move.\n  - Checks: `npm test` 4663 (4662 pass, 1 todo not mine); journeys `everyday` 30, `into` 52, `layers` 37, `launch` 76, each alone. Nothing here has run on a phone.\n"
+    }
+  ]
+}
