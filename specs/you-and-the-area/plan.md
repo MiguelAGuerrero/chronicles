@@ -5,19 +5,20 @@ reads "lands on a rough base: explore (a change since its sweep added a screen o
 "lands on a rough base: map (a change since its sweep added a screen or a control (b9fc26b))": resets by new controls, no open medium
 or high named. The slice builds only its own criteria.
 
-## Files to touch (seven source files, one new)
+## Files to touch (eight source files, one new; after the steward's review)
 
 | File | Layer | What |
 |---|---|---|
-| `src/lib/atlas/sheet.ts` | core | `youAndArea(you, area, border)`: the box (YA2); `youAndAreaShown({ you, selected, card })` (YA1); `youAndAreaLabel(name)` (YA5); `EDGE_REACH` counts three slots (YA1, YA5) |
-| `src/lib/stackSlots.ts` | core | `EdgeSlot` gains `frame`; `edgeIndex(slot, sheetUp)`: `frame` is 1, and while the sheet is up `back` and `compass` step one up (YA1) |
+| `src/lib/atlas/sheet.ts` | core | `youAndArea(you, area, border)`: the box (YA2); `youAndAreaShown({ you, selected, card, spot })` (YA1); `youAndAreaLabel(name)` (YA5); `edgeReach(slots)` and `rowHeight`'s `edgeSlots`: the row's cap counts the column's real top, four slots walking with Walk me back and the compass both drawn, else three (YA5, steward 1) |
+| `src/lib/stackSlots.ts` | core | `ColumnSlot` is `EdgeSlot` or `frame`; `edgeIndex(slot, sheetUp)`: `frame` is 1, and while the sheet is up `back` and `compass` step one up (YA1); `EDGE_INDEX` unchanged (the sheet down) |
 | `src/components/walk/layout.ts` | view | `edgeBottom` reads `edgeIndex(s, sheetUp)` |
 | `src/components/YouAndAreaButton.tsx` (new) | view | the round edge button (LocateButton's look), `testID="you-and-area"`, `data-box` (web) holding the box it fits, for the journey |
 | `src/lib/atlas/useExploreSheet.ts` | view | `frameBoth()`: one more fit by the same `nonce` and `fitKey`, its box held only for that nonce, so any later selection or card change fits the area as today (YA2, YA3); returns `both: { box, label } | null` |
 | `src/components/walk/ExploreSheet.tsx` | view | draws the button as the sheet's sibling at `edgeBottom('frame')`, `zIndex: Z_ORDER.aboveSheet`, not at full height (YA1) |
-| `src/app/(tabs)/explore.tsx` | view | draws the button at `bottom: 64` (above Locate's 8) while shown; the compass and Move map one slot (56) up while it is; a tap is `setFit` with the box and `framed.current = readerTook(...)`, as a neighborhood's selection marks the reader's camera (YA2, YA3) |
+| `src/app/walk.tsx` | view | passes the sheet `edgeSlots` (4 walking with Walk me back drawn and the map turned, else 3), the turn read as a boolean (`useStore(bearing, showsCompass)`), so the screen renders only when the compass comes or goes (steward 1) |
+| `src/app/(tabs)/explore.tsx` | view | draws the button at `bottom: 64` (above Locate's 8) while shown, not while a spot is open (steward 3); the compass and Move map one slot (56) up whenever an area is selected and Locate is in the column (`finding.edgeLocate`; steward 4, the owner's "Steady once selected"); a tap is `setFit` with the box and `framed.current = readerTook(...)`, as a neighborhood's selection marks the reader's camera (YA2, YA3) |
 
-`walk.tsx` and `useReady.tsx` do not change: their edge buttons read `at.edgeBottom`, which shifts in `layout.ts`. Tests, the journey
+`useReady.tsx` does not change, and `walk.tsx` only by the prop above: their edge buttons read `at.edgeBottom`, which shifts in `layout.ts`. Tests, the journey
 and `scripts/features.js` apart. `npm run book:files -- HEAD --max-src 8` before each commit.
 
 ## Data
@@ -32,11 +33,11 @@ journeys in `scripts/features.js`.
 
 | Id | Unit (`youAndArea.test.ts`) | Journey (`youandarea`) |
 |---|---|---|
-| YA1 | `YA1: drawn only with an area selected, a position, and no card at full height`; `YA1: the frame slot is above Locate, and the sheet lifts Walk me back and the compass one slot` | `YA1: ...` the button above Locate with nothing overlapping it on the tab and the sheet; absent with no position (a page with geolocation refused) |
+| YA1 | `YA1: drawn only with an area selected, a position, and no card at full height`; `YA1: the frame slot is above Locate, and the sheet lifts Walk me back and the compass one slot` | `YA1: ...` the button above Locate with nothing overlapping it on the tab and the sheet; absent with no position (a page with geolocation refused); `YA1: walking with the sheet raised, the button is the column's lowest button and nothing overlaps it, with and without Recenter`; `YA1: not drawn while a long-pressed spot is open on the tab`; `YA1: Move map holds its place on the tab when the position arrives after a selection` |
 | YA2 | `YA2: the box holds you and a neighborhood's ring frame`, `... a town's border when known, else its frame` | `YA2: one tap frames the dot and the selected town together (data-bounds holds data-box and data-walker); the selection and the row unchanged` |
 | YA3 | (no core state to test) | `YA3: a second tap fits the same box; selecting another card frames that card as today (data-bounds no longer holds you)` |
 | YA4 | `YA4: with the sheet raised the walk map does not follow` (`followWhile`, the existing rule, named) | `YA4: on the walk, after the tap the camera stays on the box while the sheet is up, and follows the walker again once lowered` |
-| YA5 | `YA5: the name says you and the area in words, with no digit the name lacks`; `YA5: the reach counts three edge slots` | `YA5: ...` 44 pt, ink glyph on white (no accent), reachable (a trial click) at 390 and 320 x 568, pictures `youandarea-tab-390`, `-320`, `youandarea-sheet-390`, `-320x568`, `youandarea-walk-390` |
+| YA5 | `YA5: the name says you and the area in words, with no digit the name lacks`; `YA5: the reach counts the column's real top: four slots walking with Walk me back and the compass, else three` | `YA5: walking at 320 x 568 with the map turned, the compass, Walk me back and the button are clear of the pill's row`; `YA5: ...` 44 pt, ink glyph on white (no accent), reachable (a trial click) at 390 and 320 x 568, pictures `youandarea-tab-390`, `-320`, `youandarea-sheet-390`, `-320x568`, `youandarea-walk-390` |
 
 Each unit test is written first as a todo (`{ todo: 'test first' }`), committed alone, then made real with its code; each is seen failing
 with its wiring reverted.
@@ -46,7 +47,8 @@ with its wiring reverted.
 **flow** (`docs/TESTING.md`, "Size the testing to the change"): a new journey (`youandarea`, about 3-4 minutes) and `launch` (the
 smoke) before publishing. Found by grep for what moves: `edgeBottom('back'|'compass')` hosts are `walk.tsx` (Walk me back, the
 compass) and `useReady` (Locate); with the sheet up they step one slot up. The `exploresheet` journey measures the riding column and
-the row's cap (XN13) and the walk's Walk me back: it holds changed geometry, so it runs too (about 6 minutes). The tab's compass and
+the row's cap (XN13) and the walk's Walk me back: it holds changed geometry, so it runs too (about 6 minutes). Journeys run before
+publishing: `youandarea`, `exploresheet` and `launch`. The tab's compass and
 Move map step up only while the button is drawn: `freelook` presses Move map by test id (no position check found by grep:
 `grep -n "move-map" scripts/e2e/journeys/*.js` at the build), so it is left to CI and the weekly pass unless the grep finds a
 position read.
@@ -83,6 +85,24 @@ frame's four corners, above Locate.
 
 **Defaults that make it quieter** (the owner may overrule each): no word under or beside the icon (the edge buttons have none); the
 ink glyph, never the accent; not drawn while the sheet's card is open at full height; not drawn on Navigate with the sheet down.
+
+## The steward's review (Dec 13) and the rulings (Dec 14)
+
+Report: go to tests. Accepted 5, deferred 0, rejected 0:
+
+1. (medium) The walking column is four slots high with Walk me back and the compass both drawn; `edgeReach` counts the real top
+   (above). Test: "YA5: walking at 320 x 568 with the map turned, the compass, Walk me back and the button are clear of the pill's row".
+2. (medium) On the walk with the sheet raised Recenter is often not drawn: the wording is "the lowest free slot above the stack on
+   the walk, above Recenter when it is drawn". Test: "YA1: walking with the sheet raised, the button is the column's lowest button and
+   nothing overlaps it, with and without Recenter".
+3. (low) Not drawn while a long-pressed spot is open on the tab (`spot` into `youAndAreaShown`). Test: "YA1: not drawn while a
+   long-pressed spot is open on the tab".
+4. (low) On the tab the compass and Move map step up whenever an area is selected and Locate is in the column (the owner's "Steady
+   once selected"). Test: "YA1: Move map holds its place on the tab when the position arrives after a selection".
+5. (low) The glyph `scan-outline` stays the build's call; pictured at 390 on the tab and the sheet (`youandarea-tab-390`,
+   `youandarea-sheet-390`) with a fallback named in the report (a frame with the dot inside).
+
+Call 3 below is ruled by the owner's "Lowering is enough": YA4 reworded, nothing new built (XN4 unchanged).
 
 ## Judgment calls for the steward
 
