@@ -67,6 +67,10 @@ async function run(h) {
     const sel0 = await selectedName(pg);
     check(st.w === 44 && st.h === 44 && st.bg === WHITE && st.bg === ls.bg && st.border === ls.border && st.glyph === INK && st.label === `Show you and ${sel0}` && !/\d/.test(st.label.replace(sel0, '')),
       `YA5: the edge buttons' 44 pt white disc with an ink glyph, never the accent, spoken "Show you and <the area>" (${JSON.stringify({ st, ls, sel0 })})`);
+    // The degenerate box: you inside the selected area (your own town, the first selection): pictured.
+    await pg.click(id('you-and-area'));
+    await pg.waitForTimeout(2500);
+    await shot(pg, 'youandarea-tab-own-390');
     const tilesBefore = await names(pg);
     const far = tilesBefore.find((t) => t.sel !== '1')?.name;
     await select(pg, far);
