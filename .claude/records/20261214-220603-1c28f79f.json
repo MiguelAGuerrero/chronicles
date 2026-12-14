@@ -1,0 +1,44 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Note pages (NP1-NP14"
+      ],
+      "body": "- [loop] low (fix journal-capture-place's diff review, the auditor's 3): the host scan in `src/lib/__tests__/journal/journalCapturePlace.test.ts` (its first test) loops over five hosts named in the test and reads each `useCaptures(` call's fifth argument as written, so it passes when a host drops that argument or spreads options from a variable, and a seventh host added later is never read. Fix: collect every `useCaptures(` call under `src/` (as `notePagePlace.test.ts`'s \"fix note-page-place audit 1\" does for `<NewNotePage`), refuse a spread or a non-literal options object, and hold `fromJournal` to OpenLine's call alone. Test: `fix journal-capture-place audit 4: only the journal's line among every useCaptures host passes fromJournal` (unit, seen failing on a snippet that adds a host), numbered by `book:next-audit`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Note pages (NP1-NP14"
+      ],
+      "body": "- [loop] low (fix journal-capture-place's diff review, the auditor's 4): a page opened from the journal's line is told it is the journal's twice: its note's stamp by the page's prop (`NewNotePage fromJournal`, then `beginNote(…, !!props.fromJournal)`, which ignores the hook's option) and its camera by its host's hook option (`useCaptures`' `fromJournal`, `src/lib/useCaptures.ts`); a future host that sets one and not the other splits one page's rule, the note reading no fix while its photo reads one, or the reverse. Fix: `beginNote`'s `fromJournal` defaults to `!!opts.fromJournal`, or the page's prop goes and the hook's option alone decides. Test: `fix journal-capture-place audit 5: a page's note and its camera follow the same fromJournal` (unit, source scan), numbered by `book:next-audit`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "**A capture that lands in a walk after its replay snapped it",
+        "--reason",
+        "partly built by fix journal-capture-place audit 1, the shape this item names (decision 0305); the rest stays open"
+      ],
+      "body": "  Since fix journal-capture-place audit 1 (2026-12-14, decision 0305): a capture kept into a walk that has ended and is marked snapped marks it unsnapped (`keptAfterEnd`, `src/lib/pieceStamp.ts`, called by `useCaptures`' `add` and `addPiece`), so the walk's next replay snaps it again, placing the capture by its time and counting it in the summary; journal memos on a walk read no fix since decisions 0304 and 0305, so they depend on it. Still open: a replay already open when the capture lands does not read again (the steward's `replayArrivals` half), and a capture whose row lands while the snap is still running (after its moment read, before its mark) is not caught; the auditor's F3 (`summaryLess`) stands.\n",
+      "target": "sha256:ada181ff93b31fbce65c96a85976d0a83170e5f30efe2502ac025a0b31990078"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "set",
+        "fix journal-capture-place, decision 0304"
+      ],
+      "body": "- [ ] **Do:** on a walk, stand indoors until the walk's last fix is over 15 s old (or before the walk has kept a fix), then on Memories take a photo and record a voice note from the journal's line, and take a photo with the camera of a page opened from the line; then do the same from the walk screen's camera. Then start a voice note from the journal's line and stop it with the recording bar's Stop, so the walk ends while it is kept, and open the walk's replay later. Then pause a walk, move a few hundred metres, and take a photo, a voice note and a note from the journal. **Expect:** on the live walk the journal's photo, voice note and page photo ask for no location (no system prompt) and are placed as the line's notes are, by the walk's agreeing fixes or at Stop, and the walk screen's camera still reads one fix at its tap; the memo stopped from the bar is placed on the trace at the replay opened after it, and counted on its card; during the pause each capture from the journal reads one location at the tap and sits where it was taken, not where the pause began (fix journal-capture-place, audits 1 and 3; decisions 0304, 0305). Never run on a phone.\n",
+      "target": "sha256:5b037ce104eaa456cc8e45c4b543702d40773f3d4d32f0270ae050ef802db6c5"
+    }
+  ]
+}
