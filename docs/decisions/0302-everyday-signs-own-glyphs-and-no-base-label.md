@@ -23,9 +23,15 @@ At the diff review (2026-12-14, in person), verbatim:
 - **The glyphs the ux-reviewer flagged** (look-alike pairs, and glyphs that read as an action or as something else): "Show me a
   sheet first (Recommended)". Every sign is drawn at map size, named, with a replacement beside each flagged glyph, and none is
   swapped before the owner picks.
+- **The picks from the sheet (the look pause):** "Take all seven (Recommended)" (Antiques archive, Second-hand and thrift repeat,
+  Art and crafts shapes, Pubs and bars pint, Photo and cameras film, Stationery attach, Chemists bandage); "Pizza, egg, bag-handle
+  (Recommended)"; "Drawer (Recommended)" for Home and furniture; for Pets, Florists and Garden centres "let's look into pulling in
+  our own icons", then "Ship now, icons as own item (Recommended)": the fish, the heart and the scissors stay for now, and own
+  icons (Material Community Icons or drawn) are an item of their own.
 - **The kind holding `shop=art` and `shop=craft`:** "Rename it "Art and crafts" (Recommended)", over the drawing's "Art supplies".
 
 ## Consequences
-- `src/lib/presence/everydayKinds.ts` holds each kind's glyph; a test holds them apart from every kind of find's and from each other.
+- `src/lib/presence/everydayKinds.ts` holds each kind's glyph; a test holds them apart from every kind of find's and from each other,
+  and `everyday-places audit 5` from the map screens' buttons and from the look-alike pairs, the owner's kept ones named.
 - The web map joins a filter to each of the base style's `poi` symbol layers while the layer is on, and restores it when off; QC24's
   hiding of every shop label on an outing is unchanged.

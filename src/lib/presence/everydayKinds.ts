@@ -15,7 +15,10 @@ export interface EverydayKind {
   id: string;
   label: string;
   section: EverydaySection;
-  /** An Ionicons name: no kind of find wears it, and no other everyday kind does (decision 0302). */
+  /**
+   * An Ionicons name: no kind of find wears it, no button of the map screens, and no other everyday kind (decision 0302); the
+   * owner picked the flagged ones from a sheet at G34's look pause (fish, heart and scissors wait on own icons, an inbox entry).
+   */
   icon: string;
   /** The tiles' subclasses that are this kind, under whatever class carries them. */
   subclasses: readonly string[];
@@ -29,34 +32,34 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'bakeries', label: 'Bakeries', section: 'food', icon: 'pizza-outline', subclasses: ['bakery', 'pastry'] },
   { id: 'ice_cream', label: 'Ice cream', section: 'food', icon: 'ice-cream-outline', subclasses: ['ice_cream'], classes: ['ice_cream'] },
   { id: 'restaurants', label: 'Restaurants', section: 'food', icon: 'restaurant-outline', subclasses: ['restaurant'], classes: ['restaurant'] },
-  { id: 'pubs', label: 'Pubs and bars', section: 'food', icon: 'chatbubbles-outline', subclasses: ['pub', 'bar', 'biergarten'] },
+  { id: 'pubs', label: 'Pubs and bars', section: 'food', icon: 'pint-outline', subclasses: ['pub', 'bar', 'biergarten'] },
   { id: 'wine', label: 'Wine shops', section: 'food', icon: 'wine-outline', subclasses: ['wine', 'alcohol', 'beverages'] },
   { id: 'quick_food', label: 'Fast food', section: 'food', icon: 'fast-food-outline', subclasses: ['fast_food'] },
   { id: 'delis', label: 'Delis and fine food', section: 'food', icon: 'egg-outline', subclasses: ['deli', 'delicatessen', 'coffee', 'tea', 'cheese', 'chocolate', 'confectionery'] },
   { id: 'groceries', label: 'Groceries', section: 'food', icon: 'bag-outline', subclasses: ['supermarket', 'convenience', 'greengrocer', 'butcher', 'seafood', 'general'] },
-  { id: 'antiques', label: 'Antiques', section: 'shops', icon: 'key-outline', subclasses: ['antiques'] },
+  { id: 'antiques', label: 'Antiques', section: 'shops', icon: 'archive-outline', subclasses: ['antiques'] },
   { id: 'books', label: 'Books', section: 'shops', icon: 'book-outline', subclasses: ['books'] },
-  { id: 'thrift', label: 'Second-hand and thrift', section: 'shops', icon: 'pricetag-outline', subclasses: ['second_hand', 'charity'] },
+  { id: 'thrift', label: 'Second-hand and thrift', section: 'shops', icon: 'repeat-outline', subclasses: ['second_hand', 'charity'] },
   { id: 'music', label: 'Records and music', section: 'shops', icon: 'disc-outline', subclasses: ['music', 'musical_instrument'] },
   { id: 'florists', label: 'Florists', section: 'shops', icon: 'heart-outline', subclasses: ['florist'] },
   { id: 'clothes', label: 'Clothes', section: 'shops', icon: 'shirt-outline', subclasses: ['clothes', 'shoes', 'boutique', 'fashion', 'bag'] },
   { id: 'gifts', label: 'Gifts', section: 'shops', icon: 'gift-outline', subclasses: ['gift', 'souvenir'] },
-  { id: 'art', label: 'Art and crafts', section: 'shops', icon: 'color-fill-outline', subclasses: ['art', 'craft', 'fabric', 'frame'] },
+  { id: 'art', label: 'Art and crafts', section: 'shops', icon: 'shapes-outline', subclasses: ['art', 'craft', 'fabric', 'frame'] },
   { id: 'opticians', label: 'Opticians', section: 'shops', icon: 'glasses-outline', subclasses: ['optician'] },
   { id: 'bicycles', label: 'Bicycles', section: 'shops', icon: 'bicycle-outline', subclasses: ['bicycle'] },
   { id: 'jewellery', label: 'Jewellery', section: 'shops', icon: 'diamond-outline', subclasses: ['jewelry', 'watches'] },
   { id: 'toys', label: 'Toys and games', section: 'shops', icon: 'game-controller-outline', subclasses: ['toys', 'games', 'video_games'] },
-  { id: 'stationery', label: 'Stationery', section: 'shops', icon: 'pencil-outline', subclasses: ['stationery'] },
+  { id: 'stationery', label: 'Stationery', section: 'shops', icon: 'attach-outline', subclasses: ['stationery'] },
   { id: 'sports', label: 'Sports and outdoor', section: 'shops', icon: 'football-outline', subclasses: ['sports', 'outdoor'] },
-  { id: 'photo', label: 'Photo and cameras', section: 'shops', icon: 'camera-outline', subclasses: ['photo', 'camera'] },
+  { id: 'photo', label: 'Photo and cameras', section: 'shops', icon: 'film-outline', subclasses: ['photo', 'camera'] },
   { id: 'hardware', label: 'Hardware', section: 'shops', icon: 'build-outline', subclasses: ['hardware', 'doityourself', 'paint'] },
-  { id: 'home', label: 'Home and furniture', section: 'shops', icon: 'bed-outline', subclasses: ['furniture', 'interior_decoration', 'houseware'] },
+  { id: 'home', label: 'Home and furniture', section: 'shops', icon: 'file-tray-full-outline', subclasses: ['furniture', 'interior_decoration', 'houseware'] },
   { id: 'garden', label: 'Garden centres', section: 'shops', icon: 'cut-outline', subclasses: ['garden_centre'] },
   { id: 'pets', label: 'Pets', section: 'shops', icon: 'fish-outline', subclasses: ['pet'] },
   { id: 'phones', label: 'Phones and electronics', section: 'shops', icon: 'phone-portrait-outline', subclasses: ['mobile_phone', 'electronics', 'computer'] },
-  { id: 'chemists', label: 'Chemists', section: 'shops', icon: 'flask-outline', subclasses: ['chemist', 'pharmacy'] },
+  { id: 'chemists', label: 'Chemists', section: 'shops', icon: 'bandage-outline', subclasses: ['chemist', 'pharmacy'] },
   { id: 'newsagents', label: 'Newsagents', section: 'shops', icon: 'newspaper-outline', subclasses: ['newsagent', 'kiosk'] },
-  { id: 'department', label: 'Department stores', section: 'shops', icon: 'albums-outline', subclasses: ['department_store'] },
+  { id: 'department', label: 'Department stores', section: 'shops', icon: 'bag-handle-outline', subclasses: ['department_store'] },
 ];
 
 export const EVERYDAY_SECTIONS: readonly { id: EverydaySection; label: string }[] = [

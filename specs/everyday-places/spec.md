@@ -67,6 +67,18 @@ verbatim; in decision 0302 too:
 - The kind holding OpenStreetMap's `shop=art` and `shop=craft`, drawn as "Art supplies" (the auditor's 8): "Rename it "Art and
   crafts" (Recommended)".
 
+The owner's answers at the look pause, Dec 14 (in person, AskUserQuestion, from the sheet of every sign at map size with each
+flagged glyph's replacements beside its worst case), verbatim; in decision 0302 too:
+
+- Antiques archive, Second-hand and thrift repeat, Art and crafts shapes, Pubs and bars pint, Photo and cameras film, Stationery
+  attach, Chemists bandage: "Take all seven (Recommended)".
+- Bakeries, Delis, Department stores: "Pizza, egg, bag-handle (Recommended)": Bakeries keep the pizza, Delis the egg, Department
+  stores take the shopping bag.
+- Home and furniture: "Drawer (Recommended)" (`file-tray-full`).
+- Pets, Florists, Garden centres, which have no fair glyph in Ionicons: "let's look into pulling in our own icons", then "Ship now,
+  icons as own item (Recommended)": they ship with the fish, the heart and the scissors; own icons for them and Bakeries are an
+  inbox entry.
+
 Chosen as the build's own (named so the owner can overrule them; see the plan):
 
 - **The kinds and their glyphs:** the drawing's sixteen in its words, and the other food and shop kinds the tiles' `poi` layer
