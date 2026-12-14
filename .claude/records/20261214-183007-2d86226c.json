@@ -1,0 +1,56 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "remove",
+        "**The page's words",
+        "--reason",
+        "the owner, 2026-12-13: \"Serif, at the sheet's size (Recommended)\"; built as fix note-page-serif (decision 0303)"
+      ],
+      "target": "sha256:ac3eac5e53c046b42e91f16e31d27c207516d78bccf7559f73c67572038b4402"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "remove",
+        "**A new page from",
+        "--reason",
+        "the owner, 2026-12-13: \"Follow the line's rule (Recommended)\"; built as fix note-page-place (decision 0303)"
+      ],
+      "target": "sha256:802717f8044b9be0ae4c016e688aae24377104a81ce873802e955022c38fa22a"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "**More",
+        "--reason",
+        "the owner, 2026-12-13: \"Keep it until cut 3 (Recommended)\" (decision 0303)"
+      ],
+      "body": "  The owner, 2026-12-13: \"Keep it until cut 3 (Recommended)\": kept until cut 3 designs the contents (decision 0303).\n",
+      "target": "sha256:cb795b693263fe8dd72aa8be6e08858a465cdcfee640e7079f72d9e90251f432"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Note pages (NP1-NP14"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, write an entry in the journal's line, then open a new page and type the same words; open a page-written note in the viewer. **Expect:** the page's and the viewer's words are the sheet's serif (Georgia on iOS, the system serif on Android) at the sheet's size, 19 on 28; the day, its line, a mention's card and a picture's line stay in the app's sans; nothing is clipped at the largest text size (fix note-page-serif, decision 0303; the family reaches the web view from the host as `palette.serif`). Never run on a phone.\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Note pages (NP1-NP14"
+      ],
+      "body": "- [ ] **Do:** on a walk, stand indoors until the walk's last fix is over 15 s old, then on Memories open a new page from the empty line, write a line and tap Done; then do the same with the pencil on the walk screen. **Expect:** the page from the line asks for no location (no system prompt, no \"Place not kept yet\") and its entry is placed as the line's are, by the walk's agreeing fixes or at Stop; the pencil's page still reads one fix at its tap (fix note-page-place, decision 0303). Never run on a phone.\n"
+    }
+  ]
+}

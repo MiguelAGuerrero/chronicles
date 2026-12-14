@@ -1474,12 +1474,9 @@ What the reminders list left out (`specs/reminders-anywhere`, the owner's calls 
 
 ## From the inbox, unanswered for 30 days
 
-- [owner] **The page's words are sans; the sheet's are serif** (ui 3). Recommended: set the editor's body in the owner's serif at the sheet's size.
-  Moved from the inbox ("From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, "The line and the page")") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).
-- [owner] **A new page from the line reads a location even on a walk** with a stale fix, where the line reads none. Recommended: the page follows the line's rule when it is opened from the journal.
-  Moved from the inbox ("From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, "The line and the page")") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).
 - [owner] **More on every entry** (audit 18): the steward asks to take it off the page and put "Show less like this" and "Not this one" in the viewer's More. It now trails the dateline. Recommended: keep it until cut 3 designs the contents, then decide.
   Moved from the inbox ("From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).
+  The owner, 2026-12-13: "Keep it until cut 3 (Recommended)": kept until cut 3 designs the contents (decision 0303).
 - [owner] **The dateline's tap lands on a cluster** (audit 19): the Map frames 150 m around the moment, but entries made at one spot share a pin with a count. Recommended: arrive with that moment's preview open.
   Moved from the inbox ("From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).
 
