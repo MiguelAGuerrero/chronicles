@@ -15,6 +15,8 @@ const EDITOR = read('src/components/notePage/JournalEditor.tsx');
 const PAGE = read('src/components/notePage/NotePage.tsx');
 const ENTRY = read('src/components/journal/Entry.tsx');
 
+/** The page's parts in the app's voice: a mention's chip while writing, its card, a picture's line. */
+const APP = '.page .mention:not(.picture), .page .card, .page .pic-context';
 /** The body of the CSS rule whose selector is exactly `sel` in the editor's style sheet (one rule a line; `${…}` inside). */
 const rule = (sel: string) => new RegExp(`\\n\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{(.*)\\}\\s*\\n`).exec(EDITOR)?.[1] ?? '';
 
@@ -38,12 +40,18 @@ test('fix note-page-serif: the page\'s words are in the owner\'s serif, at the s
 
 test('fix note-page-serif: what the app says on the page stays in its sans (journal\'s two voices)', () => {
   assert.match(EDITOR, /const root: CSSProperties = \{[^}]*fontFamily: SANS\b/, 'the head (the day and its line) is the app\'s');
-  const app = rule('.page .card, .page .pic-context');
+  const app = rule(APP);
   assert.match(app, /font-family: \$\{SANS\};/, `a mention's card and a picture's line are the app's: ${app}`);
 });
 
 test('fix note-page-serif audit 1: a mention\'s card and a picture\'s line keep their own line height under the serif page', () => {
   // `.page`'s 28 px is a length, inherited as it is: the card's 15 and 13 px lines would sit 28 px apart.
-  const app = rule('.page .card, .page .pic-context');
+  const app = rule(APP);
   assert.match(app, /line-height: 1\.3;/, `the app's lines set their own height: ${app}`);
+});
+
+test('fix note-page-serif audit 2: a mention while writing is in the app\'s sans, as its card in the reader is', () => {
+  // The chip is the app's label of a moment (`MentionView`, class `mention`), not the owner's words; a picture is drawn, not set.
+  assert.match(EDITOR, /className="mention"/, 'the chip is drawn with class mention');
+  assert.match(rule(APP), /font-family: \$\{SANS\};/, `the chip, the card and the picture's line share the sans rule: ${rule(APP)}`);
 });

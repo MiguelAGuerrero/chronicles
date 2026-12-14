@@ -256,6 +256,9 @@ async function run(h) {
   await pg.locator('[data-testid=note-reader] input[type=checkbox]').first().click({ force: true }).catch(() => {});
   await there('[data-testid=note-page] [data-testid=note-input]');
   await pg.waitForTimeout(800);
+  // fix note-page-serif audit 2: while writing, a mention's chip is the app's sans, as its card in the reader is.
+  const chipType = await pg.locator('[data-testid=note-page] [data-testid=note-input] .mention:not(.picture)').first().evaluate((e) => ({ family: getComputedStyle(e).fontFamily, text: e.textContent })).catch(() => null);
+  check(!!chipType && !/Georgia|ui-serif/.test(chipType.family), `fix note-page-serif audit 2: a mention while writing is in the app's sans (${JSON.stringify(chipType)})`);
   const bodyAfterTick = (await stored(pg)).find((m) => m.id === 'page').pieces[0].body;
   check(read.h1 >= 2 && read.task === 2 && read.quote === 1 && read.strong === 1 && read.editable === 0 && lastSeen && bodyAfterTick === bodyBefore,
     `NP5: the note reads drawn and read-only to its last line, and a tap on a box there changes nothing (${JSON.stringify(read)}, last ${lastSeen})`);

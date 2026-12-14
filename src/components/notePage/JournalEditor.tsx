@@ -21,7 +21,7 @@ export type FormatKind = 'h1' | 'h2' | 'body' | 'bold' | 'italic' | 'bullet' | '
  * host, since the editor runs as the web inside a phone's web view and cannot choose the phone's own serif itself.
  */
 export type Palette = { ink: string; muted: string; line: string; edge: string; bg: string; surface: string; serif: string };
-/** What the app says on the page (its head, a mention's card, a picture's line): the app's sans (journal's two voices). */
+/** What the app says on the page (its head, a mention's chip and card, a picture's line): the app's sans (journal's two voices). */
 const SANS = '-apple-system, system-ui, Roboto, sans-serif';
 
 /** What the app asks of the editor (Expo DOM's handle: plain JSON arguments). `format` takes a `FormatKind`. */
@@ -268,7 +268,7 @@ export default function JournalEditor(props: Props) {
     .page .pic-play { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.55); }
     .page .pic-play::after { content: ''; position: absolute; left: 17px; top: 12px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
     .page .pic-context { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: ${p.muted}; }
-    .page .card, .page .pic-context { font-family: ${SANS}; line-height: 1.3; }
+    .page .mention:not(.picture), .page .card, .page .pic-context { font-family: ${SANS}; line-height: 1.3; }
     .page .card { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; padding: 8px 10px; border: 1px solid ${p.edge}; border-radius: 12px; background: ${p.surface}; cursor: pointer; white-space: normal; }
     .page .card-name { font-weight: 600; font-size: 15px; }
     .page .card-line { font-size: 13px; color: ${p.muted}; }
