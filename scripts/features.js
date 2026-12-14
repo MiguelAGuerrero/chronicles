@@ -540,6 +540,10 @@ const RETIRED = {
  * make (the web build can't reach it), `deferred: <why>` for the owner's call to wait. Keyed by spec.
  */
 const UNTESTED = {
+  // Everyday places (G34, decisions 0294, 0302): the phone's signs are a device's to check.
+  'everyday-places': {
+    EP10: 'device: the native map\'s signs (Markers from the omt-query source\'s poi points), their legibility on the real base map and their order under the "?" need a phone: the item under "Everyday places" in docs/NATIVE_UNVERIFIED.md names EP10',
+  },
   // Explore in Navigate, slice 1 (G15, decision 0284): the pull and the riding stack on MapLibre RN are a phone's to check.
   'explore-in-navigate': {
     XN10: 'device: the sheet\'s pull, the riding capture stack and the native map\'s fit and follow with the sheet up need a phone: the items under "Explore in Navigate" in docs/NATIVE_UNVERIFIED.md name XN10',

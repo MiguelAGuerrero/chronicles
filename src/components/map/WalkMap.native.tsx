@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
   cover: { ...StyleSheet.absoluteFill, backgroundColor: COLORS.veil },
   // A 48 pt target around the 36 pt pin.
   pinHit: { paddingHorizontal: 6, paddingTop: 4 },
-  sign: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#ffffff', borderWidth: 1, borderColor: theme.edge, alignItems: 'center', justifyContent: 'center' },
+  everydaySign: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#ffffff', borderWidth: 1, borderColor: theme.edge, alignItems: 'center', justifyContent: 'center' },
 });
 
 /**
@@ -1212,7 +1212,7 @@ const MarkMarkers = memo(function MarkMarkers({ marks, zoom, bearing, spread, se
 const EverydayMarkers = memo(function EverydayMarkers({ signs }: { signs: readonly EverydaySign[] }) {
   return signs.map((sign) => (
     <Marker key={`everyday:${sign.id}`} id={`everyday:${sign.id}`} lngLat={sign.at} anchor="center">
-      <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.sign}>
+      <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.everydaySign}>
         <Icon name={sign.icon as IconName} size={13} color={theme.muted} />
       </View>
     </Marker>
