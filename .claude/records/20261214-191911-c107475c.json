@@ -1,0 +1,23 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T92",
+        "--reason",
+        "the owner, 2026-12-14: \"yes, photos and memos follow the line's rule too\"; built as fix journal-capture-place (decision 0304)"
+      ],
+      "target": "sha256:5235f38326fbcec15e15e085816bedcdc831255041aaf44a747e3587368d34b5"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Note pages (NP1-NP14"
+      ],
+      "body": "- [ ] **Do:** on a walk, stand indoors until the walk's last fix is over 15 s old (or before the walk has kept a fix), then on Memories take a photo and record a voice note from the journal's line, and take a photo with the camera of a page opened from the line; then do the same from the walk screen's camera. **Expect:** the journal's photo, voice note and page photo ask for no location (no system prompt) and are placed as the line's notes are, by the walk's agreeing fixes or at Stop; the walk screen's camera still reads one fix at its tap (fix journal-capture-place, decision 0304). Never run on a phone.\n"
+    }
+  ]
+}
