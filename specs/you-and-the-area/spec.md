@@ -46,6 +46,13 @@ The owner's answers to the steward's two Silent questions at the plan review, De
 - "On the Explore tab, should the compass and Move map keep their place when the new button comes and goes, leaving a gap above
   Locate, or move up only while it is drawn?": "Steady once selected (Recommended)".
 
+The owner's answers at the review of the build, Dec 14 (AskUserQuestion, with the pictures youandarea-tab-320x568,
+youandarea-walk-320x568 and youandarea-tab-390), verbatim:
+
+- To the second column at 320 x 568 (the edge slots past the column's top standing in a column to its left, `edgePlace`): "Keep the
+  second column (Recommended)".
+- To the glyph (Ionicons `scan-outline`, four corners): "Keep the four-corner frame (Recommended)".
+
 Chosen as the build's own (named so the owner can overrule them; see the plan):
 
 - **The glyph and the name:** Ionicons `scan-outline` (four corners: a frame), ink on the edge buttons' white disc; spoken "Show you
@@ -63,9 +70,11 @@ Chosen as the build's own (named so the owner can overrule them; see the plan):
 
 ## Mock-up
 
-Not needed: one round icon button of the edge column's existing look beside its peers, a small element on two existing screens; no new
-screen, sheet, dialog, flow, transition or component and nothing regrouped (`.claude/skills/mockup.md`, "When one is needed";
-decision 0259; the brief's "Open for the owner"). The pictures at 390 and 320 px go in the report.
+Not needed: one round icon button of the edge column's existing look beside its peers, a small element on two existing
+screens; no new screen, sheet, dialog, flow, transition or component (`.claude/skills/mockup.md`, "When one is needed"; decision 0259;
+the brief's "Open for the owner"). The build did regroup the edge buttons at 320 x 568 (the second column, YA5): that regrouping was
+shown to the owner in pictures at the review (youandarea-tab-320x568, youandarea-walk-320x568, youandarea-tab-390) and kept, Dec 14
+("Keep the second column (Recommended)"; decisions 0252, 0259).
 
 ## How adjacent apps do it
 
@@ -135,20 +144,30 @@ border already drawn). No migration, no host, no dependency.
 
 - The native map's fit with the sheet up and while walking is not run on a phone (`docs/NATIVE_UNVERIFIED.md`).
 - A town whose border arrives after the tap: the fit uses the frame known at the tap and does not refit later (the brief's unknown).
+- At 320 x 568 with nothing selected, the frame button's reserved slot leaves a hole in the first column (`docs/DEFERRED.md`, the
+  review's auditor 4, low).
+- At 320 x 568 with the sheet up, a stack of pills (a memo's toast and Add to this moment, a discarded memo, the storage line) covers
+  the second column's buttons; keeping the pills left of it pushes them off the screen (`docs/DEFERRED.md`, the review's auditor 5,
+  low).
 
 ## Record
 
 Built Dec 14, 2026 under `/tend inbox G35 yes` (branch `tend/inbox-20261213-1611`), web verified by the e2e; native never run on a
 phone (`docs/NATIVE_UNVERIFIED.md`, "Explore in Navigate", one item).
 
-- **YA1-YA5:** passed: `src/lib/__tests__/explore/youAndArea.test.ts` (11 tests) and the `youandarea` journey (23 checks, the tab, the
+- **YA1-YA5:** passed: `src/lib/__tests__/explore/youAndArea.test.ts` (14 tests) and the `youandarea` journey (34 checks, the tab, the
   sheet ready and walking, 390 x 844, 320 x 700 and 320 x 568); each criterion's todo came first (`check:test-first`).
+- **The build's review (the auditor and the ux-reviewer, Dec 14; rulings Dec 14):** accepted 6 (fixed as you-and-the-area audit 1-3:
+  the edge slots count from the top column's bottom, so none stands over the web notice; the fit of you and the area pads by the
+  columns drawn and the stack, 8 clear of your dot; the tab counts its slots for the row of cards, so Move map does not jump columns as
+  they arrive; and the unit tests' vacuous check and the base's column), deferred 2 (auditor 4 and 5, low, above), rejected 0; the
+  second column and the glyph went to the owner and were kept (Decisions).
 - **The plan review (the steward, Dec 13; rulings Dec 14):** accepted 5, deferred 0, rejected 0 (the plan's "The steward's review"). The
   owner's two answers of Dec 14 are recorded under "Decisions" above.
 - **Found at the build:** a flat three-slot cap cut the 390 x 844 ready row by 16 px, so the cap counts the column's real top
   (`sheetEdgeSlots`: two, as before, with Locate and the button alone); at 320 x 568 only two edge slots fit under the pill's row at the
   row's least height, so the slots past it stand in a second column to the left (`edgePlace`); on the tab your dot at the box's edge
   sat under the edge column, so that fit pads its right side clear of it.
-- **Deferred:** the native fit (above); a town's border arriving after the tap is not refit.
+- **Deferred:** the native fit (above); a town's border arriving after the tap is not refit; the review's auditor 4 and 5 (above).
 - **The base:** `node scripts/tend.js base --here explore map` reads both areas rough by resets (controls added), this slice's
   commit among explore's; nothing above low is open that was not: left explore and map no rougher.
