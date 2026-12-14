@@ -3,12 +3,13 @@ import { Animated, BackHandler, PanResponder, Platform, Pressable, ScrollView, S
 import { focusOn } from '../../lib/focus';
 import { useReducedMotion } from '../../lib/motion';
 import { MOTION } from '../../lib/motionTokens';
-import { backDoes, cardClearRight, fullTop, NO_RIDE, pillDisabled, pillWords, ride, rowHeight, topClear, Z_ORDER } from '../../lib/atlas/sheet';
+import { backDoes, cardClearRight, fullTop, NO_RIDE, pillDisabled, pillWords, ride, rowHeight, sheetEdgeSlots, topClear, Z_ORDER } from '../../lib/atlas/sheet';
 import { sheetRide } from '../../lib/atlas/sheetRide';
 import { useExploreSheet, type ExploreSheetHost } from '../../lib/atlas/useExploreSheet';
 import { AtlasCard } from '../atlas/AtlasCard';
 import { AtlasCarousel } from '../atlas/AtlasCarousel';
 import { AtlasTile } from '../atlas/AtlasTile';
+import { YouAndAreaButton } from '../atlas/YouAndAreaButton';
 import { Icon } from '../icons';
 import { theme } from '../ui';
 import { CAP, useStackLayout } from './layout';
@@ -73,6 +74,8 @@ type SheetProps = Omit<ExploreSheetHost, 'fitPadding'> & {
   insetsTop: number;
   /** The top column's measured bottom (a navigation bar, the journey bar, a notice, the pill under them), or null: the full card's top clears it (XN14). */
   topColBottom: number | null;
+  /** Walk me back and the compass drawn: with the frame button, the edge column's real top (`sheetEdgeSlots`), which the row's cap keeps below the pill's row (YA5). */
+  edge: { back: boolean; turned: boolean };
   /** Lower the sheet: the pull, Back or Escape with no card open. */
   onClose: () => void;
 };
@@ -89,10 +92,10 @@ export function ExploreSheet(props: SheetProps) {
   const clear = topClear(props.insetsTop);
   // The row's height as laid out: the capture stack rides this far above the strip (XN5).
   const [rowH, setRowH] = useState(0);
-  const { insetsTop, topColBottom, onClose, ...host } = props;
+  const { insetsTop, topColBottom, edge, onClose, ...host } = props;
   const ex = useExploreSheet({ ...host, fitPadding: { top: clear, right: 24 + CAP, bottom: rowH + 16, left: 24 } });
   const full = !!ex.card;
-  const cap = rowHeight({ contentH: Number.MAX_SAFE_INTEGER, screenH: height, barTop: at.barTop, topClear: clear, topColBottom });
+  const cap = rowHeight({ contentH: Number.MAX_SAFE_INTEGER, screenH: height, barTop: at.barTop, topClear: clear, topColBottom, edgeSlots: sheetEdgeSlots({ frame: !!ex.youAndArea, back: edge.back, turned: edge.turned }) });
 
   const hasCard = !!ex.card;
   const footer = ex.footer;
@@ -163,6 +166,7 @@ export function ExploreSheet(props: SheetProps) {
   );
 
   return (
+    <>
     <Animated.View
       testID="explore-sheet"
       accessibilityLabel="Explore"
@@ -188,6 +192,11 @@ export function ExploreSheet(props: SheetProps) {
         </ScrollView>
       )}
     </Animated.View>
+    {/* "Show you and <the area>" (YA1): the lowest free slot above the stack, over the sheet as the stack is; not at full height. */}
+    {ex.youAndArea && (
+      <YouAndAreaButton {...ex.youAndArea} bottom={at.edgeBottom('frame')} right={at.edgeRight} zIndex={Z_ORDER.aboveSheet} />
+    )}
+    </>
   );
 }
 

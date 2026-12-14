@@ -54,7 +54,8 @@ Chosen as the build's own (named so the owner can overrule them; see the plan):
   is in the column, so they hold their place as the position comes and goes (the owner's "Steady once selected"). On the sheet, the
   lowest free slot above the stack, above Locate on the ready screen and above Recenter when it is drawn on the walk; Walk me back
   and the compass step one up while the sheet is up; the row's cap counts the column's real top: four slots while walking with
-  Walk me back and the compass both drawn, else three (`edgeReach`).
+  Walk me back and the compass both drawn, three with one of them, and the two it always kept with Locate and the button alone
+  (`sheetEdgeSlots`), so a tall phone's row stays whole on the ready screen.
 - **On the tab it is not drawn while a long-pressed spot is open**, as Locate gives its place to the spot's card then.
 - **On the sheet it is not drawn while an area's card is open at full height**, as the other edge buttons are under the card there.
 - **The area's box:** a neighborhood's ring frame (`frameM`, as the sheet frames it), a town's border when known, else its frame

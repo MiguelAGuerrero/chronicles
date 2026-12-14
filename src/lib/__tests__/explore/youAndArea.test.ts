@@ -19,7 +19,7 @@ const area = (name: string, at: LngLat, level: AtlasArea['level'] = 'neighborhoo
 const holds = (b: Bounds, p: LngLat) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
-test('YA1: drawn only with an area selected, a position, and no card at full height', { todo: 'test first' }, () => {
+test('YA1: drawn only with an area selected, a position, and no card at full height', () => {
   const you = O;
   assert.equal(youAndAreaShown({ you, selected: true, card: false, spot: false }), true, 'an area and you: drawn');
   assert.equal(youAndAreaShown({ you: null, selected: true, card: false, spot: false }), false, 'no position: not drawn');
@@ -27,12 +27,12 @@ test('YA1: drawn only with an area selected, a position, and no card at full hei
   assert.equal(youAndAreaShown({ you, selected: true, card: true, spot: false }), false, "the sheet's card at full height: not drawn");
 });
 
-test('YA1: not drawn while a long-pressed spot is open on the tab', { todo: 'test first' }, () => {
+test('YA1: not drawn while a long-pressed spot is open on the tab', () => {
   assert.equal(youAndAreaShown({ you: O, selected: true, card: false, spot: true }), false);
   assert.equal(youAndAreaShown({ you: O, selected: true, card: false, spot: false }), true);
 });
 
-test('YA1: the frame slot is above Locate, and the sheet lifts Walk me back and the compass one slot', { todo: 'test first' }, () => {
+test('YA1: the frame slot is above Locate, and the sheet lifts Walk me back and the compass one slot', () => {
   // The sheet down: the column as it was (EDGE_INDEX, unchanged).
   for (const s of ['locate', 'back', 'compass'] as const) assert.equal(edgeIndex(s, false), EDGE_INDEX[s], `${s}, the sheet down`);
   // The sheet up: Locate or Recenter at the bottom, the button right above, Walk me back and the compass one slot up.
@@ -42,7 +42,7 @@ test('YA1: the frame slot is above Locate, and the sheet lifts Walk me back and 
   assert.equal(edgeIndex('compass', true), 3);
 });
 
-test("YA1: walking with the sheet raised, the button is the column's lowest button and nothing overlaps it, with and without Recenter", { todo: 'test first' }, () => {
+test("YA1: walking with the sheet raised, the button is the column's lowest button and nothing overlaps it, with and without Recenter", () => {
   // Every slot drawn with the sheet up is its own: none shares the button's.
   const up = (['locate', 'frame', 'back', 'compass'] as const).map((s) => edgeIndex(s, true));
   assert.equal(new Set(up).size, up.length, `distinct slots (${up})`);
@@ -52,7 +52,7 @@ test("YA1: walking with the sheet raised, the button is the column's lowest butt
   assert.ok(edgeIndex('back', true) > edgeIndex('frame', true));
 });
 
-test('YA1: Move map holds its place on the tab when the position arrives after a selection', { todo: 'test first' }, () => {
+test('YA1: Move map holds its place on the tab when the position arrives after a selection', () => {
   // An area selected and Locate in the column: the column is the same before the position (no button) and after it (the button).
   const before = exploreColumn({ selected: true, locate: true });
   const after = exploreColumn({ selected: true, locate: true });
@@ -66,7 +66,7 @@ test('YA1: Move map holds its place on the tab when the position arrives after a
   }
 });
 
-test("YA2: the box holds you and a neighborhood's ring frame", { todo: 'test first' }, () => {
+test("YA2: the box holds you and a neighborhood's ring frame", () => {
   const hood = area('Fox Point', east(2500));
   const you = north(300);
   const box = youAndArea(you, hood, null);
@@ -79,7 +79,7 @@ test("YA2: the box holds you and a neighborhood's ring frame", { todo: 'test fir
   assert.deepEqual(youAndArea(you, hood, [-80, 30, -60, 50]), box);
 });
 
-test("YA2: a town's border when known, else its frame", { todo: 'test first' }, () => {
+test("YA2: a town's border when known, else its frame", () => {
   const town = area('Cranston', east(4000), 'town', 3000);
   const you = O;
   const border: Bounds = [town.at[0] - 0.03, town.at[1] - 0.02, town.at[0] + 0.05, town.at[1] + 0.04];
@@ -94,7 +94,7 @@ test("YA2: a town's border when known, else its frame", { todo: 'test first' }, 
   assert.ok(distanceM([noBorder[2], town.at[1]], town.at) < reach + 5, 'and no more');
 });
 
-test('YA4: with the sheet raised the walk map does not follow', { todo: 'test first' }, () => {
+test('YA4: with the sheet raised the walk map does not follow', () => {
   // The existing rule (XN4), named for YA4: the tap is one more sheet fit, so following stays held while the sheet is up, and lowering
   // the sheet (as Recenter does) follows again.
   assert.equal(followWhile({ raised: true, following: true }), false);
@@ -102,23 +102,26 @@ test('YA4: with the sheet raised the walk map does not follow', { todo: 'test fi
   assert.equal(youAndAreaShown({ you: O, selected: true, card: false, spot: false }), true, 'and the button is there to tap while it is up');
 });
 
-test('YA5: the name says you and the area in words, with no digit the name lacks', { todo: 'test first' }, () => {
+test('YA5: the name says you and the area in words, with no digit the name lacks', () => {
   assert.equal(youAndAreaLabel('Fox Point'), 'Show you and Fox Point');
   assert.equal(youAndAreaLabel('Ward 3'), 'Show you and Ward 3');
   for (const name of ['Fox Point', 'Cranston', 'College Hill']) assert.ok(!/\d/.test(youAndAreaLabel(name)), name);
 });
 
-test("YA5: the reach counts the column's real top: four slots walking with Walk me back and the compass, else three", { todo: 'test first' }, () => {
+test("YA5: the reach counts the column's real top: four slots walking with Walk me back and the compass, never fewer than two", () => {
+  assert.equal(edgeReach(2), 16 + 2 * 44 + 12);
   assert.equal(edgeReach(3), 16 + 3 * 44 + 2 * 12);
   assert.equal(edgeReach(4), 16 + 4 * 44 + 3 * 12);
-  assert.equal(sheetEdgeSlots({ walking: true, back: true, turned: true }), 4);
-  for (const p of [{ walking: true, back: true, turned: false }, { walking: true, back: false, turned: true }, { walking: false, back: false, turned: true }, { walking: false, back: false, turned: false }]) {
-    assert.equal(sheetEdgeSlots(p), 3, JSON.stringify(p));
-  }
+  assert.equal(sheetEdgeSlots({ frame: true, back: true, turned: true }), 4, 'walking, Walk me back and the compass: the compass at slot 3');
+  assert.equal(sheetEdgeSlots({ frame: false, back: true, turned: true }), 4, 'the slots stand whether the button is drawn or not');
+  assert.equal(sheetEdgeSlots({ frame: true, back: true, turned: false }), 3, 'Walk me back at slot 2');
+  assert.equal(sheetEdgeSlots({ frame: true, back: false, turned: true }), 3, 'the compass at slot 2');
+  assert.equal(sheetEdgeSlots({ frame: true, back: false, turned: false }), 2, 'Locate and the button: the two the row always kept');
+  assert.equal(sheetEdgeSlots({ frame: false, back: false, turned: false }), 2, 'never fewer than two');
   // The column's top stays below the pill's row on every phone the journeys picture, or the row is at its least.
   const barTop = 69;
   for (const [w, h] of [[320, 568], [375, 667], [320, 700], [390, 844]] as const) {
-    for (const slots of [3, 4]) {
+    for (const slots of [2, 3, 4]) {
       const clear = topClear(0);
       const rowH = rowHeight({ contentH: 340, screenH: h, barTop, topClear: clear, topColBottom: null, edgeSlots: slots });
       const columnTop = h - barTop - rowH - (STACK_REACH + edgeReach(slots)) + 12;

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AreaPointPin } from '../../components/AreaPoint';
 import { useOpenInMaps } from '../../components/OpenInMapsButton';
-import { bordersFor, outlineOf } from '../areas/borders';
+import { bordersFor, outlineOf, townFrame } from '../areas/borders';
 import { BORDER_ZOOM } from '../areas/outlines';
 import { useOutlineSet } from '../areas/useOutlineSet';
 import { readsWanted } from '../complexes/kinds';
@@ -19,7 +19,7 @@ import { walkToChoice } from '../startPlan';
 import type { LngLat } from '../types';
 import { canWalkTo, familiarity, findsIn, nextDoor, storefrontsOf, waitingMarks, walkTarget, type Familiarity } from './atlas';
 import { firstSelection, nearWords } from './carousel';
-import { destinationFor, frameM, heldFrom, sheetMap, sheetRow, statusWords } from './sheet';
+import { destinationFor, frameM, heldFrom, sheetMap, sheetRow, statusWords, youAndArea, youAndAreaLabel, youAndAreaShown } from './sheet';
 import { sheetDraw } from './sheetRide';
 import { useAtlas } from './useAtlas';
 
@@ -102,7 +102,11 @@ export function useExploreSheet(o: ExploreSheetHost) {
 
   // The camera: the selected area's frame, each time it is chosen or its card opens or closes (XN4). The key counts up, so the map fits
   // once per change; the first listed area frames itself once it is known (the key moves with it).
-  const frame = useMemo<Bounds | null>(() => (sel ? boundsOf([sel.area.at], frameM(sel.area)) : null), [sel]);
+  // "Show you and <the area>" (YA2, YA3): one more fit by the same nonce, its box held only for that nonce, so the next selection or card
+  // change frames the area as before; a second tap fits the same box again.
+  const [both, setBoth] = useState<{ nonce: number; box: Bounds } | null>(null);
+  const areaFrame = useMemo<Bounds | null>(() => (sel ? boundsOf([sel.area.at], frameM(sel.area)) : null), [sel]);
+  const frame = both && both.nonce === nonce ? both.box : areaFrame;
   const fitKey = FIT_KEY0 + nonce * 2 + (frame ? 1 : 0);
   const { top: padTop, right: padRight, bottom: padBottom, left: padLeft } = o.fitPadding;
   useEffect(() => {
@@ -130,6 +134,20 @@ export function useExploreSheet(o: ExploreSheetHost) {
     setOpen(key);
     setNonce((n) => n + 1);
   }, []);
+
+  // The button (YA1, YA5): drawn with an area selected and your position known, never with the card at full height.
+  const youBox = useMemo<Bounds | null>(
+    () => (youAt && sel ? youAndArea(youAt, sel.area, sel.area.level === 'town' ? townFrame(drawn, tintedId)?.bounds ?? null : null) : null),
+    [youAt, sel, drawn, tintedId],
+  );
+  const frameBoth = useCallback(() => {
+    if (!youBox) return;
+    setBoth({ nonce: nonce + 1, box: youBox });
+    setNonce((n) => n + 1);
+  }, [youBox, nonce]);
+  const youAndAreaBtn = youBox && sel && youAndAreaShown({ you: youAt, selected: true, card: !!open, spot: false })
+    ? { box: youBox, label: youAndAreaLabel(sel.area.name), onPress: frameBoth }
+    : null;
 
   // The card (XN6, XN7): one of the areas shown, with its real distance; the same sections as the tab's, in the tab's words.
   const card = open ? shown.find((l) => l.area.key === open) ?? null : null;
@@ -181,5 +199,5 @@ export function useExploreSheet(o: ExploreSheetHost) {
     onFooterHeight: setFooter,
   };
 
-  return { shown, selected, words, famOf, status, card, cardProps, select, onCard, closeCard, footer };
+  return { shown, selected, words, famOf, status, card, cardProps, select, onCard, closeCard, footer, youAndArea: youAndAreaBtn };
 }

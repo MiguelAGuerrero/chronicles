@@ -1,5 +1,5 @@
 // @layer core
-import { distanceM, type Bounds } from '../geo';
+import { boundsOf, distanceM, type Bounds } from '../geo';
 import type { LngLat } from '../types';
 import { areaPins, ATLAS_RULES, townReachM, type AreaPin, type AtlasArea, type Listed } from './atlas';
 import { rowOf } from './carousel';
@@ -130,8 +130,21 @@ export const topClear = (insetsTop: number): number => insetsTop + 4 + 44 + 8;
 /** The stack's reach above its own slot: 12 to the strip, three 56 pt buttons with 12 between, 12 above (`components/walk/layout.ts`: CAP 56, STACK_GAP 12). */
 export const STACK_REACH = 12 + 3 * 56 + 2 * 12 + 12;
 
-/** The edge buttons above the captures: the 16 lift, then two 44 pt slots (Locate or Recenter, Walk me back or the compass) with 12 between. */
-export const EDGE_REACH = 16 + 44 + 12 + 44;
+/** The edge buttons above the captures: the 16 lift, then `slots` 44 pt slots with 12 between. */
+export const edgeReach = (slots: number): number => 16 + slots * 44 + (slots - 1) * 12;
+
+/**
+ * The edge column's real top while the sheet is up, in slots (YA5; the plan review's steward 1): Locate or Recenter (0), the frame button
+ * (1), Walk me back (2) and the compass (3 above Walk me back, else 2); four while walking with Walk me back and the compass both drawn,
+ * never fewer than the two the row always kept clear. `back` is Walk me back drawn (walking only), `turned` the compass drawn.
+ */
+export function sheetEdgeSlots(p: { frame: boolean; back: boolean; turned: boolean }): number {
+  const top = Math.max(p.frame ? 1 : 0, p.back ? 2 : 0, p.turned ? (p.back ? 3 : 2) : 0);
+  return Math.max(2, top + 1);
+}
+
+/** Two slots' reach, the least the row keeps clear: Locate or Recenter and the slot above it. */
+export const EDGE_REACH = edgeReach(2);
 
 /** The least a row can be: its grabber and header, so the cards peek and scroll inside it. */
 export const MIN_ROW = 88;
@@ -141,9 +154,9 @@ export const MIN_ROW = 88;
  * (the captures and the two edge slots) would meet the pill's row or the top column (a navigation bar, a notice, the pill under them); a short phone
  * scrolls the row inside.
  */
-export function rowHeight(p: { contentH: number; screenH: number; barTop: number; topClear: number; topColBottom: number | null }): number {
+export function rowHeight(p: { contentH: number; screenH: number; barTop: number; topClear: number; topColBottom: number | null; edgeSlots?: number }): number {
   const top = Math.max(p.topClear, p.topColBottom == null ? 0 : p.topColBottom + 8);
-  return Math.min(p.contentH, Math.max(MIN_ROW, p.screenH - p.barTop - top - STACK_REACH - EDGE_REACH));
+  return Math.min(p.contentH, Math.max(MIN_ROW, p.screenH - p.barTop - top - STACK_REACH - edgeReach(p.edgeSlots ?? 2)));
 }
 
 /** The card's top at full height (XN14): the drawn 72 below the status bar, or below the top column's bottom (a navigation bar, the journey bar, a notice), 8 clear. */
@@ -218,3 +231,23 @@ export function walkFit(p: {
 export function restoreAfter(restore: { bounds: Fit; key: number } | null, settledKey: number): { bounds: Fit; key: number } | null {
   return restore && restore.key === settledKey ? null : restore;
 }
+
+/**
+ * One tap frames you and the selected area together (specs/you-and-the-area, YA2): one box around your position and the area's frame,
+ * a neighborhood's ring frame, a town's border when known, else its frame (`frameM`). The screen fits it with its own padding.
+ */
+export function youAndArea(you: LngLat, area: AtlasArea, border: Bounds | null): Bounds {
+  const own = (area.level === 'town' ? border : null) ?? boundsOf([area.at], frameM(area)) ?? [area.at[0], area.at[1], area.at[0], area.at[1]];
+  return [Math.min(own[0], you[0]), Math.min(own[1], you[1]), Math.max(own[2], you[0]), Math.max(own[3], you[1])];
+}
+
+/**
+ * Whether the button is drawn (YA1): only with something to frame, an area selected and your position known; never while the sheet's
+ * card is open at full height (the edge column is under it) or while the tab's long-pressed spot is open (its card holds Locate's place).
+ */
+export function youAndAreaShown(p: { you: LngLat | null; selected: boolean; card: boolean; spot: boolean }): boolean {
+  return !!p.you && p.selected && !p.card && !p.spot;
+}
+
+/** Its spoken name (YA5): what the tap will frame, in words. */
+export const youAndAreaLabel = (name: string): string => `Show you and ${name}`;

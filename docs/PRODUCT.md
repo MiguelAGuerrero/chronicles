@@ -311,6 +311,10 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   at the row's height and float over the card at full height, one tap at every height; on a short phone the row gives way and scrolls. Walk to sets the ready
   screen's destination, or routes the open walk, without leaving the screen; a far one asks as the tab does. Nothing raises the sheet by itself, and it shows no
   count and no place still to find. The Explore tab is unchanged: town pages, search, Plan an outing and the planner in the sheet are slice 2; the tab's removal, slice 3.
+- **You and the area** (G35, `specs/you-and-the-area`, YA1-YA5): with an area selected and your position known, a round button in the edge column ("Show
+  you and <the area>", a frame's four corners in ink) sits right above Locate on the Explore tab and on the raised Explore sheet (above Recenter on the walk).
+  One tap fits the map once to your dot and the area (a neighborhood's ring, a town's border when known); nothing is kept: the next selection, a card and Locate
+  frame as before, and on the walk lowering the sheet follows you again.
 
 ### The walk screen (during)
 

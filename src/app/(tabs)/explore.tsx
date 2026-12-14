@@ -7,6 +7,9 @@ import { AtlasCard, type CardLayout } from '../../components/atlas/AtlasCard';
 import { AtlasCarousel } from '../../components/atlas/AtlasCarousel';
 import { AtlasTile } from '../../components/atlas/AtlasTile';
 import { CentreMark, MoveMapToggle, ShowAreasPill } from '../../components/atlas/FreeLookControls';
+import { YouAndAreaButton } from '../../components/atlas/YouAndAreaButton';
+import { youAndArea, youAndAreaLabel, youAndAreaShown } from '../../lib/atlas/sheet';
+import { exploreColumn } from '../../lib/stackSlots';
 import { focusOn } from '../../lib/focus';
 import { SearchButton, SearchSheet } from '../../components/atlas/PlaceSearch';
 import { centreOf, emptyLook, listedAround, lookPage, lookRowLabel, lookWords, lookedList, type NamedLook } from '../../lib/atlas/freeLook';
@@ -98,7 +101,7 @@ const PRESS_HINT_KEY = 'atlas_press_seen';
 /** The Storefronts layer's street names show on the map only from this zoom, and only near the selected area (EC7, decision 0124). */
 const STOREFRONT_NAMES_ZOOM = 13;
 /** audit 11: Explore's controls over the map, whose room no storefront name takes. */
-const NAMES_CLEAR_OF = ['atlas-title-card', 'atlas-search', 'outing-entry', 'layers', 'atlas-move-map', 'atlas-show-here', 'compass', 'locate', 'atlas-back-pill'] as const;
+const NAMES_CLEAR_OF = ['atlas-title-card', 'atlas-search', 'outing-entry', 'layers', 'atlas-move-map', 'atlas-show-here', 'compass', 'locate', 'you-and-area', 'atlas-back-pill'] as const;
 /** How long the long press's hint stays up before it is marked seen (explore-carousel audit 10). */
 const HINT_MS = 5000;
 /** The long press's choices over the map's bottom (`spot`): the overlay sits above them, never over (EC19). */
@@ -167,7 +170,8 @@ export default function Explore() {
       live = false;
     };
   }, [you]);
-  const [fit, setFit] = useState<{ bounds: Bounds | null; key: number }>({ bounds: null, key: 0 });
+  // A fit's own padding, for the one fit that needs more than the map's ("Show you and <the area>", YA2: your dot clear of the edge column).
+  const [fit, setFit] = useState<{ bounds: Bounds | null; key: number; pad?: { top: number; right: number; bottom: number; left: number } }>({ bounds: null, key: 0 });
   const [namesSwitch, setNamesSwitch] = useState(0);
   const { focused, savedCamera, onCameraChange, onFitSettled } = useTabMap({ key: fit.key, refit: () => setFit((f) => ({ ...f, key: f.key + 1 })) });
   // What the reader chose; the selected area is this while it is in the row, else the row's first (EC1).
@@ -842,6 +846,20 @@ export default function Explore() {
   const noteText = town && ownTown && !neighborhoods.length && fresh.status !== 'offline' ? townNote(town.name, listing) : null;
   // One way to find you (tend explore 8): the empty card's Find me, else the edge Locate.
   const finding = findYou({ cardEmpty: !noteText && !shown.length && !from, refused, permission: permission ?? { state: 'unknown', changes: 0 } });
+  // "Show you and <the area>" (specs/you-and-the-area, YA1-YA5): right above Locate while an area is selected and your dot is drawn, not
+  // while a spot is open; the compass and Move map step up whenever an area is selected and Locate is in the column, so they hold their
+  // place as the dot comes and goes (the owner's "Steady once selected").
+  const dot = exploreDot(pos);
+  const column = exploreColumn({ selected: !!sel, locate: finding.edgeLocate });
+  const youBorder = sel?.area.level === 'town' && litKey === sel.area.key ? townBox?.bounds ?? null : null;
+  const youBox = dot && sel && finding.edgeLocate && youAndAreaShown({ you: dot, selected: true, card: false, spot: !!spot }) ? youAndArea(dot, sel.area, youBorder) : null;
+  const frameBoth = () => {
+    if (!youBox) return;
+    // The camera is the reader's now, as a neighborhood's selection marks it: a border that arrives later never frames over it.
+    framed.current = readerTook(framed.current, pickFrom.current.page, pickFrom.current.build);
+    // Your dot is often at the box's edge: kept clear of the edge column (its 12 inset, the 44 pt button and 12 more).
+    setFit((f) => ({ bounds: youBox, key: f.key + 1, pad: { ...mapPad, right: Math.max(mapPad.right, 12 + 44 + 12) } }));
+  };
   // The card alone says location is blocked: no banner says it again (tend walk-screen audit 10, the owner, Nov 14).
   const error = exploreBanner(walkStart.error ?? locError, finding.blocked);
   // tend explore audit 59: iOS ignores a live region, so the blocked card's words are told once as it turns blocked (a phone's other
@@ -972,7 +990,7 @@ export default function Explore() {
           fitKey={fit.key}
           storefrontNamesSwitch={namesSwitch}
           onFitSettled={onFitSettled}
-          fitPadding={mapPad}
+          fitPadding={fit.pad ?? mapPad}
           initialCenter={savedCamera?.center ?? from ?? WORLD.center}
           initialZoom={savedCamera?.zoom ?? (from ? 13 : WORLD.zoom)}
           onCameraChange={(c) => {
@@ -1092,11 +1110,12 @@ export default function Explore() {
       ) : finding.edgeLocate ? (
         <LocateButton ref={locateRef} busy={locating} onPress={locate} bottom={8} />
       ) : null}
+      {youBox && sel ? <YouAndAreaButton box={youBox} label={youAndAreaLabel(sel.area.name)} onPress={frameBoth} bottom={column.frame} /> : null}
       {/* The compass (CP2): above Locate, only while the map is turned and on screen. */}
       {focused && !spot && <LayersControl map="explore" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status })} top={insets.top + 8} right={12} paneWidth={screen.w} clearBottom={insets.bottom + 100} />}
-      {focused && !spot && <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={8 + 44 + 12} focusAfter={finding.edgeLocate ? locateRef : moveMapRef} />}
+      {focused && !spot && <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={column.compass} focusAfter={finding.edgeLocate ? locateRef : moveMapRef} />}
       {/* Free look (FL2, FL5): Move map above the compass's slot; while it is on, the middle is marked and Show areas here loads it. */}
-      {focused && !plan && !outingOpen && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={8 + 44 + 12 + 44 + 12} />}
+      {focused && !plan && !outingOpen && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={column.moveMap} />}
       {focused && !plan && !outingOpen && free && <CentreMark />}
       {focused && !plan && !outingOpen && free && <ShowAreasPill onPress={showHere} bottom={slots.showBottom ?? 12} />}
       {toast ? <View style={styles.toast} accessibilityLiveRegion="polite"><Text style={styles.toastText}>{toast}</Text></View> : null}

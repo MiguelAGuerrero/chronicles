@@ -9,6 +9,34 @@ export type EdgeSlot = 'locate' | 'back' | 'compass';
 /** No gap where the unwalked-streets button was (decision 0222, WB2): the ready screen's compass sits in `back`, above Locate. */
 export const EDGE_INDEX: Record<EdgeSlot, number> = { locate: 0, back: 1, compass: 2 };
 
+/** The column's slots with the Explore sheet up (specs/you-and-the-area, YA1): "Show you and <the area>" (`frame`) beside the rest. */
+export type ColumnSlot = EdgeSlot | 'frame';
+
+/**
+ * An edge slot's index (YA1): with the sheet down, `EDGE_INDEX`; with it up, the button that frames you and the selected area sits
+ * right above Locate's slot (Locate on the ready screen, Recenter on the walk, drawn or not), and Walk me back and the compass step
+ * one slot up for as long as the sheet is up, so the column does not shift as a selection or a fix comes and goes.
+ */
+export function edgeIndex(slot: ColumnSlot, sheetUp: boolean): number {
+  if (slot === 'frame') return 1;
+  return EDGE_INDEX[slot] + (sheetUp && slot !== 'locate' ? 1 : 0);
+}
+
+/** The Explore tab's column above Locate (which sits at 8), as bottoms: a 44 pt button and 12 between. */
+const TAB_LOCATE = 8;
+const TAB_STEP = 44 + 12;
+
+/**
+ * The Explore tab's edge column (YA1; the owner's "Steady once selected", Dec 14): whenever an area is selected and Locate is in the
+ * column, the slot right above Locate is the frame button's, whether it is drawn or not (it waits on your dot), and the compass and
+ * Move map step one slot up; so they hold their place when the position arrives after a selection. Otherwise the column as it was.
+ */
+export function exploreColumn(p: { selected: boolean; locate: boolean }): { frame: number; compass: number; moveMap: number } {
+  const frame = TAB_LOCATE + TAB_STEP;
+  const lift = p.selected && p.locate ? TAB_STEP : 0;
+  return { frame, compass: frame + lift, moveMap: frame + TAB_STEP + lift };
+}
+
 /** The gap between the Layers button and what sits above it (the pills). */
 const CORNER_GAP = 8;
 

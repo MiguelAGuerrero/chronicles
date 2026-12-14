@@ -112,6 +112,7 @@ import { CaptureStack } from '../components/walk/CaptureStack';
 import { ExplorePill, ExploreSheet } from '../components/walk/ExploreSheet';
 import { ReadyBar } from '../components/walk/ReadyBar';
 import { restoreAfter, sheetStep, viewBounds, walkFit } from '../lib/atlas/sheet';
+import { showsCompass } from '../lib/compass';
 import { sheetDraw } from '../lib/atlas/sheetRide';
 import { scaleInsetBottom } from '../lib/stackSlots';
 import { BAR_H, CAP, GUTTER, raisedHeight, SCALE_BOTTOM, STACK_GAP, useStackLayout } from '../components/walk/layout';
@@ -358,6 +359,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
   // The map's turn, for the compass (CP2): the map opens north-up and keeps no bearing (CP8).
   // A store the compass reads, so a turn re-renders the compass alone (tend map 8).
   const [bearing] = useState(() => createStore(0));
+  // Whether the compass is drawn, as a boolean: the screen renders only when it comes or goes, never per degree (YA5's row cap).
+  const turned = useStore(bearing, showsCompass);
   const [viewing, setViewing] = useState<Faced[] | null>(null);
   // A memory pin's preview (MR4), and the viewer it opens; declared before the capture path, which says nothing behind them.
   const [memory, setMemory] = useState<{ result: HereResult; from: LngLat | null } | null>(null);
@@ -1680,6 +1683,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
           starting={false}
           insetsTop={insets.top}
           topColBottom={walk ? insets.top + 4 + topColH : ready.topBottom}
+          edge={{ back: !!(walk && awayFromStart && wayBack && !navigation.nav), turned }}
           onClose={lowerExplore}
           onSetDestination={(d) => {
             ready.chooseDest(d);

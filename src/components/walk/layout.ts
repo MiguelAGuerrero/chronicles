@@ -2,7 +2,7 @@ import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Z_ORDER } from '../../lib/atlas/sheet';
 import { sheetRide } from '../../lib/atlas/sheetRide';
-import { EDGE_INDEX, layersCorner, pillsBottom, type EdgeSlot } from '../../lib/stackSlots';
+import { edgeIndex, layersCorner, pillsBottom, type ColumnSlot, type EdgeSlot } from '../../lib/stackSlots';
 import { useStore } from '../../lib/useStore';
 
 /**
@@ -45,7 +45,7 @@ export function raisedHeight(areaH: number, rest: number): number {
 export type CapSlot = 'photo' | 'voice' | 'note';
 const CAP_INDEX: Record<CapSlot, number> = { photo: 0, voice: 1, note: 2 };
 /** Edge slots above the captures, from the bottom up (`lib/stackSlots`): the compass is the column's top. */
-export type { EdgeSlot };
+export type { ColumnSlot, EdgeSlot };
 
 /** The stack's column: its right edge inside the 640 column on wide screens, and every slot's bottom. */
 export function useStackLayout() {
@@ -63,7 +63,8 @@ export function useStackLayout() {
   const footer = useStore(sheetRide, (r) => r.footer);
   const capBottom = (s: CapSlot) => barTop + lift + STACK_GAP + CAP_INDEX[s] * (CAP + STACK_GAP);
   const capsTop = capBottom('note') + CAP;
-  const edgeBottom = (s: EdgeSlot) => capsTop + EDGE_LIFT + EDGE_INDEX[s] * (EDGE + STACK_GAP);
+  // With the sheet up the frame button (YA1) takes the slot above Locate's, and Walk me back and the compass step one up (`edgeIndex`).
+  const edgeBottom = (s: ColumnSlot) => capsTop + EDGE_LIFT + edgeIndex(s, sheetUp) * (EDGE + STACK_GAP);
   /** The Layers button (ML3): the bottom-left corner above the scale bar, clear of the top's navigation bar. */
   const layers = layersCorner({ barTop: barTop + lift, sideInset, scaleBottom: SCALE_BOTTOM, scaleH: SCALE_H, edge: EDGE });
   return {

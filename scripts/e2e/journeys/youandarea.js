@@ -79,9 +79,9 @@ async function run(h) {
     const [you1, ...c1] = await onScreen(pg, [start, ...corners(b1)]);
     const view = { x: map.x, y: map.y, r: map.r, b: Math.min(map.b, row ? row.y : map.b) };
     const tilesAfter = await names(pg);
-    check.todo(b1.length === 4 && inside([you1], view) && inside(c1, view) && JSON.stringify(tilesAfter) === JSON.stringify(preTap) && (await selectedName(pg)) === far
+    check.todo(b1.length === 4 && inside([you1], view) && inside(c1, view) && you1[0] + 9 <= loc.x && JSON.stringify(tilesAfter) === JSON.stringify(preTap) && (await selectedName(pg)) === far
       && tilesAfter.length === tilesBefore.length && (await shown(pg, 'atlas-card')) === 0,
-      `YA2: on the tab one tap frames your dot and the selected area together, the selection and the row unchanged (${JSON.stringify({ far, b1, you1, c1, view })})`);
+      `YA2: on the tab one tap frames your dot and the selected area together, the dot clear of the edge column, the selection and the row unchanged (${JSON.stringify({ far, b1, you1, c1, view, columnX: loc.x })})`);
     await shot(pg, 'youandarea-tab-390');
     // YA3: a second tap fits the same box again; selecting another card frames that card as today.
     const cam1 = await camOf(pg);
@@ -104,7 +104,7 @@ async function run(h) {
     await pg.waitForSelector(id('look-here'), { timeout: 5000 }).catch(() => {});
     const spotOpen = (await shown(pg, 'look-here')) > 0;
     check.todo(spotOpen && (await shown(pg, 'you-and-area')) === 0, `YA1: not drawn while a long-pressed spot is open on the tab (spot ${spotOpen})`);
-    await pg.keyboard.press('Escape');
+    await pg.locator(`${id('atlas-spot')} [aria-label=Close]`).first().click().catch(() => {});
     await pg.waitForTimeout(800);
     // 320 wide, and 320 x 568.
     for (const [vw, vh] of [[320, 700], [320, 568]]) {
@@ -181,6 +181,9 @@ async function run(h) {
     const loc = await box(pg, id('locate'));
     const sheet = await box(pg, id('explore-sheet'));
     const note = await box(pg, id('moment-note'));
+    // The row whole on a tall phone (XN13's "a tall phone keeps the row whole", with the cap's third slot).
+    const rowScroll = await pg.locator(id('explore-sheet-row')).first().evaluate((e) => ({ sh: e.scrollHeight, ch: e.clientHeight })).catch(() => null);
+    check.todo(!!rowScroll && rowScroll.sh <= rowScroll.ch + 1, `YA5: at 390 x 844 the sheet's row is whole, the cap counting the column's real top (Locate and the button) (${JSON.stringify({ rowScroll, sheetH: sheet?.h })})`);
     check.todo(!!btn && !!loc && Math.abs(btn.x - loc.x) <= 1 && btn.b <= loc.y && loc.y - btn.b <= 14 && btn.b <= sheet.y && (await reachable(pg, id('you-and-area'))) && (await reachable(pg, id('locate'))) && !overlap(btn, note),
       `YA1: on the raised sheet, ready, the button is drawn directly above Locate, above the sheet, nothing over it (${JSON.stringify({ btn, loc, sheetTop: sheet?.y })})`);
     const st = await style(pg);
@@ -243,7 +246,8 @@ async function run(h) {
     const walker = ((await pg.locator('[data-walker]').first().getAttribute('data-walker')) || '').split(',').map(Number);
     const [youXY, ...cs] = await onScreen(pg, [walker, ...corners(b1)]);
     const view = await sheetView(pg, 390);
-    check.todo(walker.length === 2 && inside([youXY], view) && inside(cs, view), `YA2: walking, one tap frames the walker and the selected area above the sheet (${JSON.stringify({ walker, b1, youXY, cs, view })})`);
+    const colX = (await box(pg, id('you-and-area')))?.x ?? 0;
+    check.todo(walker.length === 2 && inside([youXY], view) && inside(cs, view) && youXY[0] + 9 <= colX, `YA2: walking, one tap frames the walker and the selected area above the sheet, clear of the edge column (${JSON.stringify({ walker, b1, youXY, cs, view, colX })})`);
     await shot(pg, 'youandarea-walk-390');
     // YA4: the camera stays on the box while the sheet is up, the walker moving on; lowered, it follows the walker again.
     const camA = await camOf(pg);
