@@ -75,6 +75,17 @@ export function exploreFits(mapH: number, topInset: number): number {
   return Math.max(1, Math.floor((mapH - TAB_LOCATE - (topInset + 8 + 44 + 12) + 12) / TAB_STEP));
 }
 
+/** The row of cards under the tab's map on the web at the default text size (measured at 320 x 568, 375 x 667, 320 x 700 and 390 x 844: 300), and its 1 px line. */
+const CARD_ROW = 300 + 1;
+
+/**
+ * The tab's slots for its screen (you-and-the-area audit 3): counted for the row of cards from the first frame, so Move map and the compass do not
+ * jump columns as the cards arrive under a status card and the press hint; a row taller than that (larger text) is read from the map's own height.
+ */
+export function exploreFitsOn(p: { mapH: number; screenH: number; topInset: number }): number {
+  return exploreFits(Math.min(p.mapH, p.screenH - CARD_ROW), p.topInset);
+}
+
 /** The gap between the Layers button and what sits above it (the pills). */
 const CORNER_GAP = 8;
 

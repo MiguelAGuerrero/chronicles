@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ATLAS_CODE, ATLAS_RULES, townReachM, type AtlasArea } from '../../atlas/atlas';
 import { edgeReach, followWhile, MIN_ROW, rowHeight, sheetEdgeSlots, STACK_REACH, topClear, youAndArea, youAndAreaLabel, youAndAreaShown } from '../../atlas/sheet';
 import { distanceM, type Bounds } from '../../geo';
-import { EDGE_INDEX, edgeIndex, edgePlace, exploreColumn, exploreFits } from '../../stackSlots';
+import { EDGE_INDEX, edgeIndex, edgePlace, exploreColumn, exploreFits, exploreFitsOn } from '../../stackSlots';
 import type { LngLat } from '../../types';
 
 const O: LngLat = [-71.4, 41.812];
@@ -52,11 +52,9 @@ test("YA1: walking with the sheet raised, the button is the column's lowest butt
   assert.ok(edgeIndex('back', true) > edgeIndex('frame', true));
 });
 
-test('YA1: Move map holds its place on the tab when the position arrives after a selection', () => {
-  // An area selected and Locate in the column: the column is the same before the position (no button) and after it (the button).
+test('YA1: on the tab, with an area selected and Locate in the column, the frame slot is held above Locate and the compass and Move map stand one up', () => {
+  // The position is no input: the column holds whether the button is drawn or not. The journey checks Move map as the position arrives.
   const before = exploreColumn({ selected: true, locate: true });
-  const after = exploreColumn({ selected: true, locate: true });
-  assert.deepEqual(before, after);
   assert.equal(before.frame, 8 + 44 + 12, 'the button right above Locate (8)');
   assert.equal(before.compass, before.frame + 56, 'the compass one slot above the button');
   assert.equal(before.moveMap, before.compass + 56, 'Move map one slot above the compass');
@@ -164,4 +162,26 @@ test("YA5: on the tab a map too short for the column puts Move map and the compa
     const k = exploreColumn({ selected: true, locate: true, fits: exploreFits(h, 0) });
     assert.ok(h - k.moveMap - 44 >= 8 + 44 + 12 - 1, `${h}: Move map's top ${h - k.moveMap - 44}`);
   }
+});
+
+test('exploreColumn with nothing selected at fits 2 keeps the compass at 64 in the column', () => {
+  // The base's column (the review's auditor 6): with nothing selected the compass stays right above Locate, in the column, on a short map too.
+  for (const fits of [2, 3, 4]) {
+    const c = exploreColumn({ selected: false, locate: true, fits });
+    assert.deepEqual({ compass: c.compass, right: c.compassRight }, { compass: 64, right: 12 }, `fits ${fits}`);
+  }
+});
+
+test("you-and-the-area audit 3: the tab's column is counted for the row of cards from the first frame, so it does not move as the cards arrive", () => {
+  // 320 x 568: the tab's screen is 506 tall; under a status card the map is 410, under the cards 205. One column for both.
+  const loading = exploreFitsOn({ mapH: 410, screenH: 506, topInset: 0 });
+  const cards = exploreFitsOn({ mapH: 205, screenH: 506, topInset: 0 });
+  assert.equal(loading, 2);
+  assert.equal(cards, 2);
+  assert.deepEqual(exploreColumn({ selected: true, locate: true, fits: loading }), exploreColumn({ selected: true, locate: true, fits: cards }));
+  // The map alone would have moved Move map from the column to the one beside it.
+  assert.notEqual(exploreFits(410, 0), exploreFits(205, 0));
+  // 390 x 844 (782 tall): every slot in the column either way; a row taller than the cards' (larger text) is read from the map.
+  assert.ok(exploreFitsOn({ mapH: 686, screenH: 782, topInset: 0 }) >= 4 && exploreFitsOn({ mapH: 481, screenH: 782, topInset: 0 }) >= 4);
+  assert.equal(exploreFitsOn({ mapH: 150, screenH: 506, topInset: 0 }), exploreFits(150, 0));
 });

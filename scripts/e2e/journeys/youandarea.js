@@ -1,7 +1,7 @@
 // You and the area (specs/you-and-the-area, YA1-YA5, G35): one round edge button above Locate on the Explore tab and on Navigate's raised
 // Explore sheet fits the map once to your dot and the selected area. The tab, the sheet ready and walking, at 390 x 844 and on the short
 // phones; the areas are the snap world's, the position the browser's mock GPS (a test harness only). E2E_ONLY=youandarea runs it alone;
-// YA_ONLY=tab,arrives,sheet,walk,short runs only those blocks.
+// YA_ONLY=tab,arrives,hint,sheet,walk,short runs only those blocks.
 
 const INK = 'rgb(29, 36, 48)';
 const WHITE = 'rgb(255, 255, 255)';
@@ -166,6 +166,31 @@ async function run(h) {
     const mm2 = await box(pg, id('atlas-move-map'));
     check((await shown(pg, 'you-and-area')) === 1 && !!mm1 && !!mm2 && mm1.y === mm2.y && mm1.x === mm2.x,
       `YA1: Move map holds its place on the tab when the position arrives after a selection (${JSON.stringify({ mm1, mm2 })})`);
+    await c.close();
+  }
+
+  // ---- The press hint coming and going on a short phone, the cards arriving under it: the tab's column holds still (the review's auditor 3).
+  if (on('hint')) {
+    const { c, pg } = await freshPage('youandarea-hint', { permissions: ['geolocation'] });
+    await c.addInitScript(() => { window.__perf = {}; });
+    await pg.setViewportSize({ width: 320, height: 568 });
+    await pg.goto(exploreUrl);
+    const up = await pg.locator(id('atlas-press-hint')).first().waitFor({ state: 'visible', timeout: 60000 }).then(() => true, () => false);
+    // As the hint shows (the cards may still be on their way), then with the cards in and an area selected, then with the hint gone.
+    const m0 = await box(pg, id('atlas-move-map'));
+    await pg.waitForFunction(() => [...document.querySelectorAll('[data-testid=atlas-tile]')].some((e) => e.dataset.selected === '1'), null, { timeout: 30000 }).catch(() => {});
+    await pg.waitForTimeout(500);
+    const stillUp = (await shown(pg, 'atlas-press-hint')) > 0;
+    const m1 = await box(pg, id('atlas-move-map'));
+    const map1 = await box(pg, '.maplibregl-map');
+    await pg.locator(id('atlas-press-hint')).first().waitFor({ state: 'hidden', timeout: 20000 }).catch(() => {});
+    await pg.waitForTimeout(1000);
+    const gone = (await shown(pg, 'atlas-press-hint')) === 0;
+    const m2 = await box(pg, id('atlas-move-map'));
+    const map2 = await box(pg, '.maplibregl-map');
+    // Its column throughout, and its height above the map's bottom with the hint up and gone (the map's bottom rises as the cards come in, as at the base).
+    check(up && stillUp && gone && !!m0 && !!m1 && !!m2 && !!map1 && !!map2 && m0.x === m2.x && m1.x === m2.x && map1.b - m1.b === map2.b - m2.b,
+      `you-and-the-area audit 3: showing the press hint does not move Move map at 320 x 568 (${JSON.stringify({ up, stillUp, gone, m0, m1, m2, map1, map2 })})`);
     await c.close();
   }
 
