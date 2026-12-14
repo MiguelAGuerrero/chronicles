@@ -3,7 +3,7 @@ import { Animated, BackHandler, PanResponder, Platform, Pressable, ScrollView, S
 import { focusOn } from '../../lib/focus';
 import { useReducedMotion } from '../../lib/motion';
 import { MOTION } from '../../lib/motionTokens';
-import { backDoes, cardClearRight, fullTop, NO_RIDE, pillDisabled, pillWords, ride, rowHeight, sheetEdgeSlots, topClear, Z_ORDER } from '../../lib/atlas/sheet';
+import { backDoes, cardClearRight, columnTop, fullTop, NO_RIDE, pillDisabled, pillWords, ride, rowHeight, sheetEdgeSlots, topClear, Z_ORDER } from '../../lib/atlas/sheet';
 import { sheetRide } from '../../lib/atlas/sheetRide';
 import { useExploreSheet, type ExploreSheetHost } from '../../lib/atlas/useExploreSheet';
 import { AtlasCard } from '../atlas/AtlasCard';
@@ -99,9 +99,11 @@ export function ExploreSheet(props: SheetProps) {
 
   const hasCard = !!ex.card;
   const footer = ex.footer;
+  // The column's top rides with it, so no edge slot stands over a notice or a navigation bar (you-and-the-area audit 1).
+  const colTop = columnTop({ topClear: clear, topColBottom });
   useEffect(() => {
-    sheetRide.set(ride({ raised: true, card: hasCard, rowH, footer }));
-  }, [hasCard, rowH, footer]);
+    sheetRide.set({ ...ride({ raised: true, card: hasCard, rowH, footer }), top: colTop });
+  }, [hasCard, rowH, footer, colTop]);
   useEffect(() => () => sheetRide.set(NO_RIDE), []);
 
   // In: one spring from below (none with reduced motion); out: the host unmounts it at once.

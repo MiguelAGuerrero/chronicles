@@ -61,11 +61,15 @@ export function useStackLayout() {
   const sheetUp = useStore(sheetRide, (r) => r.up);
   const sheetFull = useStore(sheetRide, (r) => r.full);
   const footer = useStore(sheetRide, (r) => r.footer);
+  // The column's top: under the pill's row, or under the top column (a notice, a navigation bar) when that reaches lower (audit 1).
+  const rideTop = useStore(sheetRide, (r) => r.top ?? 0);
+  const colTop = Math.max(topClear(insets.top), rideTop);
   const capBottom = (s: CapSlot) => barTop + lift + STACK_GAP + CAP_INDEX[s] * (CAP + STACK_GAP);
   const capsTop = capBottom('note') + CAP;
   // With the sheet up the frame button (YA1) takes the slot above Locate's, and Walk me back and the compass step one up (`edgeIndex`);
-  // on a phone too short for the whole column at the row's least height, the slots past the pill's row stand beside it (`edgePlace`, YA5).
-  const fits = sheetUp ? Math.floor((height - topClear(insets.top) - capsTop - EDGE_LIFT + STACK_GAP) / (EDGE + STACK_GAP)) : 4;
+  // on a phone too short for the whole column at the row's least height, the slots past the column's top (the pill's row, or a notice or a navigation
+  // bar under it) stand beside it (`edgePlace`, YA5).
+  const fits = sheetUp ? Math.floor((height - colTop - capsTop - EDGE_LIFT + STACK_GAP) / (EDGE + STACK_GAP)) : 4;
   const place = (s: ColumnSlot) => edgePlace(edgeIndex(s, sheetUp), fits);
   const edgeBottom = (s: ColumnSlot) => capsTop + EDGE_LIFT + place(s).index * (EDGE + STACK_GAP);
   /** The Layers button (ML3): the bottom-left corner above the scale bar, clear of the top's navigation bar. */

@@ -37,6 +37,7 @@ async function run(h) {
     return { bg: s.backgroundColor, border: s.borderColor, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, label: e.getAttribute('aria-label'), glyph: glyph ? getComputedStyle(glyph).color : null };
   });
   const locateStyle = (pg) => pg.locator(id('locate')).filter({ visible: true }).first().evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundColor, border: s.borderColor }; });
+  const buttons = (pg, ts) => Promise.all(ts.map((t) => box(pg, id(t))));
   const camOf = async (pg) => ((await pg.locator('.maplibregl-map').first().getAttribute('data-center')) || '0,0').split(',').map(Number);
   const mAway = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180), (a[1] - b[1]) * 111320);
 
@@ -217,6 +218,24 @@ async function run(h) {
     const s = await openNav('youandarea-sheet-320', 320, 568);
     await raise(s.pg);
     await s.pg.waitForSelector(id('you-and-area'), { timeout: 15000 }).catch(() => {});
+    // The web notice under the pill's row (the ready screen's first walk), the map turned so the compass stands in the column too: every
+    // edge button below the top column's bottom (the notice's), none over the notice's close.
+    {
+      await s.pg.evaluate(() => window.__turn?.(90));
+      await s.pg.waitForTimeout(1500);
+      const notice = await s.pg.locator(id('banner-dismiss')).filter({ visible: true }).first()
+        .evaluate((e) => { const r = e.parentElement.getBoundingClientRect(); return { y: Math.round(r.y), b: Math.round(r.bottom), x: Math.round(r.x), r: Math.round(r.right) }; }).catch(() => null);
+      const close = await box(s.pg, id('banner-dismiss'));
+      const pillN = await box(s.pg, id('explore-pill'));
+      const topBottom = Math.max(pillN?.b ?? 0, notice?.b ?? 0);
+      const edges = (await buttons(s.pg, ['locate', 'you-and-area', 'compass'])).filter(Boolean);
+      check(!!notice && edges.length === 3 && edges.every((e) => e.y >= topBottom && !overlap(e, close)) && (await reachable(s.pg, id('banner-dismiss'))),
+        `you-and-the-area audit 1: on the raised sheet at 320 x 568 with the web notice up, every edge button is below the top column's bottom (${JSON.stringify({ notice, close, topBottom, edges })})`);
+      await shot(s.pg, 'youandarea-sheet-320x568-notice');
+      await s.pg.evaluate(() => window.__turn?.(0));
+      await s.pg.click(id('banner-dismiss')).catch(() => {});
+      await s.pg.waitForTimeout(1500);
+    }
     const b = await box(s.pg, id('you-and-area'));
     const pill = await box(s.pg, id('explore-pill'));
     const l = await box(s.pg, id('locate'));

@@ -149,13 +149,18 @@ export const EDGE_REACH = edgeReach(2);
 /** The least a row can be: its grabber and header, so the cards peek and scroll inside it. */
 export const MIN_ROW = 88;
 
+/** The edge column's top while the sheet is up: under the pill's row, or 8 under the top column (a navigation bar, the journey bar, a notice). */
+export function columnTop(p: { topClear: number; topColBottom: number | null }): number {
+  return Math.max(p.topClear, p.topColBottom == null ? 0 : p.topColBottom + 8);
+}
+
 /**
  * The row's height (XN13, the owner's "The row gives"; explore-in-navigate audit 3): its content's, never so tall that the whole riding column above it
  * (the captures and the two edge slots) would meet the pill's row or the top column (a navigation bar, a notice, the pill under them); a short phone
  * scrolls the row inside.
  */
 export function rowHeight(p: { contentH: number; screenH: number; barTop: number; topClear: number; topColBottom: number | null; edgeSlots?: number }): number {
-  const top = Math.max(p.topClear, p.topColBottom == null ? 0 : p.topColBottom + 8);
+  const top = columnTop(p);
   return Math.min(p.contentH, Math.max(MIN_ROW, p.screenH - p.barTop - top - STACK_REACH - edgeReach(p.edgeSlots ?? 2)));
 }
 
@@ -165,7 +170,11 @@ export function fullTop(p: { insetsTop: number; topColBottom: number | null }): 
 }
 
 /** How the stack rides (XN5, XN15): at the row, its height above the strip; at full, where it always is, over the card, the edges covered and the pills over the footer. */
-export type Ride = { up: boolean; lift: number; full: boolean; footer: number };
+export type Ride = {
+  up: boolean; lift: number; full: boolean; footer: number;
+  /** The edge column's top from the screen's top (`columnTop`), which the sheet sets beside the ride: no slot stands above it (you-and-the-area audit 1). */
+  top?: number;
+};
 export const NO_RIDE: Ride = { up: false, lift: 0, full: false, footer: 0 };
 export function ride(p: { raised: boolean; card: boolean; rowH: number; footer: number }): Ride {
   if (!p.raised) return NO_RIDE;
