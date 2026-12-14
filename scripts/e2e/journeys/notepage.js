@@ -229,6 +229,12 @@ async function run(h) {
   await there('[data-testid=note-reader] [data-testid=note-text]', 10000);
   await pg.waitForTimeout(800);
   await shot(pg, 'np-05-reader');
+  // fix note-page-serif: the reader's words in the serif at a 320 px phone too.
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(400);
+  await shot(pg, 'np-05-reader-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(400);
   const read = {
     h1: await pg.locator('[data-testid=note-reader] h1').count(), task: await pg.locator('[data-testid=note-reader] ul[data-type=taskList] li').count(),
     quote: await pg.locator('[data-testid=note-reader] blockquote').count(), strong: await pg.locator('[data-testid=note-reader] strong').count(),
