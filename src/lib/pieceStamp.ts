@@ -1,4 +1,5 @@
 // @layer core
+import type { Db } from './db/types';
 import type { LngLat } from './types';
 
 /** A fix newer than this, at the moment of a capture, places it at once (no wait for a new one). */
@@ -46,6 +47,19 @@ export function stampFor(
  */
 export function asksForFix(walk: string | null, fromJournal: boolean): boolean {
   return !fromJournal || walk == null;
+}
+
+/**
+ * A capture kept into a walk that has ended (a memo the bar's Stop saved after the walk's snap; fix journal-capture-place
+ * audit 1): the snap is a cache of where the walk's moments are and what it kept, so the walk is marked unsnapped and its
+ * next replay snaps it again, placing the capture by its time; never patched (AGENTS.md, "Truth vs cache"). It only calls
+ * the store it is given. Says whether it marked the walk.
+ */
+export async function keptAfterEnd(db: Pick<Db, 'getWalk' | 'updateWalk'>, walkId: string): Promise<boolean> {
+  const w = await db.getWalk(walkId);
+  if (!w || w.open || w.snapped_build == null) return false;
+  await db.updateWalk(walkId, { snapped_build: null });
+  return true;
 }
 
 /** The pin shown while a capture is made and unplaced: the last corroborated position when it is held (or none), else the newest fix. */

@@ -29,7 +29,7 @@ import { folderOf, heldKey, heldWhere, keepInOrder, kindsOf, looseAfterEnd, retr
 import { useStore } from './useStore';
 import { space } from './space';
 import { captureThumbStillWanted, THUMB } from './thumbPlan';
-import { asksForFix, forgetIn, holdIn, knownPlace, memoJoins, photoMidMemo, placedNow, stampFor, type HeldBook } from './pieceStamp';
+import { asksForFix, forgetIn, keptAfterEnd, holdIn, knownPlace, memoJoins, photoMidMemo, placedNow, stampFor, type HeldBook } from './pieceStamp';
 import type { Line } from './rides';
 import { settleWithin } from './settleWithin';
 import type { Capture, CaptureKind, LngLat, Moment } from './types';
@@ -268,6 +268,8 @@ export function useCaptures(
     const pieceId = newId();
     const piece: Capture = { id: pieceId, moment_id: into, t: stamp.t, kind, file_path, body, ...more };
     await db.addPiece(into, piece);
+    // Kept into a walk that ended meanwhile: its next replay snaps it again (fix journal-capture-place audit 1).
+    if (stamp.walk) void keptAfterEnd(db, stamp.walk).catch(() => {});
     // A capture kept replaces the memo set aside, where its pill stays (T48); one only begun does not (audit 29).
     if (opts.discardStays) asideStep({ type: 'capture' });
     // Stored: what follows never makes it unsaved (unsaved-captures audit 6).
@@ -297,6 +299,8 @@ export function useCaptures(
       pieces: [{ id, moment_id: id, t: stamp.t, kind, file_path, body, ...more }],
     };
     await db.addMoment(m);
+    // Kept into a walk that ended meanwhile (a memo the bar's Stop saved after the snap): its next replay places it.
+    if (stamp.walk) void keptAfterEnd(db, stamp.walk).catch(() => {});
     // A capture kept replaces the memo set aside, where its pill stays (T48); one only begun does not (audit 29).
     if (opts.discardStays) asideStep({ type: 'capture' });
     const c = faced(m);
