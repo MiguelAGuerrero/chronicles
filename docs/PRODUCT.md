@@ -268,6 +268,15 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   assigned to. A complex is a named building from Overture that holds enough places, or a market, a
   station, a campus or a civic building by its type; five switches, on What I'm into's page under their own
   heading "Complexes", hide a kind from the card and the map. Built on web, native unverified.
+- **Everyday places** (EP1-EP10, G34, decisions 0294 and 0302). The kinds of food and shop a person picks
+  on What I'm into's page (its last section: "Food and drink" and "Shops", every kind the map's tiles carry,
+  each off until picked) show on Navigate's map and the Explore tab as quiet unnamed signs: the kind's own
+  glyph in the muted ink on a small white disc, under the "?" and the waiting dots, from zoom 14. Chains
+  are signs like any other; where two would overlap, the one drawn is chosen by place alone. A sign is
+  never a find, a mark, an alert or a count, and opens nothing yet (the tap's card is the next slice). The
+  Layers panel's last layer, "Everyday places", on at first, names the picked kinds in words; on the web the
+  base map's own name of a picked kind's place is hidden while the layer is on. Read from the tiles the map
+  already loaded; nothing stored but the picks. Built on web, native unverified.
 
 ### Navigate (during)
 

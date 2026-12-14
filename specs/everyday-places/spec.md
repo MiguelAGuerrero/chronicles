@@ -168,4 +168,20 @@ from the map's loaded tiles each time the map settles and never stored.
 
 ## Record
 
-(Filled in at the build.)
+Built Dec 14, 2026 under `/tend inbox G34 yes` (branch `tend/inbox-20261214-0327`), web verified by the e2e; native never run on a
+phone (`docs/NATIVE_UNVERIFIED.md`, "Everyday places", one item).
+
+- **EP1-EP9:** passed: `src/lib/__tests__/explore/everyday.test.ts` (22 tests) and the `everyday` journey (Navigate ready at 390 and
+  320, the Explore tab; a chain's café, a crowd of cafés 10 m apart, an antiques shop on a café's own point, zoom 13.5); each
+  criterion's todo came first (`check:test-first everyday-places`: 9 of 9). The `into` journey reads the page's new last section and
+  the row Everyday places keeps; the layer tests take the new layer, on at first.
+- **EP10:** a device's check (`UNTESTED`, the native item).
+- **The plan review (the steward, Dec 14; rulings Dec 14):** accepted 7, deferred 0, rejected 0 (the plan's "The steward's review");
+  the owner's four answers of Dec 14 are under "Decisions" above and in decision 0302.
+- **Found at the build:** the base style's `poi` label filter must be joined in the syntax the layer's own filter is written in
+  (MapLibre reads a tree mixing the old syntax and expressions as old, and fails); the Layers registry asks every layer for a
+  legend row, so Everyday places' key is a note; an optional chain in StartSettings' JSX test made the React Compiler skip it (read
+  before the JSX).
+- **Deferred:** the tap's card (the next slice); a way from the Explore tab to What I'm into (the owner's "Later", an inbox entry);
+  hiding the base map's labels of a picked kind on a phone (`[phone]`); the signs on real tiles (Zurich's test data) were not
+  pictured: their legibility is in the native item.

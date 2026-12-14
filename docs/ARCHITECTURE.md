@@ -261,6 +261,7 @@ Filling gaps
 Discovery and Explore (v1)
   discovery/types.ts         Place, Offered, Mark, Recall, PlaceSource, Kind, CategoryId
   presence/presence.ts       what a place is: the one table from poi classes, Overture's taxonomy, the places archive's classes and landcover to classes, each class's weight, category and kind; named (historic_name, historic); the unnamed pois kept and transit stops; SOURCE_TAGS; PRESENCE_CODE and PRESENCE_CARRIED (decision 0140, PR1-PR8, PS1-PS11)
+  presence/everydayKinds.ts  Everyday places (EP1-EP10, decisions 0294, 0302): the food and shop kinds as the tiles' poi class and subclass, each its own glyph (none a find's); the Layers line (everydayLine), the signs from a map's loaded poi points (everydaySigns, nearestSigns), the web's label filter (everydayLabelFilter); presence's classes, curation and the atlas never read it (PS7)
   presence/fixtureKinds.ts   the fixtures pack's thirteen kinds (TF1, contract v9), spelled in presence since several are poi classes too (PS7); presence's classes never read them
   presence/notable.ts        the one name rule (notableName, notable.json) and the read-past of a neighbourhood (readPastNeighbourhood, after normalizeWords: the museum's, PS3, and community parks', decision 0172)
   discovery/tilePois.ts      the poi layer's adapter: places from points, their category and kind from presence

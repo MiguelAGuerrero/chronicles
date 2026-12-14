@@ -16,6 +16,6 @@ owner. Changed only through `npm run expectations`; a line's words, status and a
   Grounds: VISION "Who it is for"; adjacent-apps "Choose what you are shown: a long list of switches" (iOS Settings' group footers, verified there for the headings only; the line under a heading not yet recorded)
   Serves: Earn
 - E-explore-4 [proposed] A person who goes out to notice, using explore, would reasonably expect the kinds of shop and food they picked to show, unnamed, on the map they walk with, and never be counted or called found.
-  Check: pending "the café and the antiques shop picked in What I'm into show as unnamed signs on Navigate's map, under the "?" layer"
+  Check: everyday:"EP3, EP7: a sign for each picked kind, none for the restaurant ("
   Grounds: VISION "Who it is for"; adjacent-apps "Show the kinds of everyday place you care about on the map, unnamed" (OsmAnd's POI overlay, verified; Google Maps' category pins, verified, the counter-example)
   Serves: Earn; upholds "Counts are words": no sign is counted or found
