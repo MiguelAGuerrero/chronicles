@@ -1,0 +1,56 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Note pages (NP1-NP14",
+        "--reason",
+        "a low of the diff review of the fixes for \"**The page's words are sans; the sheet's\" and \"**A new page from the line reads a locat\", both built in this run (decision 0303); not those items moved"
+      ],
+      "body": "- [loop] low (fix note-page-serif's diff review, the ux-reviewer's ux 2, opinion): a quote is drawn two ways: on the page and in the reader upright with a 3 px muted rule and 14 px padding (`.page blockquote`, `src/components/notePage/JournalEditor.tsx`), on the journal's sheet in italic with a 2 px `theme.edge` rule and 12 px padding (`quote`, `quoted` in `src/components/journal/Entry.tsx`); from before the serif fix, which made the rest of the words match. Fix: draw the page's quote as the sheet does, or record why the two differ. Test: `fix note-page-serif ux 2: a quote on the page is drawn as the sheet draws it` (`src/lib/__tests__/notes/noteSerif.test.ts`, the sheet's values read from `Entry.tsx`).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Note pages (NP1-NP14",
+        "--reason",
+        "a low of the diff review of the fixes for \"**The page's words are sans; the sheet's\" and \"**A new page from the line reads a locat\", both built in this run (decision 0303); not those items moved"
+      ],
+      "body": "- [loop] low (fix note-page-serif's diff review, the ux-reviewer's ux 3; the journey, not the app): the notepage journey's quote reads \"said quietly**oud**\" in its pictures (`np-serif-390`, `np-03-panel-320`, `np-04-camera-mention`): after the format panel's Bold is pressed the typed \"loud\" loses its first letter and its space joins the quote, so the pictures do not show what the script meant to type and bold after a word inside a quote is unchecked (`scripts/e2e/journeys/notepage.js`, NP4, after `note-format-bold`). Fix: type \" loud\" once Bold reads pressed, and read the quote's words. Test: the journey's `fix note-page-serif ux 3: the quote holds the words typed, bold after a space`.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "**The line and the page, deferred**",
+        "--reason",
+        "two of its parts built by fix note-page-place and fix note-page-serif with the owner's answers of 2026-12-13 (decision 0303)"
+      ],
+      "body": "  Built since (decision 0303): the walk half of (5), a page opened from the line reads no fix on a walk (fix note-page-place), and ui 3, the page's words in the serif at the sheet's size (fix note-page-serif). Still open: a page opened from the line off a walk and left empty has read a location for nothing (the read is not handed on as the line's `spare` is, JN12).\n",
+      "target": "sha256:262384ffae82625798a705034323985bb75f8e7d91c80de3237c352d83ef4ba4"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "set",
+        "fix note-page-serif, decision 0303"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, write an entry in the journal's line, then open a new page and type the same words with a heading and a mention; open a page-written note in the viewer; then set the largest text size (Dynamic Type, Android's font size) and compare the page with the sheet again. **Expect:** the page's and the viewer's words are the sheet's serif (Georgia in the iOS web view, the generic `serif` in Android's) at the sheet's size, 19 on 28, its headings 23 and 20; the day, its line, a mention's chip and card and a picture's line stay in the app's sans; at the largest text size the sheet's words grow while the page's are fixed in px (`WebkitTextSizeAdjust: '100%'`), so say how far apart the two are and whether nothing is clipped (fix note-page-serif, audits 1-3, decision 0303; the family reaches the web view from the host as `palette.serif`). Never run on a phone.\n",
+      "target": "sha256:5a23c0ceba8d9571618f825b4244531f8ab7f8aaee445c31d4fa9420ff158b7a"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] Journal: a photo or voice note begun from the journal on a walk still reads a fix** (2026-12-14)\n  Area: journal. Seen: `fix note-page-place`'s diff review (the auditor's 4, low, not a regression): since the owner's \"Follow the line's rule (Recommended)\" (decision 0303), a note begun from the journal, in the line or on a page opened from it, asks for no one-shot read on a walk (`asksForFix`, `src/lib/pieceStamp.ts`); a photo or voice note begun from the journal does: the line's camera and mic (`src/components/journal/OpenLine.tsx`, `takePhoto` and `startVoice`) and the page's camera (`src/components/notePage/NewNotePage.tsx`, `takePhoto(null, null, undefined, { alone: true })`) stamp through `stampNow(true)`, so on a walk whose last fix is stale and that has no live line yet (no kept fix, or paused) each does a read where the note does none. Rests on: the owner's answer covers the note's stamp only (\"the page follows the line's rule when it is opened from the journal\"); `.claude/rules/journal.md`, \"The journal starts no walk and no trace\" (\"with a walk open it reads none and is placed from the trace\"); a scope beyond the answer is the owner's (decision 0157).\n  Recommended: every capture begun from the journal on a walk reads no fix, as its notes do: the camera's and the mic's stamps ask `asksForFix(walkId, true)` when their path is the journal's, so the walk's agreeing fixes or Stop's trace place them; /vision: aligned (Honour; the journal starts no trace and asks for no location on a walk). What it costs: a flag from the journal's paths through `takePhoto` and `startVoice` to their stamps, two or three files; on a walk with no kept fix yet, a photo from the journal waits for the trace instead of a read.\n  Precedent: AllTrails places a photo taken during a recording from the photo's own embedded location, and COROS, GPSTuner and Lightroom with a GPX file place one by its time along the recorded track (`docs/research/adjacent-apps.md`, \"A capture's place against the recorded line\": unverified); Apple Voice Memos names a recording by its location when Location Services is on (verified there); none found that reads a fix for a journal's photo apart from the walk's.\n  Otherwise: leave it: the photo and the voice note keep the pencil's one read, and only notes follow the line's rule.\n",
+      "number": "T92"
+    }
+  ]
+}
