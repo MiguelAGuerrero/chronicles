@@ -25,7 +25,7 @@ import type { RoadFeature } from '../../lib/streets';
 import { DEFAULT_SCALE_INSET, ScaleBar, SCALE_MAX_PX } from './ScaleBar';
 import type { LngLat } from '../../lib/types';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { EVERYDAY_MIN_ZOOM, everydayLabelFilter, everydaySigns, type EverydaySign } from '../../lib/presence/everydayKinds';
+import { EVERYDAY_MIN_ZOOM, EVERYDAY_SIGN_PX, everydayLabelFilter, everydaySigns, thinSigns, type EverydaySign } from '../../lib/presence/everydayKinds';
 import { theme } from '../ui';
 import { distanceM } from '../../lib/geo';
 import { arrowSwipe, swipeOf, zoomStart } from '../../lib/atlas/snap';
@@ -665,6 +665,25 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
         const canvasXY = (x: number, y: number): [number, number] => {
           const r = map.getCanvas().getBoundingClientRect();
           return [x - r.left, y - r.top];
+        };
+        // Everyday places (everyday-places audit 1, 2): where the signs are drawn, in the map's pixels; and the names a base label
+        // layer draws under its filter as it stands, read through a copy that takes the source's own layer (the e2e's base map is
+        // GeoJSON, which has no `poi` source layer), so MapLibre itself judges the filter.
+        const e = window as { __everydayDrawn?: unknown; __labelsDrawn?: unknown };
+        e.__everydayDrawn = () => map.queryRenderedFeatures({ layers: ['everyday'] }).map((f) => {
+          const pt = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+          return { kind: String(f.properties?.kind), x: pt.x, y: pt.y };
+        });
+        e.__labelsDrawn = async (id: string) => {
+          const layer = map.getLayer(id);
+          if (!layer) return null;
+          const filter = map.getFilter(id);
+          map.addLayer({ id: 'label-probe', type: 'symbol', source: layer.source, ...(filter ? { filter } : {}),
+            layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true, 'text-ignore-placement': true } });
+          await new Promise((done) => map.once('idle', done));
+          const names = [...new Set(map.queryRenderedFeatures({ layers: ['label-probe'] }).map((f) => String(f.properties?.name)))];
+          map.removeLayer('label-probe');
+          return { filter, names };
         };
         const w = window as { __zoomTo?: unknown; __storefrontNamesIn?: unknown; __storefrontNamePoint?: unknown };
         w.__zoomTo = (at: LngLat, zoom: number) => map.jumpTo({ center: at, zoom });
@@ -1739,7 +1758,9 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
     let alive = true;
     let last = '';
     const read = () => {
-      const signs = picked.length && map.getZoom() >= EVERYDAY_MIN_ZOOM ? everydaySigns(map.querySourceFeatures(BASE_VECTOR_SOURCE, { sourceLayer: POI_SOURCE_LAYER }), picked) : [];
+      // Thinned in core at the zoom's step (everyday-places audit 1): MapLibre never thins them, as they ignore placement.
+      const zoom = map.getZoom();
+      const signs = picked.length && zoom >= EVERYDAY_MIN_ZOOM ? thinSigns(everydaySigns(map.querySourceFeatures(BASE_VECTOR_SOURCE, { sourceLayer: POI_SOURCE_LAYER }), picked), zoom) : [];
       const key = signs.map((x) => x.id).join('|');
       if (key === last) return;
       last = key;
@@ -2218,7 +2239,6 @@ function everydayGeoJSON(signs: readonly EverydaySign[]): GeoJSON.FeatureCollect
 }
 
 /** EP3: the sign, drawn once per glyph: a 22 px white disc with a 1 px grey edge, the kind's glyph at 13 px in the muted ink. */
-const SIGN_PX = 22;
 const SIGN_GLYPH_PX = 13;
 async function signImages(map: MapLibreMap, signs: readonly EverydaySign[]): Promise<void> {
   const icons = [...new Set(signs.map((s) => s.icon))].filter((icon) => !map.hasImage(`everyday-${icon}`));
@@ -2226,7 +2246,7 @@ async function signImages(map: MapLibreMap, signs: readonly EverydaySign[]): Pro
   // The glyphs are the icon font's: wait for it, or a sign would be drawn with a blank face.
   await document.fonts?.load(`${SIGN_GLYPH_PX}px ionicons`).catch(() => undefined);
   const ratio = Math.max(1, Math.min(3, Math.round(window.devicePixelRatio || 1)));
-  const size = SIGN_PX * ratio;
+  const size = EVERYDAY_SIGN_PX * ratio;
   for (const icon of icons) {
     if (map.hasImage(`everyday-${icon}`)) continue;
     const canvas = document.createElement('canvas');

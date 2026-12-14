@@ -41,7 +41,7 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'florists', label: 'Florists', section: 'shops', icon: 'heart-outline', subclasses: ['florist'] },
   { id: 'clothes', label: 'Clothes', section: 'shops', icon: 'shirt-outline', subclasses: ['clothes', 'shoes', 'boutique', 'fashion', 'bag'] },
   { id: 'gifts', label: 'Gifts', section: 'shops', icon: 'gift-outline', subclasses: ['gift', 'souvenir'] },
-  { id: 'art', label: 'Art supplies', section: 'shops', icon: 'color-fill-outline', subclasses: ['art', 'craft', 'fabric', 'frame'] },
+  { id: 'art', label: 'Art and crafts', section: 'shops', icon: 'color-fill-outline', subclasses: ['art', 'craft', 'fabric', 'frame'] },
   { id: 'opticians', label: 'Opticians', section: 'shops', icon: 'glasses-outline', subclasses: ['optician'] },
   { id: 'bicycles', label: 'Bicycles', section: 'shops', icon: 'bicycle-outline', subclasses: ['bicycle'] },
   { id: 'jewellery', label: 'Jewellery', section: 'shops', icon: 'diamond-outline', subclasses: ['jewelry', 'watches'] },
@@ -109,7 +109,7 @@ export const firstPick = (before: Iterable<string>, after: Iterable<string>): bo
  */
 export function everydayLine(picked: Iterable<string>, reach: boolean): string {
   const names = known(picked).map((id) => BY_ID.get(id)?.kind.label ?? id);
-  if (!names.length) return reach ? 'Pick the kinds in What I’m into.' : 'No kinds picked yet.';
+  if (!names.length) return reach ? 'Pick the kinds in Walk settings, What I’m into.' : 'No kinds picked yet.';
   const shown = names.length > 3 ? [...names.slice(0, 2), 'others'] : names;
   const said = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`;
   return reach ? `${said}. Set in What I’m into.` : `${said}.`;
@@ -153,13 +153,69 @@ export function nearestSigns(signs: readonly EverydaySign[], centre: LngLat, max
   return [...signs].sort((a, b) => d(a) - d(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, max);
 }
 
+/** A sign's box on the map, in CSS pixels (the web's disc and the phone's marker). */
+export const EVERYDAY_SIGN_PX = 22;
+
+/** The zoom the signs are thinned at: half levels, floored, so between two steps the signs only draw further apart. */
+export const signStep = (zoom: number): number => Math.floor(zoom * 2) / 2;
+
+/**
+ * EP4 (everyday-places audit 1): signs whose boxes would meet at the settled zoom's step are thinned to one, the first by key; the
+ * rest stay in key order. A grid of sign-sized cells, so a crowd costs no more than its own signs. Thinned again at each step.
+ */
+export function thinSigns(signs: readonly EverydaySign[], zoom: number, px: number = EVERYDAY_SIGN_PX): EverydaySign[] {
+  const world = 512 * 2 ** signStep(zoom);
+  const grid = new Map<string, [number, number][]>();
+  const out: EverydaySign[] = [];
+  for (const s of signs) {
+    const sin = Math.min(0.9999, Math.max(-0.9999, Math.sin((s.at[1] * Math.PI) / 180)));
+    const x = ((s.at[0] + 180) / 360) * world;
+    const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * world;
+    const cx = Math.floor(x / px);
+    const cy = Math.floor(y / px);
+    let meets = false;
+    for (let i = cx - 1; i <= cx + 1 && !meets; i++)
+      for (let j = cy - 1; j <= cy + 1 && !meets; j++)
+        meets = (grid.get(`${i},${j}`) ?? []).some(([kx, ky]) => Math.abs(kx - x) < px && Math.abs(ky - y) < px);
+    if (meets) continue;
+    out.push(s);
+    const cell = `${cx},${cy}`;
+    grid.set(cell, [...(grid.get(cell) ?? []), [x, y]]);
+  }
+  return out;
+}
+
 type Filter = readonly unknown[];
 
-/** A style filter written the old way (property names as strings), which cannot be joined with an expression in one `all`. */
+/**
+ * A style filter written the old way (property names as strings), which cannot be joined with an expression in one `all`. As
+ * MapLibre's style spec (26.5) classifies a filter (everyday-places audit 2): an expression may carry a string second argument
+ * (`['in', 'subclass', ['literal', [...]]]`, `['==', 'Point', ['geometry-type']]`); a two-element `has` reads the same in both.
+ */
 export function isLegacyFilter(f: unknown): boolean {
   if (!Array.isArray(f) || typeof f[0] !== 'string') return false;
-  if (f[0] === 'all' || f[0] === 'any' || f[0] === 'none') return f.slice(1).every(isLegacyFilter);
-  return typeof f[1] === 'string';
+  switch (f[0]) {
+    case 'all':
+    case 'any':
+      return f.slice(1).every(isLegacyFilter);
+    case 'none':
+    case '!in':
+    case '!has':
+      return true;
+    case 'has':
+      return f.length <= 2 || f[1] === '$id' || f[1] === '$type';
+    case 'in':
+      return !(f.length >= 3 && (typeof f[1] !== 'string' || Array.isArray(f[2])));
+    case '==':
+    case '!=':
+    case '>':
+    case '>=':
+    case '<':
+    case '<=':
+      return f.length === 3 && !Array.isArray(f[1]) && !Array.isArray(f[2]);
+    default:
+      return false;
+  }
 }
 
 /**

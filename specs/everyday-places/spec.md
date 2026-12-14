@@ -59,6 +59,14 @@ amends 0294 for the first and third:
 - A way from the Explore tab to What I'm into (steward 3): "Later, as its own item (Recommended)": filed in the inbox, not built
   here.
 
+The owner's answers at the diff review, Dec 14 (in person, AskUserQuestion, to the auditor's and the ux-reviewer's findings),
+verbatim; in decision 0302 too:
+
+- The glyphs the ux-reviewer flagged (look-alikes, and glyphs that read as something else: its findings 2 and 3): "Show me a sheet
+  first (Recommended)": every sign drawn at map size, named, with a replacement beside each flagged glyph, before any is swapped.
+- The kind holding OpenStreetMap's `shop=art` and `shop=craft`, drawn as "Art supplies" (the auditor's 8): "Rename it "Art and
+  crafts" (Recommended)".
+
 Chosen as the build's own (named so the owner can overrule them; see the plan):
 
 - **The kinds and their glyphs:** the drawing's sixteen in its words, and the other food and shop kinds the tiles' `poi` layer
@@ -69,9 +77,12 @@ Chosen as the build's own (named so the owner can overrule them; see the plan):
 - **The signs start at zoom 14** (the tiles' `poi` layer is whole only at z14; below it the tiles hold a ranked few): a zoomed-out map
   shows none, so a town seen whole is not peppered with signs.
 - **Signs make room for each other**: two that would overlap draw one, chosen by place alone (its key), never by the tiles' rank, a
-  name or a brand (on a phone the nearest forty to the map's centre).
+  name or a brand (on a phone the nearest forty to the map's centre). Thinned in core at the settled zoom's half step, a sign's box
+  apart, and again at each step (everyday-places audit 1: MapLibre never thins signs that ignore placement, which they must, so
+  street names stay).
 - **The Layers line** names up to three picked kinds in the page's order ("Cafés and Antiques. Set in What I’m into."); with more,
-  the first two and "and others"; with none, "Pick the kinds in What I’m into.". On the Explore tab, which has no way to the page
+  the first two and "and others"; with none, "Pick the kinds in Walk settings, What I’m into." (everyday-places audit 4: the page is reached through Walk
+  settings). On the Explore tab, which has no way to the page
   yet, the line names the kinds alone, or says "No kinds picked yet." (steward 3).
 - **The Layers row is last in the panel**, as drawn (the entry and 0294 say "beside Storefronts"; the drawing, which the owner
   approved, puts it last).
@@ -132,7 +143,7 @@ The maps with a Layers panel (`grep -rn "<LayersControl" src`) and the other map
   places", its glyph a cup, last in the panel as drawn, on at first and remembered with the other layers (one setting for every map,
   ML7); picking the first kind turns it on. While it is on, its line under it names the picked kinds in words, in the page's order,
   whatever the map shows ("Cafés and Antiques. Set in What I’m into."), or, with none picked, says to pick them ("Pick the kinds in
-  What I’m into."). No number. The line is true wherever it shows: a map whose line names What I'm into has a way to it, so the
+  Walk settings, What I’m into."). No number. The line is true wherever it shows: a map whose line names What I'm into has a way to it, so the
   Explore tab's line names the kinds alone ("Cafés and Antiques.") or says "No kinds picked yet.". What I'm into's row in
   Navigate's settings shows while Places, Sights or Everyday places is on.
 - **EP2. The kinds in What I'm into.** The page gains a last section, "Everyday places", its muted line "On the map as a small sign,

@@ -14,7 +14,7 @@ import { groundGeoJSON, groundStyle } from '../../lib/areas/groundDraw';
 import { namedStars, StarView, starLabel } from '../StarView';
 import type { RoadFeature } from '../../lib/streets';
 import type { LngLat } from '../../lib/types';
-import { EVERYDAY_MIN_ZOOM, everydaySigns, nearestSigns, type EverydaySign } from '../../lib/presence/everydayKinds';
+import { EVERYDAY_MIN_ZOOM, EVERYDAY_SIGN_PX, everydaySigns, nearestSigns, thinSigns, type EverydaySign } from '../../lib/presence/everydayKinds';
 import { Icon, type IconName } from '../icons';
 import { theme } from '../ui';
 import { TILEJSON_URL } from '../../lib/tiles';
@@ -148,7 +148,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
       return;
     }
     source.querySourceFeatures({ sourceLayer: POI_SOURCE_LAYER }).then((fs) => {
-      const next = nearestSigns(everydaySigns(fs as never, picked), center, EVERYDAY_PHONE_MAX);
+      const next = nearestSigns(thinSigns(everydaySigns(fs as never, picked), zoom), center, EVERYDAY_PHONE_MAX);
       setSigns((cur) => (cur.map((x) => x.id).join('|') === next.map((x) => x.id).join('|') ? cur : next));
     }, () => {});
   };
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
   cover: { ...StyleSheet.absoluteFill, backgroundColor: COLORS.veil },
   // A 48 pt target around the 36 pt pin.
   pinHit: { paddingHorizontal: 6, paddingTop: 4 },
-  everydaySign: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#ffffff', borderWidth: 1, borderColor: theme.edge, alignItems: 'center', justifyContent: 'center' },
+  everydaySign: { width: EVERYDAY_SIGN_PX, height: EVERYDAY_SIGN_PX, borderRadius: EVERYDAY_SIGN_PX / 2, backgroundColor: '#ffffff', borderWidth: 1, borderColor: theme.edge, alignItems: 'center', justifyContent: 'center' },
 });
 
 /**
