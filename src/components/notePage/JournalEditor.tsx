@@ -247,8 +247,8 @@ export default function JournalEditor(props: Props) {
     /* The owner's words as the sheet sets an entry's (Entry.tsx \`words\`): the serif, 19 on 28 (fix note-page-serif). */
     .page { font-family: ${p.serif}; font-size: 19px; line-height: 28px; color: ${p.ink}; min-height: 40vh; padding-bottom: 96px; }
     .page p { margin: 0 0 10px; }
-    .page h1 { font-size: 26px; line-height: 1.25; margin: 18px 0 8px; font-weight: 700; }
-    .page h2 { font-size: 20px; line-height: 1.3; margin: 16px 0 6px; font-weight: 650; }
+    .page h1 { font-size: 23px; line-height: 30px; margin: 18px 0 8px; font-weight: 600; }
+    .page h2 { font-size: 20px; line-height: 28px; margin: 16px 0 6px; font-weight: 600; }
     .page ul, .page ol { padding-left: 24px; margin: 0 0 10px; }
     .page ul[data-type=taskList] { list-style: none; padding-left: 0; }
     .page ul[data-type=taskList] > li { display: flex; gap: 10px; align-items: flex-start; }

@@ -35,7 +35,7 @@ paths:
     `keepNote`; every host's `onSaveNote` stores `notePatch(body)` (the body and `body_format: 'md'`).
   - **The page's words are the owner's serif** (fix note-page-serif; the owner, Dec 13: "Serif, at the sheet's size"):
     `.page` takes `palette.serif` (`OWNER_FONT`, given by the host: the DOM runs as the web inside a phone's web view, so
-    it cannot pick the phone's serif) at 19 on 28, an entry's `words` on the sheet (`journal/Entry.tsx`); the head, a
+    it cannot pick the phone's serif) at 19 on 28, an entry's `words` on the sheet (`journal/Entry.tsx`), its headings at the sheet's `h1` and `h2` (audit 3); the head, a
     mention's chip and card and a picture's line stay in the app's sans at 1.3 (`SANS`; audit 1, 2). `notes/noteSerif.test.ts` reads the size from the sheet.
   - **Ticks only on the page**: TaskItem's `onReadOnlyChecked` refuses while reading (the steward's S1, 0114).
   - **On a phone, nothing loads** (NP13): the DOM document adds a Content-Security-Policy meta when `IS_DOM`; the

@@ -55,3 +55,18 @@ test('fix note-page-serif audit 2: a mention while writing is in the app\'s sans
   assert.match(EDITOR, /className="mention"/, 'the chip is drawn with class mention');
   assert.match(rule(APP), /font-family: \$\{SANS\};/, `the chip, the card and the picture's line share the sans rule: ${rule(APP)}`);
 });
+
+test('fix note-page-serif audit 3: the page\'s headings are the sheet\'s sizes and weight', () => {
+  // The ux-reviewer's ux 1: "at the sheet's size" holds for a heading too (Entry.tsx `h1`, `h2`).
+  for (const h of ['h1', 'h2']) {
+    const sheet = new RegExp(`\\n  ${h}: \\{([^}]*)\\}`).exec(ENTRY)?.[1] ?? '';
+    const size = /fontSize: (\d+)/.exec(sheet)?.[1];
+    const height = /lineHeight: (\d+)/.exec(sheet)?.[1];
+    const weight = /fontWeight: '(\d+)'/.exec(sheet)?.[1];
+    assert.ok(size && height && weight, `the sheet's ${h} has a size, line height and weight: ${sheet}`);
+    const page = rule(`.page ${h}`);
+    assert.match(page, new RegExp(`font-size: ${size}px;`), `the page's ${h} is ${size} px: ${page}`);
+    assert.match(page, new RegExp(`line-height: ${height}px;`), `the page's ${h} lines are ${height} px: ${page}`);
+    assert.match(page, new RegExp(`font-weight: ${weight};`), `the page's ${h} weighs ${weight}: ${page}`);
+  }
+});
