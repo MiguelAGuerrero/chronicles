@@ -102,6 +102,17 @@ export const LAYERS: readonly LayerDef[] = [
     defaultOn: true,
     legend: [{ key: 'worth', text: 'A place worth the stop', swatch: 'mark' }],
   },
+  {
+    // Everyday places (specs/everyday-places EP1, decisions 0294, 0302): the kinds picked in What I'm into as quiet unnamed signs,
+    // never a find. On at first, last in the panel as drawn; with no kind picked it draws nothing, and its line says where to pick.
+    id: 'everyday',
+    name: 'Everyday places',
+    icon: 'cafe-outline',
+    defaultOn: true,
+    // Its key is a line, not a swatch: the signs wear each kind's own glyph.
+    legend: [],
+    note: 'A small grey sign for each kind you pick in What I’m into, never a find.',
+  },
 ];
 
 /** PL9, PL12: the layers a map's panel and key list, in the registry's order. */

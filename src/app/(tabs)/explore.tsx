@@ -33,6 +33,8 @@ import { storefrontsHold } from '../../lib/layers/state';
 import { useStorefrontsLayer } from '../../lib/layers/useStorefrontsLayer';
 import { usePastLines } from '../../lib/pastLines/usePastLines';
 import { useLayers } from '../../lib/layers/useLayers';
+import { useExploreSettings } from '../../lib/explore/useExploreSettings';
+import { everydayLine } from '../../lib/presence/everydayKinds';
 import { useWalkability } from '../../lib/walk/useWalkability';
 import { WalkMap } from '../../components/map/WalkMap';
 import { OutingPage } from '../../components/outing/OutingPage';
@@ -487,6 +489,8 @@ export default function Explore() {
   // Map layers (ML3-ML9): what is drawn over the base map; read first, since Places (PL3) gates every "?" below.
   const layers = useLayers();
   const placesOn = !!layers.on.places;
+  // Everyday places (EP1, EP8): the kinds picked in What I'm into, heard at once when they change there.
+  const everydayPicked = useExploreSettings().settings?.everyday;
   const found = useMemo(() => new Set(fresh.finds.map((f) => f.key)), [fresh.finds]);
   const ringOf = useMemo(() => {
     const m = new Map<string, { waiting: ReturnType<typeof waitingMarks>; finds: Find[] }>();
@@ -942,6 +946,7 @@ export default function Explore() {
           marks={spot ? [spot.at] : NONE}
           areaPoints={areaPoints}
           complexes={complexLayer}
+          everyday={layers.on.everyday ? [...(everydayPicked ?? [])] : null}
           discoveries={areaMarks}
           waitingDots={waitingDots}
           // A "?" opens the selected area's card, where its kinds are named (AT7: the map never names them); one with
@@ -1112,7 +1117,7 @@ export default function Explore() {
       ) : null}
       {youBox && sel ? <YouAndAreaButton box={youBox} label={youAndAreaLabel(sel.area.name)} onPress={frameBoth} bottom={column.frame} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.frameRight - 12} /> : null}
       {/* The compass (CP2): above Locate, only while the map is turned and on screen. */}
-      {focused && !spot && <LayersControl map="explore" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status })} top={insets.top + 8} right={12} paneWidth={screen.w} clearBottom={insets.bottom + 100} />}
+      {focused && !spot && <LayersControl map="explore" layers={layers} notes={{ ...layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status }), everyday: everydayLine(everydayPicked ?? [], false) }} top={insets.top + 8} right={12} paneWidth={screen.w} clearBottom={insets.bottom + 100} />}
       {focused && !spot && <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={column.compass} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.compassRight - 12} focusAfter={finding.edgeLocate ? locateRef : moveMapRef} />}
       {/* Free look (FL2, FL5): Move map above the compass's slot; while it is on, the middle is marked and Show areas here loads it. */}
       {focused && !plan && !outingOpen && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={column.moveMap} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.moveMapRight - 12} />}

@@ -28,7 +28,7 @@ async function run(h) {
     await pg.waitForSelector(id('layers-panel'), { timeout: 5000 }).catch(() => {});
   };
   const layerOn = async (pg) => (await pg.locator(`${id('layer-everyday')}:visible`).first().getAttribute('aria-checked').catch(() => null)) === 'true';
-  const panelLine = (pg) => pg.locator(`${id('layer-note-everyday')}:visible`).first().innerText({ timeout: 2500 }).catch(() => null);
+  const panelLine = (pg) => pg.locator(`${id('layer-status-everyday')}:visible`).first().innerText({ timeout: 2500 }).catch(() => null);
   const pick = async (pg, kind) => {
     await intoScrollTo(pg, `everyday-kind-${kind}`);
     await pg.locator(`${id('into-page')} ${id(`everyday-kind-${kind}`)}`).first().click().catch(() => {});

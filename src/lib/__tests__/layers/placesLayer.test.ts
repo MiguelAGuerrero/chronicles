@@ -25,7 +25,7 @@ test('PL1, PL9 (amended by MD13): "Places" is a layer of every map\'s panel sinc
 test('PL8: a setting saved without places reads as on; no other choice moves; an off Places survives', () => {
   const old = decodeLayers(JSON.stringify({ walkability: true, storefronts: false, borders: true, past: true }), null);
   assert.equal(old.places, true);
-  assert.deepEqual({ ...old, places: undefined }, { walkability: true, storefronts: false, borders: true, past: true, places: undefined });
+  assert.deepEqual({ ...old, places: undefined }, { walkability: true, storefronts: false, borders: true, past: true, places: undefined, everyday: true });
   const off = decodeLayers(encodeLayers({ ...old, places: false }), null);
   assert.equal(off.places, false);
 });

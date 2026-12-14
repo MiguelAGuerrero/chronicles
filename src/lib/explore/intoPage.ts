@@ -4,6 +4,7 @@ import { categoryOf } from '../discovery/categories';
 import { isKindHidden, kindParent, kindRows, kindSwitch } from '../discovery/refinements';
 import { DEFAULT_OFF } from '../discovery/subtypes';
 import type { CategoryId, Kind } from '../discovery/types';
+import { EVERYDAY_HEADING, EVERYDAY_KINDS, EVERYDAY_LINE, EVERYDAY_SECTIONS, type EverydayKind, type EverydaySection } from '../presence/everydayKinds';
 import { WALK_NAME } from '../walkName';
 import { KINDS, kindHint, type KindInfo } from './explore';
 
@@ -73,16 +74,23 @@ export function intoSections(kinds: readonly KindInfo[], hidden: ReadonlySet<Kin
 export type IntoChild =
   | { type: 'heading'; id: string; label: string }
   /** The muted line under a category's heading (tend explore T49, decision 0239); it scrolls with the rows, as Complexes' note does. */
-  | { type: 'line'; id: CategoryId; text: string }
+  | { type: 'line'; id: CategoryId | 'everyday'; text: string }
   | { type: 'row'; row: IntoRow }
   | { type: 'note' }
-  | { type: 'complex'; kind: ComplexKind };
+  | { type: 'complex'; kind: ComplexKind }
+  /** Everyday places' "Food and drink" and "Shops" (EP2): a quiet label over their rows, never pinned. */
+  | { type: 'subhead'; id: EverydaySection; label: string }
+  | { type: 'everyday'; kind: EverydayKind; on: boolean };
 
 /**
  * WI5, WI15: the page's children in order (each section's heading, then its rows; then Complexes' heading, its note and
  * its switches) and the indices of the headings, which stay pinned while their rows scroll.
  */
-export function intoChildren(sections: readonly IntoSection[], complexes: readonly ComplexKind[]): { children: IntoChild[]; sticky: number[] } {
+export function intoChildren(
+  sections: readonly IntoSection[],
+  complexes: readonly ComplexKind[],
+  everyday?: { picked: ReadonlySet<string> },
+): { children: IntoChild[]; sticky: number[] } {
   const children: IntoChild[] = [];
   const sticky: number[] = [];
   for (const s of sections) {
@@ -95,6 +103,15 @@ export function intoChildren(sections: readonly IntoSection[], complexes: readon
     sticky.push(children.length);
     children.push({ type: 'heading', id: 'complexes', label: COMPLEXES_HEADING }, { type: 'note' });
     for (const kind of complexes) children.push({ type: 'complex', kind });
+  }
+  // EP2: Everyday places, last: its pinned heading, its line, then each section's label over its kinds, every one off until picked.
+  if (everyday) {
+    sticky.push(children.length);
+    children.push({ type: 'heading', id: 'everyday', label: EVERYDAY_HEADING }, { type: 'line', id: 'everyday', text: EVERYDAY_LINE });
+    for (const sec of EVERYDAY_SECTIONS) {
+      children.push({ type: 'subhead', id: sec.id, label: sec.label });
+      for (const kind of EVERYDAY_KINDS) if (kind.section === sec.id) children.push({ type: 'everyday', kind, on: everyday.picked.has(kind.id) });
+    }
   }
   return { children, sticky };
 }

@@ -319,6 +319,11 @@ export interface WalkMapProps {
    */
   hideLabels?: boolean;
   /**
+   * Everyday places (specs/everyday-places EP3, EP8): the picked kinds' ids, drawn as quiet unnamed signs from the base map's own
+   * `poi` points at zoom 14 or more; `null` or absent for none. Only the maps with a Layers panel pass it.
+   */
+  everyday?: readonly string[] | null;
+  /**
    * A press on the map, with how far around it counts as "here" at the current zoom, and the metres a pixel is there (JP43: a press on a
    * drawn mark reaches it by the mark's size on screen; `radiusM` is clamped to 150 m and loses that at a wide view).
    */

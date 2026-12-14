@@ -88,6 +88,7 @@ export const META_KEYS: Record<MetaKey, Exclude<Kept, 'carried'>> = {
   deadzone_walk: 'cache',
   hint_go: 'cache',
   explore_hidden: 'backup',
+  everyday_kinds: 'backup',
   explore_kinds_known: 'backup',
   explore_range: 'backup',
   explore_pass: 'backup',

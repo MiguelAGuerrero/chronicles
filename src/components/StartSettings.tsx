@@ -86,7 +86,7 @@ export function StartSettings(props: {
       )}
       {/* WI1: one row where the list was; the kinds and Complexes are on its page (decision 0192). Scenic routes' Sights
           read the kinds too, so it shows with Explore or Sights on (what-im-into-page audit 6, the owner, Nov 18). */}
-      {intoRowShown({ places: !!props.layers?.on.places, sights: sightsOn }) && <IntoRow />}
+      {intoRowShown({ places: !!props.layers?.on.places, sights: sightsOn, everyday: !!props.layers?.on.everyday }) && <IntoRow />}
 
       {props.layers ? <LayersKey map="navigate" layers={props.layers} heading="On the map" headingStyle={styles.section} /> : null}
 

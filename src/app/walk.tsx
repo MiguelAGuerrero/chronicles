@@ -97,6 +97,7 @@ import { loadWayBack, saveWayBack } from '../lib/nav/store';
 import { CHOSEN_NOTICE, showsWayBack, wayBackTarget } from '../lib/nav/wayBack';
 import { walkClearTop } from '../lib/layers/layout';
 import { layerNotes } from '../lib/layers/notes';
+import { everydayLine } from '../lib/presence/everydayKinds';
 import { useStorefrontsLayer } from '../lib/layers/useStorefrontsLayer';
 import { usePastLines } from '../lib/pastLines/usePastLines';
 import { useWalkLayers } from '../lib/layers/useWalkLayers';
@@ -1554,6 +1555,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
         storefrontNamesNear={namesNearYou(live.here)}
         // QC24: following an outing, the base map names no shop beside a stop.
         hideLabels={navigation.nav?.dest?.outing === true}
+        // Everyday places (EP3, EP8): the picked kinds as quiet signs while the layer is on, as on the ready map.
+        everyday={layers.on.everyday ? [...(settings.everyday ?? [])] : null}
         captures={captures}
         clocks={clocks}
         now={pinNow}
@@ -2218,7 +2221,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
               <Icon name="share-outline" size={20} color={theme.ink} />
               <Text style={[styles.optionLabel, { flex: 1 }]}>Share GPS log</Text>
             </Pressable>
-            {intoRowShown({ places: placesOn, sights: sightsOn }) && (
+            {intoRowShown({ places: placesOn, sights: sightsOn, everyday: !!layers.on.everyday }) && (
               // WI1, WI19: What I'm into lasts beyond this walk, so its row is a short section of its own after the walk's
               // settings, out from under "This walk" (the owner, Nov 18), headed "Explore" (audit 13); the kinds and
               // Complexes are on its page (0192). Scenic routes' Sights read the kinds too, so it shows with either on
@@ -2244,7 +2247,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
         focusAfter={compassNext}
       />
       {/* Layers (ML3): the bottom-left corner above the scale bar, clear of the navigation bar. */}
-      <LayersControl map="walk" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: formatRange(settings.rangeM) })} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={walkClearTop(at.insets.top, navigation.nav ? navBarH || NAV_BAR_H : null)} />
+      <LayersControl map="walk" layers={layers} notes={{ ...layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: formatRange(settings.rangeM) }), everyday: everydayLine(settings.everyday ?? [], true) }} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={walkClearTop(at.insets.top, navigation.nav ? navBarH || NAV_BAR_H : null)} />
       {quiet && (
         <QuietEndAsk
           at={quiet.at}

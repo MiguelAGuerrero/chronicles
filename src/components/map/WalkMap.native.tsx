@@ -14,6 +14,9 @@ import { groundGeoJSON, groundStyle } from '../../lib/areas/groundDraw';
 import { namedStars, StarView, starLabel } from '../StarView';
 import type { RoadFeature } from '../../lib/streets';
 import type { LngLat } from '../../lib/types';
+import { EVERYDAY_MIN_ZOOM, everydaySigns, nearestSigns, type EverydaySign } from '../../lib/presence/everydayKinds';
+import { Icon, type IconName } from '../icons';
+import { theme } from '../ui';
 import { TILEJSON_URL } from '../../lib/tiles';
 import { declutterMarks, markListKey, spreadKey } from '../../lib/markNames';
 import { metersPerPixel, pinKey, pinReactions, pinReminded, pinThumb, stalkLift } from '../../lib/pins';
@@ -132,6 +135,32 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
     if (!ready) return;
     void mapRef.current?.setSourceVisibility(!hideLabels, BASE_VECTOR_SOURCE, POI_SOURCE_LAYER).catch(() => {});
   }, [ready, hideLabels]);
+  // Everyday places (EP3, EP10): the picked kinds' places among the query source's `poi` points of what is on screen, at zoom 14
+  // or more, the nearest forty as quiet Markers (each a view of its own on a phone). Unverified on a device: NATIVE_UNVERIFIED.
+  const everydayKey = props.everyday?.join(',') ?? '';
+  const [signs, setSigns] = useState<EverydaySign[]>(NO_SIGNS);
+  const readSigns = (zoom: number, center: LngLat) => {
+    const source = queryRef.current;
+    const picked = everydayKey ? everydayKey.split(',') : [];
+    if (!source || !picked.length) return;
+    if (zoom < EVERYDAY_MIN_ZOOM) {
+      setSigns((cur) => (cur.length ? NO_SIGNS : cur));
+      return;
+    }
+    source.querySourceFeatures({ sourceLayer: POI_SOURCE_LAYER }).then((fs) => {
+      const next = nearestSigns(everydaySigns(fs as never, picked), center, EVERYDAY_PHONE_MAX);
+      setSigns((cur) => (cur.map((x) => x.id).join('|') === next.map((x) => x.id).join('|') ? cur : next));
+    }, () => {});
+  };
+  const readSignsRef = useRef(readSigns);
+  useEffect(() => {
+    readSignsRef.current = readSigns;
+  });
+  // A new pick reads at once, where the map stands.
+  useEffect(() => {
+    if (!ready || !everydayKey) return;
+    void mapRef.current?.getViewState().then((v) => readSignsRef.current(v.zoom, [v.center[0], v.center[1]]), () => {});
+  }, [ready, everydayKey]);
   const lastView = useRef<{ zoom: number; lat: number } | null>(null);
   // Discrete navigation (DN1, DN2): with onSwipe, a one-finger drag is a swipe, never a pan.
   const [swiper] = useState(createSwiper);
@@ -529,6 +558,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
             props.onBearingChange?.(bearing);
           }
           props.onCameraChange?.({ center: [center[0], center[1]], zoom });
+          readSigns(zoom, [center[0], center[1]]);
           setView((v) => (v && Math.abs(v.zoom - zoom) < 0.25 ? v : { zoom, lat: center[1] }));
           setHatchQ(hatchQuarter(zoom));
           // Only a real change of view: not every settle, which would redraw every star.
@@ -622,6 +652,8 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
           pins={pins} sets={sets} reminded={reminded} clocks={props.clocks} now={props.now ?? openedAt} openedAt={openedAt}
           seen={seenCaptures} pressable={!!props.onPinPress} handlers={handlers} standOn={standOn} zoom={view?.zoom ?? props.initialZoom ?? 16} bearing={namesBearing}
         />
+        {/* Everyday places (EP3): before the "?" so those stand over them; never pressable, never named. */}
+        <EverydayMarkers signs={everydayKey ? signs : NO_SIGNS} />
         <MarkMarkers
           marks={shownMarks} zoom={view?.zoom ?? props.initialZoom ?? 16} bearing={namesBearing} spread={!!props.spreadMarks} seen={seenMarks}
           pressable={!!props.onDiscoveryPress} handlers={handlers}
@@ -641,6 +673,7 @@ const styles = StyleSheet.create({
   cover: { ...StyleSheet.absoluteFill, backgroundColor: COLORS.veil },
   // A 48 pt target around the 36 pt pin.
   pinHit: { paddingHorizontal: 6, paddingTop: 4 },
+  sign: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#ffffff', borderWidth: 1, borderColor: theme.edge, alignItems: 'center', justifyContent: 'center' },
 });
 
 /**
@@ -728,6 +761,9 @@ function useDotLead(source: DotSource | null | undefined): LngLat | null {
 const NO_CAPTURES: Faced[] = [];
 const NO_MARKS: NonNullable<WalkMapProps['discoveries']> = [];
 const NO_STARS: NonNullable<WalkMapProps['stars']> = [];
+const NO_SIGNS: EverydaySign[] = [];
+/** EP10: the most signs a phone draws, each a Marker: the nearest the map's centre. */
+const EVERYDAY_PHONE_MAX = 40;
 const NO_AREA_POINTS: NonNullable<WalkMapProps['areaPoints']> = [];
 const NO_LABELS: ComplexLabels = [];
 
@@ -1167,6 +1203,17 @@ const MarkMarkers = memo(function MarkMarkers({ marks, zoom, bearing, spread, se
         style={styles.pinHit}
       >
         <MarkPinView pin={pin} enter={seen.size ? markEnter(markFrom(seen.get(pin.id)), pin) : null} />
+      </View>
+    </Marker>
+  ));
+});
+
+/** EP3, EP5: a quiet sign, a 22 pt white disc with a grey edge and the kind's glyph in the muted ink: no name, no tap, never heard. */
+const EverydayMarkers = memo(function EverydayMarkers({ signs }: { signs: readonly EverydaySign[] }) {
+  return signs.map((sign) => (
+    <Marker key={`everyday:${sign.id}`} id={`everyday:${sign.id}`} lngLat={sign.at} anchor="center">
+      <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.sign}>
+        <Icon name={sign.icon as IconName} size={13} color={theme.muted} />
       </View>
     </Marker>
   ));

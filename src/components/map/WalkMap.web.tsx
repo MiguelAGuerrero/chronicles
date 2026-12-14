@@ -24,6 +24,9 @@ import { endsTogether, traceEnds } from '../../lib/traceEnds';
 import type { RoadFeature } from '../../lib/streets';
 import { DEFAULT_SCALE_INSET, ScaleBar, SCALE_MAX_PX } from './ScaleBar';
 import type { LngLat } from '../../lib/types';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { EVERYDAY_MIN_ZOOM, everydayLabelFilter, everydaySigns, type EverydaySign } from '../../lib/presence/everydayKinds';
+import { theme } from '../ui';
 import { distanceM } from '../../lib/geo';
 import { arrowSwipe, swipeOf, zoomStart } from '../../lib/atlas/snap';
 import { FIT_IDLE, fitStep, type FitState } from '../../lib/atlas/fitFlight';
@@ -37,7 +40,7 @@ import { MOTION, REPLAY_ENGINE } from '../../lib/motionTokens';
 import { fitBearing, followMoves } from '../../lib/compass';
 import { groundGeoJSON, groundStyle } from '../../lib/areas/groundDraw';
 import {
-  alternatesGeoJSON, alternatesPaint, townBandGeoJSON, TRACE_EDGE_OPACITY, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, roomCells, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, borderMoves, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, WALK_ROOM, walkRoomGeoJSON, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, COLORS, coneGeoJSON, OVERTURE_CREDIT, GAZETTEER_CREDIT, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, poiLabelLayers,
+  alternatesGeoJSON, alternatesPaint, townBandGeoJSON, TRACE_EDGE_OPACITY, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, roomCells, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, borderMoves, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, WALK_ROOM, walkRoomGeoJSON, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, COLORS, coneGeoJSON, OVERTURE_CREDIT, GAZETTEER_CREDIT, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, POI_SOURCE_LAYER, poiLabelLayers,
   FIT_MAX_ZOOM, FIT_PADDING, FLAT_NORTH_UP, LINE_SOURCE, LINE_SOURCE_IDS, PAST_STYLE, REPLAY_LINES, resendKey, revealGradient, revealStop, type CollectedFeatures, mapWorkerUrl, type ReplayMapFrame, type WalkMapHandle, type WalkMapProps,
 } from './types';
 import { nextSend, type Sent } from './sent';
@@ -214,6 +217,11 @@ function addOverlay(map: MapLibreMap): string | undefined {
   map.addLayer({ id: 'cone', type: 'fill', source: 'cone', paint: { 'fill-color': COLORS.walker, 'fill-opacity': 0.25 } });
   // Places already found, on the walk planner's map: a filled disc in the kind's green on a white ring (WP16).
   map.addLayer({ id: 'found-pins', type: 'circle', source: 'found-pins', paint: { 'circle-color': HOTSPOT, 'circle-radius': 7, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } });
+  // Everyday places (EP3, EP4): the picked kinds' quiet signs, under the waiting dots, the marks and every "?" (DOM markers,
+  // above every layer). Never named; where two would overlap, the one placed is chosen by its key alone (`order`).
+  map.addSource('everyday', { type: 'geojson', data: empty });
+  map.addLayer({ id: 'everyday', type: 'symbol', source: 'everyday', minzoom: EVERYDAY_MIN_ZOOM,
+    layout: { 'icon-image': ['concat', 'everyday-', ['get', 'icon']], 'icon-allow-overlap': false, 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'order'] } });
   // Explore's places still to find where a "?" would crowd (WT12, WT14).
   map.addLayer({ id: 'waiting-dots', type: 'circle', source: 'waiting-dots', paint: WAITING_DOT_PAINT as unknown as CircleLayerSpecification['paint'] });
   map.addLayer({ id: 'marks', type: 'circle', source: 'marks',
@@ -1712,6 +1720,51 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
     if (!ready || !map) return;
     for (const id of poiLabelLayers(map.getStyle().layers as { id: string; type: string; 'source-layer'?: string }[])) map.setLayoutProperty(id, 'visibility', props.hideLabels ? 'none' : 'visible');
   }, [ready, props.hideLabels]);
+  // Everyday places (EP3, EP7, EP8): with kinds picked and the layer on, each time the map settles at zoom 14 or more, the
+  // picked kinds' places among the base map's own loaded `poi` points, drawn as signs; no fetch, nothing kept. The base map's
+  // own label of such a place is left out while they show (the owner's "Hide them on web"), and given back after.
+  const everydayKey = props.everyday?.join(',') ?? '';
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const box = container.current;
+    const picked = everydayKey ? everydayKey.split(',') : [];
+    const labels = poiLabelLayers(map.getStyle().layers as { id: string; type: string; 'source-layer'?: string }[]);
+    const own = new Map(labels.map((id) => [id, map.getFilter(id) as unknown]));
+    for (const id of labels) {
+      const f = everydayLabelFilter(picked, own.get(id));
+      if (f) map.setFilter(id, f as FilterSpecification);
+    }
+    if (box) box.dataset.labelFilter = picked.length ? labels.map((id) => `${id}:${picked.join(',')}`).join('|') : '';
+    let alive = true;
+    let last = '';
+    const read = () => {
+      const signs = picked.length && map.getZoom() >= EVERYDAY_MIN_ZOOM ? everydaySigns(map.querySourceFeatures(BASE_VECTOR_SOURCE, { sourceLayer: POI_SOURCE_LAYER }), picked) : [];
+      const key = signs.map((x) => x.id).join('|');
+      if (key === last) return;
+      last = key;
+      void signImages(map, signs).then(() => {
+        if (!alive) return;
+        setData('everyday', everydayGeoJSON(signs));
+        // The e2e reads the signs drawn: kind and place, never a name.
+        if (box) box.dataset.everyday = key;
+        if ((window as { __perf?: unknown }).__perf && box) box.dataset.layerOrder = (map.getStyle().layers as { id: string }[]).map((l) => l.id).join(',');
+      });
+    };
+    map.on('idle', read);
+    read();
+    return () => {
+      alive = false;
+      map.off('idle', read);
+      if (!map.getStyle()) return;
+      for (const id of labels) if (map.getLayer(id)) map.setFilter(id, (own.get(id) ?? null) as FilterSpecification | null);
+      setData('everyday', everydayGeoJSON([]));
+      if (box) {
+        box.dataset.everyday = '';
+        box.dataset.labelFilter = '';
+      }
+    };
+  }, [ready, everydayKey]);
   // The fog is always quiet (decision 0222, WB1): its paint is set once with the layer. The e2e reads it, and the veil, here.
   useEffect(() => {
     const map = mapRef.current;
@@ -2155,3 +2208,47 @@ const REPLAY_VIEW_MS = 500;
 
 /** A point as "lon,lat" to 6 decimals, for the e2e's data attributes; empty for none. */
 const fmt = (p: LngLat | null | undefined) => (p ? `${p[0].toFixed(6)},${p[1].toFixed(6)}` : '');
+
+/** Everyday places' signs as the layer draws them: kind (the e2e's `layer:kind`), glyph and the key's order; never a name. */
+function everydayGeoJSON(signs: readonly EverydaySign[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: signs.map((s, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: s.at }, properties: { kind: s.kind, icon: s.icon, order: i } })),
+  };
+}
+
+/** EP3: the sign, drawn once per glyph: a 22 px white disc with a 1 px grey edge, the kind's glyph at 13 px in the muted ink. */
+const SIGN_PX = 22;
+const SIGN_GLYPH_PX = 13;
+async function signImages(map: MapLibreMap, signs: readonly EverydaySign[]): Promise<void> {
+  const icons = [...new Set(signs.map((s) => s.icon))].filter((icon) => !map.hasImage(`everyday-${icon}`));
+  if (!icons.length) return;
+  // The glyphs are the icon font's: wait for it, or a sign would be drawn with a blank face.
+  await document.fonts?.load(`${SIGN_GLYPH_PX}px ionicons`).catch(() => undefined);
+  const ratio = Math.max(1, Math.min(3, Math.round(window.devicePixelRatio || 1)));
+  const size = SIGN_PX * ratio;
+  for (const icon of icons) {
+    if (map.hasImage(`everyday-${icon}`)) continue;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2 - ratio / 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = ratio;
+    ctx.strokeStyle = theme.edge;
+    ctx.stroke();
+    const code = (Ionicons.glyphMap as Record<string, number>)[icon];
+    if (code) {
+      ctx.font = `${SIGN_GLYPH_PX * ratio}px ionicons`;
+      ctx.fillStyle = theme.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String.fromCodePoint(code), size / 2, size / 2 + ratio / 2);
+    }
+    map.addImage(`everyday-${icon}`, ctx.getImageData(0, 0, size, size), { pixelRatio: ratio });
+  }
+}

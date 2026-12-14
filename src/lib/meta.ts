@@ -118,6 +118,7 @@ export const META = {
   hint_go: { owner: 'walk', codec: flag },
   // Explore (lib/explore): what I'm into
   explore_hidden: { owner: 'explore', codec: json<string[]>(isStrings) },
+  everyday_kinds: { owner: 'explore', codec: json<string[]>(isStrings) },
   explore_kinds_known: { owner: 'explore', codec: json<string[]>(isStrings) },
   explore_range: { owner: 'explore', codec: number },
   explore_pass: { owner: 'explore', codec: number },

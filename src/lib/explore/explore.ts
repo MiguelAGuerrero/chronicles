@@ -570,8 +570,8 @@ export const alertsDue = (unknownKeys: string[], alerted: Set<string>): string[]
 /** MD17: storefront streets are remembered while Places or Storefronts is on, never otherwise (what Explore mode's `remember` did). */
 export const rememberStorefronts = (o: { places: boolean; storefronts: boolean }): boolean => o.places || o.storefronts;
 
-/** MD18: the "What I'm into" row shows while Places or the Sights route leaning is on. */
-export const intoRowShown = (o: { places: boolean; sights: boolean }): boolean => o.places || o.sights;
+/** MD18: the "What I'm into" row shows while Places or the Sights route leaning is on, or Everyday places (EP1: its kinds are there). */
+export const intoRowShown = (o: { places: boolean; sights: boolean; everyday?: boolean }): boolean => o.places || o.sights || !!o.everyday;
 
 export const alertKeys = (shown: ShownMark[]): string[] => shown.filter((s) => s.state !== 'found').map((s) => s.item.key);
 

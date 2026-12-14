@@ -7,7 +7,10 @@ import { COMPLEX_KINDS } from '../lib/complexes/types';
 import { useHiddenKinds } from '../lib/complexes/useComplexes';
 import { KINDS } from '../lib/explore/explore';
 import { COMPLEX_ICON, INTO_KIND_GAP, INTO_TITLE, INTO_UNREAD, intoBody, intoChildren, intoHeadingH, intoMeasures, intoPin, intoScrollY, intoSections, type IntoChild, type IntoMeasures, type IntoPin } from '../lib/explore/intoPage';
+import { saveSettings } from '../lib/explore/settings';
 import { useExploreSettings } from '../lib/explore/useExploreSettings';
+import { layers } from '../lib/layers';
+import { firstPick } from '../lib/presence/everydayKinds';
 import { focusOn } from '../lib/focus';
 import { createStore, type Store } from '../lib/store';
 import { useStore } from '../lib/useStore';
@@ -57,6 +60,19 @@ export function IntoPage(props: { onWidth?: (width: number) => void; at?: Kind |
   const scrollY = useRef(0);
   const laid = useRef<{ children: IntoChild[]; m: IntoMeasures; w: number; scale: number } | null>(null);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  // EP2: the everyday kinds picked here, ahead of the save's echo, so a second tap builds on the first.
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
+  const everyday = picked ?? settings?.everyday ?? new Set<string>();
+  const pick = (id: string, on: boolean) => {
+    if (!settings) return;
+    const next = new Set(everyday);
+    if (on) next.add(id);
+    else next.delete(id);
+    setPicked(next);
+    saveSettings({ ...settings, everyday: next }).catch(() => {});
+    // EP1: the first kind picked turns Everyday places on, so the pick shows; later picks leave the switch as it was set.
+    if (firstPick(everyday, next)) void layers.set('everyday', true);
+  };
   const scrolledTo = useRef(false);
   // HK6: once every row above `at` has its height, one scroll stands it under its pinned heading; never again this visit.
   const toAt = () => {
@@ -70,7 +86,7 @@ export function IntoPage(props: { onWidth?: (width: number) => void; at?: Kind |
   };
   const m = intoMeasures(width ?? win.width, win.fontScale);
   // Complexes' switches only once their setting is read (audit 2): before, a tap would save over it.
-  const built = settings ? intoChildren(intoSections(KINDS, settings.hidden), complexes.loaded ? COMPLEX_KINDS : []) : null;
+  const built = settings ? intoChildren(intoSections(KINDS, settings.hidden), complexes.loaded ? COMPLEX_KINDS : [], { picked: everyday }) : null;
   const pageW = width ?? win.width;
   // Each heading as tall as its own lines (audit 12).
   const headH = (label: string) => intoHeadingH(label, pageW, win.fontScale);
@@ -158,6 +174,20 @@ export function IntoPage(props: { onWidth?: (width: number) => void; at?: Kind |
           </View>
         );
       }
+      case 'subhead':
+        // EP2: "Food and drink" and "Shops", quiet labels over their rows, as drawn.
+        return (
+          <View key={key} style={cell} onLayout={measured(key)}>
+            <Text testID={`everyday-subhead-${c.id}`} style={styles.subhead} accessibilityRole="header">{c.label}</Text>
+          </View>
+        );
+      case 'everyday':
+        // EP2, EP9: a kind of everyday place, its own glyph (decision 0302), off until picked; saved as it changes.
+        return (
+          <View key={key} style={cell} onLayout={measured(key)}>
+            <SwitchRow testID={`everyday-kind-${c.kind.id}`} icon={m.icon ? (c.kind.icon as IconName) : undefined} label={c.kind.label} value={c.on} heavy gap={m.gap} onChange={(on) => pick(c.kind.id, on)} />
+          </View>
+        );
     }
   };
   return (
@@ -178,8 +208,24 @@ export function IntoPage(props: { onWidth?: (width: number) => void; at?: Kind |
   );
 }
 
-const keyOf = (c: IntoChild): string =>
-  c.type === 'heading' ? `h-${c.id}` : c.type === 'line' ? `l-${c.id}` : c.type === 'row' ? c.row.id : c.type === 'note' ? 'complex-note' : `c-${c.kind}`;
+const keyOf = (c: IntoChild): string => {
+  switch (c.type) {
+    case 'heading':
+      return `h-${c.id}`;
+    case 'line':
+      return `l-${c.id}`;
+    case 'row':
+      return c.row.id;
+    case 'note':
+      return 'complex-note';
+    case 'complex':
+      return `c-${c.kind}`;
+    case 'subhead':
+      return `s-${c.id}`;
+    case 'everyday':
+      return `e-${c.kind.id}`;
+  }
+};
 
 /**
  * A section's heading (WI5, WI14, WI17, WI22, WI24): its own ground at one height, the category in ink, larger than a
@@ -228,5 +274,6 @@ const styles = StyleSheet.create({
   headingText: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: theme.ink },
   headingKind: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: theme.ink },
   note: { fontSize: 13, color: theme.muted, marginBottom: 4 },
+  subhead: { fontSize: 14, fontWeight: '600', color: theme.muted, paddingTop: 12, paddingBottom: 2 },
   unread: { fontSize: 15, lineHeight: 21, color: theme.muted, paddingTop: 24 },
 });

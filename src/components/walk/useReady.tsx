@@ -31,6 +31,7 @@ import type { MomentState } from '../../lib/useCaptures';
 import { LOCATE_FIT_M, useLocate } from '../../lib/useLocate';
 import { useStartWalk } from '../../lib/useStartWalk';
 import { layerNotes } from '../../lib/layers/notes';
+import { everydayLine } from '../../lib/presence/everydayKinds';
 import { useStorefrontsLayer } from '../../lib/layers/useStorefrontsLayer';
 import { useLayers } from '../../lib/layers/useLayers';
 import { usePastLines } from '../../lib/pastLines/usePastLines';
@@ -248,6 +249,8 @@ export function useReady(props: {
     landing: storefronts.view,
     // DC18: names only near you.
     storefrontNamesNear: namesNearYou(fix),
+    // Everyday places (EP3, EP8): the kinds picked in What I'm into, as quiet signs, while the layer is on.
+    everyday: layers.on.everyday ? [...(settings.everyday ?? [])] : null,
     /** A tap on the map closes the Layers panel (ML4), and lowers the raised bar as Escape does (T45, decision 0233). */
     onPress: () => {
       layers.closePanel();
@@ -348,7 +351,7 @@ export function useReady(props: {
         onExploreClose();
         locate();
       }} bottom={at.edgeBottom('locate')} right={at.edgeRight} />
-      <LayersControl map="navigate" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: range(settings.rangeM) })} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={at.insets.top + 152} />
+      <LayersControl map="navigate" layers={layers} notes={{ ...layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status, placesRange: range(settings.rangeM) }), everyday: everydayLine(settings.everyday ?? [], true) }} bottom={at.layers.bottom} left={at.layers.left} rightClear={at.layersRightClear} clearTop={at.insets.top + 152} />
       {/* The capture stack keeping moments (NR9), and its pills. */}
       <MomentBar disabled={walkStart.starting} onMoment={onMoment} onError={onMomentError} onRecording={setMemoOn} focused={focused} />
 

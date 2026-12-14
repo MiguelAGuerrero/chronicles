@@ -1,15 +1,13 @@
 /// <reference types="node" />
 // Everyday places (specs/everyday-places, EP1-EP10, G34; decisions 0294, 0302): the kinds of shop and food a person picks, drawn as
-// quiet unnamed signs on the maps with a Layers panel, never a find. The decisions, pure; written first, as todos (check:test-first).
+// quiet unnamed signs on the maps with a Layers panel, never a find. The decisions, pure; written first, as todos (check:test-first), now held.
 // The journey (`everyday`) holds what the screens show. The modules are loaded in each test, so the file runs before they exist.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import type { LngLat } from '../../types';
 
-const TODO = { todo: 'test first' };
 const SRC = join(__dirname, '..', '..', '..');
 const read = (rel: string) => readFileSync(join(SRC, rel), 'utf8');
 const IONS: Record<string, number> = JSON.parse(readFileSync(join(SRC, '..', 'node_modules', '@expo', 'vector-icons', 'build', 'vendor', 'react-native-vector-icons', 'glyphmaps', 'Ionicons.json'), 'utf8'));
@@ -19,11 +17,52 @@ const poi = (cls: string, subclass: string, at: LngLat = O, extra: Record<string
   ({ geometry: { type: 'Point', coordinates: at }, properties: { class: cls, subclass, ...extra } }) as { geometry: { type: string; coordinates: unknown }; properties: Record<string, unknown> };
 const files = (dir: string): string[] =>
   readdirSync(join(SRC, dir)).flatMap((f) => (statSync(join(SRC, dir, f)).isDirectory() ? (f === '__tests__' ? [] : files(join(dir, f))) : /\.tsx?$/.test(f) ? [join(dir, f)] : []));
+/*
+ * A style filter evaluated as MapLibre reads it, for the shapes the label filter can take: the old syntax (property names as strings)
+ * or an expression, never the two mixed in one tree (MapLibre reads a mixed tree as old and fails on the expression in it).
+ */
+type F = unknown;
+const LEGACY_OPS = new Set(['==', '!=', 'in', '!in', 'has', '!has', 'all', 'any', 'none']);
+const isLegacy = (f: F): boolean => Array.isArray(f) && LEGACY_OPS.has(f[0]) && (['all', 'any', 'none'].includes(f[0]) ? f.slice(1).every(isLegacy) : typeof f[1] === 'string');
+const isExpr = (f: F): boolean => !Array.isArray(f) || (!LEGACY_OPS.has(f[0]) || ['all', 'any', '==', '!=', 'in'].includes(f[0]))
+  && (f[0] === 'literal' || !(['==', '!=', 'in', 'has'].includes(f[0]) && typeof f[1] === 'string' && f[0] !== 'literal')) && (f[0] === 'literal' || f.slice(1).every(isExpr));
+function legacyEval(f: F[], p: Record<string, unknown>): boolean {
+  const [op, k, ...vs] = f as [string, ...unknown[]];
+  const val = k === '$type' ? 'Point' : p[k as string];
+  if (op === 'all') return f.slice(1).every((x) => legacyEval(x as F[], p));
+  if (op === 'any') return f.slice(1).some((x) => legacyEval(x as F[], p));
+  if (op === 'none') return !f.slice(1).some((x) => legacyEval(x as F[], p));
+  if (op === '==') return val === vs[0];
+  if (op === '!=') return val !== vs[0];
+  if (op === 'in') return vs.includes(val);
+  if (op === '!in') return !vs.includes(val);
+  if (op === 'has') return k as string in p;
+  if (op === '!has') return !((k as string) in p);
+  throw new Error(`old op ${op}`);
+}
+function exprEval(e: F, p: Record<string, unknown>): unknown {
+  if (!Array.isArray(e)) return e;
+  const [op, ...a] = e as [string, ...unknown[]];
+  if (op === 'literal') return a[0];
+  if (op === 'get') return p[a[0] as string] ?? null;
+  if (op === 'geometry-type') return 'Point';
+  if (op === 'coalesce') return a.map((x) => exprEval(x, p)).find((v) => v != null) ?? null;
+  if (op === 'in') return (exprEval(a[1], p) as unknown[]).includes(exprEval(a[0], p));
+  if (op === '!') return !exprEval(a[0], p);
+  if (op === 'all') return a.every((x) => exprEval(x, p));
+  if (op === 'any') return a.some((x) => exprEval(x, p));
+  if (op === '==') return exprEval(a[0], p) === exprEval(a[1], p);
+  throw new Error(`expression op ${op}`);
+}
+const keeps = (f: F, p: Record<string, unknown>): boolean => {
+  assert.ok(isLegacy(f) !== isExpr(f), `one syntax, never mixed: ${JSON.stringify(f)}`);
+  return isLegacy(f) ? legacyEval(f as F[], p) : !!exprEval(f, p);
+};
 const NUMBER_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|several|many|few|all)\b/i;
 
 // ---- EP1: the layer and its line
 
-test('EP1: Everyday places is in the registry, last, on at first, with a cup', TODO, async () => {
+test('EP1: Everyday places is in the registry, last, on at first, with a cup', async () => {
   const { LAYERS, layersFor } = await import('../../layers/registry');
   const last = LAYERS[LAYERS.length - 1];
   assert.equal(last.id, 'everyday');
@@ -33,7 +72,7 @@ test('EP1: Everyday places is in the registry, last, on at first, with a cup', T
   for (const map of ['explore', 'navigate', 'walk'] as const) assert.ok(layersFor(map).some((l) => l.id === 'everyday'), `listed on ${map}`);
 });
 
-test('EP1: the line names up to three kinds, then "and others", and says to pick one with none; no digit', TODO, async () => {
+test('EP1: the line names up to three kinds, then "and others", and says to pick one with none; no digit', async () => {
   const { everydayLine } = await kinds();
   assert.equal(everydayLine([], true), 'Pick the kinds in What I’m into.');
   assert.equal(everydayLine(['cafes'], true), 'Cafés. Set in What I’m into.');
@@ -43,14 +82,14 @@ test('EP1: the line names up to three kinds, then "and others", and says to pick
   assert.equal(everydayLine(['nonsense'], true), 'Pick the kinds in What I’m into.', 'an unknown id names nothing');
 });
 
-test('EP1: the line names kinds in the page\'s order, whatever the map shows', TODO, async () => {
+test('EP1: the line names kinds in the page\'s order, whatever the map shows', async () => {
   const { everydayLine } = await kinds();
   // Picked in another order, the line reads them as the page lists them: Food and drink first, Cafés before Restaurants.
   assert.equal(everydayLine(['antiques', 'restaurants', 'cafes'], true), 'Cafés, Restaurants and Antiques. Set in What I’m into.');
   assert.equal(everydayLine(new Set(['books', 'cafes']), true), everydayLine(['cafes', 'books'], true));
 });
 
-test('EP1: every map whose Layers line names What I\'m into has a way to it', TODO, async () => {
+test('EP1: every map whose Layers line names What I\'m into has a way to it', async () => {
   const { everydayLine } = await kinds();
   // The Explore tab has no way to the page (the owner's "Later"): its line names the kinds alone, or says none is picked.
   assert.equal(everydayLine(['cafes', 'antiques'], false), 'Cafés and Antiques.');
@@ -61,7 +100,7 @@ test('EP1: every map whose Layers line names What I\'m into has a way to it', TO
   for (const host of ['components/walk/useReady.tsx', 'app/walk.tsx']) assert.match(read(host), /everydayLine\([^)]*,\s*true\)/, `${host}: Navigate's line names the page, whose row it has`);
 });
 
-test('EP1: picking the first kind turns Everyday places on', TODO, async () => {
+test('EP1: picking the first kind turns Everyday places on', async () => {
   const { firstPick } = await kinds();
   assert.equal(firstPick([], ['cafes']), true);
   assert.equal(firstPick(['cafes'], ['cafes', 'antiques']), false, 'a second kind leaves the switch as the person set it');
@@ -69,7 +108,7 @@ test('EP1: picking the first kind turns Everyday places on', TODO, async () => {
   assert.match(read('components/IntoPage.tsx'), /firstPick\(/);
 });
 
-test('EP1: with Places and Sights off and Everyday places on, the walk\'s settings show What I\'m into', TODO, async () => {
+test('EP1: with Places and Sights off and Everyday places on, the walk\'s settings show What I\'m into', async () => {
   const { intoRowShown } = await import('../../explore/explore');
   assert.equal(intoRowShown({ places: false, sights: false, everyday: true }), true);
   assert.equal(intoRowShown({ places: false, sights: false, everyday: false }), false);
@@ -79,7 +118,7 @@ test('EP1: with Places and Sights off and Everyday places on, the walk\'s settin
 
 // ---- EP2: the kinds and the page
 
-test('EP2: every kind is food or shops, with a label and a glyph the font has, no id twice', TODO, async () => {
+test('EP2: every kind is food or shops, with a label and a glyph the font has, no id twice', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   assert.ok(EVERYDAY_KINDS.length >= 16);
   const ids = new Set<string>();
@@ -95,7 +134,7 @@ test('EP2: every kind is food or shops, with a label and a glyph the font has, n
   assert.ok(EVERYDAY_KINDS.slice(first).every((k) => k.section === 'shops'));
 });
 
-test('EP2: the drawing\'s sixteen are there in its words', TODO, async () => {
+test('EP2: the drawing\'s sixteen are there in its words', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const labels = (s: string) => EVERYDAY_KINDS.filter((k) => k.section === s).map((k) => k.label);
   for (const l of ['Cafés', 'Bakeries', 'Ice cream', 'Restaurants', 'Pubs and bars', 'Wine shops']) assert.ok(labels('food').includes(l), l);
@@ -104,7 +143,7 @@ test('EP2: the drawing\'s sixteen are there in its words', TODO, async () => {
   assert.deepEqual(labels('food').slice(0, 6), ['Cafés', 'Bakeries', 'Ice cream', 'Restaurants', 'Pubs and bars', 'Wine shops'], 'in the drawing\'s order');
 });
 
-test('EP2: no everyday glyph is a kind of place worth the stop\'s, and no two everyday kinds share one', TODO, async () => {
+test('EP2: no everyday glyph is a kind of place worth the stop\'s, and no two everyday kinds share one', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { KINDS } = await import('../../explore/explore');
   const { COMPLEX_ICON } = await import('../../complexes/kinds');
@@ -117,7 +156,7 @@ test('EP2: no everyday glyph is a kind of place worth the stop\'s, and no two ev
   }
 });
 
-test('EP2: the section follows Complexes: a pinned heading, its line, Food and drink, then Shops, every row off at first', TODO, async () => {
+test('EP2: the section follows Complexes: a pinned heading, its line, Food and drink, then Shops, every row off at first', async () => {
   const { intoChildren, intoSections } = await import('../../explore/intoPage');
   const { KINDS } = await import('../../explore/explore');
   const { EVERYDAY_KINDS } = await kinds();
@@ -139,7 +178,7 @@ test('EP2: the section follows Complexes: a pinned heading, its line, Food and d
   assert.ok(picked.some((c) => c.type === 'everyday' && c.kind.id === 'cafes' && c.on), 'a picked kind is on');
 });
 
-test('EP2: picked kinds are read back, an unknown id dropped', TODO, async () => {
+test('EP2: picked kinds are read back, an unknown id dropped', async () => {
   const { parsePicked, pickedToMeta } = await kinds();
   assert.deepEqual(parsePicked(null), []);
   assert.deepEqual(parsePicked('not json'), []);
@@ -152,7 +191,7 @@ test('EP2: picked kinds are read back, an unknown id dropped', TODO, async () =>
 
 // ---- EP3, EP4, EP7: the signs
 
-test('EP3: a sign carries its kind and glyph and no name', TODO, async () => {
+test('EP3: a sign carries its kind and glyph and no name', async () => {
   const { everydaySigns } = await kinds();
   const signs = everydaySigns([poi('cafe', 'cafe', O, { name: 'Coffee Exchange', rank: 1 })], ['cafes']);
   assert.equal(signs.length, 1);
@@ -162,19 +201,25 @@ test('EP3: a sign carries its kind and glyph and no name', TODO, async () => {
   assert.ok(!JSON.stringify(signs).includes('Coffee Exchange'), 'no name anywhere in a sign');
 });
 
-test('EP3: the label filter hides a picked kind\'s base labels and keeps the rest', TODO, async () => {
+test('EP3: the label filter hides a picked kind\'s base labels and keeps the rest', async () => {
   const { everydayLabelFilter } = await kinds();
   assert.equal(everydayLabelFilter([]), null, 'nothing picked: the labels as they are');
-  const expr = everydayLabelFilter(['cafes', 'antiques']);
-  const keep = featureFilter(expr as never);
-  const shows = (cls: string, subclass: string) => keep.filter({ zoom: 15 } as never, { type: 1, properties: { class: cls, subclass, name: 'X' } } as never);
-  assert.equal(shows('cafe', 'cafe'), false, 'a café\'s label hidden');
-  assert.equal(shows('shop', 'antiques'), false, 'an antiques shop\'s label hidden');
-  assert.equal(shows('restaurant', 'restaurant'), true, 'an unpicked kind keeps its label');
-  assert.equal(shows('museum', 'museum'), true, 'a museum keeps its label');
+  // The layer's own filter, written the old way (the base styles') or as an expression, joined so MapLibre accepts it.
+  for (const own of [undefined, ['==', '$type', 'Point'], ['has', 'name'], ['==', ['geometry-type'], 'Point']]) {
+    const expr = everydayLabelFilter(['cafes', 'antiques'], own);
+    const shows = (cls: string, subclass: string) => keeps(expr, { class: cls, subclass, name: 'X' });
+    const before = (cls: string, subclass: string) => (own ? keeps(own, { class: cls, subclass, name: 'X' }) : true);
+    const at = JSON.stringify(own);
+    assert.equal(shows('cafe', 'cafe'), false, `${at}: a café's label hidden`);
+    assert.equal(shows('cafe', 'something'), false, `${at}: a café of an odd subclass too`);
+    assert.equal(shows('shop', 'antiques'), false, `${at}: an antiques shop's label hidden`);
+    assert.equal(shows('restaurant', 'restaurant'), before('restaurant', 'restaurant'), `${at}: an unpicked kind keeps its label`);
+    assert.equal(shows('museum', 'museum'), before('museum', 'museum'), `${at}: a museum keeps its label`);
+    assert.equal(shows('cafe', 'ice_cream'), before('cafe', 'ice_cream'), `${at}: an ice cream parlour the tiles class a café is Ice cream, not picked`);
+  }
 });
 
-test('EP4: a chain\'s café is a café, whatever its name or brand', TODO, async () => {
+test('EP4: a chain\'s café is a café, whatever its name or brand', async () => {
   const { everydaySigns, everydayKindOf } = await kinds();
   assert.equal(everydayKindOf('cafe', 'cafe'), 'cafes');
   const signs = everydaySigns([poi('cafe', 'cafe', O, { name: 'Starbucks', brand: 'Starbucks' }), poi('cafe', 'cafe', [O[0] + 0.001, O[1]], { name: 'Little Corner' })], ['cafes']);
@@ -182,7 +227,7 @@ test('EP4: a chain\'s café is a café, whatever its name or brand', TODO, async
   assert.ok(signs.every((s) => s.kind === 'cafes'));
 });
 
-test('EP4: overlapping signs are thinned by key, never by rank or name', TODO, async () => {
+test('EP4: overlapping signs are thinned by key, never by rank or name', async () => {
   const { everydaySigns, nearestSigns } = await kinds();
   const a = poi('cafe', 'cafe', O, { name: 'Zed', rank: 1 });
   const b = poi('cafe', 'cafe', [O[0] + 0.00001, O[1]], { name: 'Able', rank: 90 });
@@ -199,7 +244,7 @@ test('EP4: overlapping signs are thinned by key, never by rank or name', TODO, a
   assert.doesNotMatch(web.slice(web.indexOf("id: 'everyday'"), web.indexOf("id: 'everyday'") + 600), /rank|name/, 'the layer sorts by nothing the tiles rank');
 });
 
-test('EP7: signs come only from poi points of a picked kind, one per place', TODO, async () => {
+test('EP7: signs come only from poi points of a picked kind, one per place', async () => {
   const { everydaySigns } = await kinds();
   const line = { geometry: { type: 'LineString', coordinates: [O, [O[0] + 0.001, O[1]]] }, properties: { class: 'cafe', subclass: 'cafe' } };
   const signs = everydaySigns([poi('cafe', 'cafe'), poi('cafe', 'cafe'), poi('restaurant', 'restaurant'), poi('museum', 'museum'), line], ['cafes']);
@@ -212,7 +257,7 @@ test('EP7: signs come only from poi points of a picked kind, one per place', TOD
 
 // ---- EP5, EP6: never a find, never counted
 
-test('EP5: no sign is markable: presence and curation unchanged', TODO, async () => {
+test('EP5: no sign is markable: presence and curation unchanged', async () => {
   const { PRESENCE_CODE } = await import('../../presence/presence');
   const { ATLAS_CODE } = await import('../../atlas/atlas');
   assert.equal(PRESENCE_CODE, 'p12');
@@ -222,12 +267,12 @@ test('EP5: no sign is markable: presence and curation unchanged', TODO, async ()
   assert.ok(places.every((p) => !p.markable), 'a café and an antiques shop are no marks, as before');
 });
 
-test('EP5: presence, curation and the atlas never import the everyday table', TODO, async () => {
+test('EP5: presence, curation and the atlas never import the everyday table', async () => {
   for (const dir of ['lib/atlas', 'lib/landing', 'lib/discovery', 'lib/outing']) for (const f of files(dir)) assert.doesNotMatch(read(f), /everydayKinds/, f);
   for (const f of ['lib/presence/presence.ts', 'lib/presence/notable.ts']) assert.doesNotMatch(read(f), /everydayKinds/, f);
 });
 
-test('EP5: a sign never alerts, never bends a route, never changes once passed', TODO, async () => {
+test('EP5: a sign never alerts, never bends a route, never changes once passed', async () => {
   // Only the two maps, the page and its core, the settings and the hosts' lines read the table.
   const allowed = new Set([
     'components/map/WalkMap.web.tsx', 'components/map/WalkMap.native.tsx', 'components/IntoPage.tsx', 'lib/explore/intoPage.ts',
@@ -241,7 +286,7 @@ test('EP5: a sign never alerts, never bends a route, never changes once passed',
   assert.doesNotMatch(web.slice(at, at + 600), /feature-state|passed|found|seen/);
 });
 
-test('EP6: no word of the layer or the section counts', TODO, async () => {
+test('EP6: no word of the layer or the section counts', async () => {
   const { EVERYDAY_KINDS, EVERYDAY_HEADING, EVERYDAY_LINE, everydayLine } = await kinds();
   const ids = EVERYDAY_KINDS.map((k) => k.id);
   for (const reach of [true, false])
@@ -255,7 +300,7 @@ test('EP6: no word of the layer or the section counts', TODO, async () => {
 
 // ---- EP8, EP9: where, and whole
 
-test('EP8: the maps with a Layers panel pass the kinds; no other WalkMap does', TODO, async () => {
+test('EP8: the maps with a Layers panel pass the kinds; no other WalkMap does', async () => {
   assert.match(read('components/walk/useReady.tsx'), /everyday:\s*layers\.on\.everyday/);
   assert.match(read('app/walk.tsx'), /everyday=\{layers\.on\.everyday/);
   assert.match(read('app/(tabs)/explore.tsx'), /everyday=\{layers\.on\.everyday/);
@@ -265,7 +310,7 @@ test('EP8: the maps with a Layers panel pass the kinds; no other WalkMap does', 
   }
 });
 
-test('EP9: the longest label fits a 320 px row', TODO, async () => {
+test('EP9: the longest label fits a 320 px row', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   // The drawing's longest row, "Second-hand and thrift", is whole at 320 px (Into320): no label is longer.
   const longest = 'Second-hand and thrift'.length;
