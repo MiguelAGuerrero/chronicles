@@ -22,10 +22,21 @@ const files = (dir: string): string[] =>
  * or an expression, never the two mixed in one tree (MapLibre reads a mixed tree as old and fails on the expression in it).
  */
 type F = unknown;
-const LEGACY_OPS = new Set(['==', '!=', 'in', '!in', 'has', '!has', 'all', 'any', 'none']);
-const isLegacy = (f: F): boolean => Array.isArray(f) && LEGACY_OPS.has(f[0]) && (['all', 'any', 'none'].includes(f[0]) ? f.slice(1).every(isLegacy) : typeof f[1] === 'string');
-const isExpr = (f: F): boolean => !Array.isArray(f) || (!LEGACY_OPS.has(f[0]) || ['all', 'any', '==', '!=', 'in'].includes(f[0]))
-  && (f[0] === 'literal' || !(['==', '!=', 'in', 'has'].includes(f[0]) && typeof f[1] === 'string' && f[0] !== 'literal')) && (f[0] === 'literal' || f.slice(1).every(isExpr));
+// The style spec's own classification (maplibre-gl-style-spec 26.5, `classifyFilter`), copied: the package is not the app's own dependency.
+const CMP = ['==', '!=', '>', '>=', '<', '<='];
+const isLegacy = (f: F): boolean => {
+  if (!Array.isArray(f)) return false;
+  if (['all', 'any'].includes(f[0])) return f.slice(1).every(isLegacy);
+  if (['none', '!in', '!has'].includes(f[0])) return true;
+  if (f[0] === 'has') return f.length <= 2 || f[1] === '$id' || f[1] === '$type';
+  if (f[0] === 'in') return !(f.length >= 3 && (typeof f[1] !== 'string' || Array.isArray(f[2])));
+  if (CMP.includes(f[0])) return f.length === 3 && !Array.isArray(f[1]) && !Array.isArray(f[2]);
+  return false;
+};
+// An expression all the way down: no node in it that only the old syntax reads.
+const isExpr = (f: F): boolean => !Array.isArray(f) || f[0] === 'literal' || (!['none', '!in', '!has'].includes(f[0])
+  && !(f[0] === 'in' && typeof f[1] === 'string' && !Array.isArray(f[2])) && !(CMP.includes(f[0]) && f.length === 3 && !Array.isArray(f[1]) && !Array.isArray(f[2]))
+  && f.slice(1).every(isExpr));
 function legacyEval(f: F[], p: Record<string, unknown>): boolean {
   const [op, k, ...vs] = f as [string, ...unknown[]];
   const val = k === '$type' ? 'Point' : p[k as string];
@@ -52,10 +63,11 @@ function exprEval(e: F, p: Record<string, unknown>): unknown {
   if (op === 'all') return a.every((x) => exprEval(x, p));
   if (op === 'any') return a.some((x) => exprEval(x, p));
   if (op === '==') return exprEval(a[0], p) === exprEval(a[1], p);
+  if (op === '!=') return exprEval(a[0], p) !== exprEval(a[1], p);
   throw new Error(`expression op ${op}`);
 }
 const keeps = (f: F, p: Record<string, unknown>): boolean => {
-  assert.ok(isLegacy(f) !== isExpr(f), `one syntax, never mixed: ${JSON.stringify(f)}`);
+  assert.ok(isLegacy(f) || isExpr(f), `one syntax, never mixed: ${JSON.stringify(f)}`);
   return isLegacy(f) ? legacyEval(f as F[], p) : !!exprEval(f, p);
 };
 const NUMBER_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|several|many|few|all)\b/i;
@@ -74,12 +86,12 @@ test('EP1: Everyday places is in the registry, last, on at first, with a cup', a
 
 test('EP1: the line names up to three kinds, then "and others", and says to pick one with none; no digit', async () => {
   const { everydayLine } = await kinds();
-  assert.equal(everydayLine([], true), 'Pick the kinds in What I’m into.');
+  assert.equal(everydayLine([], true), 'Pick the kinds in Walk settings, What I’m into.');
   assert.equal(everydayLine(['cafes'], true), 'Cafés. Set in What I’m into.');
   assert.equal(everydayLine(['cafes', 'antiques'], true), 'Cafés and Antiques. Set in What I’m into.');
   assert.equal(everydayLine(['cafes', 'antiques', 'books'], true), 'Cafés, Antiques and Books. Set in What I’m into.');
   assert.equal(everydayLine(['cafes', 'antiques', 'books', 'florists'], true), 'Cafés, Antiques and others. Set in What I’m into.');
-  assert.equal(everydayLine(['nonsense'], true), 'Pick the kinds in What I’m into.', 'an unknown id names nothing');
+  assert.equal(everydayLine(['nonsense'], true), 'Pick the kinds in Walk settings, What I’m into.', 'an unknown id names nothing');
 });
 
 test('EP1: the line names kinds in the page\'s order, whatever the map shows', async () => {
@@ -138,7 +150,8 @@ test('EP2: the drawing\'s sixteen are there in its words', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const labels = (s: string) => EVERYDAY_KINDS.filter((k) => k.section === s).map((k) => k.label);
   for (const l of ['Cafés', 'Bakeries', 'Ice cream', 'Restaurants', 'Pubs and bars', 'Wine shops']) assert.ok(labels('food').includes(l), l);
-  for (const l of ['Antiques', 'Books', 'Second-hand and thrift', 'Records and music', 'Florists', 'Clothes', 'Gifts', 'Art supplies', 'Opticians', 'Bicycles'])
+  // Art supplies is Art and crafts since the diff review (the owner, 2026-12-14): it holds shop=art and shop=craft.
+  for (const l of ['Antiques', 'Books', 'Second-hand and thrift', 'Records and music', 'Florists', 'Clothes', 'Gifts', 'Art and crafts', 'Opticians', 'Bicycles'])
     assert.ok(labels('shops').includes(l), l);
   assert.deepEqual(labels('food').slice(0, 6), ['Cafés', 'Bakeries', 'Ice cream', 'Restaurants', 'Pubs and bars', 'Wine shops'], 'in the drawing\'s order');
 });
@@ -315,4 +328,76 @@ test('EP9: the longest label fits a 320 px row', async () => {
   // The drawing's longest row, "Second-hand and thrift", is whole at 320 px (Into320): no label is longer.
   const longest = 'Second-hand and thrift'.length;
   for (const k of EVERYDAY_KINDS) assert.ok(k.label.length <= longest, `${k.label} fits`);
+});
+
+// ---- The diff review's accepted findings (everyday-places audit 1-4)
+
+test('everyday-places audit 1: signs closer than a sign\'s width at the settled zoom are thinned to one, chosen by key', async () => {
+  const { everydaySigns, thinSigns, signStep, EVERYDAY_SIGN_PX } = await kinds();
+  // The world in a sign's own pixels at zoom z (512 px tiles, as MapLibre draws): where two boxes would meet.
+  const px = (at: LngLat, z: number): [number, number] => {
+    const w = 512 * 2 ** z;
+    const s = Math.sin((at[1] * Math.PI) / 180);
+    return [((at[0] + 180) / 360) * w, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * w];
+  };
+  const meets = (a: LngLat, b: LngLat, z: number) => {
+    const [ax, ay] = px(a, z);
+    const [bx, by] = px(b, z);
+    return Math.abs(ax - bx) < EVERYDAY_SIGN_PX && Math.abs(ay - by) < EVERYDAY_SIGN_PX;
+  };
+  // The journey's crowd: twelve cafés about 8 m apart, and an antiques shop on one café's own point.
+  const crowd = Array.from({ length: 12 }, (_, i) => poi('cafe', 'cafe', [O[0] + (i % 4) * 0.0001, O[1] + Math.floor(i / 4) * 0.0001]));
+  const all = everydaySigns([...crowd, poi('shop', 'antiques', O)], ['cafes', 'antiques']);
+  for (const z of [14, 15, 16, 16.4, 17, 18.7]) {
+    const kept = thinSigns(all, z);
+    for (let i = 0; i < kept.length; i++) for (let j = i + 1; j < kept.length; j++)
+      assert.ok(!meets(kept[i].at, kept[j].at, z), `z${z}: ${kept[i].id} and ${kept[j].id} would overlap`);
+    // Chosen by key: each sign dropped meets one kept before it in key order.
+    for (const s of all) if (!kept.includes(s)) assert.ok(kept.some((k) => k.id < s.id && meets(k.at, s.at, signStep(z))), `z${z}: ${s.id} was dropped for an earlier key`);
+    assert.deepEqual(kept.map((s) => s.id), [...kept.map((s) => s.id)].sort(), 'still in key order');
+  }
+  assert.equal(thinSigns(all, 16)[0].id, all[0].id, 'the first key always stays');
+  assert.ok(thinSigns(all, 14).length < thinSigns(all, 18).length, 'nearer in, more of the crowd shows');
+  // The same signs whatever the tile order, and the same within a zoom step.
+  assert.deepEqual(thinSigns([...all].reverse().sort((a, b) => (a.id < b.id ? -1 : 1)), 16), thinSigns(all, 16));
+  assert.equal(signStep(16.2), signStep(16.4));
+  assert.notEqual(signStep(16.4), signStep(16.6));
+  // Far apart, nothing is thinned.
+  const apart = everydaySigns(Array.from({ length: 5 }, (_, i) => poi('cafe', 'cafe', [O[0] + i * 0.01, O[1]])), ['cafes']);
+  assert.equal(thinSigns(apart, 16).length, 5);
+  // Both maps thin before they draw: web sends the thinned signs, and the phone thins before its forty nearest.
+  assert.match(read('components/map/WalkMap.web.tsx'), /thinSigns\(everydaySigns\(/);
+  assert.match(read('components/map/WalkMap.native.tsx'), /nearestSigns\(thinSigns\(everydaySigns\(/);
+});
+
+test('everyday-places audit 2: a label layer\'s own expression is joined as an expression, whatever its second argument', async () => {
+  const { everydayLabelFilter, isLegacyFilter } = await kinds();
+  // auditor 3: an expression whose second argument is a string read as the old syntax, and the join mixed the two.
+  const exprs = [['in', 'subclass', ['literal', ['cafe', 'bar']]], ['in', 'name', ['get', 'brand']], ['==', 'Point', ['geometry-type']]];
+  for (const own of exprs) {
+    assert.equal(isLegacyFilter(own), false, `${JSON.stringify(own)} is an expression`);
+    const f = everydayLabelFilter(['cafes'], own);
+    assert.ok(!isLegacy(f) && isExpr(f), `${JSON.stringify(own)}: joined as an expression, never mixed`);
+  }
+  for (const own of [['==', '$type', 'Point'], ['in', 'class', 'shop', 'cafe'], ['all', ['has', 'name'], ['!=', 'class', 'park']]]) assert.equal(isLegacyFilter(own), true, `${JSON.stringify(own)} is old`);
+  const own = ['!=', 'park', ['get', 'class']];
+  const f = everydayLabelFilter(['cafes'], own);
+  assert.equal(keeps(f, { class: 'cafe', subclass: 'cafe' }), false, 'a café hidden');
+  assert.equal(keeps(f, { class: 'shop', subclass: 'antiques' }), true, 'an unpicked kind its own filter keeps stays');
+  assert.equal(keeps(f, { class: 'park', subclass: 'park' }), false, 'what its own filter left out stays out');
+});
+
+test('everyday-places audit 3: the kind holding art and craft shops is called Art and crafts', async () => {
+  const { EVERYDAY_KINDS, everydayKindOf } = await kinds();
+  const art = EVERYDAY_KINDS.find((k) => k.id === 'art');
+  assert.equal(art?.label, 'Art and crafts');
+  assert.equal(everydayKindOf('shop', 'art'), 'art');
+  assert.equal(everydayKindOf('shop', 'craft'), 'art');
+});
+
+test('everyday-places audit 4: with no kind picked, Navigate\'s line names the way to the page', async () => {
+  const { everydayLine } = await kinds();
+  assert.equal(everydayLine([], true), 'Pick the kinds in Walk settings, What I’m into.');
+  assert.equal(everydayLine([], false), 'No kinds picked yet.');
+  assert.equal(everydayLine(['cafes'], true), 'Cafés. Set in What I’m into.');
 });

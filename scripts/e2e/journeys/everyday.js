@@ -50,9 +50,12 @@ async function run(h) {
   const order = await pg.locator(`${id('layers-panel')} [data-testid^=layer-]:not([data-testid^=layer-status]):not([data-testid^=layer-legend])`).evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
   check(order[order.length - 1] === 'layer-everyday', `EP1: Everyday places is the panel's last layer (${order.join(', ')})`);
   check(await layerOn(pg), 'EP1: on at first');
-  check((await panelLine(pg)) === `Pick the kinds in ${INTO}.`, `EP1: with no kind picked, the line says where to pick one (${await panelLine(pg)})`);
+  check((await panelLine(pg)) === `Pick the kinds in Walk settings, ${INTO}.`, `EP1: with no kind picked, the line says where to pick one (${await panelLine(pg)})`);
   check((await signs(pg)).length === 0 && (await drawn(pg)).length === 0, 'EP7: no kind picked, no sign drawn');
   await shot(pg, 'everyday-panel-none');
+  // everyday-places audit 2: before a pick, the base map's label layer names the antiques shop and the café (MapLibre's own reading).
+  const before = await pg.evaluate(() => window.__labelsDrawn?.('poi-label'));
+  check(before && ['Old Things', 'Starbucks', 'Supper Room'].every((n) => before.names.includes(n)), `everyday-places audit 2: before a pick the base labels are drawn (${before && before.names.join(', ')})`);
   await pg.keyboard.press('Escape');
 
   // EP2: the section after Complexes: its heading pinned, its line, Food and drink then Shops, every row off.
@@ -91,6 +94,10 @@ async function run(h) {
   check(rendered.length > 0 && rendered.every((s) => /^everyday:(cafes|antiques)$/.test(s)), `EP3: the map draws them (${rendered.join(' ')})`);
   check(!(await pg.locator('.maplibregl-map').last().innerText()).includes('Old Things'), 'EP3: the sign is never named');
   check(/cafes/.test((await attr(pg, 'data-label-filter')) || ''), `EP3: the base map's name for a picked kind is hidden (${await attr(pg, 'data-label-filter')})`);
+  // everyday-places audit 2: the filter MapLibre holds, and what it draws: no name of a picked kind, the restaurant's still.
+  const after = await pg.evaluate(() => window.__labelsDrawn?.('poi-label'));
+  check(after && JSON.stringify(after.filter).includes('antiques') && !after.names.includes('Old Things') && !after.names.includes('Starbucks') && after.names.includes('Supper Room'),
+    `everyday-places audit 2: the base map draws no name of a picked kind (${after && after.names.join(', ')}; ${after && JSON.stringify(after.filter).slice(0, 120)})`);
   check(((await attr(pg, 'data-layer-order')) || '').indexOf('everyday') < ((await attr(pg, 'data-layer-order')) || '').indexOf('waiting-dots'), 'EP3: the signs lie under the waiting dots and every pin');
   await shot(pg, 'everyday-signs-390');
 
@@ -107,6 +114,15 @@ async function run(h) {
   check((await signs(pg)).some((x) => x.startsWith('antiques@')) && (await signs(pg)).filter((x) => x.startsWith('antiques@')).length >= 2,
     `EP4: an antiques shop on a café's own point is its own sign (${(await signs(pg)).filter((x) => x.startsWith('antiques@')).join(' ')})`);
   await shot(pg, 'everyday-crowd-390');
+  // everyday-places audit 1: at z16 over the crowd, no two drawn signs' boxes meet (MapLibre never thins them: they ignore placement).
+  await pg.evaluate((c) => window.__zoomTo(c, 16), crowd);
+  await pg.waitForTimeout(2500);
+  const boxes = await pg.evaluate(() => window.__everydayDrawn?.() ?? []);
+  const meet = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++)
+    if (Math.abs(boxes[i].x - boxes[j].x) < 22 && Math.abs(boxes[i].y - boxes[j].y) < 22) meet.push(`${boxes[i].kind}/${boxes[j].kind}`);
+  check(boxes.length >= 2 && meet.length === 0, `everyday-places audit 1: at z16 over the crowd no two signs overlap (${boxes.length} drawn; ${meet.slice(0, 4).join(' ')})`);
+  await shot(pg, 'everyday-crowd-z16-390');
   await pg.evaluate((c) => window.__zoomTo(c, 13.5), crowd);
   await pg.waitForTimeout(2000);
   check((await drawn(pg)).length === 0, `EP3: below zoom 14 no sign is drawn (${(await drawn(pg)).join(' ')})`);
