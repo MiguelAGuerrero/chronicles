@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import ts from 'typescript';
@@ -76,5 +76,33 @@ test('fix note-page-place: the line and a page opened from it stamp by that one 
     const pages = pagesIn(read(host));
     assert.ok(pages.length > 0, `${host} still opens a page`);
     for (const attrs of pages) assert.ok(!attrs.some((a) => a.startsWith('fromJournal')), `${host}'s page is the pencil's`);
+  }
+});
+
+/** Every `.tsx` under `src/` (tests apart), by its path from the root. */
+const sources = (dir: string): string[] =>
+  readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((d) => {
+    const p = `${dir}/${d.name}`;
+    if (d.isDirectory()) return d.name === '__tests__' ? [] : sources(p);
+    return p.endsWith('.tsx') ? [p] : [];
+  });
+
+test('fix note-page-place audit 1: only the journal\'s line opens a page with the line\'s rule, found by scanning every host', () => {
+  // The auditor's 3: a new host, or one spreading its props onto the page, is read too.
+  const hosts = sources('src').filter((p) => /<NewNotePage\b/.test(read(p)));
+  assert.ok(hosts.includes('src/components/journal/OpenLine.tsx') && hosts.length >= 6, `every host is found: ${hosts.join(', ')}`);
+  for (const host of hosts) {
+    const src = read(host);
+    const file = ts.createSourceFile(host, src, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+    const visit = (n: ts.Node) => {
+      if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && n.tagName.getText() === 'NewNotePage') {
+        const props = n.attributes.properties;
+        assert.ok(!props.some(ts.isJsxSpreadAttribute), `${host} spreads attributes onto its page: ${n.getText().slice(0, 120)}`);
+        const journal = props.some((a) => ts.isJsxAttribute(a) && a.name.getText() === 'fromJournal');
+        assert.equal(journal, host === 'src/components/journal/OpenLine.tsx', `${host}: fromJournal only on the journal's line`);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(file);
   }
 });
