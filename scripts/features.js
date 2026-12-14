@@ -647,7 +647,6 @@ const IN_PROGRESS = {
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'journey-pick': { branch: 'worktree-agent-a9353ee2f06b7fda6', since: '2026-12-12' },
   'offline-shell': { branch: 'tend/offline-shell-20261203', since: '2026-12-12' },
-  'you-and-the-area': { branch: 'tend/inbox-20261213-1611', since: '2026-12-13' },
 };
 
 const byName = new Map(FEATURES.map((f) => [f.name, f]));

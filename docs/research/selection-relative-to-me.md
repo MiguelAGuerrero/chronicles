@@ -4,7 +4,7 @@ From: the owner's /investigate, 2026-12-12: "Sometimes I notice I'm heading in a
 to see where the current selection is relative to me. [...] wherever it's spawned, you see the selection in view, which
 is intended. But I want there to be some way, a feature to see where it is relative to me in my current location. So
 effectively to zoom out where it encompasses the dot indicator of me and the selected area." Queued as G35. Status:
-queued.
+built in you-and-the-area.
 
 ## What the owner saw
 

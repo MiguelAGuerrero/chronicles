@@ -138,4 +138,17 @@ border already drawn). No migration, no host, no dependency.
 
 ## Record
 
-Not built yet.
+Built Dec 14, 2026 under `/tend inbox G35 yes` (branch `tend/inbox-20261213-1611`), web verified by the e2e; native never run on a
+phone (`docs/NATIVE_UNVERIFIED.md`, "Explore in Navigate", one item).
+
+- **YA1-YA5:** passed: `src/lib/__tests__/explore/youAndArea.test.ts` (11 tests) and the `youandarea` journey (23 checks, the tab, the
+  sheet ready and walking, 390 x 844, 320 x 700 and 320 x 568); each criterion's todo came first (`check:test-first`).
+- **The plan review (the steward, Dec 13; rulings Dec 14):** accepted 5, deferred 0, rejected 0 (the plan's "The steward's review"). The
+  owner's two answers of Dec 14 are recorded under "Decisions" above.
+- **Found at the build:** a flat three-slot cap cut the 390 x 844 ready row by 16 px, so the cap counts the column's real top
+  (`sheetEdgeSlots`: two, as before, with Locate and the button alone); at 320 x 568 only two edge slots fit under the pill's row at the
+  row's least height, so the slots past it stand in a second column to the left (`edgePlace`); on the tab your dot at the box's edge
+  sat under the edge column, so that fit pads its right side clear of it.
+- **Deferred:** the native fit (above); a town's border arriving after the tap is not refit.
+- **The base:** `node scripts/tend.js base --here explore map` reads both areas rough by resets (controls added), this slice's
+  commit among explore's; nothing above low is open that was not: left explore and map no rougher.
