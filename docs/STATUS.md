@@ -188,7 +188,6 @@ Answer with `/tend inbox T3 yes, G2 yes, T4 no: <reason>`.
 
 ### From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, "The line and the page")
 
-- **Note pages rewrites `_` and `*` in what you wrote** (the review's 2 and 9; on `main` before this fix): a URL such as `https://ex.com/a_b_c` is saved as `a\_b\_c` and gains more backslashes on each edit; a line broken with Shift+Enter that looks like a table row reopens as an empty page. Recommended: `/fix` it next, in `src/lib/notePage/schema.ts`, with round-trip tests.
 - **The page's words are sans; the sheet's are serif** (ui 3). Recommended: set the editor's body in the owner's serif at the sheet's size.
 - **A new page from the line reads a location even on a walk** with a stale fix, where the line reads none. Recommended: the page follows the line's rule when it is opened from the journal.
 

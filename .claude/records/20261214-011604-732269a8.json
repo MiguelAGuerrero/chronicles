@@ -1,0 +1,43 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Note pages (NP1-NP14, decision 0151)"
+      ],
+      "body": "- [loop] **A table kept before fix note-escapes reopens with its marks as typed stars** (fix note-escapes audit 2, deferred; low): a body kept as a table holding marks, `**a** | *b*  \\n--- | ---`, reopens with literal `**` and `*` (`TableAsLines` reads each line with `literalLine`, `lib/notePage/schema.ts`), and a re-save keeps them as typed characters. The words are kept; only the bold and italic are lost. Proposed fix: inline-lex each line. Test: \"fix note-escapes audit 2: a kept table row with bold keeps the bold, not the stars\". Kept bodies only, not a regression of the fix.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Note pages (NP1-NP14, decision 0151)"
+      ],
+      "body": "- [loop] **A setext body kept before fix note-escapes reopens as a heading** (fix note-escapes audit 3, deferred; low): a body kept as `a  \\n===` reads as a heading `a`, and the typed `===` line is lost on the next save. New writes escape the line (fix note-escapes 3); only bodies kept before it meet this. Proposed fix: a heading reader for setext raw text that reads it as its lines. Test: \"fix note-escapes audit 3: a kept 'a  \\n===' reopens as two lines, not a heading\". Not a regression of the fix.\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Note pages (NP1-NP14, decision 0151)"
+      ],
+      "body": "- [loop] **A table kept after a line gains a paragraph gap on re-save** (fix note-escapes audit 4, deferred; low): a body kept as `x  \\n| a |  \\n| - |  \\ny` reopens with the table's lines as a paragraph of their own (`TableAsLines`), so a re-save writes a blank line between `x` and `| a |`. The words are kept. Test: \"fix note-escapes audit 4: a kept table after a line keeps one paragraph\". Kept bodies only, not a regression of the fix.\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")",
+        "Note pages rewrites",
+        "--reason",
+        "the owner's yes, 2026-12-13, fixed in fix note-escapes"
+      ],
+      "target": "sha256:7834b250b3a611328f6caa14cc6ad79b53b88dbf3a2b4fec0f8bde4914ba05ca"
+    }
+  ]
+}
