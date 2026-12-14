@@ -29,13 +29,15 @@ export const NewNotePage = forwardRef<NotePageHandle, {
   onClose: () => void;
   /** It was kept (its first words landed): the host says so as it says any capture. */
   onKept?: () => void;
+  /** Opened from the journal's line (JN25): its stamp follows the line's rule, no fix read on a walk (fix note-page-place). */
+  fromJournal?: boolean;
   /** The page carries the Reaction tool (RX13): a capture surface's page does; a response's does not. */
   reactable?: boolean;
   /** The camera is offered on the page (NP14). */
   camera?: boolean;
 }>(function NewNotePage(props, ref) {
   const { cap, onKept } = props;
-  const [stamp] = useState(() => cap.beginNote(props.into, props.place ?? null));
+  const [stamp] = useState(() => cap.beginNote(props.into, props.place ?? null, !!props.fromJournal));
   // Reactions chosen on the page (RX13): held under the page's key until its moment is kept, then written on it;
   // never a reason to keep one. A page left without words drops them.
   const key = `page:${useId()}`;

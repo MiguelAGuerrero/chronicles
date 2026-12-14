@@ -827,7 +827,7 @@ function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | n
       </Modal>
       <Modal visible={page != null} animationType="slide" onRequestClose={() => pageRef.current?.requestClose()}>
         {page && !page.entry && (
-          <NewNotePage key={page.key} ref={pageRef} cap={cap} into={page.into} reactable onWalk={walking} camera onKept={() => { keptOnPage.current = true; }} onClose={closePage} />
+          <NewNotePage key={page.key} ref={pageRef} cap={cap} into={page.into} fromJournal reactable onWalk={walking} camera onKept={() => { keptOnPage.current = true; }} onClose={closePage} />
         )}
         {page?.entry && (
           <NotePage

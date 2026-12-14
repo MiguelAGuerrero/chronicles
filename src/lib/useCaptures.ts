@@ -29,7 +29,7 @@ import { folderOf, heldKey, heldWhere, keepInOrder, kindsOf, looseAfterEnd, retr
 import { useStore } from './useStore';
 import { space } from './space';
 import { captureThumbStillWanted, THUMB } from './thumbPlan';
-import { forgetIn, holdIn, knownPlace, memoJoins, photoMidMemo, placedNow, stampFor, type HeldBook } from './pieceStamp';
+import { asksForFix, forgetIn, holdIn, knownPlace, memoJoins, photoMidMemo, placedNow, stampFor, type HeldBook } from './pieceStamp';
 import type { Line } from './rides';
 import { settleWithin } from './settleWithin';
 import type { Capture, CaptureKind, LngLat, Moment } from './types';
@@ -883,9 +883,10 @@ export function useCaptures(
   /**
    * A note's page opens (NP1): its time, its one fix and what it answers are taken at the tap, however long the
    * first words take (the steward's S9). `keepNote` keeps it, as Markdown, once it has words (NP9). With `place`, begun
-   * from a place's card, the note kept finds that place (capture-at-a-place CA4).
+   * from a place's card, the note kept finds that place (capture-at-a-place CA4). `fromJournal`, opened from the
+   * journal's line (JN25), it follows the line's rule: on a walk no fix is read (fix note-page-place).
    */
-  const beginNote = (into: string | null = null, place: string | null = null): Stamp => stampNow(true, into, place);
+  const beginNote = (into: string | null = null, place: string | null = null, fromJournal = false): Stamp => stampNow(asksForFix(walkId, fromJournal), into, place);
   async function keepNote(stamp: Stamp, body: string): Promise<{ id: string; piece_id: string } | null> {
     const pieceId = await add('text', stamp, null, body, { body_format: 'md' });
     if (!pieceId) return null;
@@ -899,7 +900,7 @@ export function useCaptures(
   const beginLine = async (body: string, into: string | null = null): Promise<{ momentId: string; pieceId: string } | null> => {
     if (!enabled) return null;
     // On a walk no fix is read for an entry (JN12; audit 4): the walk's last fix or, at Stop, its trace places it.
-    const stamp = stampNow(walkId == null, into);
+    const stamp = stampNow(asksForFix(walkId, true), into);
     if (stamp.into) return addPiece(stamp.into, 'text', stamp, null, body);
     const id = await add('text', stamp, null, body);
     return id ? { momentId: id, pieceId: id } : null;

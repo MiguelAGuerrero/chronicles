@@ -39,6 +39,15 @@ export function stampFor(
   return { t: now, at, locate: !at, into: null, place };
 }
 
+/**
+ * Whether a capture with no fresh fix asks for a one-shot read (0036): an entry begun from the journal, the line's or a
+ * page opened from the line (chronicle journal JN12, JN25; audit 7; fix note-page-place), reads none on a walk, where
+ * the walk's own fixes or, at Stop, its trace place it; the pencil anywhere else reads one, at its tap (NP1, S9).
+ */
+export function asksForFix(walk: string | null, fromJournal: boolean): boolean {
+  return !fromJournal || walk == null;
+}
+
 /** The pin shown while a capture is made and unplaced: the last corroborated position when it is held (or none), else the newest fix. */
 export function knownPlace(pos: { here: LngLat | null; line?: LineNow }, held: boolean): LngLat | null {
   return held ? pos.line?.sure?.at ?? null : pos.here;
