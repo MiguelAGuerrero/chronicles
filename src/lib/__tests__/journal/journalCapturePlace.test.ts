@@ -66,3 +66,15 @@ test('fix journal-capture-place: the photo and the voice note of the journal ask
   // A page opened from the line takes the line's own captures (`cap`), so its camera follows the same rule.
   assert.match(read('src/components/journal/OpenLine.tsx'), /<NewNotePage key=\{page\.key\} ref=\{pageRef\} cap=\{cap\}/, 'the line\'s page is handed the line\'s captures');
 });
+
+test('fix journal-capture-place audit 2: the memo\'s fallback stamp asks the line\'s rule', () => {
+  // The auditor's 2: a stop with no stamp kept (`stopRecorder`, a function declaration) stamps by the rule too.
+  let body = '';
+  const visit = (n: ts.Node) => {
+    if (ts.isFunctionDeclaration(n) && n.name?.text === 'stopRecorder') body = n.getText();
+    ts.forEachChild(n, visit);
+  };
+  visit(file);
+  assert.ok(body, 'stopRecorder is found');
+  assert.deepEqual(firstArgs(body, 'stampNow'), ['asksForFix(walkId, !!opts.fromJournal)'], 'the fallback stamp follows the line\'s rule');
+});
