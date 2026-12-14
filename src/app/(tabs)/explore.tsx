@@ -9,7 +9,7 @@ import { AtlasTile } from '../../components/atlas/AtlasTile';
 import { CentreMark, MoveMapToggle, ShowAreasPill } from '../../components/atlas/FreeLookControls';
 import { YouAndAreaButton } from '../../components/atlas/YouAndAreaButton';
 import { youAndArea, youAndAreaLabel, youAndAreaShown } from '../../lib/atlas/sheet';
-import { exploreColumn } from '../../lib/stackSlots';
+import { exploreColumn, exploreFits } from '../../lib/stackSlots';
 import { focusOn } from '../../lib/focus';
 import { SearchButton, SearchSheet } from '../../components/atlas/PlaceSearch';
 import { centreOf, emptyLook, listedAround, lookPage, lookRowLabel, lookWords, lookedList, type NamedLook } from '../../lib/atlas/freeLook';
@@ -850,7 +850,7 @@ export default function Explore() {
   // while a spot is open; the compass and Move map step up whenever an area is selected and Locate is in the column, so they hold their
   // place as the dot comes and goes (the owner's "Steady once selected").
   const dot = exploreDot(pos);
-  const column = exploreColumn({ selected: !!sel, locate: finding.edgeLocate });
+  const column = exploreColumn({ selected: !!sel, locate: finding.edgeLocate, fits: mapSize ? exploreFits(mapSize.height, insets.top) : undefined });
   const youBorder = sel?.area.level === 'town' && litKey === sel.area.key ? townBox?.bounds ?? null : null;
   const youBox = dot && sel && finding.edgeLocate && youAndAreaShown({ you: dot, selected: true, card: false, spot: !!spot }) ? youAndArea(dot, sel.area, youBorder) : null;
   const frameBoth = () => {
@@ -1110,12 +1110,12 @@ export default function Explore() {
       ) : finding.edgeLocate ? (
         <LocateButton ref={locateRef} busy={locating} onPress={locate} bottom={8} />
       ) : null}
-      {youBox && sel ? <YouAndAreaButton box={youBox} label={youAndAreaLabel(sel.area.name)} onPress={frameBoth} bottom={column.frame} /> : null}
+      {youBox && sel ? <YouAndAreaButton box={youBox} label={youAndAreaLabel(sel.area.name)} onPress={frameBoth} bottom={column.frame} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.frameRight - 12} /> : null}
       {/* The compass (CP2): above Locate, only while the map is turned and on screen. */}
       {focused && !spot && <LayersControl map="explore" layers={layers} notes={layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status })} top={insets.top + 8} right={12} paneWidth={screen.w} clearBottom={insets.bottom + 100} />}
-      {focused && !spot && <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={column.compass} focusAfter={finding.edgeLocate ? locateRef : moveMapRef} />}
+      {focused && !spot && <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={column.compass} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.compassRight - 12} focusAfter={finding.edgeLocate ? locateRef : moveMapRef} />}
       {/* Free look (FL2, FL5): Move map above the compass's slot; while it is on, the middle is marked and Show areas here loads it. */}
-      {focused && !plan && !outingOpen && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={column.moveMap} />}
+      {focused && !plan && !outingOpen && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={column.moveMap} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.moveMapRight - 12} />}
       {focused && !plan && !outingOpen && free && <CentreMark />}
       {focused && !plan && !outingOpen && free && <ShowAreasPill onPress={showHere} bottom={slots.showBottom ?? 12} />}
       {toast ? <View style={styles.toast} accessibilityLiveRegion="polite"><Text style={styles.toastText}>{toast}</Text></View> : null}

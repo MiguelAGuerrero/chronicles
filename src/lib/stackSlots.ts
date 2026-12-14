@@ -38,15 +38,33 @@ export function edgePlace(index: number, fits: number): { index: number; col: nu
 const TAB_LOCATE = 8;
 const TAB_STEP = 44 + 12;
 
+/** The tab's column's right inset, and how far a column beside it stands. */
+const TAB_RIGHT = 12;
+
 /**
  * The Explore tab's edge column (YA1; the owner's "Steady once selected", Dec 14): whenever an area is selected and Locate is in the
  * column, the slot right above Locate is the frame button's, whether it is drawn or not (it waits on your dot), and the compass and
  * Move map step one slot up; so they hold their place when the position arrives after a selection. Otherwise the column as it was.
+ * `fits` is how many slots the map's height holds under the Layers button (YA5): on a short phone the slots past it stand in a
+ * column to the left (`edgePlace`), so Move map never goes off the map's top. Bottoms and right insets.
  */
-export function exploreColumn(p: { selected: boolean; locate: boolean }): { frame: number; compass: number; moveMap: number } {
-  const frame = TAB_LOCATE + TAB_STEP;
-  const lift = p.selected && p.locate ? TAB_STEP : 0;
-  return { frame, compass: frame + lift, moveMap: frame + TAB_STEP + lift };
+export function exploreColumn(p: { selected: boolean; locate: boolean; fits?: number }): {
+  frame: number; compass: number; moveMap: number; frameRight: number; compassRight: number; moveMapRight: number;
+} {
+  const lift = p.selected && p.locate ? 1 : 0;
+  const at = (index: number) => {
+    const placed = edgePlace(index, p.fits ?? 4);
+    return { bottom: TAB_LOCATE + placed.index * TAB_STEP, right: TAB_RIGHT + placed.col * TAB_STEP };
+  };
+  const frame = at(1);
+  const compass = at(1 + lift);
+  const moveMap = at(2 + lift);
+  return { frame: frame.bottom, compass: compass.bottom, moveMap: moveMap.bottom, frameRight: frame.right, compassRight: compass.right, moveMapRight: moveMap.right };
+}
+
+/** How many of the tab's edge slots the map's height holds: from Locate's 8 up to 12 under the Layers button at the map's top. */
+export function exploreFits(mapH: number, topInset: number): number {
+  return Math.max(1, Math.floor((mapH - TAB_LOCATE - (topInset + 8 + 44 + 12) + 12) / TAB_STEP));
 }
 
 /** The gap between the Layers button and what sits above it (the pills). */

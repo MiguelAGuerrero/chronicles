@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ATLAS_CODE, ATLAS_RULES, townReachM, type AtlasArea } from '../../atlas/atlas';
 import { edgeReach, followWhile, MIN_ROW, rowHeight, sheetEdgeSlots, STACK_REACH, topClear, youAndArea, youAndAreaLabel, youAndAreaShown } from '../../atlas/sheet';
 import { distanceM, type Bounds } from '../../geo';
-import { EDGE_INDEX, edgeIndex, edgePlace, exploreColumn } from '../../stackSlots';
+import { EDGE_INDEX, edgeIndex, edgePlace, exploreColumn, exploreFits } from '../../stackSlots';
 import type { LngLat } from '../../types';
 
 const O: LngLat = [-71.4, 41.812];
@@ -60,9 +60,11 @@ test('YA1: Move map holds its place on the tab when the position arrives after a
   assert.equal(before.frame, 8 + 44 + 12, 'the button right above Locate (8)');
   assert.equal(before.compass, before.frame + 56, 'the compass one slot above the button');
   assert.equal(before.moveMap, before.compass + 56, 'Move map one slot above the compass');
+  assert.ok(before.frameRight === 12 && before.compassRight === 12 && before.moveMapRight === 12, 'all in the column');
   // Nothing selected, or Locate not in the column (the Find me card): the column as it was.
   for (const p of [{ selected: false, locate: true }, { selected: true, locate: false }]) {
-    assert.deepEqual(exploreColumn(p), { frame: 64, compass: 64, moveMap: 120 }, JSON.stringify(p));
+    const c = exploreColumn(p);
+    assert.deepEqual([c.frame, c.compass, c.moveMap], [64, 64, 120], JSON.stringify(p));
   }
 });
 
@@ -144,5 +146,22 @@ test("YA5: on a phone too short for the column, the slots past the pill's row st
     const placed = [0, 1, 2, 3].map((i) => JSON.stringify(edgePlace(i, fits)));
     assert.equal(new Set(placed).size, 4, `${fits} fit: ${placed}`);
     for (const p of placed) assert.ok(JSON.parse(p).index < Math.max(1, fits), p);
+  }
+});
+
+test("YA5: on the tab a map too short for the column puts Move map and the compass beside it, never off the map's top", () => {
+  // 390 x 844: the map is about 480 tall: every slot in the column.
+  assert.ok(exploreFits(481, 0) >= 4);
+  // 320 x 568: about 205 tall: two slots under the Layers button; the compass and Move map stand to the left, Move map level with Locate.
+  const fits = exploreFits(205, 0);
+  assert.equal(fits, 2);
+  const c = exploreColumn({ selected: true, locate: true, fits });
+  assert.deepEqual({ frame: c.frame, frameRight: c.frameRight }, { frame: 64, frameRight: 12 });
+  assert.deepEqual({ compass: c.compass, right: c.compassRight }, { compass: 64, right: 68 });
+  assert.deepEqual({ moveMap: c.moveMap, right: c.moveMapRight }, { moveMap: 8, right: 68 });
+  // Move map's top stays under the Layers button's row.
+  for (const h of [205, 260, 337, 481]) {
+    const k = exploreColumn({ selected: true, locate: true, fits: exploreFits(h, 0) });
+    assert.ok(h - k.moveMap - 44 >= 8 + 44 + 12 - 1, `${h}: Move map's top ${h - k.moveMap - 44}`);
   }
 });

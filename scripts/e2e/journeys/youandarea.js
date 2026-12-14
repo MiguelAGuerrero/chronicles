@@ -115,6 +115,9 @@ async function run(h) {
       const m = await box(pg, id('atlas-move-map'));
       check(within(b, vw, vh) && !!l && b.b <= l.y && !overlap(b, m) && (await reachable(pg, id('you-and-area'))),
         `YA5: on the tab at ${vw} x ${vh} the button is whole, above Locate, clear of Move map and one tap (${JSON.stringify({ b, l, m })})`);
+      const lay = await box(pg, id('layers'));
+      check(within(m, vw, vh) && !!lay && m.y >= lay.b && !overlap(m, b) && !overlap(m, l) && (await reachable(pg, id('atlas-move-map'))),
+        `YA5: on the tab at ${vw} x ${vh} Move map stays on the map, under the Layers button and clear of the column (${JSON.stringify({ m, lay, b, l })})`);
       await shot(pg, `youandarea-tab-${vw}x${vh}`);
     }
     await c.close();
