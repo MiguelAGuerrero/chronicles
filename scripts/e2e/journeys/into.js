@@ -133,10 +133,13 @@ async function run(h) {
   check(readyBack === 1 && (await pg.locator('[aria-label="Walk, back"]:visible').count()) === 0, `WI20: opened from the ready bar, Back stays as it was ("Go back") (${readyBack})`);
   const top = await pageOrder();
   const heads = top.filter((r) => r.id.startsWith('kind-heading-'));
-  const ok4 = heads.length > 5 && heads.every((r) => r.role === 'heading') && heads[heads.length - 1].text === 'Complexes';
-  check(ok4, `WI5, WI14: the five sections' headings and Complexes', each a header (${JSON.stringify(heads.map((r) => r.text))})`);
+  // Everyday places (specs/everyday-places EP2) follows Complexes, the page's last section.
+  const ok4 = heads.length > 6 && heads.every((r) => r.role === 'heading') && heads[heads.length - 2].text === 'Complexes' && heads[heads.length - 1].text === 'Everyday places';
+  check(ok4, `WI5, WI14, EP2: the five sections' headings, Complexes' and Everyday places', each a header (${JSON.stringify(heads.map((r) => r.text))})`);
   const complexAt = top.findIndex((r) => r.id === 'kind-heading-complexes');
-  const ok5 = complexAt > 0 && top.slice(complexAt + 1).length > 0 && top.slice(complexAt + 1).every((r) => r.id.startsWith('complex-kind-')) && top.slice(0, complexAt).every((r) => !r.id.startsWith('complex-kind-'));
+  const everydayAt = top.findIndex((r) => r.id === 'kind-heading-everyday');
+  const complexRows = top.slice(complexAt + 1, everydayAt);
+  const ok5 = complexAt > 0 && everydayAt > complexAt && complexRows.length > 0 && complexRows.every((r) => r.id.startsWith('complex-kind-')) && top.slice(0, complexAt).every((r) => !r.id.startsWith('complex-kind-'));
   check(ok5, `WI15: Complexes' switches follow the five sections, under their own heading (${complexAt})`);
   check(top.every((r) => !/\d/.test(r.text)) && !/\d/.test(await pg.locator('[data-testid=into-page]').innerText().catch(() => '0')), 'WI12: no heading, row or the page carries a number');
   await shot(pg, 'into-page-top');
@@ -419,6 +422,7 @@ async function run(h) {
   }
 
   // what-im-into-page audit 6: in the ready bar too, with Places off and Sights on the row stays; with Sights off it goes.
+  // EP1 (specs/everyday-places): Everyday places on keeps it too, so it is switched off here and on again after.
   {
     // Raised again after the Layers button: the drag can miss once, so it is tried until the settings show.
     const raiseBar = async () => {
@@ -432,6 +436,7 @@ async function run(h) {
     await pg.keyboard.press('Escape');
     await pg.waitForTimeout(500);
     await switchLayer(pg, 'places', false);
+    await switchLayer(pg, 'everyday', false);
     await raiseBar();
     await pg.waitForTimeout(400);
     const quietSights = await pg.locator('[data-testid=start-settings] [data-testid=into-row]').count();
@@ -441,10 +446,20 @@ async function run(h) {
     await pg.click('[data-testid=start-settings] [data-testid=leaning-sights]');
     await pg.keyboard.press('Escape');
     await pg.waitForTimeout(500);
+    // EP1: Places and Sights off, Everyday places alone on: the row shows, its kinds are on the page.
+    await switchLayer(pg, 'everyday', true);
+    await raiseBar();
+    await pg.click('[data-testid=start-settings] [data-testid=leaning-sights]');
+    await pg.waitForTimeout(400);
+    const everydayAlone = await pg.locator('[data-testid=start-settings] [data-testid=into-row]').count();
+    await pg.click('[data-testid=start-settings] [data-testid=leaning-sights]');
+    await pg.keyboard.press('Escape');
+    await pg.waitForTimeout(500);
     await switchLayer(pg, 'places', true);
     await raiseBar();
     await pg.waitForTimeout(400);
-    check(quietSights === 1 && quietNone === 0, `what-im-into-page audit 6: the ready bar's row shows with Places off and Sights on, and not with Sights off too (${quietSights}, ${quietNone})`);
+    check(quietSights === 1 && quietNone === 0, `what-im-into-page audit 6: the ready bar's row shows with Places off and Sights on, and not with Sights off too (Everyday places off) (${quietSights}, ${quietNone})`);
+    check(everydayAlone === 1, `EP1: with Places and Sights off and Everyday places on, the ready bar's row shows (${everydayAlone})`);
   }
 
   // WI9: while the settings are being read the page draws no switch, and nothing is written.
@@ -514,6 +529,8 @@ async function run(h) {
     await pg.click('[data-testid=walk-summary]');
     await pg.waitForTimeout(500);
     await switchLayer(pg, 'places', false);
+    // EP1: Everyday places on keeps the row too; off here, on again after.
+    await switchLayer(pg, 'everyday', false);
     await pg.click('[data-testid=walk-summary]');
     await pg.waitForSelector('[data-testid=options-card]');
     await pg.waitForTimeout(400);
@@ -525,10 +542,11 @@ async function run(h) {
     await pg.click('[data-testid=walk-summary]');
     await pg.waitForTimeout(500);
     await switchLayer(pg, 'places', true);
+    await switchLayer(pg, 'everyday', true);
     await pg.click('[data-testid=walk-summary]');
     await pg.waitForSelector('[data-testid=options-card]');
     await pg.waitForTimeout(400);
-    check(withSights === 1 && neither === 0, `what-im-into-page audit 6: the walk's row shows with Sights on and Places off, and not with both off (${withSights}, ${neither})`);
+    check(withSights === 1 && neither === 0, `what-im-into-page audit 6: the walk's row shows with Sights on and Places off, and not with both off (Everyday places off) (${withSights}, ${neither})`);
   }
 
   // WI3: the same page from the walk's drawer, the same rows in the same order.
@@ -648,8 +666,9 @@ async function run(h) {
   const at390 = await linesWhole();
   await pg.setViewportSize({ width: 320, height: 700 });
   await pg.waitForTimeout(600);
-  check(intoLines.length === 5 && intoLines.every((l) => l.text && !/\d/.test(l.text) && l.color === 'rgb(89, 98, 115)' && l.after === `kind-heading-${l.id.slice('into-line-'.length)}`)
-    && intoLines.some((l) => l.text === 'Parks, gardens and nature') && at320.length === 5 && at390.length === 5 && [...at320, ...at390].every((l) => l.whole),
+  // The five categories' lines and Everyday places' (specs/everyday-places EP2).
+  check(intoLines.length === 6 && intoLines.every((l) => l.text && !/\d/.test(l.text) && l.color === 'rgb(89, 98, 115)' && l.after === `kind-heading-${l.id.slice('into-line-'.length)}`)
+    && intoLines.some((l) => l.text === 'Parks, gardens and nature') && at320.length === 6 && at390.length === 6 && [...at320, ...at390].every((l) => l.whole),
     `tend explore T49: each category's heading has its muted line under it, in words, whole at 390 and 320 px, nothing clipped or hidden (${JSON.stringify(intoLines)}; 320: ${JSON.stringify(at320)}; 390: ${JSON.stringify(at390)})`);
   // tend explore audit 46 (decision 0264): History's line names its four kinds in the owner's words, whole at 390 and 320 px.
   const history = intoLines.find((l) => l.id === 'into-line-history');
