@@ -42,11 +42,14 @@ export function stampFor(
 
 /**
  * Whether a capture with no fresh fix asks for a one-shot read (0036): an entry begun from the journal, the line's or a
- * page opened from the line (chronicle journal JN12, JN25; audit 7; fix note-page-place), reads none on a walk, where
- * the walk's own fixes or, at Stop, its trace place it; the pencil anywhere else reads one, at its tap (NP1, S9).
+ * page opened from the line, a note, photo or voice note (chronicle journal JN12, JN25; audit 7; fix note-page-place,
+ * fix journal-capture-place; decisions 0303, 0304), reads none on a live walk, where the walk's own fixes or, at Stop,
+ * its trace place it; the pencil anywhere else reads one, at its tap (NP1, S9). While the walk is `paused` the recorder
+ * is stopped and nothing would place it but the pause's start, so it reads one too (the owner, 2026-12-14: "Paused
+ * reads a location (Recommended)"; fix journal-capture-place audit 3).
  */
-export function asksForFix(walk: string | null, fromJournal: boolean): boolean {
-  return !fromJournal || walk == null;
+export function asksForFix(walk: string | null, fromJournal: boolean, paused = false): boolean {
+  return !fromJournal || walk == null || paused;
 }
 
 /**

@@ -204,6 +204,8 @@ export function useCaptures(
   useEffect(() => {
     pos.current = { here, lastFixAt, line };
   }, [here, lastFixAt, line]);
+  /** Whether the walk is paused now, from its live line: a capture from the journal then reads a fix (audit 3). */
+  const paused = () => !!pos.current.line?.paused;
   // The walk's held captures the line now places run through this, set below (G20, AF3).
   const settleRef = useRef<() => void>(() => {});
 
@@ -577,7 +579,7 @@ export function useCaptures(
         setError({ message: accessOff('Camera'), openSettings: true });
         return;
       }
-      if (asksForFix(walkId, !!opts.fromJournal)) startLocating(stamp);
+      if (asksForFix(walkId, !!opts.fromJournal, paused())) startLocating(stamp);
       const res = await ImagePicker.launchCameraAsync({
         mediaTypes: recording ? ['images'] : ['images', 'videos'],
         quality: 0.8,
@@ -678,7 +680,7 @@ export function useCaptures(
             await resetAudioMode();
             return false;
           }
-          voiceStamp.current = stampNow(asksForFix(walkId, !!opts.fromJournal), into, place);
+          voiceStamp.current = stampNow(asksForFix(walkId, !!opts.fromJournal, paused()), into, place);
           voice.record();
           // A memo recording replaces the one set aside (T48; audit 29: once it records, not as it is asked for).
           if (opts.discardStays) asideStep({ type: 'capture' });
@@ -708,7 +710,7 @@ export function useCaptures(
    * browser) is not stopped again, and a stop that does not answer gives up.
    */
   async function stopRecorder(): Promise<StoppedMemo> {
-    const stamp = voiceStamp.current ?? stampNow(asksForFix(walkId, !!opts.fromJournal));
+    const stamp = voiceStamp.current ?? stampNow(asksForFix(walkId, !!opts.fromJournal, paused()));
     const wallMs = Date.now() - stamp.t;
     const status = voice.getStatus();
     const wasRecording = voice.isRecording;
@@ -896,7 +898,7 @@ export function useCaptures(
    * from a place's card, the note kept finds that place (capture-at-a-place CA4). `fromJournal`, opened from the
    * journal's line (JN25), it follows the line's rule: on a walk no fix is read (fix note-page-place).
    */
-  const beginNote = (into: string | null = null, place: string | null = null, fromJournal = false): Stamp => stampNow(asksForFix(walkId, fromJournal), into, place);
+  const beginNote = (into: string | null = null, place: string | null = null, fromJournal = false): Stamp => stampNow(asksForFix(walkId, fromJournal, paused()), into, place);
   async function keepNote(stamp: Stamp, body: string): Promise<{ id: string; piece_id: string } | null> {
     const pieceId = await add('text', stamp, null, body, { body_format: 'md' });
     if (!pieceId) return null;
@@ -910,7 +912,7 @@ export function useCaptures(
   const beginLine = async (body: string, into: string | null = null): Promise<{ momentId: string; pieceId: string } | null> => {
     if (!enabled) return null;
     // On a walk no fix is read for an entry (JN12; audit 4): the walk's last fix or, at Stop, its trace places it.
-    const stamp = stampNow(asksForFix(walkId, true), into);
+    const stamp = stampNow(asksForFix(walkId, true, paused()), into);
     if (stamp.into) return addPiece(stamp.into, 'text', stamp, null, body);
     const id = await add('text', stamp, null, body);
     return id ? { momentId: id, pieceId: id } : null;

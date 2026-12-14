@@ -60,9 +60,9 @@ test('fix journal-capture-place: a path of the journal is told so once, and only
 test('fix journal-capture-place: the photo and the voice note of the journal ask the line\'s rule before a read', () => {
   const photo = arrowOf('takePhoto');
   assert.deepEqual(firstArgs(photo, 'startLocating'), ['stamp'], 'the photo reads at most once');
-  assert.match(photo, /if \(asksForFix\(walkId, !!opts\.fromJournal\)\) startLocating\(stamp\);/, 'the photo asks the rule before its read');
+  assert.match(photo, /if \(asksForFix\(walkId, !!opts\.fromJournal, paused\(\)\)\) startLocating\(stamp\);/, 'the photo asks the rule before its read');
   const voice = arrowOf('startVoice');
-  assert.deepEqual(firstArgs(voice, 'stampNow'), ['asksForFix(walkId, !!opts.fromJournal)'], 'the voice note stamps by the rule');
+  assert.deepEqual(firstArgs(voice, 'stampNow'), ['asksForFix(walkId, !!opts.fromJournal, paused())'], 'the voice note stamps by the rule');
   // A page opened from the line takes the line's own captures (`cap`), so its camera follows the same rule.
   assert.match(read('src/components/journal/OpenLine.tsx'), /<NewNotePage key=\{page\.key\} ref=\{pageRef\} cap=\{cap\}/, 'the line\'s page is handed the line\'s captures');
 });
@@ -76,5 +76,5 @@ test('fix journal-capture-place audit 2: the memo\'s fallback stamp asks the lin
   };
   visit(file);
   assert.ok(body, 'stopRecorder is found');
-  assert.deepEqual(firstArgs(body, 'stampNow'), ['asksForFix(walkId, !!opts.fromJournal)'], 'the fallback stamp follows the line\'s rule');
+  assert.deepEqual(firstArgs(body, 'stampNow'), ['asksForFix(walkId, !!opts.fromJournal, paused())'], 'the fallback stamp follows the line\'s rule');
 });

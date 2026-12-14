@@ -62,10 +62,10 @@ test('fix note-page-place: an entry of the journal asks for no fix on a walk; of
 
 test('fix note-page-place: the line and a page opened from it stamp by that one rule; every other page is the pencil\'s', () => {
   const caps = read('src/lib/useCaptures.ts');
-  assert.match(arrowOf(caps, 'beginLine'), /stampNow\(asksForFix\(walkId, true\), into\)/, 'the line asks the rule');
+  assert.match(arrowOf(caps, 'beginLine'), /stampNow\(asksForFix\(walkId, true, paused\(\)\), into\)/, 'the line asks the rule');
   const note = arrowOf(caps, 'beginNote');
   assert.match(note, /^\(into: string \| null = null, place: string \| null = null, fromJournal = false\)/, `beginNote is told where it was opened from: ${note.slice(0, 120)}`);
-  assert.match(note, /stampNow\(asksForFix\(walkId, fromJournal\), into, place\)/, 'the page asks the same rule');
+  assert.match(note, /stampNow\(asksForFix\(walkId, fromJournal, paused\(\)\), into, place\)/, 'the page asks the same rule');
 
   assert.deepEqual(callsOf(read('src/components/notePage/NewNotePage.tsx'), 'beginNote'), [['props.into', 'props.place ?? null', '!!props.fromJournal']], 'the page passes on where it was opened from');
 
@@ -105,4 +105,20 @@ test('fix note-page-place audit 1: only the journal\'s line opens a page with th
     };
     visit(file);
   }
+});
+
+test('fix journal-capture-place audit 3: while the walk is paused a capture from the journal reads one fix at the tap', async () => {
+  // The auditor's 5, the owner in person, 2026-12-14: "Paused reads a location (Recommended)". A pause stops the
+  // recorder, so the walk's fixes cannot place what is begun in it (a bus 3 km on would put it where the pause began).
+  const { asksForFix } = (await mod()) as unknown as { asksForFix(walk: string | null, fromJournal: boolean, paused: boolean): boolean };
+  assert.equal(asksForFix('w1', true, true), true, 'the journal on a paused walk: one read');
+  assert.equal(asksForFix('w1', true, false), false, 'the journal on a live walk: the line\'s rule');
+  assert.equal(asksForFix('w1', false, true), true, 'the pencil on a paused walk');
+  assert.equal(asksForFix(null, true, false), true, 'off a walk');
+  // Every journal stamp tells the rule whether the walk is paused, from the live line the hook is given.
+  const caps = read('src/lib/useCaptures.ts');
+  const calls = caps.match(/asksForFix\((?:[^()]|\([^()]*\))*\)/g) ?? [];
+  assert.ok(calls.length >= 5, `the line, the page, the photo, the memo and its fallback ask the rule: ${calls.join(' | ')}`);
+  for (const c of calls) assert.match(c, /, paused\(\)\)$/, `told whether the walk is paused: ${c}`);
+  assert.match(caps, /const paused = \(\) => !!pos\.current\.line\?\.paused;/, 'paused is the live line\'s');
 });
