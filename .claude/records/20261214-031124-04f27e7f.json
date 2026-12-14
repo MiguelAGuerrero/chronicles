@@ -1,0 +1,168 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| One tap frames you and the selected area together (G35: a round 44 pt edge button, four corners in ink on the edge buttons' white disc, spoken \"Show you and <the area>\", directly above Locate on the Explore tab and on Navigate's raised Explore sheet ready, the lowest free slot above the stack on the walk; drawn with an area selected and a position known, not while a long-pressed spot or an area's card at full height is open; one tap fits the map once to a box around your dot and the area's frame or a town's border, padded clear of the columns drawn and the capture stack; no state: the next selection, a card and Locate frame as today, and walking the camera stays on the box while the sheet is up; on a phone too short for the edge column the slots past its top stand in a column to its left; YA1-YA5) | aligned; no mock-up drawn (decision 0259: one icon button of an existing look); the owner's yes in person, 2026-12-13 (\"G35 then G34 (Recommended)\"); at the plan review \"Lowering is enough (Recommended)\" and \"Steady once selected (Recommended)\", 2026-12-14; at the review, with the pictures, \"Keep the second column (Recommended)\" and \"Keep the four-corner frame (Recommended)\", 2026-12-14 | built 2026-12-14 under `/tend inbox G35 yes`, test-first by history (5 of 5): unit tests (`explore/youAndArea.test.ts`, 14: the box, when it is drawn, the slots and the second column, the row's cap, the tab's column counted for the row of cards), the `youandarea` journey (34 ok: the tab, the sheet ready and walking, 390 x 844, 320 x 700 and 320 x 568, the web notice up, the press hint, the dot after the tap), `exploresheet` 62 and `launch` 76 green, each alone; `npm test` 4636 (4635 pass, 1 todo not mine); eight source files and `scripts/features.js`, no native module, no data change; native unverified: the fit, the short phone's columns, insets, tab bar and z-order (`docs/NATIVE_UNVERIFIED.md`, two items) | `specs/you-and-the-area/spec.md` | audited at the diff (the auditor and the ux-reviewer; one high): `you-and-the-area audit 1` (an edge slot stood over the web notice's close at 320 x 568; high, the build's own regression), `2` (after the tap your dot touched or sat under the edge column and the stack) and `3` (Move map jumped columns as the cards arrived; the unit tests' vacuous check and the base's column) accepted and fixed; two lows filed `[loop]`; the second column and the glyph kept by the owner |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "One tap frames you and the selected area together"
+      ],
+      "target": "sha256:b74ef333dceab8f63ec19cc72acd8f6d304f00878de93fd1ba604bb8bd6a1db0"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G35",
+        "--reason",
+        "the owner's yes in person, 2026-12-13: \"G35 then G34 (Recommended)\"; built as you-and-the-area (YA1-YA5)"
+      ],
+      "target": "sha256:83a452015527d646540edfc3f5a937561b7b6ac80d07fd52f46598ca25840f00"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "G34"
+      ],
+      "body": "  The owner said yes in person, 2026-12-13: \"G35 then G34 (Recommended)\". One build per run: G35 was built (you-and-the-area, YA1-YA5); G34 waits for the next `/tend inbox`.\n",
+      "target": "sha256:5b735daf71139a84d5972e98c9e8dfb710e7590e5bd00bb9e9078e11a2e85818"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] At 320 x 568 with the sheet up and nothing selected (or no fix), the frame button's reserved slot above Locate stays empty, and Walk me back and the compass still stand in the second column beside it, so the corner reads as a 2 x 2 grid with a piece missing (`youandarea-walk-320x568.png`; `stackSlots.ts` `edgeIndex` and `edgePlace` reserve the slot whether it is drawn or not). The owner kept the second column (2026-12-14, \"Keep the second column (Recommended)\"), so closing the hole is the area's next sweep: let the slot fall to Walk me back while the button is not drawn, where that does not move a button the owner's \"Steady once selected\" holds (you-and-the-area review, auditor 4; low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] At 320 x 568 with the sheet up and the map turned, a stack of pills covers the second column's edge buttons: a memo saved (its \"Voice memo kept here\" toast and Add to this moment), one discarded (its stacked pill) and the storage line reach from above Layers to the top; measured (the `youandarea` build at `2f0ebc3f5`): with the notice dismissed the toast (x 57-236, y 72-101) and the discard pill (x 28-236, y 109-192) over the compass (x 198-242, y 91-135); with the notice up the discard pill over the frame button (x 198-242) and the compass (x 142-186), both y 147-191. At the base the edge column never left the capture column's x 254-298, right of the pills (x to 236). Keeping the pills left of the columns drawn (`pills.right`) was tried and dropped: at 102 to 158 px wide they climb off the screen's top (Add to this moment to y -330) and the storage line off its left (x -39), worse than the overlap; four pills already went off the top at the base (Add to this moment at y -67). A lane for the pills on a short phone with the sheet up, or the second column yielding while a pill is up, is the area's next sweep (you-and-the-area review, auditor 5; low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore in Navigate (G15, decision 0284)"
+      ],
+      "body": "- [loop] The `exploresheet` journey's \"XN17: after a raise and a lower an idle second renders neither the screen nor the map\" check was red at rest during the you-and-the-area build: 2 of 2 on `main`'s own export at `0a41e92d` and 4 of 4 on the branch, and green 2 of 2 on the branch at `2f0ebc3f5` run alone on the machine on 2026-12-14 (p1 = p2: walk 72-73, map 80); a check that turns with the machine's load until shown otherwise, not this slice's (it draws nothing new while the sheet is down). Run it k of n at rest on `main` with nothing else running before the area's next sweep reads it (low).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Explore in Navigate (XN10, decisions 0258, 0284)"
+      ],
+      "body": "- [ ] **Do:** on an SE-sized phone (320 x 568 pt), then a 375 x 667 one, with VoiceOver and TalkBack off: on the Explore tab select a town other than your own with your position found, turn the map and look at the edge buttons as the cards arrive; then on Navigate raise the \"Explore\" sheet with a notice up (a location banner), then on a walk with the navigation bar up, turn the map and tap the frame button. **Expect:** whether the tab shows a second column depends on the native tab bar's height and the safe-area insets (`exploreFitsOn`, which counts the row of cards as the web's 300 pt, measured at the default text size); once placed, Move map and the compass do not jump columns as the cards come in; on the sheet no edge button stands over the notice or the navigation bar (`fits` counts from `columnTop`); after the tap your dot sits clear of every edge and capture button; the frame button draws above the native MapLibre view (`Z_ORDER.aboveSheet`), and its `dataSet` test hooks are web-only and do nothing on a phone. (YA2, YA5, you-and-the-area audit 1-3)\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G35 yes, G34 yes** (2026-12-13 to 2026-12-14, base 0a41e92d, rebased on e58a2b25d), `--deploy main`. The owner answered in person, 2026-12-13: \"G35 then G34 (Recommended)\". One build per run: G35 built, G34 noted and waiting for the next `/tend inbox`.\n  - Built: **G35, one tap frames you and the selected area together** (`specs/you-and-the-area`, YA1-YA5): a round 44 pt edge button, four corners in ink, above Locate on the Explore tab and on Navigate's raised Explore sheet (the lowest free slot above the stack on the walk), drawn with an area selected and a position known; one tap fits the map once to your dot and the area; no state. On a phone too short for the edge column the slots past its top stand in a column to its left (kept by the owner, 2026-12-14).\n  - Commits: the spec and plan; the steward's plan review and the owner's two answers; tests first (YA1-YA5, failing); the build; the short phone's column and the journey; the device check; the spec's record; the tab's column on a short phone; the journey's pictures; `you-and-the-area audit 1` (no edge slot over the top column's notice; high, the run's own regression), `audit 2` (after the tap your dot is clear of the columns drawn and the stack), `audit 3` (the tab's column counted for the row of cards, so Move map does not jump columns; and the unit tests' vacuous check and the base's column); the review's record and the owner's answers on the second column and the glyph.\n  - Reviews: the plan (the steward): accepted 5, deferred 0, rejected 0. The diff (the auditor, 1 high, 1 medium, 5 low; the ux-reviewer, 3 medium, 1 low): accepted 6 (fixed as audit 1-3), deferred 2 (auditor 4 and 5, filed `[loop]` low), rejected 0; the second column and the glyph went to the owner and were kept; the size tripwire (9 with `scripts/features.js`) lifted by the high (decisions 0235, 0269).\n  - Filed: `[loop]` in \"Explore in Navigate (G15, decision 0284)\": the second column's hole at 320 x 568 with nothing selected (auditor 4), pills over the second column at 320 x 568 (auditor 5, the in-scope fix tried and dropped), the `exploresheet` XN17 check's red that came and went (2 of 2 on main's export and 4 of 4 on the branch during the build, green 2 of 2 alone at the end). `docs/NATIVE_UNVERIFIED.md`: two items (the fit on the phone; the short phone's columns, insets, tab bar and z-order).\n  - Journeys: `youandarea` (34 ok), `exploresheet` (62 ok, twice) and `launch` (76 ok) at the head, each alone. Not run: the weekly full pass (due from 2026-12-14; this run ran the journeys its fixes touch, as this run's resume ruled); nothing on a phone.\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")",
+        "**The page's words are sans; the sheet's are serif** (ui 3). Recommended: set the editor's body in the owner's serif at the sheet's size.",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:bfcf044d40254b941d6275dcb87dd435387fd6d15947bbcd16eb6b2e11382211"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days",
+        "--new"
+      ],
+      "body": "- [owner] **The page's words are sans; the sheet's are serif** (ui 3). Recommended: set the editor's body in the owner's serif at the sheet's size.\n  Moved from the inbox (\"From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")\") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")",
+        "**A new page from the line reads a location even on a walk** with a stale fix, where the line reads none. Recommended: the page follows the line's rule when it is opened from the journal.",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:553b8e51d3a8260e0aed547f66854b55fc2ff9d10b091f58ddf06f7be20b16d1"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] **A new page from the line reads a location even on a walk** with a stale fix, where the line reads none. Recommended: the page follows the line's rule when it is opened from the journal.\n  Moved from the inbox (\"From the journal and note pages `/fix` (2026-11-12, `specs/chronicle-journal/spec.md`, \"The line and the page\")\") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)",
+        "**More on every entry** (audit 18): the steward asks to take it off the page and put \"Show less like this\" and \"Not this one\" in the viewer's More. It now trails the dateline. Recommended: keep it until cut 3 designs the contents, then decide.",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:cef37ca55de564c8a5d990067cf78b9e2a09e1811b8d72993ec4895cff482da5"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] **More on every entry** (audit 18): the steward asks to take it off the page and put \"Show less like this\" and \"Not this one\" in the viewer's More. It now trails the dateline. Recommended: keep it until cut 3 designs the contents, then decide.\n  Moved from the inbox (\"From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)\") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)",
+        "**The dateline's tap lands on a cluster** (audit 19): the Map frames 150 m around the moment, but entries made at one spot share a pin with a count. Recommended: arrive with that moment's preview open.",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:bde1ea88161215e42e1009d68b0cff9b0c4bb9011dbc9261a15378014dc8cb1e"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] **The dateline's tap lands on a cluster** (audit 19): the Map frames 150 m around the moment, but entries made at one spot share a pin with a count. Recommended: arrive with that moment's preview open.\n  Moved from the inbox (\"From the journal's audit (2026-11-12, `specs/chronicle-journal/spec.md`, Audit)\") on 2026-12-14, unanswered since 2026-11-12 (decision 0235).\n"
+    }
+  ]
+}
