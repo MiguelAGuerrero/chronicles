@@ -152,6 +152,8 @@ function Line(props: LineProps & Handle & { walk: { id: string; here: LngLat | n
     loose: !walk,
     // On a walk, placed from fixes that agree and held until then (G20).
     line: walk?.line,
+    // Its photos and voice notes follow the line's rule, the page's camera too: no fix read on a walk (fix journal-capture-place).
+    fromJournal: true,
     // The entry's two minutes (JN15): a new moment opens it, a piece keeps it open. The page shows it at once.
     onKept: (id, piece) => {
       if (piece) momentPill.piece(id);

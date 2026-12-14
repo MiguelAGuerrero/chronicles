@@ -152,6 +152,12 @@ export function useCaptures(
      * Close, the next capture or the screen going, never a timer. Without it, it goes after UNDO_MS.
      */
     discardStays?: boolean;
+    /**
+     * A path of the journal (its line, and a page opened from it, which takes these captures): a photo or voice note
+     * begun here follows the line's rule, `asksForFix`, and reads no fix on a walk (fix journal-capture-place; the
+     * owner, 2026-12-14: "yes, photos and memos follow the line's rule too").
+     */
+    fromJournal?: boolean;
   } = {},
 ) {
   const enabled = walkId != null || !!opts.loose;
@@ -567,7 +573,7 @@ export function useCaptures(
         setError({ message: accessOff('Camera'), openSettings: true });
         return;
       }
-      startLocating(stamp);
+      if (asksForFix(walkId, !!opts.fromJournal)) startLocating(stamp);
       const res = await ImagePicker.launchCameraAsync({
         mediaTypes: recording ? ['images'] : ['images', 'videos'],
         quality: 0.8,
@@ -668,7 +674,7 @@ export function useCaptures(
             await resetAudioMode();
             return false;
           }
-          voiceStamp.current = stampNow(true, into, place);
+          voiceStamp.current = stampNow(asksForFix(walkId, !!opts.fromJournal), into, place);
           voice.record();
           // A memo recording replaces the one set aside (T48; audit 29: once it records, not as it is asked for).
           if (opts.discardStays) asideStep({ type: 'capture' });
@@ -698,7 +704,7 @@ export function useCaptures(
    * browser) is not stopped again, and a stop that does not answer gives up.
    */
   async function stopRecorder(): Promise<StoppedMemo> {
-    const stamp = voiceStamp.current ?? stampNow();
+    const stamp = voiceStamp.current ?? stampNow(asksForFix(walkId, !!opts.fromJournal));
     const wallMs = Date.now() - stamp.t;
     const status = voice.getStatus();
     const wasRecording = voice.isRecording;
