@@ -16,7 +16,13 @@ import { noteExtensions, toBody, toDoc, type BodyFormat } from '../../lib/notePa
 
 export type Formats = { h1: boolean; h2: boolean; bold: boolean; italic: boolean; bullet: boolean; ordered: boolean; task: boolean; quote: boolean };
 export type FormatKind = 'h1' | 'h2' | 'body' | 'bold' | 'italic' | 'bullet' | 'ordered' | 'task' | 'quote';
-export type Palette = { ink: string; muted: string; line: string; edge: string; bg: string; surface: string };
+/**
+ * The page's colours, and `serif`, the family of the owner's words (`OWNER_FONT`, fix note-page-serif): given by the
+ * host, since the editor runs as the web inside a phone's web view and cannot choose the phone's own serif itself.
+ */
+export type Palette = { ink: string; muted: string; line: string; edge: string; bg: string; surface: string; serif: string };
+/** What the app says on the page (its head, a mention's card, a picture's line): the app's sans (journal's two voices). */
+const SANS = '-apple-system, system-ui, Roboto, sans-serif';
 
 /** What the app asks of the editor (Expo DOM's handle: plain JSON arguments). `format` takes a `FormatKind`. */
 export interface JournalHandle extends DOMImperativeFactory {
@@ -238,7 +244,8 @@ export default function JournalEditor(props: Props) {
   // vision-ok: CSS sizing (an image no wider than its column), not a tally or a score of anything
   const css = `
     .page, .page:focus, .page:focus-visible, [data-testid=note-input]:focus-visible { outline: none !important; }
-    .page { font-size: 17px; line-height: 1.5; color: ${p.ink}; min-height: 40vh; padding-bottom: 96px; }
+    /* The owner's words as the sheet sets an entry's (Entry.tsx \`words\`): the serif, 19 on 28 (fix note-page-serif). */
+    .page { font-family: ${p.serif}; font-size: 19px; line-height: 28px; color: ${p.ink}; min-height: 40vh; padding-bottom: 96px; }
     .page p { margin: 0 0 10px; }
     .page h1 { font-size: 26px; line-height: 1.25; margin: 18px 0 8px; font-weight: 700; }
     .page h2 { font-size: 20px; line-height: 1.3; margin: 16px 0 6px; font-weight: 650; }
@@ -261,13 +268,14 @@ export default function JournalEditor(props: Props) {
     .page .pic-play { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.55); }
     .page .pic-play::after { content: ''; position: absolute; left: 17px; top: 12px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
     .page .pic-context { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: ${p.muted}; }
+    .page .card, .page .pic-context { font-family: ${SANS}; }
     .page .card { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; padding: 8px 10px; border: 1px solid ${p.edge}; border-radius: 12px; background: ${p.surface}; cursor: pointer; white-space: normal; }
     .page .card-name { font-weight: 600; font-size: 15px; }
     .page .card-line { font-size: 13px; color: ${p.muted}; }
     .page .card.gone { color: ${p.muted}; cursor: default; }
     .page p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: ${p.muted}; float: left; height: 0; pointer-events: none; }
   `;
-  const root: CSSProperties = { position: 'absolute', inset: 0, overflowY: 'auto', background: p.bg, color: p.ink, fontFamily: '-apple-system, system-ui, Roboto, sans-serif', WebkitTextSizeAdjust: '100%' };
+  const root: CSSProperties = { position: 'absolute', inset: 0, overflowY: 'auto', background: p.bg, color: p.ink, fontFamily: SANS, WebkitTextSizeAdjust: '100%' };
   return (
     <div
       style={root}

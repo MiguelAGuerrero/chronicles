@@ -154,7 +154,21 @@ async function run(h) {
       role: ed.getAttribute('role'),
     };
   });
-  check(a11y.headFirst && a11y.font >= 16 && /^Checkbox, not ticked: come back$/.test(a11y.box) && a11y.role === 'textbox', `NP12: the head comes first, a checkbox says its state and words, the text is 16 px or more (${JSON.stringify(a11y)})`);
+  // fix note-page-serif: the page's words in the owner's serif, as the sheet sets an entry (19 on 28); its head in the app's sans.
+  const type = await pg.evaluate(() => {
+    const page = document.querySelector('[data-testid=note-page]');
+    const at = (sel) => { const s = getComputedStyle(page.querySelector(sel)); return { family: s.fontFamily, size: s.fontSize, line: s.lineHeight }; };
+    return { words: at('[data-testid=note-input] p'), heading: at('[data-testid=note-input] h1'), head: at('[data-testid=note-line]') };
+  });
+  check(/Georgia/.test(type.words.family) && /Georgia/.test(type.heading.family) && type.words.size === '19px' && type.words.line === '28px' && !/Georgia|ui-serif/.test(type.head.family),
+    `fix note-page-serif: the page's words are the owner's serif at 19 on 28, its head the app's sans (${JSON.stringify(type)})`);
+  await shot(pg, 'np-serif-390');
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(400);
+  await shot(pg, 'np-serif-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(400);
+  check(a11y.headFirst && a11y.font >= 16 &&/^Checkbox, not ticked: come back$/.test(a11y.box) && a11y.role === 'textbox', `NP12: the head comes first, a checkbox says its state and words, the text is 16 px or more (${JSON.stringify(a11y)})`);
 
   // NP11: only ink and muted on the page's text; no image, emoji, count or prompt; the placeholder is the one line.
   const look = await pg.evaluate(() => {

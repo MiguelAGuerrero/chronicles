@@ -17,6 +17,7 @@ import { Icon, type IconName } from '../icons';
 import { ReactionPanel } from '../reactions/ReactionPanel';
 import { MomentPicker } from '../threads/MomentPicker';
 import { useMomentPool } from '../threads/useMomentPool';
+import { OWNER_FONT } from '../journal/type';
 import { theme } from '../ui';
 import { useBaker } from '../Baker';
 import { MediaEditor, type MediaEditorHandle } from '../edit/MediaEditor';
@@ -51,7 +52,7 @@ export function newNoteStore(keep: (body: string) => Promise<{ id: string; piece
   };
 }
 
-export const PALETTE: Palette = { ink: theme.ink, muted: theme.muted, line: theme.line, edge: theme.edge, bg: theme.surface, surface: theme.bg };
+export const PALETTE: Palette = { ink: theme.ink, muted: theme.muted, line: theme.line, edge: theme.edge, bg: theme.surface, surface: theme.bg, serif: OWNER_FONT };
 export const PLACEHOLDER = 'Start writing';
 
 /** The page's saving (NP9): `autosave.ts`'s reducer, its effects run through the store, a pause read every quarter second. */
