@@ -868,6 +868,28 @@ What they share: the position a screen plans from is read when that screen asks 
 current is marked as such (Google's gray dot), never shown as you; location off is said where it matters, with the
 way to turn it on. None needs tracking between uses to do this.
 
+### Keep your position live while the app is open, keeping nothing until a recording starts (Earn, Honour)
+
+Looked up Dec 14, 2026, for the owner's `/investigate` of a live position between walks (`docs/research/continuous-location.md`).
+
+- **Apple, "Choosing the Location Services Authorization to Request"**: "When In Use: Your app can use all location
+  services and receive events while the app is in use."; "Whenever possible, request only When In Use authorization.";
+  Always is for an app that "records numerous locations throughout the day, such as for a diary app". Source:
+  https://developer.apple.com/documentation/bundleresources/choosing-the-location-services-authorization-to-request.md ,
+  read Dec 14. **Verified**.
+- **Android (Google Account Help)**: "Allow only while using the app: The app can use your location only when you're
+  using that app."; "Allow all the time: The app can use your location at any time." Source:
+  https://support.google.com/accounts/answer/6179507?hl=en , read Dec 14. **Verified**.
+- **Apple Maps, Google Maps**: the blue dot follows you while the map is open; nothing is kept unless a history feature
+  is turned on (Google Timeline, Apple Visited Places, see "Where you have been"). Source: from memory, unverified.
+  **Unverified**.
+- **Strava, AllTrails**: the map shows where you are while the app is open; a track is kept only after Record or Start.
+  AllTrails' help page on location (https://support.alltrails.com/hc/en-gb/articles/360018931292) refused automated
+  reading (403). Source: from memory, unverified. **Unverified**.
+
+What they share: a live position while you use the app, asked as "While Using"; keeping a track is a separate, started
+act. "Always" is named for apps that record a day.
+
 ### See where a chosen place lies from you (Earn)
 
 Looked up Dec 12, 2026, for the owner's `/investigate` of framing the selected area and their dot together
