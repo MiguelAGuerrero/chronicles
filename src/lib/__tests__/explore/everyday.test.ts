@@ -401,3 +401,46 @@ test('everyday-places audit 4: with no kind picked, Navigate\'s line names the w
   assert.equal(everydayLine([], false), 'No kinds picked yet.');
   assert.equal(everydayLine(['cafes'], true), 'Cafés. Set in What I’m into.');
 });
+
+// The owner's picks at G34's look pause (2026-12-14, in person; decision 0302): "Take all seven (Recommended)", "Pizza, egg,
+// bag-handle (Recommended)", "Drawer (Recommended)"; Pets, Florists and Garden centres: "Ship now, icons as own item (Recommended)".
+const PICKED: Record<string, string> = {
+  antiques: 'archive-outline', thrift: 'repeat-outline', art: 'shapes-outline', pubs: 'pint-outline', photo: 'film-outline',
+  stationery: 'attach-outline', chemists: 'bandage-outline', department: 'bag-handle-outline', home: 'file-tray-full-outline',
+  bakeries: 'pizza-outline', delis: 'egg-outline', pets: 'fish-outline', florists: 'heart-outline', garden: 'cut-outline',
+};
+// Glyphs judged alike at 13 px, or read as something else (the ux-reviewer's 2 and 3): none may be an everyday glyph, unless the
+// owner kept it having seen it beside its worst case (the look pause's sheet).
+const LOOK_ALIKE: [string, string][] = [
+  ['key', 'build'], ['albums', 'images'], ['pricetag', 'ticket'], ['fish', 'paw'], ['bag-handle', 'bag'], ['pizza', 'fast-food'],
+  ['repeat', 'sync-circle'], ['shapes', 'triangle'], ['pint', 'beer'], ['film', 'videocam'], ['attach', 'link'], ['archive', 'cube'],
+  ['file-tray-full', 'archive'], ['bandage', 'medkit'],
+];
+const READS_AS: Record<string, string> = { bed: 'a hotel', cut: 'a hairdresser', heart: 'a like', egg: 'nothing at 13 px', flask: 'a laboratory', 'color-fill': 'a paint shop' };
+const KEPT_BY_OWNER: Record<string, string> = {
+  fish: 'Ship now, icons as own item (Recommended)', heart: 'Ship now, icons as own item (Recommended)', cut: 'Ship now, icons as own item (Recommended)',
+  'file-tray-full': 'Drawer (Recommended)', pizza: 'Pizza, egg, bag-handle (Recommended)', egg: 'Pizza, egg, bag-handle (Recommended)', 'bag-handle': 'Pizza, egg, bag-handle (Recommended)',
+};
+
+test('everyday-places audit 5: no everyday glyph is one a map screen\'s button wears, and none is half of a look-alike pair but by the owner\'s pick', async () => {
+  const { EVERYDAY_KINDS } = await kinds();
+  const base = (s: string) => s.replace(/-(outline|sharp)$/, '');
+  for (const [id, icon] of Object.entries(PICKED)) assert.equal(EVERYDAY_KINDS.find((k) => k.id === id)?.icon, icon, `${id} wears the owner's pick`);
+  // The buttons of the screens the signs are drawn on, read from their code: the capture kinds, the walk's actions, the moment
+  // viewer's Responses, the map controls.
+  const screens = ['components/icons.tsx', 'components/WalkActions.tsx', 'components/LayersControl.tsx', 'components/atlas/FreeLookControls.tsx',
+    'components/atlas/YouAndAreaButton.tsx', 'components/walk/ReadyBar.tsx', 'app/walk.tsx', 'app/(tabs)/explore.tsx'];
+  const actions = new Set(['chatbubbles', 'camera', 'videocam', 'mic', 'create', 'pencil', 'document', 'document-text', 'locate', 'layers', 'compass', 'move', 'scan']);
+  for (const f of screens) for (const m of read(f).matchAll(/(?:name|icon)=["']([a-z-]+)["']|:\s*'([a-z-]+)'/g)) {
+    const n = m[1] ?? m[2];
+    if (IONS[n] != null) actions.add(base(n));
+  }
+  const mine = EVERYDAY_KINDS.map((k) => base(k.icon));
+  for (const k of EVERYDAY_KINDS) assert.ok(!actions.has(base(k.icon)), `${k.label}'s ${k.icon} is a button's glyph on the map screens`);
+  // No pair is two everyday glyphs; a flagged glyph (the first of a pair the review named, or one that reads as something else)
+  // stays only where the owner kept it, seeing its worst case beside it. The picks' own worst cases (repeat beside Carousels'
+  // sync-circle and the rest) were on the sheet the owner chose from.
+  for (const [a, b] of LOOK_ALIKE) assert.ok(!(mine.includes(a) && mine.includes(b)) || !!KEPT_BY_OWNER[a], `${a} and ${b} are both everyday glyphs`);
+  for (const g of ['key', 'albums', 'pricetag', 'fish', 'bag-handle', 'pizza']) assert.ok(!mine.includes(g) || KEPT_BY_OWNER[g], `${g} was flagged and no pick keeps it`);
+  for (const [g, as] of Object.entries(READS_AS)) assert.ok(!mine.includes(g) || KEPT_BY_OWNER[g], `${g} reads as ${as}`);
+});
