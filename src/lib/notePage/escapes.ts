@@ -13,6 +13,18 @@ const ESCAPE = /\\([!-/:-@[-`{-~])/g;
 /** A backslash before ASCII punctuation is that character. */
 export const unescapeMarks = (s: string): string => s.replace(ESCAPE, '$1');
 
+/**
+ * A table's raw text as the lines it was typed as (fix note-escapes 4, audit 1): the page has no table, so a body
+ * kept as one before the fix is read as its lines, each without the trailing spaces of its hard break, and `words`
+ * applied to the text between mention tokens (`@[id|words]`), which stay as they are. Every reader reads it this way.
+ */
+const MENTION_TOKEN = /(@\[[^\]\n]*\])/;
+export const tableLines = (raw: string, words: (text: string) => string = (t) => t): string[] =>
+  raw
+    .replace(/\n+$/, '')
+    .split('\n')
+    .map((line) => line.replace(/ {2,}$/, '').split(MENTION_TOKEN).map((p, i) => (i % 2 ? p : words(p))).join(''));
+
 const WEB_START = /(?:https?|ftp):\/\/|www\./i;
 const WEB = /^(?:(?:https?|ftp):\/\/|www\.)(?:\\[!-/:-@[-`{-~]|@(?!\[)|[^\s<\\*_~[\]`@])+/i;
 

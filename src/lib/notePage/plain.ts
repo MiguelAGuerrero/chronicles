@@ -1,6 +1,6 @@
 // @layer core
 import { Lexer, type Token, type Tokens } from 'marked';
-import { noteLexing } from './escapes';
+import { noteLexing, tableLines, unescapeMarks } from './escapes';
 
 /**
  * Note pages (NP10, decision 0151): a note the page wrote, as words. Its Markdown is read with `marked`, the lexer
@@ -29,7 +29,10 @@ function inline(tokens: Token[] | undefined): string {
 function blocks(tokens: Token[], lines: string[]): void {
   for (const t of tokens) {
     if (t.type === 'space' || t.type === 'hr') continue;
-    if (t.type === 'list') {
+    if (t.type === 'table') {
+      // A body kept as a table before fix note-escapes reads as its lines, as the page shows them (audit 1).
+      lines.push(...tableLines(t.raw, (w) => decode(unescapeMarks(w))));
+    } else if (t.type === 'list') {
       for (const item of (t as Tokens.List).items) blocks(item.tokens, lines);
     } else if (t.type === 'blockquote') {
       blocks((t as Tokens.Blockquote).tokens, lines);

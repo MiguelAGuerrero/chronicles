@@ -1,6 +1,6 @@
 // @layer core
 import { Lexer, type Token, type Tokens } from 'marked';
-import { noteLexing } from '../notePage/escapes';
+import { noteLexing, tableLines, unescapeMarks } from '../notePage/escapes';
 
 /**
  * A page-written note on the journal's sheet (chronicle journal JN26, JN27; decisions 0151, 0155): its Markdown read
@@ -43,6 +43,8 @@ function inline(tokens: Token[] | undefined): string {
 
 /** The words of a block token: its inline tokens, or its own text. */
 const wordsOf = (t: Token): string => {
+  // A body kept as a table before fix note-escapes reads as its lines, as the page shows them (audit 1).
+  if (t.type === 'table') return tableLines(t.raw, (w) => decode(unescapeMarks(w))).join('\n');
   const own = (t as Tokens.Text).tokens;
   if (own && own.length) return inline(own);
   return 'text' in t && typeof t.text === 'string' ? decode(t.text) : decode(t.raw);

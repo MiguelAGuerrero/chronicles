@@ -122,3 +122,19 @@ test('fix note-escapes 4: a page kept before the fix as a table reopens with its
   assert.equal(shown(toDoc(again, 'md')), shown(doc));
   assert.equal(toBody(toDoc(again, 'md')), again);
 });
+
+test('fix note-escapes audit 1: a body kept as a table reads the same words in stripMarks, noteBlocks and toDoc', () => {
+  // Mentions as their tokens, as stripMarks and noteBlocks keep them.
+  const asTokens = (doc: JSONContent): string => shown(JSON.parse(JSON.stringify(doc).replace(
+    /\{"type":"mention","attrs":\{"id":"([^"]*)","label":"([^"]*)"\}\}/g, '{"type":"text","text":"@[$1|$2]"}')));
+  for (const kept of [
+    'a | b  \n--- | ---  \nhttps://x.y/a\\_b | c',
+    '| a\\_b | c |  \n| --- | --- |  \n| &lt;c&gt; | @[m1|the fig] |',
+    '- x\n\n  a | b  \n  --- | ---  \n  1\\*2 | 3',
+  ]) {
+    const words = asTokens(toDoc(kept, 'md'));
+    assert.ok(!/\\|&lt;| {2}$/m.test(words), `toDoc ${words}`);
+    assert.equal(stripMarks(kept), words.split('\n').map((l) => l.trim()).filter(Boolean).join('\n'), `stripMarks ${kept}`);
+    assert.equal(noteBlocks(kept).map((b) => b.text).join('\n'), words.split('\n').filter(Boolean).join('\n'), `noteBlocks ${kept}`);
+  }
+});

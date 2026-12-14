@@ -12,7 +12,7 @@ import { MarkdownManager } from '@tiptap/markdown';
 import { Paragraph } from '@tiptap/extension-paragraph';
 import { StarterKit } from '@tiptap/starter-kit';
 import { parseRefs, refToken } from '../refs';
-import { unescapeMarks, webAddress, webAddressStart } from './escapes';
+import { tableLines, unescapeMarks, webAddress, webAddressStart } from './escapes';
 
 export type BodyFormat = 'md' | null;
 
@@ -113,9 +113,9 @@ const TableAsLines = Extension.create({
   markdownTokenName: 'table',
   parseMarkdown: (token: MarkdownToken) => {
     const content: JSONContent[] = [];
-    String(token.raw ?? '').replace(/\n+$/, '').split('\n').forEach((line, i) => {
+    tableLines(String(token.raw ?? '')).forEach((line, i) => {
       if (i) content.push({ type: 'hardBreak' });
-      content.push(...(literalLine(line.replace(/ {2,}$/, ''), (t) => decodeHtmlEntities(unescapeMarks(t))).content ?? []));
+      content.push(...(literalLine(line, (t) => decodeHtmlEntities(unescapeMarks(t))).content ?? []));
     });
     return { type: 'paragraph', content };
   },

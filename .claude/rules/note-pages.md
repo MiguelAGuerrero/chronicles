@@ -24,7 +24,8 @@ paths:
     more each save); so `toDoc`, `stripMarks` and `noteBlocks` all lex with `noteLexing()` (`lib/notePage/escapes.ts`,
     core), which takes an address first as words, escapes undone. A Shift+Enter line of only `|`, `:`, `-`, `=` is
     escaped too (a table's dividing row or a setext underline emptied the page), and a body that already holds a table
-    reads as its lines (`TableAsLines`). A new reader of a page's Markdown uses `noteLexing()`, never `{ gfm: true }`.
+    reads as its lines in every reader (`tableLines`: `TableAsLines`, and the `table` case of `stripMarks` and
+    `noteBlocks`; audit 1). A new reader of a page's Markdown uses `noteLexing()`, never `{ gfm: true }`.
   - **Words elsewhere** come from `plainNote(body, body_format)` (`lib/refs.ts`), which drops the marks of a page with
     `marked`, the lexer `@tiptap/markdown` uses (a pure package in core). Every reader of a note passes `body_format`;
     one that doesn't reads a page's marks as words.
