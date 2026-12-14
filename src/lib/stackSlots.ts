@@ -22,6 +22,18 @@ export function edgeIndex(slot: ColumnSlot, sheetUp: boolean): number {
   return EDGE_INDEX[slot] + (sheetUp && slot !== 'locate' ? 1 : 0);
 }
 
+/**
+ * Where a slot stands when only `fits` slots fit under the pill's row (YA5; the plan review's steward 1): in the column while it fits;
+ * past it, in a second column to its left (a third past that), filled from the top slot down, so nothing goes under the pill's row
+ * and no two buttons share a place. At 320 x 568 with the sheet up two slots fit: Walk me back and the compass stand beside them.
+ */
+export function edgePlace(index: number, fits: number): { index: number; col: number } {
+  const n = Math.max(1, fits);
+  if (index < n) return { index, col: 0 };
+  const k = index - n;
+  return { index: n - 1 - (k % n), col: 1 + Math.floor(k / n) };
+}
+
 /** The Explore tab's column above Locate (which sits at 8), as bottoms: a 44 pt button and 12 between. */
 const TAB_LOCATE = 8;
 const TAB_STEP = 44 + 12;

@@ -1,8 +1,8 @@
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Z_ORDER } from '../../lib/atlas/sheet';
+import { topClear, Z_ORDER } from '../../lib/atlas/sheet';
 import { sheetRide } from '../../lib/atlas/sheetRide';
-import { edgeIndex, layersCorner, pillsBottom, type ColumnSlot, type EdgeSlot } from '../../lib/stackSlots';
+import { edgeIndex, edgePlace, layersCorner, pillsBottom, type ColumnSlot, type EdgeSlot } from '../../lib/stackSlots';
 import { useStore } from '../../lib/useStore';
 
 /**
@@ -50,7 +50,7 @@ export type { ColumnSlot, EdgeSlot };
 /** The stack's column: its right edge inside the 640 column on wide screens, and every slot's bottom. */
 export function useStackLayout() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const right = Math.max(GUTTER, (width - 640) / 2 + GUTTER);
   const sideInset = Math.max(GUTTER, (width - 640) / 2);
   /** The strip's top, from the screen's bottom. */
@@ -63,8 +63,11 @@ export function useStackLayout() {
   const footer = useStore(sheetRide, (r) => r.footer);
   const capBottom = (s: CapSlot) => barTop + lift + STACK_GAP + CAP_INDEX[s] * (CAP + STACK_GAP);
   const capsTop = capBottom('note') + CAP;
-  // With the sheet up the frame button (YA1) takes the slot above Locate's, and Walk me back and the compass step one up (`edgeIndex`).
-  const edgeBottom = (s: ColumnSlot) => capsTop + EDGE_LIFT + edgeIndex(s, sheetUp) * (EDGE + STACK_GAP);
+  // With the sheet up the frame button (YA1) takes the slot above Locate's, and Walk me back and the compass step one up (`edgeIndex`);
+  // on a phone too short for the whole column at the row's least height, the slots past the pill's row stand beside it (`edgePlace`, YA5).
+  const fits = sheetUp ? Math.floor((height - topClear(insets.top) - capsTop - EDGE_LIFT + STACK_GAP) / (EDGE + STACK_GAP)) : 4;
+  const place = (s: ColumnSlot) => edgePlace(edgeIndex(s, sheetUp), fits);
+  const edgeBottom = (s: ColumnSlot) => capsTop + EDGE_LIFT + place(s).index * (EDGE + STACK_GAP);
   /** The Layers button (ML3): the bottom-left corner above the scale bar, clear of the top's navigation bar. */
   const layers = layersCorner({ barTop: barTop + lift, sideInset, scaleBottom: SCALE_BOTTOM, scaleH: SCALE_H, edge: EDGE });
   return {
@@ -75,6 +78,8 @@ export function useStackLayout() {
     right,
     /** An edge button's right edge: centred on the captures' column. */
     edgeRight: right + (CAP - EDGE) / 2,
+    /** A slot's right edge: the column's, or a column to its left when the slot stands beside it on a short phone (YA5). */
+    edgeRightOf: (s: ColumnSlot) => right + (CAP - EDGE) / 2 + place(s).col * (EDGE + STACK_GAP),
     capBottom,
     edgeBottom,
     layers,

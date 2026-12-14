@@ -60,12 +60,12 @@ async function run(h) {
     const btn = await box(pg, id('you-and-area'));
     const loc = await box(pg, id('locate'));
     const mm = await box(pg, id('atlas-move-map'));
-    check.todo(!!btn && !!loc && !!mm && Math.abs(btn.x - loc.x) <= 1 && btn.b <= loc.y && loc.y - btn.b <= 14 && !overlap(btn, mm) && mm.b <= btn.y && (await reachable(pg, id('you-and-area'))),
+    check(!!btn && !!loc && !!mm && Math.abs(btn.x - loc.x) <= 1 && btn.b <= loc.y && loc.y - btn.b <= 14 && !overlap(btn, mm) && mm.b <= btn.y && (await reachable(pg, id('you-and-area'))),
       `YA1: on the tab, with an area selected and your dot, the button is drawn directly above Locate, nothing in the column over it, one tap (${JSON.stringify({ btn, loc, mm })})`);
     const st = await style(pg);
     const ls = await locateStyle(pg);
     const sel0 = await selectedName(pg);
-    check.todo(st.w === 44 && st.h === 44 && st.bg === WHITE && st.bg === ls.bg && st.border === ls.border && st.glyph === INK && st.label === `Show you and ${sel0}` && !/\d/.test(st.label.replace(sel0, '')),
+    check(st.w === 44 && st.h === 44 && st.bg === WHITE && st.bg === ls.bg && st.border === ls.border && st.glyph === INK && st.label === `Show you and ${sel0}` && !/\d/.test(st.label.replace(sel0, '')),
       `YA5: the edge buttons' 44 pt white disc with an ink glyph, never the accent, spoken "Show you and <the area>" (${JSON.stringify({ st, ls, sel0 })})`);
     const tilesBefore = await names(pg);
     const far = tilesBefore.find((t) => t.sel !== '1')?.name;
@@ -79,7 +79,7 @@ async function run(h) {
     const [you1, ...c1] = await onScreen(pg, [start, ...corners(b1)]);
     const view = { x: map.x, y: map.y, r: map.r, b: Math.min(map.b, row ? row.y : map.b) };
     const tilesAfter = await names(pg);
-    check.todo(b1.length === 4 && inside([you1], view) && inside(c1, view) && you1[0] + 9 <= loc.x && JSON.stringify(tilesAfter) === JSON.stringify(preTap) && (await selectedName(pg)) === far
+    check(b1.length === 4 && inside([you1], view) && inside(c1, view) && you1[0] + 9 <= loc.x && JSON.stringify(tilesAfter) === JSON.stringify(preTap) && (await selectedName(pg)) === far
       && tilesAfter.length === tilesBefore.length && (await shown(pg, 'atlas-card')) === 0,
       `YA2: on the tab one tap frames your dot and the selected area together, the dot clear of the edge column, the selection and the row unchanged (${JSON.stringify({ far, b1, you1, c1, view, columnX: loc.x })})`);
     await shot(pg, 'youandarea-tab-390');
@@ -93,7 +93,7 @@ async function run(h) {
     await pg.waitForTimeout(2500);
     const cam2 = await camOf(pg);
     const z2 = Number(await pg.locator('.maplibregl-map').first().getAttribute('data-zoom'));
-    check.todo(mAway(cam1, cam2) < 20 && Math.abs(z1 - z2) < 0.05 && mAway(cam1, camOther) > 50,
+    check(mAway(cam1, cam2) < 20 && Math.abs(z1 - z2) < 0.05 && mAway(cam1, camOther) > 50,
       `YA3: a second tap fits the same box again; another card selected between frames that card as today (${JSON.stringify({ cam1, cam2, z1, z2, camOther })})`);
     // YA1: a long-pressed spot open: no button (the spot's card holds Locate's place).
     const pt = await h.bareMapPoint(pg);
@@ -103,7 +103,7 @@ async function run(h) {
     await pg.mouse.up();
     await pg.waitForSelector(id('look-here'), { timeout: 5000 }).catch(() => {});
     const spotOpen = (await shown(pg, 'look-here')) > 0;
-    check.todo(spotOpen && (await shown(pg, 'you-and-area')) === 0, `YA1: not drawn while a long-pressed spot is open on the tab (spot ${spotOpen})`);
+    check(spotOpen && (await shown(pg, 'you-and-area')) === 0, `YA1: not drawn while a long-pressed spot is open on the tab (spot ${spotOpen})`);
     await pg.locator(`${id('atlas-spot')} [aria-label=Close]`).first().click().catch(() => {});
     await pg.waitForTimeout(800);
     // 320 wide, and 320 x 568.
@@ -113,7 +113,7 @@ async function run(h) {
       const b = await box(pg, id('you-and-area'));
       const l = await box(pg, id('locate'));
       const m = await box(pg, id('atlas-move-map'));
-      check.todo(within(b, vw, vh) && !!l && b.b <= l.y && !overlap(b, m) && (await reachable(pg, id('you-and-area'))),
+      check(within(b, vw, vh) && !!l && b.b <= l.y && !overlap(b, m) && (await reachable(pg, id('you-and-area'))),
         `YA5: on the tab at ${vw} x ${vh} the button is whole, above Locate, clear of Move map and one tap (${JSON.stringify({ b, l, m })})`);
       await shot(pg, `youandarea-tab-${vw}x${vh}`);
     }
@@ -130,7 +130,7 @@ async function run(h) {
     const sel = await selectedName(pg);
     const mm1 = await box(pg, id('atlas-move-map'));
     const locShown = (await shown(pg, 'locate')) > 0;
-    check.todo(!!sel && locShown && (await shown(pg, 'you-and-area')) === 0,
+    check(!!sel && locShown && (await shown(pg, 'you-and-area')) === 0,
       `YA1: with no position the button is not drawn, an area selected and Locate in the column (${JSON.stringify({ sel, locShown })})`);
     await shot(pg, 'youandarea-tab-nofix-390');
     await c.grantPermissions(['geolocation']);
@@ -139,7 +139,7 @@ async function run(h) {
     await pg.waitForSelector(id('you-and-area'), { timeout: 15000 }).catch(() => {});
     await pg.waitForTimeout(1500);
     const mm2 = await box(pg, id('atlas-move-map'));
-    check.todo((await shown(pg, 'you-and-area')) === 1 && !!mm1 && !!mm2 && mm1.y === mm2.y && mm1.x === mm2.x,
+    check((await shown(pg, 'you-and-area')) === 1 && !!mm1 && !!mm2 && mm1.y === mm2.y && mm1.x === mm2.x,
       `YA1: Move map holds its place on the tab when the position arrives after a selection (${JSON.stringify({ mm1, mm2 })})`);
     await c.close();
   }
@@ -174,7 +174,7 @@ async function run(h) {
   // ---- Navigate's sheet, ready, at 390 x 844 and 320 x 568: YA1, YA2, YA5.
   if (on('sheet')) {
     const { c, pg } = await openNav('youandarea-sheet', 390, 844);
-    check.todo((await shown(pg, 'you-and-area')) === 0, 'YA1: on Navigate with the sheet down there is no button');
+    check((await shown(pg, 'you-and-area')) === 0, 'YA1: on Navigate with the sheet down there is no button');
     await raise(pg);
     await pg.waitForSelector(id('you-and-area'), { timeout: 15000 }).catch(() => {});
     const btn = await box(pg, id('you-and-area'));
@@ -183,12 +183,12 @@ async function run(h) {
     const note = await box(pg, id('moment-note'));
     // The row whole on a tall phone (XN13's "a tall phone keeps the row whole", with the cap's third slot).
     const rowScroll = await pg.locator(id('explore-sheet-row')).first().evaluate((e) => ({ sh: e.scrollHeight, ch: e.clientHeight })).catch(() => null);
-    check.todo(!!rowScroll && rowScroll.sh <= rowScroll.ch + 1, `YA5: at 390 x 844 the sheet's row is whole, the cap counting the column's real top (Locate and the button) (${JSON.stringify({ rowScroll, sheetH: sheet?.h })})`);
-    check.todo(!!btn && !!loc && Math.abs(btn.x - loc.x) <= 1 && btn.b <= loc.y && loc.y - btn.b <= 14 && btn.b <= sheet.y && (await reachable(pg, id('you-and-area'))) && (await reachable(pg, id('locate'))) && !overlap(btn, note),
+    check(!!rowScroll && rowScroll.sh <= rowScroll.ch + 1, `YA5: at 390 x 844 the sheet's row is whole, the cap counting the column's real top (Locate and the button) (${JSON.stringify({ rowScroll, sheetH: sheet?.h })})`);
+    check(!!btn && !!loc && Math.abs(btn.x - loc.x) <= 1 && btn.b <= loc.y && loc.y - btn.b <= 14 && btn.b <= sheet.y && (await reachable(pg, id('you-and-area'))) && (await reachable(pg, id('locate'))) && !overlap(btn, note),
       `YA1: on the raised sheet, ready, the button is drawn directly above Locate, above the sheet, nothing over it (${JSON.stringify({ btn, loc, sheetTop: sheet?.y })})`);
     const st = await style(pg);
     const sel0 = await selectedName(pg);
-    check.todo(st.w === 44 && st.h === 44 && st.bg === WHITE && st.glyph === INK && st.label === `Show you and ${sel0}`, `YA5: on the sheet the 44 pt white disc, ink glyph, "Show you and <the area>" (${JSON.stringify({ st, sel0 })})`);
+    check(st.w === 44 && st.h === 44 && st.bg === WHITE && st.glyph === INK && st.label === `Show you and ${sel0}`, `YA5: on the sheet the 44 pt white disc, ink glyph, "Show you and <the area>" (${JSON.stringify({ st, sel0 })})`);
     const far = (await names(pg)).find((t) => t.sel !== '1')?.name;
     await select(pg, far);
     await pg.click(id('you-and-area'));
@@ -198,14 +198,14 @@ async function run(h) {
     const you = walker.length === 2 && walker.every(Number.isFinite) ? walker : start;
     const [youXY, ...cs] = await onScreen(pg, [you, ...corners(b1)]);
     const view = await sheetView(pg, 390);
-    check.todo(b1.length === 4 && inside([youXY], view) && inside(cs, view) && (await selectedName(pg)) === far && (await shown(pg, 'atlas-card')) === 0,
+    check(b1.length === 4 && inside([youXY], view) && inside(cs, view) && (await selectedName(pg)) === far && (await shown(pg, 'atlas-card')) === 0,
       `YA2: on the sheet one tap frames your dot and the selected area together above the sheet, the selection unchanged (${JSON.stringify({ far, b1, youXY, cs, view })})`);
     await shot(pg, 'youandarea-sheet-390');
     // The area's card at full height: no button (the edge column is under the card).
     await pg.locator(`${id('atlas-tile')}[data-selected="1"]`).filter({ visible: true }).first().click();
     await pg.waitForSelector(id('atlas-card'), { timeout: 10000 }).catch(() => {});
     await pg.waitForTimeout(1200);
-    check.todo((await shown(pg, 'atlas-card')) === 1 && (await shown(pg, 'you-and-area')) === 0, 'YA1: on the sheet not drawn while an area\'s card is open at full height');
+    check((await shown(pg, 'atlas-card')) === 1 && (await shown(pg, 'you-and-area')) === 0, 'YA1: on the sheet not drawn while an area\'s card is open at full height');
     await c.close();
     const s = await openNav('youandarea-sheet-320', 320, 568);
     await raise(s.pg);
@@ -213,7 +213,7 @@ async function run(h) {
     const b = await box(s.pg, id('you-and-area'));
     const pill = await box(s.pg, id('explore-pill'));
     const l = await box(s.pg, id('locate'));
-    check.todo(within(b, 320, 568) && !!pill && b.y >= pill.b && !!l && b.b <= l.y && (await reachable(s.pg, id('you-and-area'))),
+    check(within(b, 320, 568) && !!pill && b.y >= pill.b && !!l && b.b <= l.y && (await reachable(s.pg, id('you-and-area'))),
       `YA5: on the sheet at 320 x 568 the button is whole, below the pill's row, above Locate and one tap (${JSON.stringify({ b, pill, l })})`);
     await shot(s.pg, 'youandarea-sheet-320x568');
     await s.c.close();
@@ -236,7 +236,7 @@ async function run(h) {
     };
     const lowest = ({ btn, rec, back, comp }) => !!btn && [back, comp].every((o) => !o || (o.b <= btn.y && !overlap(o, btn))) && (!rec || (rec.y >= btn.b && !overlap(rec, btn)));
     const noRec = await column();
-    check.todo(!noRec.rec && lowest(noRec) && (await reachable(pg, id('you-and-area'))),
+    check(!noRec.rec && lowest(noRec) && (await reachable(pg, id('you-and-area'))),
       `YA1: walking with the sheet raised, the button is the column's lowest button and nothing overlaps it, with and without Recenter: without (${JSON.stringify(noRec)})`);
     const far = (await names(pg)).find((t) => t.sel !== '1')?.name;
     await select(pg, far);
@@ -247,7 +247,7 @@ async function run(h) {
     const [youXY, ...cs] = await onScreen(pg, [walker, ...corners(b1)]);
     const view = await sheetView(pg, 390);
     const colX = (await box(pg, id('you-and-area')))?.x ?? 0;
-    check.todo(walker.length === 2 && inside([youXY], view) && inside(cs, view) && youXY[0] + 9 <= colX, `YA2: walking, one tap frames the walker and the selected area above the sheet, clear of the edge column (${JSON.stringify({ walker, b1, youXY, cs, view, colX })})`);
+    check(walker.length === 2 && inside([youXY], view) && inside(cs, view) && youXY[0] + 9 <= colX, `YA2: walking, one tap frames the walker and the selected area above the sheet, clear of the edge column (${JSON.stringify({ walker, b1, youXY, cs, view, colX })})`);
     await shot(pg, 'youandarea-walk-390');
     // YA4: the camera stays on the box while the sheet is up, the walker moving on; lowered, it follows the walker again.
     const camA = await camOf(pg);
@@ -260,7 +260,7 @@ async function run(h) {
     await pg.waitForTimeout(3000);
     const camC = await camOf(pg);
     const here = ((await pg.locator('[data-walker]').first().getAttribute('data-walker')) || '').split(',').map(Number);
-    check.todo(mAway(camA, camB) < 5 && mAway(camC, here) < 60 && (await shown(pg, 'recenter')) === 0,
+    check(mAway(camA, camB) < 5 && mAway(camC, here) < 60 && (await shown(pg, 'recenter')) === 0,
       `YA4: on the walk the camera stays on the box while the sheet is up; lowering the sheet follows the walker again (${JSON.stringify({ camA, camB, camC, here })})`);
     // With Recenter: a pan with the sheet down stops following, then the sheet is raised.
     const pt = await h.bareMapPoint(pg);
@@ -272,7 +272,7 @@ async function run(h) {
     await raise(pg);
     await pg.waitForSelector(id('you-and-area'), { timeout: 15000 }).catch(() => {});
     const withRec = await column();
-    check.todo(!!withRec.rec && lowest(withRec) && (await reachable(pg, id('you-and-area'))) && (await reachable(pg, id('recenter'))),
+    check(!!withRec.rec && lowest(withRec) && (await reachable(pg, id('you-and-area'))) && (await reachable(pg, id('recenter'))),
       `YA1: walking with the sheet raised, the button is the column's lowest button and nothing overlaps it, with and without Recenter: with (${JSON.stringify(withRec)})`);
     await shot(pg, 'youandarea-walk-recenter-390');
     await c.close();
@@ -295,7 +295,7 @@ async function run(h) {
     const pill = await box(pg, id('explore-pill'));
     const [btn, back, comp] = await Promise.all(['you-and-area', 'walk-back', 'compass'].map((t) => box(pg, id(t))));
     const taps = await Promise.all(['you-and-area', 'walk-back', 'compass', 'explore-pill', 'cap-photo', 'cap-voice', 'cap-note'].map((t) => reachable(pg, id(t))));
-    check.todo(!!pill && [btn, back, comp].every((b) => within(b, 320, 568) && b.y >= pill.b) && !overlap(btn, back) && !overlap(back, comp) && !overlap(btn, comp) && taps.every(Boolean),
+    check(!!pill && [btn, back, comp].every((b) => within(b, 320, 568) && b.y >= pill.b) && !overlap(btn, back) && !overlap(back, comp) && !overlap(btn, comp) && taps.every(Boolean),
       `YA5: walking at 320 x 568 with the map turned, the compass, Walk me back and the button are clear of the pill's row (${JSON.stringify({ pillB: pill?.b, btn, back, comp, taps })})`);
     await shot(pg, 'youandarea-walk-320x568');
     await pg.evaluate(() => window.__turn?.(0)).catch(() => {});

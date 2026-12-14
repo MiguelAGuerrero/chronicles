@@ -1705,7 +1705,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
         <>
           {ready.overlay}
           {/* The compass over Locate while the map is turned (CP2); the live walk has its own, below. */}
-          <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={at.edgeBottom('back')} right={at.edgeRight} focusAfter={readyLocateRef} />
+          <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={at.edgeBottom('back')} right={at.edgeRightOf('back')} focusAfter={readyLocateRef} />
         </>
       ) : (
       <>
@@ -2240,7 +2240,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
         bearing={bearing}
         onPress={() => mapRef.current?.resetNorth()}
         bottom={at.edgeBottom(awayFromStart && !navigation.nav ? 'compass' : 'back')}
-        right={at.edgeRight}
+        right={at.edgeRightOf(awayFromStart && !navigation.nav ? 'compass' : 'back')}
         focusAfter={compassNext}
       />
       {/* Layers (ML3): the bottom-left corner above the scale bar, clear of the navigation bar. */}
@@ -2277,7 +2277,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
             lowerExplore();
             goTo({ at: wayBack.at, label: wayBack.label, kind: 'start' });
           }}
-          style={({ pressed }) => [styles.edgeBtn, { right: at.edgeRight, bottom: at.edgeBottom('back') }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.edgeBtn, { right: at.edgeRightOf('back'), bottom: at.edgeBottom('back') }, pressed && styles.pressed]}
         >
           <Icon name="arrow-undo" size={22} color={theme.ink} />
         </Pressable>

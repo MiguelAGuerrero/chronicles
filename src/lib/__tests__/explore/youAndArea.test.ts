@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ATLAS_CODE, ATLAS_RULES, townReachM, type AtlasArea } from '../../atlas/atlas';
 import { edgeReach, followWhile, MIN_ROW, rowHeight, sheetEdgeSlots, STACK_REACH, topClear, youAndArea, youAndAreaLabel, youAndAreaShown } from '../../atlas/sheet';
 import { distanceM, type Bounds } from '../../geo';
-import { EDGE_INDEX, edgeIndex, exploreColumn } from '../../stackSlots';
+import { EDGE_INDEX, edgeIndex, edgePlace, exploreColumn } from '../../stackSlots';
 import type { LngLat } from '../../types';
 
 const O: LngLat = [-71.4, 41.812];
@@ -127,5 +127,22 @@ test("YA5: the reach counts the column's real top: four slots walking with Walk 
       const columnTop = h - barTop - rowH - (STACK_REACH + edgeReach(slots)) + 12;
       assert.ok(columnTop >= clear || rowH === MIN_ROW, `${w}x${h}, ${slots} slots: the column's top ${columnTop} under the pill's row ${clear}`);
     }
+  }
+});
+
+test("YA5: on a phone too short for the column, the slots past the pill's row stand beside it, top down, none under another", () => {
+  // Room for every slot: each stays in the column.
+  for (const i of [0, 1, 2, 3]) assert.deepEqual(edgePlace(i, 4), { index: i, col: 0 });
+  // 320 x 568 walking with the sheet up: two slots fit (Recenter's and the button's); Walk me back and the compass stand in a second column
+  // to the left, Walk me back level with the button, the compass below it, level with Recenter's slot.
+  assert.deepEqual(edgePlace(0, 2), { index: 0, col: 0 });
+  assert.deepEqual(edgePlace(1, 2), { index: 1, col: 0 });
+  assert.deepEqual(edgePlace(2, 2), { index: 1, col: 1 });
+  assert.deepEqual(edgePlace(3, 2), { index: 0, col: 1 });
+  // Never two slots in one place, whatever fits.
+  for (const fits of [1, 2, 3, 4]) {
+    const placed = [0, 1, 2, 3].map((i) => JSON.stringify(edgePlace(i, fits)));
+    assert.equal(new Set(placed).size, 4, `${fits} fit: ${placed}`);
+    for (const p of placed) assert.ok(JSON.parse(p).index < Math.max(1, fits), p);
   }
 });

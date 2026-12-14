@@ -194,7 +194,7 @@ export function ExploreSheet(props: SheetProps) {
     </Animated.View>
     {/* "Show you and <the area>" (YA1): the lowest free slot above the stack, over the sheet as the stack is; not at full height. */}
     {ex.youAndArea && (
-      <YouAndAreaButton {...ex.youAndArea} bottom={at.edgeBottom('frame')} right={at.edgeRight} zIndex={Z_ORDER.aboveSheet} />
+      <YouAndAreaButton {...ex.youAndArea} bottom={at.edgeBottom('frame')} right={at.edgeRightOf('frame')} zIndex={Z_ORDER.aboveSheet} />
     )}
     </>
   );
