@@ -1,0 +1,27 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore subtypes"
+      ],
+      "body": "- [loop] (medium) `subtypes`'s \"XS2: five headings in order\" and \"XS23: each heading is announced as a header\" are red on `main`'s own export (the weekly full pass, Dec 14-15, on `0fd841fc`; 2 of 2, the pass and alone; logs `/tmp/claude-0/s/967655630227/scratchpad/e2e-full/runs/subtypes.log` and `runs/rerun/subtypes.log`): the walk's What I'm into page now reads six headings, `[\"Art\",\"History\",\"Green\",\"Culture\",\"Views & oddities\",\"Everyday places\"]`, and the check expects `HEADINGS`' five and `heads.length === 5` (`scripts/e2e/journeys/subtypes.js` l.8, l.69-71, which leaves out only `kind-heading-complexes`). The sixth heading came with Everyday places (`818902613`, \"Everyday places: the kinds, the page's section, the layer and the signs (EP1-EP10)\", Dec 14), whose `3b274f3c2` taught `into.js` the new last section but not `subtypes.js`; green in the Dec 7 pass on `a1add8b4`. From reading, not bisected. Next: leave `kind-heading-everyday` out of the five as `kind-heading-complexes` is (or read only the categories' headings), test first.\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend e2e: the weekly full pass** (2026-12-14 to 12-15, base 0fd841fc9), `--deploy main`, the record only (no code). The owner chose it, \"Note-page yeses, then e2e (Recommended)\", 2026-12-14.\n  - Ran: every journey once on `main`'s own export (`npm run export:web`, then `npm run e2e:all -- --no-export`): 76 journeys, 3523 checks ok, 41 not ok in the pass; 36 red (each 2 of 2, the pass and alone), 5 flaky; 310 minutes. In three batches: the first pass (the full flow, which stopped in `atlas` at `look-cancel`, then 29 journeys by name, backup to outlines), cut by a container restart; resume 1 (22 by name, palette to subtypes), cut by a second restart; resume 2 (the other 20 by name with the full flow's unreached journeys, then each failing journey alone), with `e2e-all.js`'s own functions and settings.\n  - Red, already filed: atlas (the stop at `look-cancel`), capthread CT5, capturehome HC10, chronicle (the place passed as a low), drive (the stop at `atlas-card`), edit (three checks), gaps (GW1, GW8, the stop at `gap-keep`), journal (tend memories T53), notepage (fix note-camera-photo and its audit 6), placeoffer (PO5, both), replay (RC25, RC26, ui 1, 3, 5, 10 at 390 and 320, and the 25-minute limit in both runs), resurface (audit 12), scenic (fix preview-clutter audit 1), threads (fix thread-log audit 2, 7, 9), where (WB10); qol's tend map audit 25 and 34 failed only in the pass, `qol` green alone (243 ok), the load-sensitive item.\n  - Red and new: subtypes XS2 and XS23 (2 of 2), the sixth heading Everyday places brought; filed `[loop]` medium under \"Explore subtypes\".\n  - Flaky (green alone): placemap WM4 (two checks), qol tend map audit 26, replay RC20 and RC28.\n  - Balance: not read (an e2e pass). Lenses not run (an e2e pass). Nothing here has run on a phone.\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend e2e: the weekly full pass** (2026-12-14 to 12-15, base 0fd841fc9), `--deploy main`, the record only (no code). The owner chose it, \"Note-page yeses, then e2e (Recommended)\", 2026-12-14.\n  - Ran: every journey once on `main`'s own export (`npm run export:web`, then `npm run e2e:all -- --no-export`): 76 journeys, 3523 checks ok, 41 not ok in the pass; 37 red checks (each 2 of 2, the pass and alone, but qol's two), 5 flaky; 310 minutes. In three batches: the first pass (the full flow, which stopped in `atlas` at `look-cancel`, then 29 journeys by name, backup to outlines), cut by a container restart; resume 1 (22 by name, palette to subtypes), cut by a second restart; resume 2 (the other 20 by name with the full flow's unreached journeys, then each failing journey alone), with `e2e-all.js`'s own functions and settings.\n  - Red, already filed: atlas (the stop at `look-cancel`), capthread CT5, capturehome HC10, chronicle (the place passed as a low), drive (the stop at `atlas-card`), edit (three checks), gaps (GW1, GW8, the stop at `gap-keep`), journal (tend memories T53), notepage (fix note-camera-photo and its audit 6), placeoffer (PO5, both), replay (RC25, RC26, ui 1, 3, 5, 10 at 390 and 320, and the 25-minute limit in both runs), resurface (audit 12), scenic (fix preview-clutter audit 1), threads (fix thread-log audit 2, 7, 9), where (WB10); qol's tend map audit 25 and 34 failed only in the pass, `qol` green alone (243 ok), the load-sensitive item.\n  - Red and new: subtypes XS2 and XS23 (2 of 2), the sixth heading Everyday places brought; filed `[loop]` medium under \"Explore subtypes\".\n  - Flaky (green alone): placemap WM4 (two checks), qol tend map audit 26, replay RC20 and RC28.\n  - Balance: not read (an e2e pass). Lenses not run (an e2e pass). Nothing here has run on a phone.\n"
+    }
+  ]
+}

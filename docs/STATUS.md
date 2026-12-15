@@ -476,13 +476,12 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
 
 ### Last tend
 
-- **/tend inbox G34 yes** (2026-12-14, base e819fc7d6), `--deploy main`. The owner's yes in person, 2026-12-13: "G35 then G34 (Recommended)"; G35 was built the run before.
-  - Built: **G34, Everyday places** (`specs/everyday-places`, EP1-EP10): a layer last in Layers, the kinds in a last section of What I'm into, a quiet 22 px sign for each place of a picked kind from zoom 14, no name, never a find; thinned by key; the base map's own label of a picked kind hidden on the web.
-  - Commits: the spec and plan; the steward's review and the owner's answers; tests first (EP1-EP10, failing); the build; the native item and the phone's style key; the journeys; the StartSettings compile fix; the docs; the diff review's tests and fixes (audit 1-4); the owner's glyphs (audit 5); out of IN_PROGRESS.
-  - Reviews: the plan (the steward): accepted 7, deferred 0, rejected 0, and the owner's four answers. The diff (the auditor, 1 high, 1 medium, 7 low; the ux-reviewer, 4 medium, 3 low): accepted 5 (audit 1-4 and auditor 9's docs), deferred 8 (filed `[loop]` low), rejected 0, to the owner 1 (the glyphs, as a sheet: answered, audit 5); high 1.
-  - Filed: G41 (own signs for Pets, Florists, Garden centres and Bakeries), T91 (a way from the Explore tab's Layers line to What I'm into); DEFERRED's new "Everyday places" section, eight `[loop]` lows and one `[phone]` item.
-  - Balance: not read (an inbox build). Lenses not run (an inbox build). Inbox age: nothing to move.
-  - Checks: `npm test` 4663 (4662 pass, 1 todo not mine); journeys `everyday` 30, `into` 52, `layers` 37, `launch` 76, each alone. Nothing here has run on a phone.
+- **/tend e2e: the weekly full pass** (2026-12-14 to 12-15, base 0fd841fc9), `--deploy main`, the record only (no code). The owner chose it, "Note-page yeses, then e2e (Recommended)", 2026-12-14.
+  - Ran: every journey once on `main`'s own export (`npm run export:web`, then `npm run e2e:all -- --no-export`): 76 journeys, 3523 checks ok, 41 not ok in the pass; 37 red checks (each 2 of 2, the pass and alone, but qol's two), 5 flaky; 310 minutes. In three batches: the first pass (the full flow, which stopped in `atlas` at `look-cancel`, then 29 journeys by name, backup to outlines), cut by a container restart; resume 1 (22 by name, palette to subtypes), cut by a second restart; resume 2 (the other 20 by name with the full flow's unreached journeys, then each failing journey alone), with `e2e-all.js`'s own functions and settings.
+  - Red, already filed: atlas (the stop at `look-cancel`), capthread CT5, capturehome HC10, chronicle (the place passed as a low), drive (the stop at `atlas-card`), edit (three checks), gaps (GW1, GW8, the stop at `gap-keep`), journal (tend memories T53), notepage (fix note-camera-photo and its audit 6), placeoffer (PO5, both), replay (RC25, RC26, ui 1, 3, 5, 10 at 390 and 320, and the 25-minute limit in both runs), resurface (audit 12), scenic (fix preview-clutter audit 1), threads (fix thread-log audit 2, 7, 9), where (WB10); qol's tend map audit 25 and 34 failed only in the pass, `qol` green alone (243 ok), the load-sensitive item.
+  - Red and new: subtypes XS2 and XS23 (2 of 2), the sixth heading Everyday places brought; filed `[loop]` medium under "Explore subtypes".
+  - Flaky (green alone): placemap WM4 (two checks), qol tend map audit 26, replay RC20 and RC28.
+  - Balance: not read (an e2e pass). Lenses not run (an e2e pass). Nothing here has run on a phone.
 
 ### Open before the loop
 
