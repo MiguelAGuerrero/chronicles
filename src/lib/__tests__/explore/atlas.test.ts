@@ -441,8 +441,8 @@ test('fix busy-areas-twice: two pockets on one street list the street once, at t
 
 test('TP8: a graded town\'s heading and explanation say it is counted across its outline; a ring keeps "around its centre"', () => {
   assert.equal(kindsHeading('town', { extent: 'outline' }), 'What’s here');
-  assert.equal(kindsHeading('town', { extent: 'ring' }), 'What’s here · around its centre');
-  assert.equal(kindsHeading('town', undefined), 'What’s here · around its centre');
+  assert.equal(kindsHeading('town', { extent: 'ring' }), 'What’s here · around its center');
+  assert.equal(kindsHeading('town', undefined), 'What’s here · around its center');
   assert.equal(kindsHeading('neighborhood', undefined), 'What’s here');
   const whole = marksExplained({ extent: 'outline' }).join(' ');
   assert.match(whole, /whole outline/);

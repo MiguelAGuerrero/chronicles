@@ -152,7 +152,7 @@ test('EP2: the drawing\'s sixteen are there in its words', async () => {
   const labels = (s: string) => EVERYDAY_KINDS.filter((k) => k.section === s).map((k) => k.label);
   for (const l of ['Cafés', 'Bakeries', 'Ice cream', 'Restaurants', 'Pubs and bars', 'Wine shops']) assert.ok(labels('food').includes(l), l);
   // Art supplies is Art and crafts since the diff review (the owner, 2026-12-14): it holds shop=art and shop=craft.
-  for (const l of ['Antiques', 'Books', 'Second-hand and thrift', 'Records and music', 'Florists', 'Clothes', 'Gifts', 'Art and crafts', 'Opticians', 'Bicycles'])
+  for (const l of ['Antiques', 'Books', 'Secondhand and thrift', 'Records and music', 'Florists', 'Clothes', 'Gifts', 'Art and crafts', 'Opticians', 'Bicycles'])
     assert.ok(labels('shops').includes(l), l);
   assert.deepEqual(labels('food').slice(0, 6), ['Cafés', 'Bakeries', 'Ice cream', 'Restaurants', 'Pubs and bars', 'Wine shops'], 'in the drawing\'s order');
 });

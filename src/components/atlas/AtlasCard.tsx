@@ -265,7 +265,7 @@ export function AtlasCard(props: {
               vanishes, layers audit 9), and for a town said of the ground around its centre, as "What's here" is. */}
           {onFoot.words && (
             <View style={styles.sec} testID="atlas-onfoot">
-              <Text style={styles.secTitle} accessibilityRole="header">{area.level === 'town' ? 'On foot · around its centre' : 'On foot'}</Text>
+              <Text style={styles.secTitle} accessibilityRole="header">{area.level === 'town' ? 'On foot · around its center' : 'On foot'}</Text>
               <Text style={styles.onFoot} testID="atlas-onfoot-words">{onFoot.words}</Text>
               <Text style={styles.muted}>From OpenStreetMap and Overture.</Text>
             </View>

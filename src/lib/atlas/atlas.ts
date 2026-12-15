@@ -838,7 +838,7 @@ export const marksExplained = (p: Pick<AtlasProfile, 'extent'> | null | undefine
 
 /** TP8: the card's heading over the kinds: a town counted across its outline is no longer "around its centre". */
 export const kindsHeading = (level: AtlasLevel, p: Pick<AtlasProfile, 'extent'> | null | undefined): string =>
-  level === 'town' && p?.extent !== 'outline' ? 'What’s here · around its centre' : 'What’s here';
+  level === 'town' && p?.extent !== 'outline' ? 'What’s here · around its center' : 'What’s here';
 
 /**
  * SF2, SF3: an area's storefront streets, one list: a graded town's pockets named for a street (TP7: a pocket no street runs

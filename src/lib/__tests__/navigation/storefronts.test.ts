@@ -13,7 +13,7 @@ test('SF8: the leaning is Storefronts, and a route leaning on it is titled "Alon
   assert.ok((scenic.LEANINGS as readonly string[]).includes('storefronts'));
   const words = (scenic as unknown as { LEANING_WORDS: Record<string, { label: string; note: string }> }).LEANING_WORDS;
   assert.equal(words.storefronts.label, 'Storefronts');
-  assert.equal(words.storefronts.note, 'Along streets of shops and cafés, the high street');
+  assert.equal(words.storefronts.note, 'Along streets of shops and cafés, the main street');
   const o = { leanings: ['storefronts'], route: { coords: [], distanceM: 1000, durationS: 700, steps: [] }, passes: { parks: [], streets: [], found: [], unfound: 0 } } as unknown as RouteOption;
   assert.equal(scenic.rowWords(o, 'km').title, 'Along storefronts');
 });

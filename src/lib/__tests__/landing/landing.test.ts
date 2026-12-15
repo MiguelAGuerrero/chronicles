@@ -174,7 +174,7 @@ test('landing: with nothing dense, the fallbacks run in order and say which (L6)
   // (c) the town centre, on its nearest named street.
   const c = run({ segments: street('Elm Street', [-600, -100], [600, -100]) });
   assert.equal(c.basis, 'centre');
-  assert.equal(c.reason, 'Town centre');
+  assert.equal(c.reason, 'Town center');
   assert.equal(c.landing!.street, 'Elm Street');
   assert.ok(distanceM(c.landing!.at, m(0, -100)) < 5);
   // Density wins over names: a strip on Avenue 300 beats a Main Street with nothing on it.

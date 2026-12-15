@@ -111,7 +111,7 @@ export const LAYERS: readonly LayerDef[] = [
     defaultOn: true,
     // Its key is a line, not a swatch: the signs wear each kind's own glyph.
     legend: [],
-    note: 'A small grey sign for each kind you pick in What I’m into, never a find.',
+    note: 'A small gray sign for each kind you pick in What I’m into, never a find.',
   },
 ];
 

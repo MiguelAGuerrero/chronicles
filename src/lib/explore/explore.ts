@@ -105,7 +105,7 @@ export const KINDS: readonly KindInfo[] = [
   ...small('nature', 'parks'),
   { id: 'museums', label: 'Museums and galleries', icon: 'images-outline', category: 'culture' },
   ...small('museums', 'culture'),
-  { id: 'theatres', label: 'Theatres', icon: 'ticket-outline', category: 'culture' },
+  { id: 'theatres', label: 'Theaters', icon: 'ticket-outline', category: 'culture' },
   ...small('theatres', 'culture'),
   // PK11-PK13: community centres (by a notable name), arts centres and libraries, in Culture (the owner, Nov 10).
   { id: 'community', label: 'Community spaces', icon: 'reader-outline', category: 'culture' },

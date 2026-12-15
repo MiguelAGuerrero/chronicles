@@ -37,8 +37,8 @@ const SAY: Record<TurnSay | 'on', string> = {
   right: 'Right',
   'keep-left': 'Keep left',
   'keep-right': 'Keep right',
-  join: 'Onto the motorway',
-  leave: 'Off the motorway',
+  join: 'Onto the highway',
+  leave: 'Off the highway',
   on: 'On this road',
 };
 
@@ -62,8 +62,8 @@ const SPOKEN: Record<TurnSay, string> = {
   right: 'Right ahead.',
   'keep-left': 'Keep left ahead.',
   'keep-right': 'Keep right ahead.',
-  join: 'The motorway ahead.',
-  leave: 'Off the motorway ahead.',
+  join: 'The highway ahead.',
+  leave: 'Off the highway ahead.',
 };
 /** RE25: what is spoken as a turn nears: the turn alone. */
 export const spokenTurn = (say: TurnSay): string => SPOKEN[say];

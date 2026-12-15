@@ -1,0 +1,26 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "The road engine",
+        "--after",
+        "on a phone, start an outing toward a town a drive away"
+      ],
+      "body": "- [ ] **Do:** on a phone, with \"Drive there\" guiding, take a road onto a motorway (a US interstate or freeway) and off it again, the sound on. **Expect:** the turn is spoken \"The highway ahead.\" and \"Off the highway ahead.\", and the bar reads \"Onto the highway\" and \"Off the highway\" with the distance; never \"motorway\" (fix us-spelling, decision 0307; `roads/words.ts` over `expo-speech`; the spoken line is never heard on the web build)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "remove",
+        "Every on-screen word in American spelling (decision 0307",
+        "--reason",
+        "shipped by fix us-spelling (run 8), as the owner chose, 2026-12-15: \"Kind names now, the rest as run 8 (Recommended)\"; the list picks \"Change all 8 (Recommended)\" and \"Change those three (Recommended)\""
+      ],
+      "target": "sha256:283def01e6767565697331d9d25860187da17eea72d2c92aa2b8ddcbdb15e320"
+    }
+  ]
+}

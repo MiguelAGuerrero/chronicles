@@ -82,9 +82,9 @@ async function run(h) {
     check(after.page === 'lined:Central Falls|tinted:Pawtucket', `TB2: the town's page draws its border tinted (${after.page})`);
     // Pawtucket is 2 km across: framed whole, the map is zoomed out from the 800 m ring it opens on.
     check(after.zoom < before.zoom - 0.5, `TB11: Explore zooms out to frame the whole town (z${after.zoom.toFixed(2)}, the ring alone z${before.zoom.toFixed(2)})`);
-    // TP1, TP8: a town known by its outline is counted across it: its card no longer says "around its centre", and says so.
-    check(/what’s here/i.test(after.card) && !/around its centre/i.test(after.card) && /whole outline/.test(after.how),
-      `TP8: a town counted across its outline says "What's here" with no "around its centre", and how it counts (${after.card.replace(/\s+/g, ' ').slice(0, 120)} | ${after.how.replace(/\s+/g, ' ')})`);
+    // TP1, TP8: a town known by its outline is counted across it: its card no longer says "around its center", and says so.
+    check(/what’s here/i.test(after.card) && !/around its cent(er|re)/i.test(after.card) && /whole outline/.test(after.how),
+      `TP8: a town counted across its outline says "What's here" with no "around its center", and how it counts (${after.card.replace(/\s+/g, ' ').slice(0, 120)} | ${after.how.replace(/\s+/g, ' ')})`);
     // fix explore-fit-area: the whole of Pawtucket's outline is in view, near you and on its own page, whose
     // areas, listed after the border, once framed only its point and a neighborhood.
     const holdsTown = ([w, s, e, n] = []) => {

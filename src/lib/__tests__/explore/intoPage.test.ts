@@ -149,7 +149,7 @@ test('tend explore audit 46: each muted line names only words from its category\
   assert.equal(line('history'), 'Monuments, buildings, places of worship and cemeteries');
   assert.equal(line('art'), 'Statues, murals, fountains and signs');
   assert.equal(line('parks'), 'Parks, gardens and nature');
-  assert.equal(line('culture'), 'Museums, theatres and community spaces');
+  assert.equal(line('culture'), 'Museums, theaters and community spaces');
   assert.equal(line('viewpoints'), 'Viewpoints, attractions and curiosities');
   for (const c of CATEGORY_ORDER) {
     const ids = KINDS.filter((k) => k.category === c).map((k) => k.id as string);

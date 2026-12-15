@@ -107,8 +107,8 @@ test('RE20, RE21, RE25, RE26, RE32: the words of a drive: the turn and how far, 
   assert.equal(w.turnLine({ say: 'right', toM: 350 }, 'km'), 'Right. 350\u00a0m.');
   assert.equal(w.turnLine({ say: 'keep-left', toM: 900 }, 'km'), 'Keep left. 900\u00a0m.');
   assert.equal(w.turnLine({ say: 'keep-right', toM: 900 }, 'km'), 'Keep right. 900\u00a0m.');
-  assert.equal(w.turnLine({ say: 'join', toM: 5000 }, 'km'), 'Onto the motorway. 5.0\u00a0km.');
-  assert.equal(w.turnLine({ say: 'leave', toM: 31_000 }, 'km'), 'Off the motorway. 31\u00a0km.');
+  assert.equal(w.turnLine({ say: 'join', toM: 5000 }, 'km'), 'Onto the highway. 5.0\u00a0km.');
+  assert.equal(w.turnLine({ say: 'leave', toM: 31_000 }, 'km'), 'Off the highway. 31\u00a0km.');
   assert.equal(w.turnLine({ say: 'on', toM: 12_000 }, 'km'), 'On this road. 12\u00a0km.');
   assert.equal(w.DRIVE_LABEL, 'Drive there');
   assert.equal(w.END_LABEL, 'End directions');
@@ -146,8 +146,8 @@ test('RE25, RE32: what is spoken is the turn alone: no distance left, time, dest
   assert.equal(w.spokenTurn('right'), 'Right ahead.');
   assert.equal(w.spokenTurn('keep-left'), 'Keep left ahead.');
   assert.equal(w.spokenTurn('keep-right'), 'Keep right ahead.');
-  assert.equal(w.spokenTurn('join'), 'The motorway ahead.');
-  assert.equal(w.spokenTurn('leave'), 'Off the motorway ahead.');
+  assert.equal(w.spokenTurn('join'), 'The highway ahead.');
+  assert.equal(w.spokenTurn('leave'), 'Off the highway ahead.');
   assert.equal(w.MUTE_LABEL, 'Mute turns');
   assert.equal(w.UNMUTE_LABEL, 'Say turns');
   for (const say of ['left', 'right', 'keep-left', 'keep-right', 'join', 'leave'] as const) assert.doesNotMatch(w.spokenTurn(say), /\d|\b(min|minutes?|km|mi|metres?|miles?|arriv\w*|recalculat\w*|toward)\b/i);

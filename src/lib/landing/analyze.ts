@@ -337,7 +337,7 @@ export function analyzeArea(o: {
   // (c) the town centre, on its nearest named street.
   const any = nearestTo(named);
   return {
-    basis: 'centre', reason: 'Town centre', pockets: [], strips: [], graded: g.graded,
+    basis: 'centre', reason: 'Town center', pockets: [], strips: [], graded: g.graded,
     landing: any ? { at: toLL(any.q), street: any.name, via: 'fallback' } : { at: o.centre, street: null, via: 'fallback' },
   };
 }

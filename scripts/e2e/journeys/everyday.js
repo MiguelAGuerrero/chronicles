@@ -230,8 +230,8 @@ async function run(h) {
 
   // fix kind-names (the owner, 2026-12-15): each renamed row ("Pharmacies and drugstores", the longest label, "Newsstands and kiosks",
   // "Plants and gardening", "Jewelry and watches") whole on one line beside its switch at 320 and 390 px, and the Layers line naming
-  // them, three kinds by name (the line's longest case), in two sets.
-  const RENAMED = { chemists: 'Pharmacies and drugstores', newsagents: 'Newsstands and kiosks', garden: 'Plants and gardening', jewellery: 'Jewelry and watches' };
+  // them, three kinds by name (the line's longest case), in two sets. Since fix us-spelling, "Secondhand and thrift" (decision 0307) too.
+  const RENAMED = { chemists: 'Pharmacies and drugstores', newsagents: 'Newsstands and kiosks', garden: 'Plants and gardening', jewellery: 'Jewelry and watches', thrift: 'Secondhand and thrift' };
   const roomOf = (kind) => pg.evaluate((k) => {
     const row = document.querySelector(`[data-testid=into-page] [data-testid=everyday-kind-${k}]`);
     const leaf = row && [...row.querySelectorAll('*')].find((x) => x.childElementCount === 0 && /[A-Za-z]{3}/.test(x.textContent || ''));
@@ -276,7 +276,7 @@ async function run(h) {
     await pg.waitForTimeout(800);
     await shot(pg, `everyday-panel-${name}-390`);
   };
-  await lineAt(['antiques', 'thrift', 'chemists'], 'Antiques, Second-hand and thrift and Pharmacies and drugstores.', 'pharmacies');
+  await lineAt(['antiques', 'thrift', 'chemists'], 'Antiques, Secondhand and thrift and Pharmacies and drugstores.', 'pharmacies');
   await lineAt(['jewellery', 'garden', 'newsagents'], 'Jewelry and watches, Plants and gardening and Newsstands and kiosks.', 'renamed');
   await c.close();
 }

@@ -28,7 +28,7 @@ export const DEFAULT_LEANINGS: readonly Leaning[] = ['green', 'sights', 'storefr
 export const LEANING_WORDS: Record<Leaning, { label: string; note: string }> = {
   green: { label: 'Green', note: 'Through parks, gardens and woods' },
   sights: { label: 'Sights', note: 'Past places worth seeing, of the kinds you’re into' },
-  storefronts: { label: 'Storefronts', note: 'Along streets of shops and cafés, the high street' },
+  storefronts: { label: 'Storefronts', note: 'Along streets of shops and cafés, the main street' },
   newToYou: { label: 'New to you', note: 'Through streets your walks haven’t been down' },
 };
 

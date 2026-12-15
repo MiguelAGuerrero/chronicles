@@ -126,7 +126,7 @@ export function StartSettings(props: {
             accessibilityRole="radio"
             accessibilityState={{ checked: units === u }}
             aria-checked={units === u}
-            accessibilityLabel={u === 'km' ? 'Kilometres and metres' : 'Miles and feet'}
+            accessibilityLabel={u === 'km' ? 'Kilometers and meters' : 'Miles and feet'}
             onPress={() => void saveUnits(u)}
             style={[styles.segmentBtn, units === u && styles.segmentOn]}
           >

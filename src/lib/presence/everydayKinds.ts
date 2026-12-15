@@ -41,7 +41,7 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'groceries', label: 'Groceries', section: 'food', icon: 'bag-outline', subclasses: ['supermarket', 'convenience', 'greengrocer', 'butcher', 'seafood', 'general'] },
   { id: 'antiques', label: 'Antiques', section: 'shops', icon: 'archive-outline', subclasses: ['antiques'] },
   { id: 'books', label: 'Books', section: 'shops', icon: 'book-outline', subclasses: ['books'] },
-  { id: 'thrift', label: 'Second-hand and thrift', section: 'shops', icon: 'repeat-outline', subclasses: ['second_hand', 'charity'] },
+  { id: 'thrift', label: 'Secondhand and thrift', section: 'shops', icon: 'repeat-outline', subclasses: ['second_hand', 'charity'] },
   { id: 'music', label: 'Records and music', section: 'shops', icon: 'disc-outline', subclasses: ['music', 'musical_instrument'] },
   { id: 'florists', label: 'Florists', section: 'shops', icon: 'heart-outline', subclasses: ['florist'] },
   { id: 'clothes', label: 'Clothes', section: 'shops', icon: 'shirt-outline', subclasses: ['clothes', 'shoes', 'boutique', 'fashion', 'bag'] },
