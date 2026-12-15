@@ -227,6 +227,57 @@ async function run(h) {
   await shot(pg, 'everyday-signs-320');
   await openPanel(pg);
   await shot(pg, 'everyday-panel-320');
+
+  // fix kind-names (the owner, 2026-12-15): each renamed row ("Pharmacies and drugstores", the longest label, "Newsstands and kiosks",
+  // "Plants and gardening", "Jewelry and watches") whole on one line beside its switch at 320 and 390 px, and the Layers line naming
+  // them, three kinds by name (the line's longest case), in two sets.
+  const RENAMED = { chemists: 'Pharmacies and drugstores', newsagents: 'Newsstands and kiosks', garden: 'Plants and gardening', jewellery: 'Jewelry and watches' };
+  const roomOf = (kind) => pg.evaluate((k) => {
+    const row = document.querySelector(`[data-testid=into-page] [data-testid=everyday-kind-${k}]`);
+    const leaf = row && [...row.querySelectorAll('*')].find((x) => x.childElementCount === 0 && /[A-Za-z]{3}/.test(x.textContent || ''));
+    if (!leaf) return null;
+    const range = document.createRange();
+    range.selectNodeContents(leaf);
+    const rects = [...range.getClientRects()];
+    const sw = [...row.querySelectorAll('*')].map((x) => x.getBoundingClientRect()).filter((r) => r.left > rects[0].right - 1 && r.width > 20);
+    return { text: leaf.textContent, lines: new Set(rects.map((r) => Math.round(r.top))).size, right: Math.round(rects[rects.length - 1].right),
+      switchLeft: sw.length ? Math.round(Math.min(...sw.map((r) => r.left))) : null };
+  }, kind);
+  const lineAt = async (picks, want, name) => {
+    await pg.keyboard.press('Escape');
+    await pg.waitForTimeout(500);
+    await pg.setViewportSize({ width: 320, height: 640 });
+    if (!(await openInto(pg))) return check(false, 'fix kind-names: the page opens');
+    const on = await pg.evaluate(() => [...document.querySelectorAll('[data-testid=into-page] [data-testid^=everyday-kind-]')]
+      .filter((e) => e.getAttribute('aria-checked') === 'true').map((e) => e.getAttribute('data-testid').slice('everyday-kind-'.length)));
+    for (const k of [...on.filter((k) => !picks.includes(k)), ...picks.filter((k) => !on.includes(k))]) await pick(pg, k);
+    for (const w of [320, 390]) {
+      await pg.setViewportSize({ width: w, height: w === 320 ? 640 : 844 });
+      for (const k of picks.filter((k) => RENAMED[k])) {
+        await intoScrollTo(pg, `everyday-kind-${k}`);
+        await intoSettled(pg);
+        await shot(pg, `everyday-into-${k}-${w}`);
+        const r = await roomOf(k);
+        check(r && r.text === RENAMED[k] && r.lines === 1 && (r.switchLeft == null || r.right <= r.switchLeft),
+          `fix kind-names: at ${w} px the row reads "${RENAMED[k]}", whole on one line, clear of its switch (${JSON.stringify(r)})`);
+      }
+    }
+    await pg.setViewportSize({ width: 320, height: 640 });
+    await closeInto(pg);
+    await drawerTo(pg, 'peek');
+    await pg.waitForTimeout(1500);
+    await openPanel(pg);
+    const line = await panelLine(pg);
+    check(line === `${want} Set in ${INTO}.`, `fix kind-names: the Layers line names the kinds by their new names (${line})`);
+    await pg.locator(`${id('layer-status-everyday')}:visible`).first().scrollIntoViewIfNeeded().catch(() => {});
+    await pg.waitForTimeout(300);
+    await shot(pg, `everyday-panel-${name}-320`);
+    await pg.setViewportSize({ width: 390, height: 844 });
+    await pg.waitForTimeout(800);
+    await shot(pg, `everyday-panel-${name}-390`);
+  };
+  await lineAt(['antiques', 'thrift', 'chemists'], 'Antiques, Second-hand and thrift and Pharmacies and drugstores.', 'pharmacies');
+  await lineAt(['jewellery', 'garden', 'newsagents'], 'Jewelry and watches, Plants and gardening and Newsstands and kiosks.', 'renamed');
   await c.close();
 }
 

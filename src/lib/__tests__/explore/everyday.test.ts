@@ -326,8 +326,9 @@ test('EP8: the maps with a Layers panel pass the kinds; no other WalkMap does', 
 
 test('EP9: the longest label fits a 320 px row', async () => {
   const { EVERYDAY_KINDS } = await kinds();
-  // The drawing's longest row, "Second-hand and thrift", is whole at 320 px (Into320): no label is longer.
-  const longest = 'Second-hand and thrift'.length;
+  // The drawing's longest row was "Second-hand and thrift"; since fix kind-names the longest is "Pharmacies and drugstores", which the
+  // `everyday` journey shows whole on one line at 320 px, 19 px clear of its switch (Chromium's font): no label is longer.
+  const longest = 'Pharmacies and drugstores'.length;
   for (const k of EVERYDAY_KINDS) assert.ok(k.label.length <= longest, `${k.label} fits`);
 });
 
@@ -448,4 +449,32 @@ test('everyday-places audit 5: no everyday glyph is one a map screen\'s button w
   for (const [a, b] of LOOK_ALIKE) assert.ok(!(mine.includes(a) && mine.includes(b)) || !!KEPT_BY_OWNER[a], `${a} and ${b} are both everyday glyphs`);
   for (const g of ['key', 'albums', 'pricetag', 'fish', 'bag-handle', 'pizza']) assert.ok(!mine.includes(g) || KEPT_BY_OWNER[g], `${g} was flagged and no pick keeps it`);
   for (const [g, as] of Object.entries(READS_AS)) assert.ok(!mine.includes(g) || KEPT_BY_OWNER[g], `${g} reads as ${as}`);
+});
+
+// fix kind-names (the owner, 2026-12-15: "I don't think anyone thinks in that term"): "Chemists" is a British word, and the kind holds
+// pharmacies too; the owner's name, "Pharmacies and drugstores (Recommended)". The id stays: it is a stored pick.
+test('fix kind-names: the chemists kind is called Pharmacies and drugstores, its id and its places kept', async () => {
+  const { EVERYDAY_KINDS, everydayKindOf, parsePicked, everydayLine } = await kinds();
+  const k = EVERYDAY_KINDS.find((x) => x.id === 'chemists');
+  assert.equal(k?.label, 'Pharmacies and drugstores');
+  assert.equal(everydayKindOf('shop', 'chemist'), 'chemists');
+  assert.equal(everydayKindOf('pharmacy', 'pharmacy'), 'chemists');
+  assert.deepEqual(parsePicked('["chemists"]'), ['chemists'], 'a pick stored before the rename still reads');
+  assert.equal(everydayLine(['chemists'], false), 'Pharmacies and drugstores.');
+});
+
+// The sweep the owner asked for (2026-12-15, the words pause): the other one-country words. "Newsstands and kiosks (Recommended)",
+// "Plants and gardening (Recommended)", "Jewelry and watches" (the owner's own pick, the US spelling); Wine shops kept. Ids kept.
+test('fix kind-names: Newsagents, Garden centres and Jewellery are renamed by the owner\'s picks, their ids and places kept', async () => {
+  const { EVERYDAY_KINDS, everydayKindOf, parsePicked } = await kinds();
+  const label = (id: string) => EVERYDAY_KINDS.find((x) => x.id === id)?.label;
+  assert.equal(label('newsagents'), 'Newsstands and kiosks');
+  assert.equal(label('garden'), 'Plants and gardening');
+  assert.equal(label('jewellery'), 'Jewelry and watches');
+  assert.equal(label('wine'), 'Wine shops');
+  assert.equal(everydayKindOf('shop', 'kiosk'), 'newsagents');
+  assert.equal(everydayKindOf('shop', 'garden_centre'), 'garden');
+  assert.equal(everydayKindOf('shop', 'watches'), 'jewellery');
+  assert.deepEqual(parsePicked('["jewellery","garden","newsagents"]'), ['jewellery', 'garden', 'newsagents'], 'picks stored before the rename still read');
+  for (const old of ['Chemists', 'Newsagents', 'Garden centres', 'Jewellery']) assert.ok(!EVERYDAY_KINDS.some((k) => k.label === old), `no row reads ${old}`);
 });
