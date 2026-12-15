@@ -14,9 +14,11 @@ const IONS: Record<string, number> = JSON.parse(readFileSync(join(SRC, '..', 'no
 const kinds = () => import('../../presence/everydayKinds');
 const glyphs = () => import('../../explore/ownGlyphs');
 
-const OWN: Record<string, string> = { pets: 'own:pets', florists: 'own:florists', garden: 'own:plant', bakeries: 'own:bakeries' };
-// Every other kind's glyph as it stood at the base (e4d057e22): the rule keeps them (OS2).
+// What shipped (the owner's look check, 2026-12-15): Garden centres and Bakeries; Pets keeps the fish and Florists the heart.
+const OWN: Record<string, string> = { garden: 'own:plant', bakeries: 'own:bakeries' };
+// Every other kind's glyph as it stood at the base (e4d057e22): the rule keeps them (OS2); Pets and Florists by the owner's fallbacks.
 const KEPT: Record<string, string> = {
+  pets: 'fish-outline', florists: 'heart-outline',
   cafes: 'cafe-outline', ice_cream: 'ice-cream-outline', restaurants: 'restaurant-outline', pubs: 'pint-outline', wine: 'wine-outline',
   quick_food: 'fast-food-outline', delis: 'egg-outline', groceries: 'bag-outline', antiques: 'archive-outline', books: 'book-outline',
   thrift: 'repeat-outline', music: 'disc-outline', clothes: 'shirt-outline', gifts: 'gift-outline', art: 'shapes-outline',
@@ -26,7 +28,7 @@ const KEPT: Record<string, string> = {
   department: 'bag-handle-outline',
 };
 
-test('OS1: Pets, Florists, Garden centres and Bakeries wear our own drawings', async () => {
+test('OS1: Garden centres and Bakeries wear our own drawings; Pets and Florists keep their Ionicons glyph by the owner\'s fallback', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { ownGlyph } = await glyphs();
   for (const [id, icon] of Object.entries(OWN)) {
@@ -42,14 +44,14 @@ test('OS1: Pets, Florists, Garden centres and Bakeries wear our own drawings', a
 test('OS2: an own drawing only where Ionicons has none: the four, each with why; every other kind\'s glyph as it was', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { OWN_GLYPHS, OWN_WHY } = await glyphs();
-  assert.deepEqual(Object.keys(OWN_GLYPHS).sort(), ['bakeries', 'florists', 'pets', 'plant']);
+  assert.deepEqual(Object.keys(OWN_GLYPHS).sort(), ['bakeries', 'plant']);
   for (const name of Object.keys(OWN_GLYPHS)) assert.ok((OWN_WHY as Record<string, string>)[name]?.length > 20, `${name} says why Ionicons has none`);
   for (const k of EVERYDAY_KINDS) {
     if (OWN[k.id]) continue;
     assert.equal(k.icon, KEPT[k.id], `${k.label} keeps its Ionicons glyph`);
     assert.ok(k.icon in IONS, `${k.label}'s ${k.icon} is Ionicons'`);
   }
-  assert.equal(EVERYDAY_KINDS.filter((k) => k.icon.startsWith('own:')).length, 4);
+  assert.equal(EVERYDAY_KINDS.filter((k) => k.icon.startsWith('own:')).length, 2);
 });
 
 test('OS3: each drawing is on Ionicons\' grid and stroke, unfilled but for dots', async () => {
@@ -66,17 +68,15 @@ test('OS3: each drawing is on Ionicons\' grid and stroke, unfilled but for dots'
   }
 });
 
-test('OS4: no drawing is a find\'s, a button\'s or another kind\'s, and the four leave audit 5\'s exceptions', async () => {
+test('OS4: no drawing is a find\'s, a button\'s or another kind\'s, and the two leave audit 5\'s exceptions', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { OWN_GLYPHS } = await glyphs();
   const worn = EVERYDAY_KINDS.map((k) => k.icon.replace(/-(outline|sharp)$/, ''));
-  for (const g of ['fish', 'heart', 'cut', 'pizza']) assert.ok(!worn.includes(g), `${g} is no longer worn`);
+  for (const g of ['cut', 'pizza']) assert.ok(!worn.includes(g), `${g} is no longer worn`);
   // No two drawings alike, and none an Ionicons name (so no find, button or other kind wears it).
   const drawn = Object.values(OWN_GLYPHS).map((g) => JSON.stringify(g));
   assert.equal(new Set(drawn).size, drawn.length, 'no two drawings alike');
   for (const name of Object.keys(OWN_GLYPHS)) assert.ok(!(name in IONS) && !(`own:${name}` in IONS), `${name} is not an Ionicons name`);
-  // Florists' bouquet has no cone (the look pause): no closed three-point path pointing down below its heads.
-  for (const d of OWN_GLYPHS.florists.stroke) assert.ok(!/^M\d+,\d+ L\d+,4\d\d L\d+,\d+ Z$/.test(d), `no cone: ${d}`);
 });
 
 test('OS5: SwitchRow draws an own glyph with the drawing and an Ionicons name as before', () => {

@@ -18,7 +18,8 @@ export interface EverydayKind {
   /**
    * An Ionicons name: no kind of find wears it, no button of the map screens, and no other everyday kind (decision 0302); the
    * owner picked the flagged ones from a sheet at G34's look pause. `own:<name>` only where Ionicons has no fair glyph (decision
-   * 0306): a drawing of our own in `explore/ownGlyphs.ts` (Pets, Florists, Garden centres, Bakeries).
+   * 0306): a drawing of our own in `explore/ownGlyphs.ts` (Garden centres, Bakeries); Pets keeps the fish and Florists the heart
+   * by the owner's look check (2026-12-15).
    */
   icon: string;
   /** The tiles' subclasses that are this kind, under whatever class carries them. */
@@ -42,7 +43,7 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'books', label: 'Books', section: 'shops', icon: 'book-outline', subclasses: ['books'] },
   { id: 'thrift', label: 'Second-hand and thrift', section: 'shops', icon: 'repeat-outline', subclasses: ['second_hand', 'charity'] },
   { id: 'music', label: 'Records and music', section: 'shops', icon: 'disc-outline', subclasses: ['music', 'musical_instrument'] },
-  { id: 'florists', label: 'Florists', section: 'shops', icon: 'own:florists', subclasses: ['florist'] },
+  { id: 'florists', label: 'Florists', section: 'shops', icon: 'heart-outline', subclasses: ['florist'] },
   { id: 'clothes', label: 'Clothes', section: 'shops', icon: 'shirt-outline', subclasses: ['clothes', 'shoes', 'boutique', 'fashion', 'bag'] },
   { id: 'gifts', label: 'Gifts', section: 'shops', icon: 'gift-outline', subclasses: ['gift', 'souvenir'] },
   { id: 'art', label: 'Art and crafts', section: 'shops', icon: 'shapes-outline', subclasses: ['art', 'craft', 'fabric', 'frame'] },
@@ -56,7 +57,7 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'hardware', label: 'Hardware', section: 'shops', icon: 'build-outline', subclasses: ['hardware', 'doityourself', 'paint'] },
   { id: 'home', label: 'Home and furniture', section: 'shops', icon: 'file-tray-full-outline', subclasses: ['furniture', 'interior_decoration', 'houseware'] },
   { id: 'garden', label: 'Garden centres', section: 'shops', icon: 'own:plant', subclasses: ['garden_centre'] },
-  { id: 'pets', label: 'Pets', section: 'shops', icon: 'own:pets', subclasses: ['pet'] },
+  { id: 'pets', label: 'Pets', section: 'shops', icon: 'fish-outline', subclasses: ['pet'] },
   { id: 'phones', label: 'Phones and electronics', section: 'shops', icon: 'phone-portrait-outline', subclasses: ['mobile_phone', 'electronics', 'computer'] },
   { id: 'chemists', label: 'Chemists', section: 'shops', icon: 'bandage-outline', subclasses: ['chemist', 'pharmacy'] },
   { id: 'newsagents', label: 'Newsagents', section: 'shops', icon: 'newspaper-outline', subclasses: ['newsagent', 'kiosk'] },

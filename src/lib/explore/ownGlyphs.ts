@@ -5,7 +5,7 @@
  * icon set: "We fill in the gaps, not that we are trying to replace the icon set we're using" (the owner, 2026-12-15). Its scope is
  * "a type of interest or store", so a kind of find with no fair glyph may take one too, each shown to the owner on a sheet first.
  * Each drawing is SVG path data on Ionicons' own 512 grid, stroked as its outline glyphs are (32 wide, round ends and joins), unfilled
- * but for small dots, so at a sign's 13 px it weighs as the other signs do. A kind names one as `own:<name>` in place of an Ionicons
+ * (a fill only for small dots), so at a sign's 13 px it weighs as the other signs do. A kind names one as `own:<name>` in place of an Ionicons
  * name (named for the drawing, never a source's tag: presence-readers audit 1); the web map's canvas, the phone's sign and a row's icon draw it from these paths, with no font to load.
  */
 
@@ -19,34 +19,13 @@ export interface OwnDrawing {
   fill?: readonly string[];
 }
 
-/** The kinds Ionicons has no fair glyph for, by the owner's picks of 2026-12-15. */
-export type OwnName = 'pets' | 'florists' | 'plant' | 'bakeries';
+/**
+ * The drawings that shipped, by the owner's look check of 2026-12-15: Garden centres' plant in a pot and Bakeries' scored loaf. Pets
+ * keeps the fish and Florists the heart ("Pets keeps the fish for now", "Fall back to the heart"): their drawings did not read.
+ */
+export type OwnName = 'plant' | 'bakeries';
 
 export const OWN_GLYPHS: Readonly<Record<OwnName, OwnDrawing>> = {
-  pets: {
-    stroke: [
-      'M152,200 C152,128 360,128 360,200 L360,320 C360,408 304,448 256,448 C208,448 152,408 152,320 Z',
-      'M168,168 C112,144 48,184 48,256 C48,336 88,360 136,336',
-      'M344,168 C400,144 464,184 464,256 C464,336 424,360 376,336',
-    ],
-    fill: [
-      'M196,272a20,20 0 1,0 40,0a20,20 0 1,0 -40,0',
-      'M276,272a20,20 0 1,0 40,0a20,20 0 1,0 -40,0',
-      'M224,352a32,24 0 1,0 64,0a32,24 0 1,0 -64,0',
-    ],
-  },
-  florists: {
-    stroke: [
-      'M204,52 L204,100 C204,148 308,148 308,100 L308,52 L273,84 L256,44 L239,84 Z',
-      'M96,132 L96,180 C96,228 192,228 192,180 L192,132 L160,164 L144,124 L128,164 Z',
-      'M320,132 L320,180 C320,228 416,228 416,180 L416,132 L384,164 L368,124 L352,164 Z',
-      'M256,144 L256,472',
-      'M160,224 L248,352 L216,472',
-      'M352,224 L264,352 L296,472',
-      'M256,352 C208,304 160,320 176,360 C188,392 232,376 256,352 Z',
-      'M256,352 C304,304 352,320 336,360 C324,392 280,376 256,352 Z',
-    ],
-  },
   plant: {
     stroke: [
       'M128,288 L384,288 L384,336 L128,336 Z',
@@ -70,8 +49,6 @@ export type OwnGlyphName = `own:${OwnName}`;
 
 /** OS2: why Ionicons has no fair glyph for each, as the look pause's sheet showed it beside its worst case. */
 export const OWN_WHY: Record<OwnName, string> = {
-  pets: 'Ionicons\' only animals are the paw (Zoos and aquariums, a find), a fish and a bug: a fish read as an aquarium.',
-  florists: 'Ionicons\' flower, rose and leaf are finds\' (Small memorials, Cemeteries, Parks); the heart read as a like.',
   plant: 'Ionicons\' leaf, flower, sunny and nutrition are finds\' glyphs; the scissors read as a hairdresser.',
   bakeries: 'Ionicons has no bread: the pizza read as pizza, beside Fast food.',
 };

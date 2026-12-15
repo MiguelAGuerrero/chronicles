@@ -405,11 +405,13 @@ test('everyday-places audit 4: with no kind picked, Navigate\'s line names the w
 
 // The owner's picks at G34's look pause (2026-12-14, in person; decision 0302): "Take all seven (Recommended)", "Pizza, egg,
 // bag-handle (Recommended)", "Drawer (Recommended)". At G41's look pause (2026-12-15; decision 0306) Pets, Florists, Garden centres
-// and Bakeries took our own drawings: "B, our dog's head (Recommended)", "Yes, our scored loaf (Recommended)" and the owner's rule.
+// Garden centres and Bakeries took our own drawings ("Yes, our scored loaf (Recommended)", the owner's rule, "Ship both (Recommended)");
+// Pets and Florists did not read at the look check and keep theirs: "Pets keeps the fish for now (Recommended)", "Fall back to the heart
+// (Recommended)".
 const PICKED: Record<string, string> = {
   antiques: 'archive-outline', thrift: 'repeat-outline', art: 'shapes-outline', pubs: 'pint-outline', photo: 'film-outline',
   stationery: 'attach-outline', chemists: 'bandage-outline', department: 'bag-handle-outline', home: 'file-tray-full-outline',
-  bakeries: 'own:bakeries', delis: 'egg-outline', pets: 'own:pets', florists: 'own:florists', garden: 'own:plant',
+  bakeries: 'own:bakeries', delis: 'egg-outline', pets: 'fish-outline', florists: 'heart-outline', garden: 'own:plant',
 };
 // Glyphs judged alike at 13 px, or read as something else (the ux-reviewer's 2 and 3): none may be an everyday glyph, unless the
 // owner kept it having seen it beside its worst case (the look pause's sheet).
@@ -419,8 +421,9 @@ const LOOK_ALIKE: [string, string][] = [
   ['file-tray-full', 'archive'], ['bandage', 'medkit'],
 ];
 const READS_AS: Record<string, string> = { bed: 'a hotel', cut: 'a hairdresser', heart: 'a like', egg: 'nothing at 13 px', flask: 'a laboratory', 'color-fill': 'a paint shop' };
-// The fish, the heart, the scissors and the pizza left with G41's own drawings (everyday-own-signs OS4).
+// The scissors and the pizza left with G41's own drawings (everyday-own-signs OS4); the fish and the heart stay by the owner's fallbacks.
 const KEPT_BY_OWNER: Record<string, string> = {
+  fish: 'Pets keeps the fish for now (Recommended)', heart: 'Fall back to the heart (Recommended)',
   'file-tray-full': 'Drawer (Recommended)', egg: 'Pizza, egg, bag-handle (Recommended)', 'bag-handle': 'Pizza, egg, bag-handle (Recommended)',
 };
 
