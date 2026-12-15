@@ -15,6 +15,12 @@ async function run(h) {
   const crowd = at(1.5, -0.5);
   for (let i = 0; i < 12; i++) features.push({ type: 'Feature', properties: { class: 'cafe', subclass: 'cafe', name: `Crowd ${i}` }, geometry: { type: 'Point', coordinates: at(1.5 + (i % 4) * 0.1, -0.5 + Math.floor(i / 4) * 0.1) } });
   features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'antiques', name: 'Same Spot' }, geometry: { type: 'Point', coordinates: crowd } });
+  // Own signs (everyday-own-signs OS1, OS5): a pet shop, a florist, a garden centre and a bakery west of the start, a street apart.
+  const OWN_AT = { pets: at(-1.4, 0.6), florists: at(-1.0, 0.6), garden: at(-1.4, 1.0), bakeries: at(-1.0, 1.0) };
+  features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'pet', name: 'Paws' }, geometry: { type: 'Point', coordinates: OWN_AT.pets } });
+  features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'florist', name: 'Petals' }, geometry: { type: 'Point', coordinates: OWN_AT.florists } });
+  features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'garden_centre', name: 'Green Fingers' }, geometry: { type: 'Point', coordinates: OWN_AT.garden } });
+  features.push({ type: 'Feature', properties: { class: 'shop', subclass: 'bakery', name: 'Crumb' }, geometry: { type: 'Point', coordinates: OWN_AT.bakeries } });
   // A base label layer for points of interest, as the real style has: EP3 hides a picked kind's names from it.
   style.layers.push({ id: 'poi-label', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', filter: ['==', '$type', 'Point'],
     layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11 }, paint: { 'text-color': '#596273' } });
@@ -160,6 +166,35 @@ async function run(h) {
   await shot(pg, 'everyday-explore-panel');
   await pg.keyboard.press('Escape');
 
+  // OS1, OS5 (everyday-own-signs): the four kinds Ionicons has no fair glyph for wear our own drawings, on the page and on the map.
+  await pg.goto(navUrl);
+  await pg.waitForSelector(id('layers'), { timeout: 30000 }).catch(() => {});
+  await pg.waitForTimeout(2500);
+  if (await openInto(pg)) {
+    for (const k of ['pets', 'florists', 'garden', 'bakeries']) await pick(pg, k);
+    const rows = await pg.evaluate(() => ['pets', 'florists', 'garden', 'bakeries'].map((k) => {
+      const row = document.querySelector(`[data-testid=into-page] [data-testid=everyday-kind-${k}]`);
+      return row ? row.querySelectorAll('svg path').length : -1;
+    }));
+    check.todo(rows.every((n) => n >= 3), `OS5: What I'm into's Pets, Florists, Garden centres and Bakeries rows show the drawing beside the switch (${rows.join(', ')})`);
+    await intoScrollTo(pg, 'everyday-kind-pets');
+    await shot(pg, 'everyday-into-own');
+    await closeInto(pg);
+    await drawerTo(pg, 'peek');
+  } else check.todo(false, 'OS5: the page opens');
+  await pg.evaluate((c) => window.__zoomTo(c, 17), at(-1.2, 0.8));
+  await pg.waitForTimeout(3000);
+  const own = await signs(pg);
+  const inks = await pg.evaluate(() => ['own:pets', 'own:florists', 'own:garden', 'own:bakeries'].map((i) => window.__everydayInk?.(i) ?? null));
+  check.todo(['pets', 'florists', 'garden', 'bakeries'].every((k) => own.some((s) => s.startsWith(`${k}@`)))
+    && inks.every((x) => x && x.ink >= 12) && new Set(inks.map((x) => x && x.sig)).size === 4,
+  `OS1: the four picked kinds are drawn as signs, each glyph inked, none blank (${inks.map((x) => x && x.ink).join(', ')})`);
+  await shot(pg, 'everyday-own-390');
+  await pg.setViewportSize({ width: 320, height: 640 });
+  await pg.waitForTimeout(1500);
+  await shot(pg, 'everyday-own-320');
+  await pg.setViewportSize({ width: 390, height: 844 });
+
   // EP9: at 320 px every row's label is whole, on one line.
   await pg.setViewportSize({ width: 320, height: 640 });
   await pg.goto(navUrl);
@@ -187,4 +222,4 @@ async function run(h) {
   await c.close();
 }
 
-module.exports = { name: 'everyday', covers: ['EP1', 'EP2', 'EP3', 'EP4', 'EP5', 'EP6', 'EP7', 'EP9'], run };
+module.exports = { name: 'everyday', covers: ['EP1', 'EP2', 'EP3', 'EP4', 'EP5', 'EP6', 'EP7', 'EP9', 'OS1', 'OS5'], run };
