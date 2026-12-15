@@ -1,6 +1,6 @@
 # 0306. Own signs fill the gaps in Ionicons; they never replace it
 
-Date: 2026-12-15 · Status: accepted, built in everyday-own-signs · Area: explore, map layers, what I'm into · Amends: [0302](0302-everyday-signs-own-glyphs-and-no-base-label.md) (the fish, the heart, the scissors and the pizza kept "for now") · From: the owner's answers in person at G41's look pause, 2026-12-15 (`specs/everyday-own-signs/spec.md`, Decisions)
+Date: 2026-12-15 · Status: accepted, built in everyday-own-signs (Garden centres and Bakeries; Pets and Florists fell back) · Area: explore, map layers, what I'm into · Amends: [0302](0302-everyday-signs-own-glyphs-and-no-base-label.md) (the fish, the heart, the scissors and the pizza kept "for now") · From: the owner's answers in person at G41's look pause, 2026-12-15 (`specs/everyday-own-signs/spec.md`, Decisions)
 
 ## Context
 G34 shipped four everyday kinds with glyphs that read as something else, since Ionicons has no fair one for them: Pets a fish
@@ -32,10 +32,20 @@ At the plan review (2026-12-15, in person, to the steward's questions), verbatim
   too, each shown to the owner on a sheet first.
 - **Delis' egg and the two bags (Groceries, Department stores):** "File for a later sheet (Recommended)".
 
+At the look check (2026-12-15, in person, from the built signs at map size), and after the ux-reviewer's cold read, which could not
+name the dog's head and read the bouquet as a statue, verbatim:
+- **Florists:** "Fall back to the heart (Recommended)".
+- **The other three:** "All three ship (Recommended)" (before the cold read).
+- **Pets:** "Pets keeps the fish for now (Recommended)".
+- **The loaf and the pot, each with a second reading:** "Ship both (Recommended)".
+
+So Garden centres' plant in a pot and Bakeries' scored loaf ship; Pets keeps the fish and Florists the heart. A later look sheet
+holds Pets, Florists, Delis' egg and the two bags.
+
 ## Consequences
-- `src/lib/explore/ownGlyphs.ts` holds the four drawings as path data; `everydayKinds.ts` names them `own:<name>`. The web map
+- `src/lib/explore/ownGlyphs.ts` holds the two drawings that shipped as path data; `everydayKinds.ts` names them `own:<name>`. The web map
   draws them on the sign's canvas, the phone and What I'm into's rows with `react-native-svg` (installed); no dependency.
-- `everyday-places audit 5`'s exceptions for the fish, the heart, the scissors and the pizza are gone; a test holds every other
+- `everyday-places audit 5`'s exceptions for the scissors and the pizza are gone (the fish and the heart stay, by the owner's fallbacks); a test holds every other
   kind's Ionicons glyph as it was, and the four apart from every find's, button's and other kind's glyph.
 - A later kind with no fair Ionicons glyph is drawn the same way; a kind with one keeps it.
 - Native has never run on a device: `docs/NATIVE_UNVERIFIED.md`, "Everyday places".

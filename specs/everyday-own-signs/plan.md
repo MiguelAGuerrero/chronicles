@@ -120,3 +120,12 @@ rejected 0.
 - **S6 (low, tone), the dog's face:** accepted as no change: the cold read (S2) judges it.
 - **Lens 0:** no line drafted (explore's lines await the owner); the steward's candidate ("each sign to read as its kind at a glance,
   never as another kind, a find or an action") is named in the run's report for when they are ratified.
+
+## After the look check (Dec 15)
+
+The plan above was written for four drawings. At the look check the owner kept the heart for Florists ("Fall back to the heart
+(Recommended)") and, after the cold read could not name the dog's head, the fish for Pets ("Pets keeps the fish for now
+(Recommended)"); the loaf and the pot shipped ("Ship both (Recommended)"). The dog's head and the bouquet left `ownGlyphs.ts`
+(their paths are kept outside the repository for the later sheet); the tests and the journey hold the two that ship. The diff review
+added one fix, `everyday-own-signs audit 1`: `signImages` draws the own drawings before it awaits the icon font, since every real
+batch now mixes them with Ionicons glyphs.

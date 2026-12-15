@@ -57,6 +57,17 @@ The owner's answers at the plan review, Dec 15 (in person, to the steward's thre
 - **Delis' egg and the two bags** (Groceries' bag, Department stores' bag-handle; S4): "File for a later sheet (Recommended)":
   filed, nothing built.
 
+The owner's answers at the look check, Dec 15 (in person, from the built signs at map size and the 13 px side-by-side), and after the
+`ux-reviewer`'s cold read (which could not name the dog's head and read the bouquet as a statue), verbatim; decision 0306:
+
+- **Florists:** "Fall back to the heart (Recommended)".
+- **The other three:** "All three ship (Recommended)" (given before the cold read came back).
+- **Pets, after the cold read:** "Pets keeps the fish for now (Recommended)".
+- **The loaf and the pot, each with a second reading** (a dial; a florist): "Ship both (Recommended)".
+
+What ships: Garden centres' plant in a pot and Bakeries' scored loaf. A later look sheet holds Pets (a dog carried in the
+silhouette, not the inner dots), Florists, Delis' egg and the two bags, filed in the run's record.
+
 Earlier, at G34's look pause (Dec 14), for these kinds: "let's look into pulling in our own icons", then "Ship now, icons as own item
 (Recommended)"; and "Pizza, egg, bag-handle (Recommended)" (Bakeries kept the pizza then). The owner's yes to this slice: "G41 own
 icons (Recommended)" (Dec 15).
@@ -103,21 +114,22 @@ Where an everyday kind's glyph is drawn (`grep -rn "kind.icon\|sign.icon\|s.icon
 
 ## Criteria
 
-- **OS1. Signs that read as their kinds.** With Pets, Florists, Garden centres and Bakeries picked, the web map draws each as the
-  22 px sign every everyday kind wears, its glyph our own drawing: a dog's head for Pets, a bouquet tied with a ribbon for Florists as the owner approves it at the look check (drafted: three tulip heads on stems tied
-  with a ribbon, no cone; else the heart, by the owner's fallback), a plant in a pot for Garden centres, a scored loaf for Bakeries; at the glyph's size and in the signs' grey, never a
-  blank disc, and never waiting on a font. Found where every sign is (the map from zoom 14) and beside the kind's switch in What I'm into (OS5).
-  The cold read (the steward's S2): from the 390 px map shot of the four with no labels, the `ux-reviewer` names each sign's kind and
-  any find or other everyday kind each could be taken for; a sign it misreads fails OS1.
+- **OS1. Signs that read as their kinds.** With Garden centres and Bakeries picked, the web map draws each as the 22 px sign every
+  everyday kind wears, its glyph our own drawing: a plant in a pot for Garden centres, a scored loaf for Bakeries; at the glyph's size
+  and in the signs' grey, never a blank disc, and never waiting on a font. Pets keeps the fish and Florists the heart, by the owner's
+  fallbacks at the look check (their drawings, a dog's head and a bouquet, did not read). Found where every sign is (the map from
+  zoom 14) and beside the kind's switch in What I'm into (OS5). The cold read (the steward's S2): from the 390 px map shot with no
+  labels, the `ux-reviewer` names each sign's kind and any find or other everyday kind each could be taken for; a sign it misreads
+  fails OS1.
 - **OS2. Ionicons stays the set.** An everyday kind wears an Ionicons glyph wherever one fairly represents it, and an own drawing
   only where none does: these four, each named with why Ionicons has none. Every other kind's glyph is as it was.
 - **OS3. In the signs' line weight.** Each drawing is on Ionicons' 512 grid with its outline stroke (32), round ends and joins,
   unfilled but for small dots (eyes, a nose), so at 13 px it weighs as the other signs do.
-- **OS4. No look-alike.** No drawing is a kind of find's glyph, a map screen's button's or another everyday kind's, and the four
-  leave `everyday-places audit 5`'s exceptions (the fish, the heart, the scissors and the pizza are no longer worn, but the heart if Florists falls back). Each drawing is
-  shown at 13 px beside its nearest find glyph (Parks' leaf, Community gardens' carrot, Zoos and aquariums' paw, Small memorials'
-  flower) and seen by the owner at the look check.
-- **OS5. The page shows the same.** What I'm into's rows of the four kinds show the same drawing beside the switch, at the row's
+- **OS4. No look-alike.** No drawing is a kind of find's glyph, a map screen's button's or another everyday kind's, and the two
+  leave `everyday-places audit 5`'s exceptions (the scissors and the pizza are no longer worn; the fish and the heart stay, by the
+  owner's fallbacks). Each drawing is shown at 13 px beside its nearest find glyph (Parks' leaf, Community gardens' carrot; Fast
+  food, Delis' egg) and seen by the owner at the look check.
+- **OS5. The page shows the same.** What I'm into's rows of the two kinds show the same drawing beside the switch, at the row's
   icon size and in the row's ink; at large text the page drops row icons for these as for every row (WI21).
 - **OS6. The phone draws the same.** The native map's signs and the page's rows draw the same paths (unverified on a device:
   `docs/NATIVE_UNVERIFIED.md`).
@@ -134,11 +146,16 @@ No route, no stored field, no migration: the picked kinds' ids are unchanged, on
 Built Dec 15, 2026 under `/tend inbox G41 yes` (branch `tend/inbox-20261215-1621`), web verified by the e2e; native never run on
 a phone (`docs/NATIVE_UNVERIFIED.md`, "Everyday places").
 
-- **OS1-OS7:** passed: `src/lib/__tests__/explore/ownSigns.test.ts` (7 tests) and the `everyday` journey (the four kinds' rows each
-  showing the drawing; the four signs drawn at zoom 17, each glyph inked and the four apart; shots at 390 and 320 px); each
+- **OS1-OS7:** passed: `src/lib/__tests__/explore/ownSigns.test.ts` (7 tests) and the `everyday` journey (the two kinds' rows each
+  showing the drawing, with a shot of each; the two signs drawn at zoom 17, each glyph inked and apart; shots at 390 and 320 px); each
   criterion's todo came first (`check:test-first everyday-own-signs`: 7 of 7). `everyday.test.ts`'s EP2 glyph test takes an own
-  drawing, and audit 5 loses the fish, heart, scissors and pizza exceptions.
-- **OS1's look check and cold read, OS4's side-by-side:** at the diff review and the look check before publishing.
+  drawing, and audit 5 loses the scissors and pizza exceptions, keeping the fish and the heart by the owner's words.
+- **The look check and the diff review (Dec 15):** the owner's answers above. The `ux-reviewer` (cold read, then the review): U1
+  high, the dog's head unnamed at map size, resolved by the owner's fallback (no drawing ships, so no test); U2 low rejected (its own
+  text needs nothing); U3 and U4 low deferred (`[loop]`, and the later sheet); O1 and O2 medium, outside this diff, filed in their
+  areas. The `auditor`: F1 low accepted, `everyday-own-signs audit 1` (an own sign drawn before the icon font is awaited, the
+  journey stubbing a font that never loads); F2-F4 low deferred `[loop]`; F5 rejected as moot (the bouquet's paths are gone); F6
+  accepted (a shot of the Bakeries row).
 - **The plan review (the steward, Dec 15):** accepted 6, deferred 0, rejected 0 (the plan's "The steward's review"); the owner's three
   answers are under "Decisions".
 - **Found at the build:** the drawings live in explore's core (`explore/ownGlyphs.ts`), since the owner's rule covers a type of
