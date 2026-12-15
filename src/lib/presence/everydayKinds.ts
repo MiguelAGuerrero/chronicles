@@ -55,7 +55,7 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'photo', label: 'Photo and cameras', section: 'shops', icon: 'film-outline', subclasses: ['photo', 'camera'] },
   { id: 'hardware', label: 'Hardware', section: 'shops', icon: 'build-outline', subclasses: ['hardware', 'doityourself', 'paint'] },
   { id: 'home', label: 'Home and furniture', section: 'shops', icon: 'file-tray-full-outline', subclasses: ['furniture', 'interior_decoration', 'houseware'] },
-  { id: 'garden', label: 'Garden centres', section: 'shops', icon: 'own:garden', subclasses: ['garden_centre'] },
+  { id: 'garden', label: 'Garden centres', section: 'shops', icon: 'own:plant', subclasses: ['garden_centre'] },
   { id: 'pets', label: 'Pets', section: 'shops', icon: 'own:pets', subclasses: ['pet'] },
   { id: 'phones', label: 'Phones and electronics', section: 'shops', icon: 'phone-portrait-outline', subclasses: ['mobile_phone', 'electronics', 'computer'] },
   { id: 'chemists', label: 'Chemists', section: 'shops', icon: 'bandage-outline', subclasses: ['chemist', 'pharmacy'] },

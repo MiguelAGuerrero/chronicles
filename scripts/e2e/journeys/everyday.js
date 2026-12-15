@@ -185,7 +185,7 @@ async function run(h) {
   await pg.evaluate((c) => window.__zoomTo(c, 17), at(-1.2, 0.8));
   await pg.waitForTimeout(3000);
   const own = await signs(pg);
-  const inks = await pg.evaluate(() => ['own:pets', 'own:florists', 'own:garden', 'own:bakeries'].map((i) => window.__everydayInk?.(i) ?? null));
+  const inks = await pg.evaluate(() => ['own:pets', 'own:florists', 'own:plant', 'own:bakeries'].map((i) => window.__everydayInk?.(i) ?? null));
   check(['pets', 'florists', 'garden', 'bakeries'].every((k) => own.some((s) => s.startsWith(`${k}@`)))
     && inks.every((x) => x && x.ink >= 12) && new Set(inks.map((x) => x && x.sig)).size === 4,
   `OS1: the four picked kinds are drawn as signs, each glyph inked, none blank (${inks.map((x) => x && x.ink).join(', ')})`);

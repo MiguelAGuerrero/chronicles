@@ -6,7 +6,7 @@
  * "a type of interest or store", so a kind of find with no fair glyph may take one too, each shown to the owner on a sheet first.
  * Each drawing is SVG path data on Ionicons' own 512 grid, stroked as its outline glyphs are (32 wide, round ends and joins), unfilled
  * but for small dots, so at a sign's 13 px it weighs as the other signs do. A kind names one as `own:<name>` in place of an Ionicons
- * name; the web map's canvas, the phone's sign and a row's icon draw it from these paths, with no font to load.
+ * name (named for the drawing, never a source's tag: presence-readers audit 1); the web map's canvas, the phone's sign and a row's icon draw it from these paths, with no font to load.
  */
 
 export const OWN_GRID = 512;
@@ -20,7 +20,7 @@ export interface OwnDrawing {
 }
 
 /** The kinds Ionicons has no fair glyph for, by the owner's picks of 2026-12-15. */
-export type OwnName = 'pets' | 'florists' | 'garden' | 'bakeries';
+export type OwnName = 'pets' | 'florists' | 'plant' | 'bakeries';
 
 export const OWN_GLYPHS: Readonly<Record<OwnName, OwnDrawing>> = {
   pets: {
@@ -47,7 +47,7 @@ export const OWN_GLYPHS: Readonly<Record<OwnName, OwnDrawing>> = {
       'M256,352 C304,304 352,320 336,360 C324,392 280,376 256,352 Z',
     ],
   },
-  garden: {
+  plant: {
     stroke: [
       'M128,288 L384,288 L384,336 L128,336 Z',
       'M152,336 L176,480 L336,480 L360,336',
@@ -72,7 +72,7 @@ export type OwnGlyphName = `own:${OwnName}`;
 export const OWN_WHY: Record<OwnName, string> = {
   pets: 'Ionicons\' only animals are the paw (Zoos and aquariums, a find), a fish and a bug: a fish read as an aquarium.',
   florists: 'Ionicons\' flower, rose and leaf are finds\' (Small memorials, Cemeteries, Parks); the heart read as a like.',
-  garden: 'Ionicons\' leaf, flower, sunny and nutrition are finds\' glyphs; the scissors read as a hairdresser.',
+  plant: 'Ionicons\' leaf, flower, sunny and nutrition are finds\' glyphs; the scissors read as a hairdresser.',
   bakeries: 'Ionicons has no bread: the pizza read as pizza, beside Fast food.',
 };
 

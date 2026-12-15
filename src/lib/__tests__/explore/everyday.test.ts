@@ -409,7 +409,7 @@ test('everyday-places audit 4: with no kind picked, Navigate\'s line names the w
 const PICKED: Record<string, string> = {
   antiques: 'archive-outline', thrift: 'repeat-outline', art: 'shapes-outline', pubs: 'pint-outline', photo: 'film-outline',
   stationery: 'attach-outline', chemists: 'bandage-outline', department: 'bag-handle-outline', home: 'file-tray-full-outline',
-  bakeries: 'own:bakeries', delis: 'egg-outline', pets: 'own:pets', florists: 'own:florists', garden: 'own:garden',
+  bakeries: 'own:bakeries', delis: 'egg-outline', pets: 'own:pets', florists: 'own:florists', garden: 'own:plant',
 };
 // Glyphs judged alike at 13 px, or read as something else (the ux-reviewer's 2 and 3): none may be an everyday glyph, unless the
 // owner kept it having seen it beside its worst case (the look pause's sheet).

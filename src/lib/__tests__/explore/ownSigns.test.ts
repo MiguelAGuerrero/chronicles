@@ -14,7 +14,7 @@ const IONS: Record<string, number> = JSON.parse(readFileSync(join(SRC, '..', 'no
 const kinds = () => import('../../presence/everydayKinds');
 const glyphs = () => import('../../explore/ownGlyphs');
 
-const OWN: Record<string, string> = { pets: 'own:pets', florists: 'own:florists', garden: 'own:garden', bakeries: 'own:bakeries' };
+const OWN: Record<string, string> = { pets: 'own:pets', florists: 'own:florists', garden: 'own:plant', bakeries: 'own:bakeries' };
 // Every other kind's glyph as it stood at the base (e4d057e22): the rule keeps them (OS2).
 const KEPT: Record<string, string> = {
   cafes: 'cafe-outline', ice_cream: 'ice-cream-outline', restaurants: 'restaurant-outline', pubs: 'pint-outline', wine: 'wine-outline',
@@ -42,7 +42,7 @@ test('OS1: Pets, Florists, Garden centres and Bakeries wear our own drawings', a
 test('OS2: an own drawing only where Ionicons has none: the four, each with why; every other kind\'s glyph as it was', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { OWN_GLYPHS, OWN_WHY } = await glyphs();
-  assert.deepEqual(Object.keys(OWN_GLYPHS).sort(), ['bakeries', 'florists', 'garden', 'pets']);
+  assert.deepEqual(Object.keys(OWN_GLYPHS).sort(), ['bakeries', 'florists', 'pets', 'plant']);
   for (const name of Object.keys(OWN_GLYPHS)) assert.ok((OWN_WHY as Record<string, string>)[name]?.length > 20, `${name} says why Ionicons has none`);
   for (const k of EVERYDAY_KINDS) {
     if (OWN[k.id]) continue;
