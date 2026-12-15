@@ -1,0 +1,121 @@
+<!-- Repo first: from the owner's proposal G41 (docs/STATUS.md, "Next evolutions"; filed 2026-12-14 from G34's look pause), answered
+     yes in person 2026-12-15 ("G41 own icons (Recommended)"), built under `/tend inbox G41 yes`. Not a tab of the concept doc
+     (https://claude.ai/artifact/6P9aUdZJAdReBi6yFVtwa7). Decision 0306. -->
+
+# Everyday places: own signs where Ionicons has no fair glyph (OS)
+
+Dec 15, 2026 · the owner
+
+G34 shipped Pets as a fish (beside Zoos and aquariums' paw), Florists as a heart (a like), Garden centres as scissors (a hairdresser)
+and Bakeries as a pizza, since Ionicons, the app's icon set, has no fair glyph for them; the owner asked to "look into pulling in our
+own icons" and kept the four as an item of their own (decision 0302). This slice draws those four ourselves, in the line weight of
+every other sign, and leaves every other glyph as it is: "We fill in the gaps, not that we are trying to replace the icon set we're
+using" (the owner, Dec 15).
+
+## Vision
+
+```
+Idea: own signs for Pets, Florists, Garden centres and Bakeries, where Ionicons has none that reads as the kind.
+Verb: Earn (a sign that reads as its kind helps the walker notice what is there; a fish, a heart or scissors tells them something
+  else)
+Touches: Always "Restraint in motion, colour and copy" (the signs' grey, their size and line weight unchanged); decisions 0294 and
+  0302 (each kind a glyph of its own, never a find's); everyday-places audit 5 (the look-alike pairs: the fish, heart, scissors
+  and pizza leave its exceptions).
+Verdict: aligned
+Shape: four drawings of our own on Ionicons' grid and stroke; Ionicons stays the set (decision 0306)
+Precedent: OsmAnd draws its POI overlay with an icon set of its own per category (docs.osmand.net point-layers page, read Dec 12:
+  verified that categories are drawn as marks; its own icon set not yet recorded); Apple Maps draws cafés and shops with a glyph of
+  their kind (unverified).
+Criteria: OS1-OS7.
+Open: none (the sheet's picks, Dec 15)
+```
+
+(The gate is the entry's: G41's verdict and shape, with the owner's rule of Dec 15; it was not run again.)
+
+## Decisions
+
+The owner's answers at the look pause, Dec 15, 2026 (in person, from the sheet at map size: each kind now, A from Material
+Community Icons and B drawn by us, each beside its worst case), verbatim; decision 0306:
+
+- **The rule:** "I want to clarify that we should be using our own icons where the icon set doesn't provide a reasonable icon to
+  represent a type of interest or store. We fill in the gaps, not that we are trying to replace the icon set we're using." Ionicons
+  stays the set; Material Community Icons (A) is out, so no second icon font is loaded (G41's step 4 drops: OS7 says so).
+- **Pets:** "B, our dog's head (Recommended)".
+- **Bakeries:** "Yes, our scored loaf (Recommended)" (asked: Ionicons has no bread, so is the pizza a gap to fill?).
+- **Garden centres:** our plant in a pot (B). Not picked from the card: it follows from the rule, put to the owner as Florists and
+  Garden centres being clear gaps, without objection.
+- **Florists:** our own drawing, redrawn without the paper cone (stems tied with a ribbon), so it cannot pass for Ice cream's cone:
+  the coordinator's reading of the rule and of the sheet's weak spot, not the owner's pick of a drawing. It is shown beside Ice
+  cream's cone and Small memorials' flower, at map size, at the look check before publishing.
+
+Earlier, at G34's look pause (Dec 14), for these kinds: "let's look into pulling in our own icons", then "Ship now, icons as own item
+(Recommended)"; and "Pizza, egg, bag-handle (Recommended)" (Bakeries kept the pizza then). The owner's yes to this slice: "G41 own
+icons (Recommended)" (Dec 15).
+
+## Mock-up
+
+Not needed: a glyph swap inside the existing sign, a small element (`.claude/skills/mockup.md`, "When one is needed"); the look
+pause's sheet stood for it (`/tend inbox G41`, Dec 15: the four kinds at map size, now, A and B, each beside its worst case, and the
+picks on a patch of map beside a "?" and the shipped signs).
+Approved: with G41, "B, our dog's head (Recommended)" and "Yes, our scored loaf (Recommended)", and the rule above (the owner,
+2026-12-15); the redrawn bouquet is shown at the look check.
+
+## How adjacent apps do it
+
+The job: show the kinds of everyday place you care about on the map, unnamed (`docs/research/adjacent-apps.md`, "Show the kinds of
+everyday place you care about on the map, unnamed (Earn)"), here: a glyph for each kind that reads as the kind.
+
+- **OsmAnd**: the POI overlay draws each category's places with an icon of its category, from an icon set of its own. Source:
+  https://docs.osmand.net/docs/user/map/point-layers-on-map (read Dec 12; that categories are drawn as marks is verified there, its
+  own icon set not yet recorded). **Verified**.
+- **Apple Maps**: cafés and shops on the base map with a glyph of their kind and a name. Source: from memory, unverified.
+  **Unverified**.
+
+Against them: like both, a kind wears a glyph of its kind; unlike OsmAnd, the app keeps one icon set (Ionicons) and draws only the
+gaps (the owner's rule), and the glyph stays in the signs' grey with no name.
+
+## Where it is found (the finding criterion, decision 0167)
+
+- **The signs:** where every everyday sign is: on Navigate's map (ready and walking) and the Explore tab's, from zoom 14, a white
+  disc with a grey glyph; nothing new to find.
+- **The kinds:** What I'm into, "Everyday places", the rows Pets, Florists and Garden centres under Shops and Bakeries under Food and
+  drink, each with the same drawing beside its switch.
+
+## Every surface, from the code (decision 0167)
+
+Where an everyday kind's glyph is drawn (`grep -rn "kind.icon\|sign.icon\|s.icon" src`):
+
+| Surface | Criterion |
+|---|---|
+| The web map's sign (`WalkMap.web.tsx`, `signImages`): Navigate ready and walking, the raised Explore sheet, the Explore tab | OS1, OS3, OS7 |
+| The phone's sign (`WalkMap.native.tsx`, `EverydayMarkers`) | OS6 |
+| What I'm into's row (`IntoPage.tsx` → `SwitchRow`'s icon), web and phone | OS5, OS6 |
+| The Layers row "Everyday places" (its cup) | none: not a kind's glyph, unchanged |
+
+## Criteria
+
+- **OS1. Signs that read as their kinds.** With Pets, Florists, Garden centres and Bakeries picked, the web map draws each as the
+  22 px sign every everyday kind wears, its glyph our own drawing: a dog's head for Pets, a bouquet tied with a ribbon (no cone) for
+  Florists, a plant in a pot for Garden centres, a scored loaf for Bakeries; at the glyph's size and in the signs' grey, never a
+  blank disc. Found where every sign is (the map from zoom 14) and beside the kind's switch in What I'm into (OS5).
+- **OS2. Ionicons stays the set.** An everyday kind wears an Ionicons glyph wherever one fairly represents it, and an own drawing
+  only where none does: these four, each named with why Ionicons has none. Every other kind's glyph is as it was.
+- **OS3. In the signs' line weight.** Each drawing is on Ionicons' 512 grid with its outline stroke (32), round ends and joins,
+  unfilled but for small dots (eyes, a nose), so at 13 px it weighs as the other signs do.
+- **OS4. No look-alike.** No drawing is a kind of find's glyph, a map screen's button's or another everyday kind's, and the four
+  leave `everyday-places audit 5`'s exceptions (the fish, the heart, the scissors and the pizza are no longer worn).
+- **OS5. The page shows the same.** What I'm into's rows of the four kinds show the same drawing beside the switch, at the row's
+  icon size and in the row's ink; at large text the page drops row icons for these as for every row (WI21).
+- **OS6. The phone draws the same.** The native map's signs and the page's rows draw the same paths (unverified on a device:
+  `docs/NATIVE_UNVERIFIED.md`).
+- **OS7. No second icon font.** Nothing loads Material Community Icons or any icon font beyond Ionicons; the drawings are paths, so a
+  sign of these kinds needs no font to load first (G41's step 4, "a second icon font loaded before a sign is drawn", drops with the
+  owner's rule).
+
+## Routes and data
+
+No route, no stored field, no migration: the picked kinds' ids are unchanged, only the glyph each kind wears.
+
+## Record
+
+(Filled in when built.)
