@@ -137,7 +137,8 @@ test('EP2: every kind is food or shops, with a label and a glyph the font has, n
   for (const k of EVERYDAY_KINDS) {
     assert.ok(k.section === 'food' || k.section === 'shops', k.id);
     assert.ok(k.label.length > 0, k.id);
-    assert.ok(k.icon in IONS, `${k.id}: ${k.icon} is an Ionicons glyph`);
+    // An Ionicons glyph, or an own drawing where Ionicons has none (decision 0306, everyday-own-signs OS2).
+    assert.ok(k.icon in IONS || /^own:[a-z]+$/.test(k.icon), `${k.id}: ${k.icon} is an Ionicons glyph or an own drawing`);
     assert.ok(!ids.has(k.id), `${k.id} once`);
     ids.add(k.id);
   }
@@ -403,11 +404,12 @@ test('everyday-places audit 4: with no kind picked, Navigate\'s line names the w
 });
 
 // The owner's picks at G34's look pause (2026-12-14, in person; decision 0302): "Take all seven (Recommended)", "Pizza, egg,
-// bag-handle (Recommended)", "Drawer (Recommended)"; Pets, Florists and Garden centres: "Ship now, icons as own item (Recommended)".
+// bag-handle (Recommended)", "Drawer (Recommended)". At G41's look pause (2026-12-15; decision 0306) Pets, Florists, Garden centres
+// and Bakeries took our own drawings: "B, our dog's head (Recommended)", "Yes, our scored loaf (Recommended)" and the owner's rule.
 const PICKED: Record<string, string> = {
   antiques: 'archive-outline', thrift: 'repeat-outline', art: 'shapes-outline', pubs: 'pint-outline', photo: 'film-outline',
   stationery: 'attach-outline', chemists: 'bandage-outline', department: 'bag-handle-outline', home: 'file-tray-full-outline',
-  bakeries: 'pizza-outline', delis: 'egg-outline', pets: 'fish-outline', florists: 'heart-outline', garden: 'cut-outline',
+  bakeries: 'own:bakeries', delis: 'egg-outline', pets: 'own:pets', florists: 'own:florists', garden: 'own:garden',
 };
 // Glyphs judged alike at 13 px, or read as something else (the ux-reviewer's 2 and 3): none may be an everyday glyph, unless the
 // owner kept it having seen it beside its worst case (the look pause's sheet).
@@ -417,9 +419,9 @@ const LOOK_ALIKE: [string, string][] = [
   ['file-tray-full', 'archive'], ['bandage', 'medkit'],
 ];
 const READS_AS: Record<string, string> = { bed: 'a hotel', cut: 'a hairdresser', heart: 'a like', egg: 'nothing at 13 px', flask: 'a laboratory', 'color-fill': 'a paint shop' };
+// The fish, the heart, the scissors and the pizza left with G41's own drawings (everyday-own-signs OS4).
 const KEPT_BY_OWNER: Record<string, string> = {
-  fish: 'Ship now, icons as own item (Recommended)', heart: 'Ship now, icons as own item (Recommended)', cut: 'Ship now, icons as own item (Recommended)',
-  'file-tray-full': 'Drawer (Recommended)', pizza: 'Pizza, egg, bag-handle (Recommended)', egg: 'Pizza, egg, bag-handle (Recommended)', 'bag-handle': 'Pizza, egg, bag-handle (Recommended)',
+  'file-tray-full': 'Drawer (Recommended)', egg: 'Pizza, egg, bag-handle (Recommended)', 'bag-handle': 'Pizza, egg, bag-handle (Recommended)',
 };
 
 test('everyday-places audit 5: no everyday glyph is one a map screen\'s button wears, and none is half of a look-alike pair but by the owner\'s pick', async () => {

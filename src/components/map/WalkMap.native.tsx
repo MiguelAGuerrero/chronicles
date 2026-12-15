@@ -15,7 +15,8 @@ import { namedStars, StarView, starLabel } from '../StarView';
 import type { RoadFeature } from '../../lib/streets';
 import type { LngLat } from '../../lib/types';
 import { EVERYDAY_MIN_ZOOM, EVERYDAY_SIGN_PX, everydaySigns, nearestSigns, thinSigns, type EverydaySign } from '../../lib/presence/everydayKinds';
-import { Icon, type IconName } from '../icons';
+import { Glyph, type IconName } from '../icons';
+import type { OwnGlyphName } from '../../lib/explore/ownGlyphs';
 import { theme } from '../ui';
 import { TILEJSON_URL } from '../../lib/tiles';
 import { declutterMarks, markListKey, spreadKey } from '../../lib/markNames';
@@ -1213,7 +1214,7 @@ const EverydayMarkers = memo(function EverydayMarkers({ signs }: { signs: readon
   return signs.map((sign) => (
     <Marker key={`everyday:${sign.id}`} id={`everyday:${sign.id}`} lngLat={sign.at} anchor="center">
       <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.everydaySign}>
-        <Icon name={sign.icon as IconName} size={13} color={theme.muted} />
+        <Glyph name={sign.icon as IconName | OwnGlyphName} size={13} color={theme.muted} />
       </View>
     </Marker>
   ));

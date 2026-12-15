@@ -13,7 +13,6 @@ const files = (dir: string): string[] =>
 const IONS: Record<string, number> = JSON.parse(readFileSync(join(SRC, '..', 'node_modules', '@expo', 'vector-icons', 'build', 'vendor', 'react-native-vector-icons', 'glyphmaps', 'Ionicons.json'), 'utf8'));
 const kinds = () => import('../../presence/everydayKinds');
 const glyphs = () => import('../../explore/ownGlyphs');
-const TODO = { todo: 'test first' };
 
 const OWN: Record<string, string> = { pets: 'own:pets', florists: 'own:florists', garden: 'own:garden', bakeries: 'own:bakeries' };
 // Every other kind's glyph as it stood at the base (e4d057e22): the rule keeps them (OS2).
@@ -27,7 +26,7 @@ const KEPT: Record<string, string> = {
   department: 'bag-handle-outline',
 };
 
-test('OS1: Pets, Florists, Garden centres and Bakeries wear our own drawings', TODO, async () => {
+test('OS1: Pets, Florists, Garden centres and Bakeries wear our own drawings', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { ownGlyph } = await glyphs();
   for (const [id, icon] of Object.entries(OWN)) {
@@ -40,7 +39,7 @@ test('OS1: Pets, Florists, Garden centres and Bakeries wear our own drawings', T
   assert.equal(ownGlyph('own:nothing'), null, 'an unknown own name draws nothing');
 });
 
-test('OS2: an own drawing only where Ionicons has none: the four, each with why; every other kind\'s glyph as it was', TODO, async () => {
+test('OS2: an own drawing only where Ionicons has none: the four, each with why; every other kind\'s glyph as it was', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { OWN_GLYPHS, OWN_WHY } = await glyphs();
   assert.deepEqual(Object.keys(OWN_GLYPHS).sort(), ['bakeries', 'florists', 'garden', 'pets']);
@@ -53,7 +52,7 @@ test('OS2: an own drawing only where Ionicons has none: the four, each with why;
   assert.equal(EVERYDAY_KINDS.filter((k) => k.icon.startsWith('own:')).length, 4);
 });
 
-test('OS3: each drawing is on Ionicons\' grid and stroke, unfilled but for dots', TODO, async () => {
+test('OS3: each drawing is on Ionicons\' grid and stroke, unfilled but for dots', async () => {
   const { OWN_GLYPHS, OWN_GRID, OWN_STROKE } = await glyphs();
   assert.equal(OWN_GRID, 512);
   assert.equal(OWN_STROKE, 32);
@@ -67,7 +66,7 @@ test('OS3: each drawing is on Ionicons\' grid and stroke, unfilled but for dots'
   }
 });
 
-test('OS4: no drawing is a find\'s, a button\'s or another kind\'s, and the four leave audit 5\'s exceptions', TODO, async () => {
+test('OS4: no drawing is a find\'s, a button\'s or another kind\'s, and the four leave audit 5\'s exceptions', async () => {
   const { EVERYDAY_KINDS } = await kinds();
   const { OWN_GLYPHS } = await glyphs();
   const worn = EVERYDAY_KINDS.map((k) => k.icon.replace(/-(outline|sharp)$/, ''));
@@ -80,7 +79,7 @@ test('OS4: no drawing is a find\'s, a button\'s or another kind\'s, and the four
   for (const d of OWN_GLYPHS.florists.stroke) assert.ok(!/^M\d+,\d+ L\d+,4\d\d L\d+,\d+ Z$/.test(d), `no cone: ${d}`);
 });
 
-test('OS5: SwitchRow draws an own glyph with the drawing and an Ionicons name as before', TODO, () => {
+test('OS5: SwitchRow draws an own glyph with the drawing and an Ionicons name as before', () => {
   assert.match(read('components/SwitchRow.tsx'), /<Glyph name=\{props\.icon\}/);
   const icons = read('components/icons.tsx');
   assert.match(icons, /export function Glyph\(/);
@@ -88,14 +87,14 @@ test('OS5: SwitchRow draws an own glyph with the drawing and an Ionicons name as
   assert.match(icons, /from 'react-native-svg'/);
 });
 
-test('OS6: the phone\'s sign draws Glyph, the same paths', TODO, () => {
+test('OS6: the phone\'s sign draws Glyph, the same paths', () => {
   const native = read('components/map/WalkMap.native.tsx');
   const markers = native.slice(native.indexOf('const EverydayMarkers'), native.indexOf('const ComplexLabelMarkers'));
-  assert.match(markers, /<Glyph name=\{sign\.icon\}/);
+  assert.match(markers, /<Glyph name=\{sign\.icon\b/);
   assert.doesNotMatch(markers, /<Icon /);
 });
 
-test('OS7: nothing loads a second icon font', TODO, () => {
+test('OS7: nothing loads a second icon font', () => {
   for (const dir of ['lib', 'components', 'app']) for (const f of files(dir)) {
     for (const m of read(f).matchAll(/from '@expo\/vector-icons(?:\/([A-Za-z0-9]+))?'/g)) assert.ok(m[1] === 'Ionicons' || (!m[1] && /\{\s*Ionicons\s*\}/.test(read(f))), `${f} loads ${m[0]}`);
     assert.doesNotMatch(read(f), /MaterialCommunityIcons/, `${f} names Material Community Icons`);

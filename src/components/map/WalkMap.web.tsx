@@ -25,6 +25,7 @@ import type { RoadFeature } from '../../lib/streets';
 import { DEFAULT_SCALE_INSET, ScaleBar, SCALE_MAX_PX } from './ScaleBar';
 import type { LngLat } from '../../lib/types';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { OWN_GRID, OWN_STROKE, ownGlyph } from '../../lib/explore/ownGlyphs';
 import { EVERYDAY_MIN_ZOOM, EVERYDAY_SIGN_PX, everydayLabelFilter, everydaySigns, thinSigns, type EverydaySign } from '../../lib/presence/everydayKinds';
 import { theme } from '../ui';
 import { distanceM } from '../../lib/geo';
@@ -669,7 +670,23 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
         // Everyday places (everyday-places audit 1, 2): where the signs are drawn, in the map's pixels; and the names a base label
         // layer draws under its filter as it stands, read through a copy that takes the source's own layer (the e2e's base map is
         // GeoJSON, which has no `poi` source layer), so MapLibre itself judges the filter.
-        const e = window as { __everydayDrawn?: unknown; __labelsDrawn?: unknown };
+        const e = window as { __everydayDrawn?: unknown; __labelsDrawn?: unknown; __everydayInk?: unknown };
+        // everyday-own-signs OS1: a sign's glyph ink, the dark pixels inside its disc's ring, and their shape on a 13 by 13 grid, so
+        // the journey sees a sign never blank and the four drawings apart.
+        e.__everydayInk = (icon: string) => {
+          if (!map.hasImage(`everyday-${icon}`)) return null;
+          const { width: w, height: h, data } = map.getImage(`everyday-${icon}`).data;
+          const inner = w / 2 - 3 * (w / EVERYDAY_SIGN_PX);
+          let ink = 0;
+          const cells = new Set<string>();
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            if (Math.hypot(x + 0.5 - w / 2, y + 0.5 - h / 2) > inner || data[i + 3] < 128 || data[i] > 200) continue;
+            ink++;
+            cells.add(`${Math.floor((x * 13) / w)},${Math.floor((y * 13) / h)}`);
+          }
+          return { ink: Math.round(ink / (w / EVERYDAY_SIGN_PX) ** 2), sig: [...cells].sort().join(' ') };
+        };
         e.__everydayDrawn = () => map.queryRenderedFeatures({ layers: ['everyday'] }).map((f) => {
           const pt = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
           return { kind: String(f.properties?.kind), x: pt.x, y: pt.y };
@@ -2243,8 +2260,9 @@ const SIGN_GLYPH_PX = 13;
 async function signImages(map: MapLibreMap, signs: readonly EverydaySign[]): Promise<void> {
   const icons = [...new Set(signs.map((s) => s.icon))].filter((icon) => !map.hasImage(`everyday-${icon}`));
   if (!icons.length) return;
-  // The glyphs are the icon font's: wait for it, or a sign would be drawn with a blank face.
-  await document.fonts?.load(`${SIGN_GLYPH_PX}px ionicons`).catch(() => undefined);
+  // Ionicons' glyphs are the icon font's: wait for it, or a sign would be drawn with a blank face. Our own drawings are paths
+  // (decision 0306, OS7): none waits on a font.
+  if (icons.some((icon) => !ownGlyph(icon))) await document.fonts?.load(`${SIGN_GLYPH_PX}px ionicons`).catch(() => undefined);
   const ratio = Math.max(1, Math.min(3, Math.round(window.devicePixelRatio || 1)));
   const size = EVERYDAY_SIGN_PX * ratio;
   for (const icon of icons) {
@@ -2261,8 +2279,23 @@ async function signImages(map: MapLibreMap, signs: readonly EverydaySign[]): Pro
     ctx.lineWidth = ratio;
     ctx.strokeStyle = theme.edge;
     ctx.stroke();
+    const own = ownGlyph(icon);
     const code = (Ionicons.glyphMap as Record<string, number>)[icon];
-    if (code) {
+    if (own) {
+      // OS1, OS3: the drawing on Ionicons' grid, scaled to the glyph's 13 px and centred as the font's glyph is.
+      const k = (SIGN_GLYPH_PX * ratio) / OWN_GRID;
+      ctx.save();
+      ctx.translate(size / 2 - (SIGN_GLYPH_PX * ratio) / 2, size / 2 - (SIGN_GLYPH_PX * ratio) / 2);
+      ctx.scale(k, k);
+      ctx.strokeStyle = theme.muted;
+      ctx.fillStyle = theme.muted;
+      ctx.lineWidth = OWN_STROKE;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const d of own.stroke) ctx.stroke(new Path2D(d));
+      for (const d of own.fill ?? []) ctx.fill(new Path2D(d));
+      ctx.restore();
+    } else if (code) {
       ctx.font = `${SIGN_GLYPH_PX * ratio}px ionicons`;
       ctx.fillStyle = theme.muted;
       ctx.textAlign = 'center';

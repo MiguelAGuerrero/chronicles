@@ -176,17 +176,17 @@ async function run(h) {
       const row = document.querySelector(`[data-testid=into-page] [data-testid=everyday-kind-${k}]`);
       return row ? row.querySelectorAll('svg path').length : -1;
     }));
-    check.todo(rows.every((n) => n >= 3), `OS5: What I'm into's Pets, Florists, Garden centres and Bakeries rows show the drawing beside the switch (${rows.join(', ')})`);
+    check(rows.every((n) => n >= 3), `OS5: What I'm into's Pets, Florists, Garden centres and Bakeries rows show the drawing beside the switch (${rows.join(', ')})`);
     await intoScrollTo(pg, 'everyday-kind-pets');
     await shot(pg, 'everyday-into-own');
     await closeInto(pg);
     await drawerTo(pg, 'peek');
-  } else check.todo(false, 'OS5: the page opens');
+  } else check(false, 'OS5: the page opens');
   await pg.evaluate((c) => window.__zoomTo(c, 17), at(-1.2, 0.8));
   await pg.waitForTimeout(3000);
   const own = await signs(pg);
   const inks = await pg.evaluate(() => ['own:pets', 'own:florists', 'own:garden', 'own:bakeries'].map((i) => window.__everydayInk?.(i) ?? null));
-  check.todo(['pets', 'florists', 'garden', 'bakeries'].every((k) => own.some((s) => s.startsWith(`${k}@`)))
+  check(['pets', 'florists', 'garden', 'bakeries'].every((k) => own.some((s) => s.startsWith(`${k}@`)))
     && inks.every((x) => x && x.ink >= 12) && new Set(inks.map((x) => x && x.sig)).size === 4,
   `OS1: the four picked kinds are drawn as signs, each glyph inked, none blank (${inks.map((x) => x && x.ink).join(', ')})`);
   await shot(pg, 'everyday-own-390');

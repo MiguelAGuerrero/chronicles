@@ -1,5 +1,6 @@
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Icon, type IconName } from './icons';
+import { Glyph, type IconName } from './icons';
+import type { OwnGlyphName } from '../lib/explore/ownGlyphs';
 import { theme } from './ui';
 
 /**
@@ -12,7 +13,8 @@ export function SwitchRow(props: {
   label: string;
   note?: string;
   hint?: string;
-  icon?: IconName;
+  /** An Ionicons name, or an own drawing where Ionicons has none (decision 0306). */
+  icon?: IconName | OwnGlyphName;
   value: boolean;
   /** A row that cannot be switched now (a subset under a parent that is off): dimmed, announced, and a tap does nothing. */
   disabled?: boolean;
@@ -46,7 +48,7 @@ export function SwitchRow(props: {
         onPress={() => !props.disabled && props.onChange(!props.value)}
         style={({ pressed }) => [styles.row, pressed && !props.disabled && styles.rowPressed, props.disabled && styles.rowDisabled, !!props.indent && { marginLeft: props.indent * (props.indentStep ?? 28) }, props.gap != null && { gap: props.gap }]}
       >
-        {props.icon && <Icon name={props.icon} size={20} color={theme.ink} />}
+        {props.icon && <Glyph name={props.icon} size={20} color={theme.ink} />}
         <View style={styles.rowText} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <Text style={[styles.rowLabel, props.heavy && styles.rowLabelHeavy]}>{props.label}</Text>
           {props.note ? <Text testID={noteId} nativeID={noteId} style={styles.sub}>{props.note}</Text> : null}

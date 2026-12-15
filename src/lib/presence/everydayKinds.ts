@@ -17,7 +17,8 @@ export interface EverydayKind {
   section: EverydaySection;
   /**
    * An Ionicons name: no kind of find wears it, no button of the map screens, and no other everyday kind (decision 0302); the
-   * owner picked the flagged ones from a sheet at G34's look pause (fish, heart and scissors wait on own icons, an inbox entry).
+   * owner picked the flagged ones from a sheet at G34's look pause. `own:<name>` only where Ionicons has no fair glyph (decision
+   * 0306): a drawing of our own in `explore/ownGlyphs.ts` (Pets, Florists, Garden centres, Bakeries).
    */
   icon: string;
   /** The tiles' subclasses that are this kind, under whatever class carries them. */
@@ -29,7 +30,7 @@ export interface EverydayKind {
 /** The page's order: the drawing's sixteen first in each section, then the rest (the owner's "Every shop kind"). */
 export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'cafes', label: 'Cafés', section: 'food', icon: 'cafe-outline', subclasses: ['cafe'], classes: ['cafe'] },
-  { id: 'bakeries', label: 'Bakeries', section: 'food', icon: 'pizza-outline', subclasses: ['bakery', 'pastry'] },
+  { id: 'bakeries', label: 'Bakeries', section: 'food', icon: 'own:bakeries', subclasses: ['bakery', 'pastry'] },
   { id: 'ice_cream', label: 'Ice cream', section: 'food', icon: 'ice-cream-outline', subclasses: ['ice_cream'], classes: ['ice_cream'] },
   { id: 'restaurants', label: 'Restaurants', section: 'food', icon: 'restaurant-outline', subclasses: ['restaurant'], classes: ['restaurant'] },
   { id: 'pubs', label: 'Pubs and bars', section: 'food', icon: 'pint-outline', subclasses: ['pub', 'bar', 'biergarten'] },
@@ -41,7 +42,7 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'books', label: 'Books', section: 'shops', icon: 'book-outline', subclasses: ['books'] },
   { id: 'thrift', label: 'Second-hand and thrift', section: 'shops', icon: 'repeat-outline', subclasses: ['second_hand', 'charity'] },
   { id: 'music', label: 'Records and music', section: 'shops', icon: 'disc-outline', subclasses: ['music', 'musical_instrument'] },
-  { id: 'florists', label: 'Florists', section: 'shops', icon: 'heart-outline', subclasses: ['florist'] },
+  { id: 'florists', label: 'Florists', section: 'shops', icon: 'own:florists', subclasses: ['florist'] },
   { id: 'clothes', label: 'Clothes', section: 'shops', icon: 'shirt-outline', subclasses: ['clothes', 'shoes', 'boutique', 'fashion', 'bag'] },
   { id: 'gifts', label: 'Gifts', section: 'shops', icon: 'gift-outline', subclasses: ['gift', 'souvenir'] },
   { id: 'art', label: 'Art and crafts', section: 'shops', icon: 'shapes-outline', subclasses: ['art', 'craft', 'fabric', 'frame'] },
@@ -54,8 +55,8 @@ export const EVERYDAY_KINDS: readonly EverydayKind[] = [
   { id: 'photo', label: 'Photo and cameras', section: 'shops', icon: 'film-outline', subclasses: ['photo', 'camera'] },
   { id: 'hardware', label: 'Hardware', section: 'shops', icon: 'build-outline', subclasses: ['hardware', 'doityourself', 'paint'] },
   { id: 'home', label: 'Home and furniture', section: 'shops', icon: 'file-tray-full-outline', subclasses: ['furniture', 'interior_decoration', 'houseware'] },
-  { id: 'garden', label: 'Garden centres', section: 'shops', icon: 'cut-outline', subclasses: ['garden_centre'] },
-  { id: 'pets', label: 'Pets', section: 'shops', icon: 'fish-outline', subclasses: ['pet'] },
+  { id: 'garden', label: 'Garden centres', section: 'shops', icon: 'own:garden', subclasses: ['garden_centre'] },
+  { id: 'pets', label: 'Pets', section: 'shops', icon: 'own:pets', subclasses: ['pet'] },
   { id: 'phones', label: 'Phones and electronics', section: 'shops', icon: 'phone-portrait-outline', subclasses: ['mobile_phone', 'electronics', 'computer'] },
   { id: 'chemists', label: 'Chemists', section: 'shops', icon: 'bandage-outline', subclasses: ['chemist', 'pharmacy'] },
   { id: 'newsagents', label: 'Newsagents', section: 'shops', icon: 'newspaper-outline', subclasses: ['newsagent', 'kiosk'] },
