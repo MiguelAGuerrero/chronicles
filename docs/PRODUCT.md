@@ -277,6 +277,10 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   Layers panel's last layer, "Everyday places", on at first, names the picked kinds in words; on the web the
   base map's own name of a picked kind's place is hidden while the layer is on. Read from the tiles the map
   already loaded; nothing stored but the picks. Built on web, native unverified.
+  Where Ionicons, the app's icon set, has no fair glyph for a kind, the sign wears a drawing of our own in
+  its outline weight (everyday-own-signs OS1-OS7, G41, decision 0306): Pets a dog's head, Florists three
+  tulips tied with a ribbon, Garden centres a plant in a pot, Bakeries a scored loaf; every other kind keeps
+  its Ionicons glyph, and What I'm into's rows show the same drawings.
 
 ### Navigate (during)
 

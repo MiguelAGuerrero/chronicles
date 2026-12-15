@@ -1,0 +1,13 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Everyday places"
+      ],
+      "body": "- [ ] **Do:** on iOS and Android, pick Pets, Florists, Garden centres and Bakeries in What I'm into, look at their four rows, then on Navigate ready zoom to 15-16 beside a pet shop, a florist, a garden centre and a bakery. **Expect:** each row shows its drawing (a dog's head, three tulips tied with a ribbon, a plant in a pot, a scored loaf) beside the switch at the row's icon size in the ink; each sign shows the same drawing whole and centred on its 22 pt disc, in the same grey and weight as a café's, drawn by `react-native-svg` inside the Marker (`Glyph`, `components/icons.tsx`), never blank. (OS6, OS1, OS5)\n"
+    }
+  ]
+}

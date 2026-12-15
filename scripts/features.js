@@ -646,7 +646,6 @@ const RENAMED = {
 };
 
 const IN_PROGRESS = {
-  'everyday-own-signs': { branch: 'tend/inbox-20261215-1621', since: '2026-12-15' },
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-10' },

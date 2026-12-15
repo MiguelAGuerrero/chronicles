@@ -131,4 +131,16 @@ No route, no stored field, no migration: the picked kinds' ids are unchanged, on
 
 ## Record
 
-(Filled in when built.)
+Built Dec 15, 2026 under `/tend inbox G41 yes` (branch `tend/inbox-20261215-1621`), web verified by the e2e; native never run on
+a phone (`docs/NATIVE_UNVERIFIED.md`, "Everyday places").
+
+- **OS1-OS7:** passed: `src/lib/__tests__/explore/ownSigns.test.ts` (7 tests) and the `everyday` journey (the four kinds' rows each
+  showing the drawing; the four signs drawn at zoom 17, each glyph inked and the four apart; shots at 390 and 320 px); each
+  criterion's todo came first (`check:test-first everyday-own-signs`: 7 of 7). `everyday.test.ts`'s EP2 glyph test takes an own
+  drawing, and audit 5 loses the fish, heart, scissors and pizza exceptions.
+- **OS1's look check and cold read, OS4's side-by-side:** at the diff review and the look check before publishing.
+- **The plan review (the steward, Dec 15):** accepted 6, deferred 0, rejected 0 (the plan's "The steward's review"); the owner's three
+  answers are under "Decisions".
+- **Found at the build:** the drawings live in explore's core (`explore/ownGlyphs.ts`), since the owner's rule covers a type of
+  interest too; What I'm into's file needed no change (`SwitchRow` takes the wider name).
+- **Deferred:** Delis' egg and the two bags, for a later sheet (the owner's answer); a find's own drawing, each on a sheet first.
