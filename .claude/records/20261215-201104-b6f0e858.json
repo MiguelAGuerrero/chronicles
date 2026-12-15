@@ -1,0 +1,32 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "the everyday Layers line joins kinds with"
+      ],
+      "body": "fix us-spelling's ux review (2026-12-15, U1, low) read the same run after the rename, \"Antiques, Secondhand and thrift and Pharmacies and drugstores.\", and adds a fix beside the serial comma: lowercase each label after the first inside the sentence (\"Antiques, secondhand and thrift, and pharmacies and drugstores\"), or one kind per line (opinion; H2, https://www.nngroup.com/articles/match-system-real-world/)\n",
+      "target": "sha256:cb47610712450978948dab934f17a104b0c708cbebcfcde0e78f4dc3b81c7306"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "The road engine"
+      ],
+      "body": "- [loop] low (fix us-spelling's ux review, U2, 2026-12-15): Drive there says \"highway\" for OpenStreetMap's `motorway` since decision 0307 (`src/lib/roads/words.ts`), but in US speech \"highway\" also covers US and state routes (`trunk`, `primary`), which get no join or leave line (a plain Left or Right, `roads/turns.ts`), so \"Onto the highway\" is heard only where an interstate or freeway begins; and the spoken join \"The highway ahead.\" does not say to get on it, where the bar says \"Onto the highway\" (as \"The motorway ahead.\" did before). Fix, if the owner rewords it (the words are the owner's): the spoken join \"Onto the highway ahead.\", the bar's lines kept. Test: `fix <name>: the spoken join says onto` (unit, `roads/guide.test.ts`). Precedent: none recorded in `docs/research/adjacent-apps.md` (opinion)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "UI patterns and the UX research"
+      ],
+      "body": "- [loop] low (fix us-spelling's ux review, U4, 2026-12-15): the American-spelling scan (`src/lib/__tests__/arch/usSpelling.test.ts`, decision 0307) reads only strings with a space or a leading capital, so a lowercase single word put into a shown sentence (`${n} ` + 'metres', a 'theatres' joined into a line) passes it, and its allowlist matches by substring within a file (`lib/backup/core.ts`, `lib/landing/offPage.ts`), so a new string there holding a kept phrase is skipped too. None is shown today (the reviewer's grep: only ids, tag values and type members). Fix: allowlist by exact string, and a negative case that a lowercase British word reaching a shown sentence is caught, or the blind spot named in the test. Test: `fix <name> audit N: the spelling scan reads a lowercase word joined into a shown line` (unit). Precedent: none (opinion)\n"
+    }
+  ]
+}
