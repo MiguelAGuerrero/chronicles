@@ -14,19 +14,26 @@ the full e2e pass, 2026-12-15): "G41 own icons (Recommended)".
 ## Decision
 The owner's answers at G41's look pause, verbatim:
 - **The rule:** "I want to clarify that we should be using our own icons where the icon set doesn't provide a reasonable icon to
-  represent a type of interest or store. We fill in the gaps, not that we are trying to replace the icon set we're using." An
-  everyday kind wears an Ionicons glyph wherever one fairly represents it; an own drawing only where none does, on Ionicons' grid
+  represent a type of interest or store. We fill in the gaps, not that we are trying to replace the icon set we're using." Its scope
+  is the owner's: "a type of interest or store". A kind wears an Ionicons glyph wherever one fairly represents it; an own drawing only
+  where none does, on Ionicons' grid
   and in its outline weight. Material Community Icons is not used, so no second icon font is loaded.
 - **Pets:** "B, our dog's head (Recommended)".
 - **Bakeries:** "Yes, our scored loaf (Recommended)" (asked whether the pizza is a gap to fill, Ionicons having no bread).
 - **Garden centres:** our plant in a pot, following from the rule (put to the owner as a clear gap, without objection; not a pick
   from the card).
-- **Florists:** our own drawing, redrawn without the paper cone the sheet showed (stems tied with a ribbon), so it cannot pass for
-  Ice cream's cone; the coordinator's reading of the rule and of the sheet's weak spot, shown to the owner at the look check
-  before publishing.
+- **Florists:** our own drawing, without the paper cone the sheet showed, so it cannot pass for Ice cream's cone (the coordinator's
+  reading of the rule and of the sheet's weak spot). Pending the look check before publishing.
+
+At the plan review (2026-12-15, in person, to the steward's questions), verbatim:
+- **Florists:** "Petalled heads; heart if it fails (Recommended)": the heads drawn with petals; if the look check finds it still
+  does not read as flowers, Florists keeps the heart and the other three ship.
+- **Scope:** "Yes, each on a sheet first (Recommended)": a kind of find with no fair Ionicons glyph may take a drawing of our own
+  too, each shown to the owner on a sheet first.
+- **Delis' egg and the two bags (Groceries, Department stores):** "File for a later sheet (Recommended)".
 
 ## Consequences
-- `src/lib/presence/ownGlyphs.ts` holds the four drawings as path data; `everydayKinds.ts` names them `own:<name>`. The web map
+- `src/lib/explore/ownGlyphs.ts` holds the four drawings as path data; `everydayKinds.ts` names them `own:<name>`. The web map
   draws them on the sign's canvas, the phone and What I'm into's rows with `react-native-svg` (installed); no dependency.
 - `everyday-places audit 5`'s exceptions for the fish, the heart, the scissors and the pizza are gone; a test holds every other
   kind's Ionicons glyph as it was, and the four apart from every find's, button's and other kind's glyph.

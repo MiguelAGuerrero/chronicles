@@ -10,7 +10,7 @@ criteria.
 
 | File | Layer | What |
 |---|---|---|
-| `src/lib/presence/ownGlyphs.ts` (new) | core | `OWN_GLYPHS`: the four drawings, each `{ stroke: string[]; fill?: string[] }` of SVG path data on a 512 grid (Ionicons' own), the stroke 32 with round ends and joins (`OWN_STROKE`, `OWN_GRID`); `ownGlyph(icon)` returns the drawing for an icon name `own:<name>`, else `null`; `OWN_WHY`: for each, why Ionicons has none (OS2). Beside `everydayKinds.ts`, its only reader in core. |
+| `src/lib/explore/ownGlyphs.ts` (new) | core | `OWN_GLYPHS`: the four drawings, each `{ stroke: string[]; fill?: string[] }` of SVG path data on a 512 grid (Ionicons' own), the stroke 32 with round ends and joins (`OWN_STROKE`, `OWN_GRID`); `ownGlyph(icon)` returns the drawing for an icon name `own:<name>`, else `null`; `OWN_WHY`: for each, why Ionicons has none (OS2). In explore's core, beside the finds' kinds, since the owner's rule covers a type of interest as well as a store (S5, answer 2); `everydayKinds.ts` names its drawings by string and imports nothing new. |
 | `src/lib/presence/everydayKinds.ts` | core | Pets `own:pets`, Florists `own:florists`, Garden centres `own:garden`, Bakeries `own:bakeries` in place of `fish-outline`, `heart-outline`, `cut-outline`, `pizza-outline`; the `icon` doc says an Ionicons name, or `own:<name>` only where Ionicons has no fair glyph (OS2, decision 0306). |
 | `src/components/icons.tsx` | view | `Glyph({ name, size, color })`: an Ionicons `Icon` for an Ionicons name, else the own drawing as `react-native-svg` paths (`Svg viewBox="0 0 512 512"`, `Path` per stroke with `strokeWidth={32}`, round caps and joins, `fill="none"`, and a `Path` per dot filled), the same box as an Icon of that size (OS5, OS6). `react-native-svg` 15.16.0 is installed and already drawn on web and phone (`MiniMap`, `HatchSwatch`). |
 | `src/components/SwitchRow.tsx` | view | its `icon` drawn with `Glyph` (type `IconName \| OwnGlyphName`), so What I'm into's everyday rows show the drawing; every other row's Ionicons name draws as before (OS5). |
@@ -54,9 +54,17 @@ and `launch` (the smoke, about 6 min); `layers` once, since `SwitchRow` draws th
 
 ## Deferred
 
-- The other everyday glyphs the review once flagged but the owner kept (the egg, the drawer, the shopping bag): kept, by the owner's
-  rule (Ionicons has a fair one).
+- Delis' egg, and Groceries' bag beside Department stores' bag-handle: kept at G34's look pause; put to the owner under 0306's rule
+  on 2026-12-15: "File for a later sheet (Recommended)". Filed in the run's record, nothing built.
+- A kind of find with no fair Ionicons glyph: the rule covers it ("Yes, each on a sheet first"), each drawn on a sheet for the
+  owner first; none is built here.
 - Hiding the base map's labels on a phone: unchanged, already `[phone]` (G34).
+
+## If the bouquet fails the look check
+
+The owner's fallback ("Petalled heads; heart if it fails"): Florists keeps `heart-outline` (its G34 glyph, by the owner's keep),
+`own:florists` is dropped from the table and `OWN_GLYPHS`, audit 5's `KEPT_BY_OWNER` keeps the heart, and Pets, Garden centres and
+Bakeries ship.
 
 ## Native paths that will not run on a device
 
@@ -95,4 +103,20 @@ in the `everyday` journey. `node scripts/walks.js lens explore` lists no walk no
 
 ## The steward's review
 
-(Added after the review.)
+The steward, Dec 15, on bca790de8 (`reviews/tend-inbox-20261215-1621-plan-steward.md` in the run's scratchpad): no breach; five
+drifts (three medium, two low), one tone (low). Rulings (the coordinator's, with the owner's three answers): accepted 6, deferred 0,
+rejected 0.
+
+- **S1 (medium), the cone-less bouquet reads as balloons:** accepted. Redrawn with petalled heads (three tulip heads; the owner's
+  "Petalled heads; heart if it fails"); the look check shows it beside Ice cream's cone, Small memorials' flower and Giants and
+  follies' balloon; the fallback is above.
+- **S2 (medium), OS1 and OS4 can pass while the signs fail:** accepted. OS1 carries the ux-reviewer's cold read of the 390 px map
+  shot; OS4 the 13 px side-by-side with each kind's nearest find glyph, seen by the owner at the look check.
+- **S3 (medium), a drawing the owner has not seen in a criterion:** accepted. OS1 says "as the owner approves it at the look
+  check"; 0306 marks Florists pending; Garden centres is recorded as following from the rule.
+- **S4 (low), the plan gave the owner a reason they never gave:** accepted. The Deferred line says what was asked and answered.
+- **S5 (low), 0306 narrowed the owner's words:** accepted. 0306 quotes "a type of interest or store" and the owner's answer on
+  scope; the drawings live in explore's core (`explore/ownGlyphs.ts`), not presence, at no extra file.
+- **S6 (low, tone), the dog's face:** accepted as no change: the cold read (S2) judges it.
+- **Lens 0:** no line drafted (explore's lines await the owner); the steward's candidate ("each sign to read as its kind at a glance,
+  never as another kind, a find or an action") is named in the run's report for when they are ratified.

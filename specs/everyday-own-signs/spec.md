@@ -44,9 +44,18 @@ Community Icons and B drawn by us, each beside its worst case), verbatim; decisi
 - **Bakeries:** "Yes, our scored loaf (Recommended)" (asked: Ionicons has no bread, so is the pizza a gap to fill?).
 - **Garden centres:** our plant in a pot (B). Not picked from the card: it follows from the rule, put to the owner as Florists and
   Garden centres being clear gaps, without objection.
-- **Florists:** our own drawing, redrawn without the paper cone (stems tied with a ribbon), so it cannot pass for Ice cream's cone:
-  the coordinator's reading of the rule and of the sheet's weak spot, not the owner's pick of a drawing. It is shown beside Ice
-  cream's cone and Small memorials' flower, at map size, at the look check before publishing.
+- **Florists:** our own drawing, redrawn without the paper cone the sheet showed, so it cannot pass for Ice cream's cone: the
+  coordinator's reading of the rule and of the sheet's weak spot, not the owner's pick of a drawing. Pending the look check.
+
+The owner's answers at the plan review, Dec 15 (in person, to the steward's three questions), verbatim; decision 0306:
+
+- **Florists** (the steward's S1: the cone-less draft, three rings on stems tied with a bow, reads as balloons): "Petalled heads;
+  heart if it fails (Recommended)". The heads are drawn with petals (three tulip heads on stems tied with a ribbon, in the same line
+  weight); if at the look check it still does not read as flowers, Florists keeps the heart and the other three ship.
+- **The rule's scope** (S5): "Yes, each on a sheet first (Recommended)": the rule covers any type of interest or store with no fair
+  Ionicons glyph, a kind of find included; each such drawing is shown to the owner on a sheet first. Nothing more is built here.
+- **Delis' egg and the two bags** (Groceries' bag, Department stores' bag-handle; S4): "File for a later sheet (Recommended)":
+  filed, nothing built.
 
 Earlier, at G34's look pause (Dec 14), for these kinds: "let's look into pulling in our own icons", then "Ship now, icons as own item
 (Recommended)"; and "Pizza, egg, bag-handle (Recommended)" (Bakeries kept the pizza then). The owner's yes to this slice: "G41 own
@@ -95,21 +104,25 @@ Where an everyday kind's glyph is drawn (`grep -rn "kind.icon\|sign.icon\|s.icon
 ## Criteria
 
 - **OS1. Signs that read as their kinds.** With Pets, Florists, Garden centres and Bakeries picked, the web map draws each as the
-  22 px sign every everyday kind wears, its glyph our own drawing: a dog's head for Pets, a bouquet tied with a ribbon (no cone) for
-  Florists, a plant in a pot for Garden centres, a scored loaf for Bakeries; at the glyph's size and in the signs' grey, never a
-  blank disc. Found where every sign is (the map from zoom 14) and beside the kind's switch in What I'm into (OS5).
+  22 px sign every everyday kind wears, its glyph our own drawing: a dog's head for Pets, a bouquet tied with a ribbon for Florists as the owner approves it at the look check (drafted: three tulip heads on stems tied
+  with a ribbon, no cone; else the heart, by the owner's fallback), a plant in a pot for Garden centres, a scored loaf for Bakeries; at the glyph's size and in the signs' grey, never a
+  blank disc, and never waiting on a font. Found where every sign is (the map from zoom 14) and beside the kind's switch in What I'm into (OS5).
+  The cold read (the steward's S2): from the 390 px map shot of the four with no labels, the `ux-reviewer` names each sign's kind and
+  any find or other everyday kind each could be taken for; a sign it misreads fails OS1.
 - **OS2. Ionicons stays the set.** An everyday kind wears an Ionicons glyph wherever one fairly represents it, and an own drawing
   only where none does: these four, each named with why Ionicons has none. Every other kind's glyph is as it was.
 - **OS3. In the signs' line weight.** Each drawing is on Ionicons' 512 grid with its outline stroke (32), round ends and joins,
   unfilled but for small dots (eyes, a nose), so at 13 px it weighs as the other signs do.
 - **OS4. No look-alike.** No drawing is a kind of find's glyph, a map screen's button's or another everyday kind's, and the four
-  leave `everyday-places audit 5`'s exceptions (the fish, the heart, the scissors and the pizza are no longer worn).
+  leave `everyday-places audit 5`'s exceptions (the fish, the heart, the scissors and the pizza are no longer worn, but the heart if Florists falls back). Each drawing is
+  shown at 13 px beside its nearest find glyph (Parks' leaf, Community gardens' carrot, Zoos and aquariums' paw, Small memorials'
+  flower) and seen by the owner at the look check.
 - **OS5. The page shows the same.** What I'm into's rows of the four kinds show the same drawing beside the switch, at the row's
   icon size and in the row's ink; at large text the page drops row icons for these as for every row (WI21).
 - **OS6. The phone draws the same.** The native map's signs and the page's rows draw the same paths (unverified on a device:
   `docs/NATIVE_UNVERIFIED.md`).
-- **OS7. No second icon font.** Nothing loads Material Community Icons or any icon font beyond Ionicons; the drawings are paths, so a
-  sign of these kinds needs no font to load first (G41's step 4, "a second icon font loaded before a sign is drawn", drops with the
+- **OS7. No second icon font.** Nothing loads Material Community Icons or any icon font beyond Ionicons; the drawings are paths, and a
+  sign of these kinds never waits on a font (OS1 holds what a person sees of it) (G41's step 4, "a second icon font loaded before a sign is drawn", drops with the
   owner's rule).
 
 ## Routes and data
