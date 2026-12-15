@@ -1,0 +1,117 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **G? [S] Everyday places: a later look sheet for Pets, Florists, Delis and Groceries, own signs that read at 13 px** (2026-12-15) · Earn · aligned\n  From: G41's look check and diff review, the owner in person (2026-12-15): Pets \"Pets keeps the fish for now (Recommended)\", Florists \"Fall back to the heart (Recommended)\", and at its plan review, for Delis' egg and the two bags, \"File for a later sheet (Recommended)\". G41 shipped two drawings of our own, Garden centres' plant in a pot and Bakeries' scored loaf (specs/everyday-own-signs, decision 0306).\n  Calls: none yet: the sheet is the slice's first step and the owner picks from it (a look).\n  Done when: on the web build at 390 px with Pets, Florists, Delis and Groceries picked, Navigate's map draws each as a 22 px sign whose 13 px glyph a cold reader names as its kind, beside every kind of find's, every map button's and every other everyday kind's glyph, as the owner picked from the sheet; a kind no drawing reads for keeps its Ionicons glyph.\n  Area: explore, map layers. Touches: decision 0306 (our own drawings fill the gaps in Ionicons, never replace it; each shown on a sheet first), decisions 0294, 0302; `everyday-places audit 5` (the fish, the heart, the egg and the bag-handle stay its named exceptions until a pick replaces them).\n  The slice: 1. A sheet at map size (390 px, the 22 px disc, the 13 px glyph) with two drawings a kind, each beside its worst case, with a cold read. Pets: \"dog\" carried in the silhouette, not in inner dots that vanish at 13 px (a side-profile head, snout and drooping ear in one outline, or ears reaching below the jaw line), never a paw (Zoos and aquariums' own); G41's dog's head failed the cold read (an oval read as a face mask; the ux-reviewer's U1). Florists: a flower that reads as flowers at 13 px; G41's bouquet read as balloons, then, with petalled heads, as a statue. Delis: in place of the egg. Groceries: a bag apart from Department stores' bag-handle. 2. Each drawing's optical height up to the café cup's (G41's ux U4: the loaf reads lighter than the cup at the same stroke). 3. The owner's picks added to `OWN_GLYPHS` (`src/lib/explore/ownGlyphs.ts`) on web and phone (unverified on a device).\n  Precedent: OsmAnd draws its POI overlay with an icon set of its own per category (docs.osmand.net/docs/user/map/point-layers-on-map, read Dec 12: verified that categories are drawn as marks; its own icon set not yet recorded); Apple Maps draws cafés and shops with a glyph of their kind (unverified). docs/research/adjacent-apps.md, \"Show the kinds of everyday place you care about on the map, unnamed\".\n",
+      "number": "G42"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G41",
+        "--reason",
+        "built as everyday-own-signs (OS1-OS7) under the owner's yes in person, 2026-12-15: \"G41 own icons (Recommended)\"; Garden centres' plant and Bakeries' loaf ship, Pets keeps the fish (\"Pets keeps the fish for now (Recommended)\") and Florists the heart (\"Fall back to the heart (Recommended)\"), both filed again for a later sheet"
+      ],
+      "target": "sha256:f8dd082c369b6574fece58400ff7b3210044c1ea4b282ea99c1ad2fffd2f2f0b"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "Everyday places: own signs where Ionicons has no fair glyph",
+        "--reason",
+        "built and shipped by this run (/tend inbox G41 yes)"
+      ],
+      "target": "sha256:765e0d35854b221c06ca5d5cfd0386f6e7927186077ddae86029dc19fe07f6fb"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| Everyday places: own signs where Ionicons has no fair glyph (G41: Garden centres a plant in a pot, Bakeries a scored loaf, drawn on Ionicons' 512 grid at its 32 stroke, round caps; on the web the sign's canvas draws the paths with no font wait, on the phone and in What I'm into's rows `Glyph` draws them with react-native-svg; Pets keeps the fish and Florists the heart; Ionicons stays the set, no second font; OS1-OS7) | aligned (G41's own verdict); the owner's yes in person, 2026-12-15 (\"G41 own icons (Recommended)\"); at the look pause the rule (\"We fill in the gaps, not that we are trying to replace the icon set we're using\"), \"B, our dog's head (Recommended)\" and \"Yes, our scored loaf (Recommended)\"; at the plan review \"Petalled heads; heart if it fails\", \"Yes, each on a sheet first\" and \"File for a later sheet\" (all Recommended); at the look check and diff review \"Fall back to the heart\", \"All three ship\", \"Pets keeps the fish for now\" and \"Ship both\" (all Recommended), 2026-12-15; decision 0306 | built 2026-12-15 under `/tend inbox G41 yes`, test-first by history: unit tests (`explore/ownSigns.test.ts`: OS1-OS7, the drawings on the grid, no look-alike, the kept glyphs; `everyday.test.ts` amended), the `everyday` journey (33 ok: the two signs drawn and told apart at z17 with the icon font held back, the rows, 390 and 320 px), `into` 52, `layers` 37 green; `launch` 72 of 73, its one red (the Layers click under \"Past the sights\") the same on `main`'s own export; `npm test` 4684 (4683 pass, 1 todo not mine); six source files and `scripts/features.js`, no dependency, no host, no data change; native unverified: the drawings in a Marker and a row on a phone (`docs/NATIVE_UNVERIFIED.md`) | `specs/everyday-own-signs/spec.md` | reviewed at the plan (the steward: 6 accepted) and at the diff (the auditor and the ux-reviewer, one high): the dog's head unread at 13 px (ux U1, high) answered by the owner's fallback to the fish, no drawing of it shipped; `everyday-own-signs audit 1` (an own sign waited on the icon font beside an Ionicons kind) fixed; five filed `[loop]`, U4 and the unbuilt drawings filed as G42 |\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34"
+      ],
+      "body": "- [loop] low (G41 diff review, ux U3): at 13 px the Bakeries loaf's upright score marks read a little like a dial's ticks (`everyday-own-390` at about 238,340); at 20 px in What I'm into it reads plainly as a loaf. Fix: two or three slanted score marks in `OWN_GLYPHS.bakeries` (`src/lib/explore/ownGlyphs.ts`), shown to the owner beside the loaf as shipped (decision 0306: each drawing on a sheet first). Test: \"the loaf's score marks slant\", numbered by `book:next-audit` (audits 2 and 3 are F2's and F4's).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34"
+      ],
+      "body": "- [loop] low (G41 diff review, auditor F2): EP2's amended check accepts any `own:<name>` (`/^own:[a-z]+$/`, `everyday.test.ts`), so a typo such as `own:bakery` passes it and draws a blank disc on the web and nothing in a row; today OS1's and OS2's exact tables catch it. Fix: EP2 asks `ownGlyph(icon)` for an own name. Test: \"everyday-own-signs audit 2: every kind's icon is an Ionicons glyph or ownGlyph(icon) is non-null\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34"
+      ],
+      "body": "- [loop] low (G41 diff review, auditor F3): `EverydayKind.icon` is still typed `string` (`src/lib/presence/everydayKinds.ts`), so `IntoPage.tsx` casts `c.kind.icon as IconName` and `WalkMap.native.tsx` casts the sign's icon; a future host that trusts the cast and draws `<Icon>` shows nothing for an own drawing, with typecheck green. Fix: narrow `icon` to `IconName | OwnGlyphName` and drop the casts. Test: none needed (typecheck carries it).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Everyday places (G34"
+      ],
+      "body": "- [loop] low (G41 diff review, auditor F4): on the web `Glyph`'s `Svg` (`src/components/icons.tsx`) passes `accessible={false}` and `testID` through react-native-svg's `prepare()` onto the `<svg>` as unknown DOM props, and the svg is not `aria-hidden`, so outside a `SwitchRow` (whose switch role hides its children) an own drawing is not hidden as `Icon` is; inferred from the library source, not measured. Fix: `aria-hidden` on the web and no unknown props. Test: \"everyday-own-signs audit 3: an own Glyph on the web carries aria-hidden and no unknown DOM props\".\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "set",
+        "at 320 x 640 the Layers panel's last row",
+        "--reason",
+        "the G41 diff review saw it again with two more rows wrapping (ux O2): raised to medium, the coordinator's ruling"
+      ],
+      "body": "- [loop] medium (G34 diff review, ux 6; G41 diff review, ux O2, raised from low): at 320 x 640 the Layers panel's rows wrap: \"Town borders\", \"Where I've been\" and \"Everyday places\" each break onto two lines, and the last row is half under the panel's foot (everyday-panel-320, seen again at G41's review); \"Nothing wraps on a 320 px phone at the default text size\" (ui-patterns). The open panel also stands over the floating map buttons. The first slice where the panel scrolls at that size. Fix: each label on one line (shrink, or a narrower switch column, as at 390). Test: \"at 320 px the Layers rows' labels sit on one line\".\n",
+      "target": "sha256:dd741f93a024e0d6349bb00e74d3e11fe1d979a69974f3a33ce40b9f6ea2fd01"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigate, ready"
+      ],
+      "body": "- [loop] medium (G41 diff review, ux O1, outside the slice): at 320 px on Navigate ready an everyday sign lies half under the floating notes button beside Locate (`everyday-own-320` at about 295,370): a control over content (ui-patterns T7, \"a control may not float over it\"). The floating buttons were there before G41. Fix: keep the signs out of the floating buttons' column (inset the area they are read for), or move the buttons into a bar. Test: \"at 320 px no everyday sign lies under a floating map button\".\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "set",
+        "pick Pets, Florists, Garden centres and Bakeries",
+        "--reason",
+        "narrowed to the two drawings that ship (the owner kept the fish and the heart)"
+      ],
+      "body": "- [ ] **Do:** on iOS and Android, pick Garden centres and Bakeries in What I'm into, look at their two rows, then on Navigate ready zoom to 15-16 beside a garden centre and a bakery. **Expect:** each row shows its drawing (a plant in a pot, a scored loaf) beside the switch at the row's icon size in the ink; each sign shows the same drawing whole and centred on its 22 pt disc, in the same grey and weight as a café's, drawn by `react-native-svg` inside the Marker (`Glyph`, `components/icons.tsx`), never blank. Pets keeps the fish and Florists the heart (Ionicons, as before). (OS6, OS1, OS5)\n",
+      "target": "sha256:ebac549b42d0480637a88ac8da3c9e03ecb0971ec473302c3ef94af0241e16c2"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G41 yes: Everyday places, own signs where Ionicons has no fair glyph** (2026-12-15, base e4d057e22), `--deploy main`. The owner's yes in person, \"G41 own icons (Recommended)\"; built as `specs/everyday-own-signs` (OS1-OS7), decision 0306.\n  - Commits: the spec, plan and decision 0306; the steward's review and the owner's answers; tests first (OS1-OS7, failing); the four drawings and `Glyph` (web canvas paths, react-native-svg on the phone and in rows); the docs and the phone's check; the plant named apart from the source's garden tag (presence-readers audit 1); Pets keeps the fish and Florists the heart, by the owner's look check; `everyday-own-signs audit 1`'s regression check and its fix (an own sign no longer waits on the icon font beside an Ionicons kind); the spec, decision and PRODUCT say what shipped.\n  - What ships: Garden centres' plant in a pot and Bakeries' scored loaf. Pets (\"Pets keeps the fish for now (Recommended)\") and Florists (\"Fall back to the heart (Recommended)\") keep their Ionicons glyphs; the owner's rule: \"We fill in the gaps, not that we are trying to replace the icon set we're using.\"\n  - Answered: G41 (yes, built). Filed: G42 (a later look sheet for Pets, Florists, Delis' egg and Groceries' bag, with the drawings' optical height, ux U4).\n  - Review: plan (the steward) accepted 6; diff (the auditor and the ux-reviewer, one high) accepted 3 (ux U1, the dog's head unread at 13 px, answered by the owner's fallback with no drawing of it shipped; auditor F1 as audit 1; F6, the Bakeries row's picture), deferred 7 (U3, F2, F3, F4 `[loop]` low under Everyday places; O1 `[loop]` medium under Navigate, ready; O2 raised to medium on G34's ux 6; U4 into G42), rejected 2 (U2, an opinion; F5, moot with the bouquet gone).\n  - Journeys: everyday 33, into 52, layers 37 green; launch 72 of 73 on the branch and on `main`'s own export alike (the Layers click under \"Past the sights\", the known base race).\n  - Balance: not read (an inbox run). Lenses not run (an inbox run); lens 0: E-explore-4 met, provisional. Nothing here has run on a phone (`docs/NATIVE_UNVERIFIED.md`, Everyday places).\n"
+    }
+  ]
+}
