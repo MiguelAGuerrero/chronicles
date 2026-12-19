@@ -1,0 +1,130 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "set",
+        "MG19's words after `tend gallery T88`"
+      ],
+      "body": "- **MG19's words after `tend gallery T88`** (Dec 19; the owner's answer in person to T88, \"Rest last, three names in all (Recommended)\"; `specs/media-gallery/spec.md`, decision 0309, which amends 0292). What ships: a month's or a year's line says the rest of its untitled walks with no area after the last name, as a day's line ends (\"An evening walk, Mill Lane and another walk\"), and its first untitled walk with no area is one of the three names, so two places stand beside it at most and the rest are \"another place\" or \"other places\"; with both in words the walks come first (\"D, C, a morning walk, another walk and other places\"); \", and outside a walk\" only when every place is named. Still saying the old: MG19's \"with more than one the rest in words (\"and another walk\", \"and two other walks\"), as a day's line says them\" does not say the rest ends the names, and \"after three names, the rest as \"and another place\" or \"and other places\"\" does not count the walk among them. The loop never edits a spec. The wording for the spec (the repo's mirror and the doc), in MG19: replace \"an untitled walk with no area named by its time of day where it first stands among the places (\"A morning walk and Hope Street\"), with more than one the rest in words (\"and another walk\", \"and two other walks\"), as a day's line says them\" with \"an untitled walk with no area named by its time of day where it first stands among the places (\"A morning walk and Hope Street\") and counted among the three names, with more than one the rest in words after the last name (\"An evening walk, Mill Lane and another walk\"), as a day's line ends\", and \"after three names, the rest as \"and another place\" or \"and other places\"\" with \"after three names, the rest as \"and another place\" or \"and other places\", after the rest of the walks\". The owner confirmed today, in person, the auditor's 2 of `tend gallery T87` (the item \"MG19's words after `tend gallery T74`\") (\"Confirm: every walk named (Recommended)\"): every untitled walk with no area is named wherever the cover is; a non-loop run puts that wording into the mirror, so this item does not ask for it again.\n",
+      "target": "sha256:3c834e8ee637d490a52e59624d137f833a662d6d5ad0ee7138d19d4c8b6e9e91"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] Gallery: a month's \"another walk\" can follow a street kept outside a walk** (2026-12-19)\n  Area: gallery. Seen: `tend gallery T88`'s diff review (the ux-reviewer's 1, low, opinion): a month of two untitled walks with no area and a piece kept outside a walk on Hope Street reads \"A morning walk, Hope Street and another walk\" (`src/lib/__tests__/gallery/layout.test.ts`, the `two` case of `tend gallery T87`'s test), so \"another walk\" can read as if Hope Street were a walk. Rests on: the owner's answer to T88, \"Rest last, three names in all (Recommended)\", and decision 0309's example (\"An evening walk, Mill Lane and another walk\"), which put the rest after the last name, whatever kind of place it is; a day's line keeps streets outside a walk in their own clause (\"…, and outside a walk on Hope Street\", `dayLine`, `src/lib/gallery/layout.ts` l.163).\n  Recommended: keep it as built (the owner's approved shape; the line stays the same length and the cut falls after the names). /vision: aligned (Return; \"A moment carries its context\"; no count).\n  Precedent: the app's own day line keeps streets outside a walk in their own clause (`dayLine`, layout.ts l.163, verified in the code); none found among the adjacent apps in `docs/research/adjacent-apps.md` for a month's line that mixes walks and streets.\n  Otherwise: when the name just before the rest is a street kept outside a walk, the walks' rest goes right after the untitled walk (\"A morning walk, another walk and Hope Street\" for that case only), test `tend gallery ux 1: a month's \"another walk\" never follows a street outside a walk`.\n",
+      "number": "T93"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] At 390 px at the default size a year's line still loses \", and outside a walk\" past the one line's \"…\" (\"An evening walk, Mill Lane and five other walks, and…\", `99-gallery-years-t87-390`; `PeriodBlock.tsx` l.36, `numberOfLines={1}`), and the block's spoken label (its title and the cover's place) leaves the clause out too (WCAG 1.3.1, opinion), beside the limit the owner filed (decision 0292; \"Fix gallery-header's audit, deferred\", whose T87 note already names the year at 390). Not a regression: T88 kept the line's length (`tend gallery T88`'s diff review, the ux-reviewer's 3; low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Media gallery (MG1-MG22"
+      ],
+      "body": "- [loop] A month of two untitled walks with no area and three places can read \"D, C, a morning walk, another walk and another place\", \"another\" twice side by side, which nothing pins (`galleryBlocks`, `src/lib/gallery/layout.ts`; `tend gallery T88`'s diff review, the ux-reviewer's 4; low, opinion). If minded: \"one other place\" for the place's rest beside \"another walk\". Test: `tend gallery ux 4: \"another walk\" and \"another place\" never stand side by side`.\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From /fix carousel-snap-back",
+        "The `atlas` journey's check \"AT9: the small map shows the areas' points; on your town's page its own card is selected on arrival (no ring), and opening an area's card frames it with its 800 m ring\" fails on `main` as well (seen Nov 16 on `acb18b0` with and without the carousel-snap-back fix: \"ring \"\" → \", Fox Point at (0.0, 0.5) px from the middle). Not touched by this fix; the journey is the only place it shows, since CI runs no journey.",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:4b6e6a622f34a1359cc17fbb944506f39beb6ca20a32198da49abced349bf309"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] The `atlas` journey's check \"AT9: the small map shows the areas' points; on your town's page its own card is selected on arrival (no ring), and opening an area's card frames it with its 800 m ring\" fails on `main` as well (seen Nov 16 on `acb18b0` with and without the carousel-snap-back fix: \"ring \"\" → \", Fox Point at (0.0, 0.5) px from the middle). Not touched by this fix; the journey is the only place it shows, since CI runs no journey.\n  Moved from the inbox (\"From /fix carousel-snap-back\") on 2026-12-19, unanswered since 2026-11-16 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the outing journey's second audit (2026-11-18)",
+        "The second audit changed three things the plan had decided, each within the vision's own lines but yours to overrule: the way on foot in a town is offered (\"Show the way\") and no longer begins by itself; the bar's close is gone, and \"Pass by\" on the last town puts the plan away; a town you drift well away from is let go without a tap. (audits 33, 45, 46)",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:2bf7ca1dc0ee9abcdac03c6c688fb87ddbb1cc5ac2e3518b6daf4bc39f75144b"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] The second audit changed three things the plan had decided, each within the vision's own lines but yours to overrule: the way on foot in a town is offered (\"Show the way\") and no longer begins by itself; the bar's close is gone, and \"Pass by\" on the last town puts the plan away; a town you drift well away from is let go without a tap. (audits 33, 45, 46)\n  Moved from the inbox (\"From the outing journey's second audit (2026-11-18)\") on 2026-12-19, unanswered since 2026-11-18 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the road engine's audit (2026-11-18)",
+        "Guiding still needs the screen (road-engine audit 23): the voice says the turn and never how far, so two junctions close together are told apart only by looking; nothing is spoken with the phone locked; muted, or in a browser with no voice, it is look-only. Either the spoken turn carries the distance, or the shown turn is a second exception to \"Nothing on a ride asks for a look or a tap\".",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:dd4da11a544ab9c5229e6ef7eacf5790b949d5ffbeae5f26439547f951a2cc86"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] Guiding still needs the screen (road-engine audit 23): the voice says the turn and never how far, so two junctions close together are told apart only by looking; nothing is spoken with the phone locked; muted, or in a browser with no voice, it is look-only. Either the spoken turn carries the distance, or the shown turn is a second exception to \"Nothing on a ride asks for a look or a tap\".\n  Moved from the inbox (\"From the road engine's audit (2026-11-18)\") on 2026-12-19, unanswered since 2026-11-18 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the road engine's audit (2026-11-18)",
+        "A ride now has a bar with controls (road-engine audit 24): after \"Start now\" for a far place, or with a journey carried, the session shows \"Toward <town>\" with Drive there, Open in Maps and Pass by, where DO8 and DO26 say a ride adds nothing to the screen. Either the bar is the town's line alone while moving, or DO8 and DO26 name it.",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:ae1324ba28e9abc37d0bf968dd038591488cc0554ab2dd0b2bec5f92460b2582"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] A ride now has a bar with controls (road-engine audit 24): after \"Start now\" for a far place, or with a journey carried, the session shows \"Toward <town>\" with Drive there, Open in Maps and Pass by, where DO8 and DO26 say a ride adds nothing to the screen. Either the bar is the town's line alone while moving, or DO8 and DO26 name it.\n  Moved from the inbox (\"From the road engine's audit (2026-11-18)\") on 2026-12-19, unanswered since 2026-11-18 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T88 yes, T90 yes, T89 yes, G9 yes, T91 yes** (2026-12-19, base b7331bba), `--deploy main`. One build per run: T88 built.\n  - Commits: `tend gallery T88` (a month's or a year's line says the rest of its untitled walks last, as a day's line ends, \"An evening walk, Mill Lane and another walk\", and the first untitled walk is one of the three names, the rest \"another place\" or \"other places\"; decision 0309, amending 0292; the tests of MG19, T87 and audit 5 moved to the new shape; the `gallery` journey's year and March checks moved, March checking \"Mill Lane\" drawn in front of the cut at 320 px, and an April month of three areas and an untitled walk seeded and checked); the run's record in two commits.\n  - Answered: T88 (the owner's answer in person, \"Rest last, three names in all (Recommended)\", built); T89 (the owner's answer in person, \"Keep it as built (Recommended)\", closed, nothing built); T90 (the owner's answer in person, \"Fix 1-3; plain: 'None of your walks are near here' (Recommended)\"), G9 (the owner, in person, \"Build G9 on today's drawer\": its dependency on the walk drawer sections slice dropped) and T91 (the proxy's yes under 0157, 2026-12-19) noted on their entries, waiting for the next `/tend inbox`.\n  - Filed: T93 (a month's \"another walk\" can follow a street kept outside a walk; the ux-reviewer's 1, for the owner); two `[loop]` lows under Media gallery (the ux-reviewer's 3 and 4); \"Open before the loop\": MG19's words after `tend gallery T88`. Moved by the inbox's age: four items unanswered for 30 days to DEFERRED's \"From the inbox, unanswered for 30 days\"; a fifth (road-engine audit 25) waits for the next run (two removals per section per commit).\n  - Review: diff (the ux-reviewer, words and order of one line): accepted 0, deferred 2, rejected 1 (ux 2, under 0292's filed limit), 1 filed to the owner (T93).\n  - Journeys: gallery 46 of 46, launch 76 of 76.\n  - Balance: not read (an inbox run). Lenses not run (an inbox run); lens 0: E-gallery-1 to E-gallery-4 met. Nothing here has run on a phone.\n"
+    }
+  ]
+}
