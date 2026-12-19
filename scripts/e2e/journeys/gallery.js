@@ -19,6 +19,12 @@ const SEED = () => {
   const bareWalks = [['w-t87a1', old3(0, 10, 8)], ['w-t87a2', old3(0, 12, 19)], ['w-t87b1', old3(1, 3, 8)], ['w-t87b2', old3(1, 5, 19)], ['w-t87c1', old3(2, 7, 8)], ['w-t87c2', old3(2, 9, 19)]]
     .map(([id, t]) => ({ id, started_at: t, ended_at: t + 3600000, title: null, epilogue: null, open: false, area: null, snapped_build: null }));
   const areaWalk = { id: 'w-t87c0', started_at: old3(2, 4, 9), ended_at: old3(2, 4, 10), title: null, epilogue: null, open: false, area: 'Mill Lane', snapped_build: null };
+  // tend gallery T88: a month four years back of three areas and an untitled walk first seen after two of them: the walk
+  // is one of the three names, and the area seen after it gives way to "another place".
+  const old4 = (m, d, h) => new Date(today.getFullYear() - 4, m, d, h).getTime();
+  const t88Walks = [['w-t88a', old4(3, 20, 9), 'Baixa'], ['w-t88b', old4(3, 18, 9), 'Hope Street'], ['w-t88u', old4(3, 15, 8), null], ['w-t88c', old4(3, 10, 9), 'Graça']]
+    .map(([id, t, area]) => ({ id, started_at: t, ended_at: t + 3600000, title: null, epilogue: null, open: false, area, snapped_build: null }));
+  const t88 = t88Walks.map((w) => moment(`m-${w.id}`, w.id, [piece(`m-${w.id}`, `m-${w.id}`, w.started_at + 1800000, 'photo')]));
   const t87 = [
     ...bareWalks.map((w) => moment(`m-${w.id}`, w.id, [piece(`m-${w.id}`, `m-${w.id}`, w.started_at + 1800000, 'photo')])),
     moment('m-t87c0', 'w-t87c0', [piece('m-t87c0', 'm-t87c0', areaWalk.started_at + 1800000, 'photo')]),
@@ -26,6 +32,7 @@ const SEED = () => {
   ];
   const moments = [
     ...t87,
+    ...t88,
     moment('stack', 'w-alfama', [
       piece('stack', 'stack', at(1, 9), 'photo', { caption: 'A caption never on the tile', thumb_path: 'g-thumb' }),
       piece('stack.1', 'stack', at(1, 9, 1), 'photo'),
@@ -57,7 +64,7 @@ const SEED = () => {
       tx.objectStore('walk').put(walk);
       tx.objectStore('walk').put(longWalk);
       tx.objectStore('walk').put(bareWalk);
-      for (const w of [...bareWalks, areaWalk]) tx.objectStore('walk').put(w);
+      for (const w of [...bareWalks, areaWalk, ...t88Walks]) tx.objectStore('walk').put(w);
       for (const m of moments) tx.objectStore('moment').put(m);
       tx.objectStore('media').put({ key: 'g-photo', blob: photo });
       tx.objectStore('media').put({ key: 'g-thumb', blob: thumb });
@@ -395,7 +402,7 @@ async function run(h) {
   await pg.waitForTimeout(300);
   await shot(pg, '99-gallery-years-t87-390');
   const y3Line = (await pg.locator(`[data-testid=gallery-block]:has-text("${y3}") [data-testid=gallery-block-line]`).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
-  check(/^An evening walk, \w+ other walks and Mill Lane, and outside a walk$/.test(y3Line) && !/\d/.test(y3Line), `tend gallery T87: a year says its untitled walks, the first by its time of day and the rest in words, and no digit (${y3Line})`);
+  check(/^An evening walk, Mill Lane and \w+ other walks, and outside a walk$/.test(y3Line) && !/\d/.test(y3Line), `tend gallery T88: a year says its untitled walks, the first by its time of day, the area, then the rest in words, and no digit (${y3Line})`);
   await pg.click('[data-testid=gallery-zoom-months]');
   await pg.waitForSelector('[data-testid=gallery-block]', { timeout: 5000 });
   for (const m of ['March', 'February', 'January']) {
@@ -455,7 +462,22 @@ async function run(h) {
     await b.scrollIntoViewIfNeeded().catch(() => {});
     await pg.waitForTimeout(300);
     await shot(pg, shotName);
-    return b.evaluate((e) => { const l = e.querySelector('[data-testid=gallery-block-line]'); return l ? { text: l.innerText.replace(/\s+/g, ' '), cut: l.scrollWidth > l.clientWidth + 1 } : null; }).catch(() => null);
+    return b.evaluate((e) => {
+      const l = e.querySelector('[data-testid=gallery-block-line]');
+      if (!l) return null;
+      const text = l.innerText.replace(/\s+/g, ' ');
+      // Where "Mill Lane" ends as drawn, against the line's right edge less the ellipsis: in front of the cut or not.
+      const node = [...l.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes('Mill Lane'));
+      let placeWhole = null;
+      if (node) {
+        const r = document.createRange();
+        const i = node.textContent.indexOf('Mill Lane');
+        r.setStart(node, i);
+        r.setEnd(node, i + 'Mill Lane'.length);
+        placeWhole = r.getBoundingClientRect().right <= l.getBoundingClientRect().right - 12;
+      }
+      return { text, cut: l.scrollWidth > l.clientWidth + 1, placeWhole };
+    }).catch(() => null);
   };
   const t87Jan = await t87Month('January', '99-gallery-months-t87-jan-320');
   const t87Feb = await t87Month('February', '99-gallery-months-t87-feb-320');
@@ -465,7 +487,14 @@ async function run(h) {
   // owner filed (docs/DEFERRED.md, "Fix gallery-header's audit, deferred"); the owner's answer to T87 ("Ship as built; the cut
   // is the filed limit"). Their words are whole in the page and in the spoken label; only the drawing ends in "…".
   check(!!t87Feb && t87Feb.text === 'An evening walk and another walk, and outside a walk', `tend gallery T87: a piece outside a walk keeps its clause beside two untitled walks (cut at 320 px: the filed limit; ${JSON.stringify(t87Feb)})`);
-  check(!!t87Mar && t87Mar.text === 'An evening walk, another walk and Mill Lane', `tend gallery T87: a named area and untitled walks are said together (cut at 320 px: the filed limit; ${JSON.stringify(t87Mar)})`);
+  check(!!t87Mar && t87Mar.text === 'An evening walk, Mill Lane and another walk' && t87Mar.placeWhole === true, `tend gallery T88: a named area stands before the rest of the untitled walks, whole in front of the cut at 320 px (the filed limit; ${JSON.stringify(t87Mar)})`);
+  const y4 = String(new Date().getFullYear() - 4);
+  const t88Apr = pg.locator(`[data-testid=gallery-block]:has-text("April ${y4}")`).first();
+  await t88Apr.scrollIntoViewIfNeeded().catch(() => {});
+  await pg.waitForTimeout(300);
+  await shot(pg, '99-gallery-months-t88-apr-320');
+  const t88Line = (await t88Apr.locator('[data-testid=gallery-block-line]').innerText().catch(() => '')).replace(/\s+/g, ' ');
+  check(t88Line === 'Baixa, Hope Street, a morning walk and another place', `tend gallery T88: a month's untitled walk is one of its three names, the place seen after it gives way to "another place" (${t88Line})`);
   cut320.push(...(await cutIn(true)));
   const knownCut = (c) => /^gallery-block-line: /.test(c);
   const unknown320 = cut320.filter((c) => !knownCut(c));

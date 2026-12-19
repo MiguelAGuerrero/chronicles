@@ -161,7 +161,7 @@ test('MG19: months and years with their cover and place in words', () => {
   assert.equal(nov.title, 'November');
   assert.equal(june.title, 'June 2025');
   assert.equal(nov.cover.key, 'p6', "the month's first photo in the Sort's order, never a memo's glyph over a photo");
-  assert.equal(nov.line, 'Baixa, Hope Street, Graça, a morning walk and other places', "the cover's place first, then in order, never repeated, the untitled walk with no area in its turn (tend gallery T87), the rest in words");
+  assert.equal(nov.line, 'Baixa, Hope Street, a morning walk and other places', "the cover's place first, then in order, never repeated, the untitled walk with no area in its turn (tend gallery T87) and one of the three names (tend gallery T88), the rest in words");
   assert.equal(nov.coverPlace, 'a morning walk in Baixa');
   assert.equal(nov.firstDay, '2026-11-08');
   assert.equal(june.cover.key, 'old', 'with no photo, its first piece');
@@ -260,7 +260,7 @@ test('tend gallery T87: an untitled walk with no area keeps its place beside a s
   assert.match(line(streetCover, { l: 'Hope Street' }), /a morning walk/i);
   // A second untitled walk with no area is "another walk", a third and fourth "two other walks"; the street between.
   const two = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('b', [['video', at(2026, 11, 3, 20)]], 'wb'), mo('l', [['video', at(2026, 11, 1, 9)]])], w('wa', 'wb'), 'all', 'newest');
-  assert.equal(line(two, { l: 'Hope Street' }), 'A morning walk, another walk and Hope Street', "the first untitled walk by its words, the rest in words beside it (as a day's line says them), the street in its turn");
+  assert.equal(line(two, { l: 'Hope Street' }), 'A morning walk, Hope Street and another walk', "the first untitled walk by its words, the street in its turn, the rest in words last, as a day's line says them (tend gallery T88)");
   const three = galleryTiles([mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('b', [['video', at(2026, 11, 3, 20)]], 'wb'), mo('c', [['video', at(2026, 11, 4, 15)]], 'wc')], w('wa', 'wb', 'wc'), 'all', 'newest');
   assert.equal(line(three), 'A morning walk and two other walks');
   assert.equal(line(three, {}, 'year'), 'A morning walk and two other walks', 'a year, the same');
@@ -278,11 +278,11 @@ test('tend gallery T87: an untitled walk with no area keeps its place beside a s
     assert.ok(l.trim().length > 0);
     assert.doesNotMatch(l, /\d/);
   }
-  // Past three places the rest stay "other places", and the untitled walk is still said, in its turn.
+  // Past three names the rest are "other places", and the untitled walk is still said, in its turn.
   const many = new Map(['A', 'B', 'C', 'D'].map((a, i) => [a, walk(a, at(2026, 11, 2 + i, 8), { area: a })]));
   many.set('u', walk('u', at(2026, 11, 8, 8)));
   const manyTiles = galleryTiles([...['A', 'B', 'C', 'D', 'u'].map((a, i) => mo(a, [['photo', at(2026, 11, 2 + i, 9)]], a))], [...many.values()], 'all', 'newest');
-  assert.equal(galleryBlocks(manyTiles, many, {}, 'month', NOW)[0].line, 'A morning walk, D, C, B and another place', 'the cover is the untitled walk: first, then the places in order, the rest in words');
+  assert.equal(galleryBlocks(manyTiles, many, {}, 'month', NOW)[0].line, 'A morning walk, D, C and other places', 'the cover is the untitled walk: first, then two places in order (it is one of the three names, tend gallery T88), the rest in words');
 });
 
 test('tend gallery audit 5: an untitled walk first seen after four places stands before "another place" and "other places" (T87)', () => {
@@ -291,10 +291,48 @@ test('tend gallery audit 5: an untitled walk first seen after four places stands
   walks.set('u', walk('u', at(2026, 11, 2, 8)));
   const ms = [...areas.map((a, i) => mo(a, [['photo', at(2026, 11, 10 + i, 9)]], a)), mo('u', [['photo', at(2026, 11, 2, 9)]], 'u')];
   const line = (ids: string[]) => galleryBlocks(galleryTiles(ms.filter((m) => ids.includes(m.id)), [...walks.values()], 'all', 'newest'), walks, {}, 'month', NOW)[0].line;
-  assert.equal(line(['A', 'B', 'C', 'D', 'u']), 'D, C, B, a morning walk and another place', 'four places, the untitled walk after them: the walk stands before "another place", never after it');
+  assert.equal(line(['A', 'B', 'C', 'D', 'u']), 'D, C, a morning walk and other places', 'four places, the untitled walk after them: the walk stands before "other places", never after it, and is one of the three names (tend gallery T88)');
   walks.set('E', walk('E', at(2026, 11, 14, 8), { area: 'E' }));
   ms.push(mo('E', [['photo', at(2026, 11, 14, 9)]], 'E'));
-  assert.equal(line(['A', 'B', 'C', 'D', 'E', 'u']), 'E, D, C, a morning walk and other places', 'five places: the same, before "other places"');
+  assert.equal(line(['A', 'B', 'C', 'D', 'E', 'u']), 'E, D, a morning walk and other places', 'five places: the same, before "other places"');
+});
+
+test('tend gallery T88: a month says the rest of its untitled walks last, and the first untitled walk is one of its three names', () => {
+  const walks = new Map([
+    ['wa', walk('wa', at(2026, 11, 2, 8))],
+    ['wb', walk('wb', at(2026, 11, 3, 20))],
+    ['wc', walk('wc', at(2026, 11, 1, 7))],
+    ['wl', walk('wl', at(2026, 11, 1, 9), { area: 'Mill Lane' })],
+  ]);
+  const w = (...ids: string[]) => ids.map((i) => walks.get(i) as never);
+  const line = (ts: ReturnType<typeof galleryTiles>, streets: Record<string, string | null> = {}, unit: 'month' | 'year' = 'month') => galleryBlocks(ts, walks, streets, unit, NOW)[0].line;
+  // Two untitled walks and an area: the place is named before "another walk", which ends the line (as a day's line does).
+  const twoAndArea = galleryTiles([mo('b', [['photo', at(2026, 11, 3, 21)]], 'wb'), mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('l', [['photo', at(2026, 11, 1, 10)]], 'wl')], w('wa', 'wb', 'wl'), 'all', 'newest');
+  assert.equal(line(twoAndArea), 'An evening walk, Mill Lane and another walk', 'the rest of the walks in words, last');
+  assert.equal(line(twoAndArea, {}, 'year'), 'An evening walk, Mill Lane and another walk', 'a year, the same');
+  // Three untitled walks: "two other walks", last; with a piece outside a walk, the clause still ends the line.
+  const threeAndArea = galleryTiles([mo('b', [['photo', at(2026, 11, 3, 21)]], 'wb'), mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa'), mo('l', [['photo', at(2026, 11, 1, 10)]], 'wl'), mo('c', [['photo', at(2026, 11, 1, 8)]], 'wc'), mo('n', [['photo', at(2026, 11, 1, 6)]])], w('wa', 'wb', 'wc', 'wl'), 'all', 'newest');
+  assert.equal(line(threeAndArea), 'An evening walk, Mill Lane and two other walks, and outside a walk');
+  // Untitled walks and nothing else named: unchanged.
+  const onlyWalks = galleryTiles([mo('b', [['photo', at(2026, 11, 3, 21)]], 'wb'), mo('a', [['photo', at(2026, 11, 2, 9)]], 'wa')], w('wa', 'wb'), 'all', 'newest');
+  assert.equal(line(onlyWalks), 'An evening walk and another walk');
+  // The first untitled walk counts among the three names: two places beside it, the rest "another place" or "other
+  // places", and the walk never leaves the line, wherever it was first seen.
+  const areas = ['A', 'B', 'C', 'D'];
+  const many = new Map(areas.map((a, i) => [a, walk(a, at(2026, 11, 10 + i, 8), { area: a })]));
+  many.set('u', walk('u', at(2026, 11, 2, 8)));
+  many.set('v', walk('v', at(2026, 11, 3, 8)));
+  const ms = [...areas.map((a, i) => mo(a, [['photo', at(2026, 11, 10 + i, 9)]], a)), mo('u', [['photo', at(2026, 11, 2, 9)]], 'u'), mo('v', [['photo', at(2026, 11, 3, 9)]], 'v')];
+  const manyLine = (ids: string[]) => galleryBlocks(galleryTiles(ms.filter((m) => ids.includes(m.id)), [...many.values()], 'all', 'newest'), many, {}, 'month', NOW)[0].line;
+  assert.equal(manyLine(['C', 'D', 'u']), 'D, C and a morning walk', 'three names in all: nothing in words');
+  assert.equal(manyLine(['B', 'C', 'D', 'u']), 'D, C, a morning walk and another place', 'a place first seen after the walk gives way first');
+  assert.equal(manyLine(['A', 'B', 'C', 'D', 'u']), 'D, C, a morning walk and other places');
+  assert.equal(manyLine(['A', 'B', 'C', 'D', 'u', 'v']), 'D, C, a morning walk, another walk and other places', 'the walks before the places in words');
+  // Never more than three names: every line, split at its list, holds at most three parts that are not the rest in words.
+  for (const ids of [['C', 'D', 'u'], ['B', 'C', 'D', 'u'], ['A', 'B', 'C', 'D', 'u'], ['A', 'B', 'C', 'D', 'u', 'v'], ['A', 'B', 'C', 'D']]) {
+    const parts = manyLine(ids).replace(/, and outside a walk$/, '').split(/, | and /);
+    assert.ok(parts.filter((p) => !/^(another|other|\w+ other) (walk|walks|place|places)$/.test(p)).length <= 3, `${ids.join('')}: ${manyLine(ids)}`);
+  }
 });
 
 test('MG19: exactly one more place than three is "another place"', () => {

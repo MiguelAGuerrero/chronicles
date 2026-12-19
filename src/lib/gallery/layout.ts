@@ -268,8 +268,9 @@ export function galleryBlocks(tiles: Tile[], walks: ReadonlyMap<string, Walk>, s
     // Moments outside a walk with no street named are said, so a line never reads as if every picture were a walk's.
     const unnamedLoose = ts.some((t) => isLoose(t) && !streets[t.momentId]);
     // The places in first-seen order, the cover's first (MG19), and where among them the first untitled walk with no
-    // area stands: it has no name but its time of day (MG6), so it is said as a day's line says it, and the others
-    // in words after it, so the line only gains words and no walk leaves it (T87).
+    // area stands: it has no name but its time of day (MG6), so it is said as a day's line says it, and it is one of the
+    // three names, so it never leaves the line; the other untitled walks are said in words after the names, as a day's
+    // line ends, then the places past the names (T87, T88).
     const places: string[] = [];
     const bareWalks = new Set<string>();
     let walkAt = -1;
@@ -283,15 +284,15 @@ export function galleryBlocks(tiles: Tile[], walks: ReadonlyMap<string, Walk>, s
       }
     }
     const first = [...bareWalks][0];
-    const items = places.length > 3 ? [...places.slice(0, 3), morePlaces(places.length - 3)] : places.slice();
-    if (first) {
-      const w = walks.get(first) as Walk;
-      items.splice(Math.min(walkAt, 3), 0, walkName(w).text, ...(bareWalks.size > 1 ? [moreWalks(bareWalks.size - 1)] : []));
-    }
+    const shown = Math.min(places.length, first ? 2 : 3);
+    const items = places.slice(0, shown);
+    if (first) items.splice(Math.min(walkAt, shown), 0, walkName(walks.get(first) as Walk).text);
+    if (bareWalks.size > 1) items.push(moreWalks(bareWalks.size - 1));
+    if (shown < places.length) items.push(morePlaces(places.length - shown));
     // With nothing to name but untitled walks, the cover's own walk (T74), else the first walk in the Sort's order
     // when the cover is itself outside a walk; never blank. A line that starts with the walk's words starts with a capital.
     const said = listed(items);
-    const named = unnamedLoose && places.length <= 3 ? `${said}, ${OUTSIDE_A_WALK}` : said;
+    const named = unnamedLoose && shown === places.length ? `${said}, ${OUTSIDE_A_WALK}` : said;
     const line = !items.length ? NOT_ON_A_WALK : walkAt === 0 ? capFirst(named) : named;
     const year = key.slice(0, 4);
     const title = unit === 'year' ? year : `${MONTHS[Number(key.slice(5, 7)) - 1]}${year === thisYear ? '' : ` ${year}`}`;
