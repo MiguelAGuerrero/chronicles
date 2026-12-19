@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "SB3's wording after T6",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:2b234bd942a9b3ab2beea7ab5a3380d838d0684aaa4174d26bceba4bea5c3d1c"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "NV9's wording after 0048",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:77deaa8f91a43d311000caf0149e9f058198029d9a099dee68f093150ca66129"
+    }
+  ]
+}

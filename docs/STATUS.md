@@ -533,13 +533,6 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
   a walk open and none finished, the line is 'This walk is starred here when it ends'" (as criterion 25's); and
   `.claude/rules/tabs-and-home.md` lines 123-125 state U7 in the present tense (a "Since T10" line under them says
   what is true). The loop edits no decision record, no spec and no rule line already there.
-- **SB3's wording after T6** (Nov 11): `specs/section-bar/spec.md` SB3 says "the bar's Walks still does not, as
-  before"; since T6 (decision 0141) it zooms out as the sheet's does. Amend SB3 to "the walks list's zoom-out (0054),
-  by either Walks, from the sheet at rest, and once as the map mounts on Walks" and point it to `tend chronicle T6`
-  and `tend chronicle T7` (decision 0142); the loop may not edit a spec.
-- **NV9's wording after 0048** (Nov 11): `specs/navigation-and-tabs/spec.md` NV9 says the recording bar "has no Stop";
-  decision 0048 gave it a held Stop (`bar-stop`). Amend NV9 to "It has a held Stop (decision 0048)", in the doc and the mirror;
-  the loop may not edit a spec.
 - **QL23's wording after T1** (Nov 11): the quality-of-life doc (mirrored in `specs/quality-of-life/spec.md`) says "an
   empty title becomes the suggested one"; the build now stores no title for an empty one or the suggestion kept as it
   was, shown as the suggestion. Amend the doc to "an empty title, or the suggestion unchanged, is no title, shown as
