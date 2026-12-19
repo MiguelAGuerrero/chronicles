@@ -339,7 +339,7 @@ Acceptance criteria:
 - **N11.** Entry points:
   - "Walk me back" (an edge button), which goes to the start
   - a pin's viewer: "Go here"
-  - a long press on the walk map: a small sheet with "Go here", plus "What happened here (N)" when captures are near
+  - a long press on the walk map: a small sheet with "Go here", plus "What happened here" (no count, decision 0052) when captures are near
   - on the home map, a star's sheet "Go here", or a long press then "Walk here", which starts a walk navigating there
 - **N12.** Recording, pause, captures, fog and streets work as before while navigating. Paused, the bar holds its distance.
 - **N13.** The destination is kept with the open walk, so a reload resumes navigating, with the route computed again.

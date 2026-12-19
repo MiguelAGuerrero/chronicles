@@ -43,11 +43,11 @@ paths:
   - **The bar has its own Stop** (`bar-stop`, held as on the walk screen; a
     tap says to hold), beside its camera: a way out even when the walk screen
     can't be reached (the owner's quick fix, Nov 2). It refuses under a memo
-    (`memoGate`), waits at most 5 s for the bar's photo, then `stopWalk` and
-    the replay.
+    recording (`memoGate`), waits at most 5 s for the bar's photo and a memo being saved,
+    goes through a save still running on a second hold, then ends through `stopEnd`
+    and the replay (`tend tabs T35`, below).
   - **The bar's reminder is never lost with the bar** (audits 23-27): `.claude/rules/explore-marks.md`, "Remind me here".
-- **The bar's Stop through a memo being saved** (`tend tabs T35`, decision 0227, amending the line above that it
-  "refuses under a memo"): after its 5 s wait it asks `memoGate.stopUnder(warned)`. A memo recording with none being
+- **The bar's Stop through a memo being saved** (`tend tabs T35`, decision 0227, the owner's "Shape + never drop mid-save"): after its 5 s wait it asks `memoGate.stopUnder(warned)`. A memo recording with none being
   saved still refuses ("A voice memo is recording. Save it first."); a save still running reads "The voice memo is still
   being saved. Hold Stop again in a moment." once, its numbers kept in `warnedSaves`, and the next hold whose wait ends
   with only those still running goes through them: the memo saves into the ended walk. A save begun since is said
@@ -60,9 +60,9 @@ paths:
   walk ends stays held for Retry. The bar's words are announced on iOS when said (audit 45). A failure's or a refusal's
   words (`said.error`) are unclamped, so they stay whole beside the camera at 320 px, where the saving line takes five
   lines (audit 46); three on Memories, where the bar has no camera (audit 48).
-- **The bar's Stop warns of what is held** (unsaved captures UN5-UN8): after waiting for the memo and the photo,
+- **The bar's Stop warns of what is held** (unsaved captures UN5-UN8): after its waits (the memo's save, the photo),
   it reads `unsaved.heldFor(walk.id)`, says `barWarning` in its line (no Retry on the bar; two lines at most at
-  320 px, nothing cut) and goes on; the second hold lets the walk's held captures go. Its camera's failure says its
+  320 px, nothing cut) and goes on; the second hold lets go only the held captures it warned of (`unsaved.ended`). Its camera's failure says its
   Retry is on the walk screen (`retryShown: false`, UN10). `HoldButton` empties its fill when let go, a fired hold
   too (UN7): a refused hold's true-to-false busy can batch into no render.
 - **Mid-memo the bar's camera keeps its place** (`tend tabs T60`, decision 0261, the T44 shape amending BC2; this line, not

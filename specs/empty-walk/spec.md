@@ -46,7 +46,8 @@ Open: none (the owner's calls are in Decisions)
 
 - **EW1 (the task, in the owner's words: "drop a walk where nothing happened").** Stopping a walk with no moments, no street and
   no real movement does not play the replay and removes the walk. *Finding criterion:* the walker does nothing new: the same Stop
-  that ended walks before; the result is seen on the screen they were on, in one line, with Undo.
+  that ended walks before; the result is seen on the screen they were on, in one line, with Undo. No walk is dropped while a
+  save is under way, from either Stop: it is kept and its replay plays (decision 0227).
 - **EW2.** `isEmptyWalk` is a pure function of the walk's moments, pauses, stills, fills and read trace. It is true only when there is
   no moment, no pause, still or fill, at least one read fix, and every read fix lies within `EMPTY_WALK_M` (15 m) of every other.
 - **EW3.** Any moment (photo, video, memo, note, text) keeps the walk, however short. One test per kind.

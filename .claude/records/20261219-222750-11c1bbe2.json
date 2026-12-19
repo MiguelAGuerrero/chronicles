@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "QL16's words and the map rule's",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:0a5cda79dd717140876f98ce8ddaa87fca9717fcb47ae2d0947c60cd8dd6ca11"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "ATLAS_CODE` (`a14.p4`)",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:be07fd33d16e3b3e19f7d1d179b90617f90b194703aff185b8f76876444927ac"
+    }
+  ]
+}
