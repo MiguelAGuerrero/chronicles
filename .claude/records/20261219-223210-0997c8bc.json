@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "QL2's wording after T16",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:3b6fe831daf90ec2698b3603d7c1b6e7dd731fc0219f6bf4cd254ce6b9edbcc8"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The map's rule lines after `/tend map`",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:cf0abe0ae813f16d70ef17b108ed4dd518a21d0ff80b4cdf2fb61f73d989f3ce"
+    }
+  ]
+}

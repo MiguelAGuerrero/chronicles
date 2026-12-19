@@ -527,35 +527,6 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
   session that was in flight merges `origin/main` (on a conflict in these three, `npm run records -- redo` takes
   main's side, and the session files its entries again after the merge); a hand edit it commits after that, or one
   made before and rebased on, is refused by name with its fix (`.claude/skills/ship.md`, "The record documents").
-- **QL2's wording after T16** (Nov 12; decision 0154): the quality-of-life doc (mirrored in
-  `specs/quality-of-life/spec.md`) says the end marker is "a white disc with a thick ring in the walked orange"; since
-  `tend map T16` it is solid, a disc filled in the walked colour with a white ring, the start still hollow. Amend QL2 to
-  "a disc filled in the walked colour with a white ring, so shape, not colour alone, tells it from the start", in the
-  doc and the mirror; the loop may not edit a spec. `.claude/rules/map.md` l.119-121 ("a ring in `COLORS.walked`")
-  and its Native line ("the `ends` layer's `match` stroke colour") say the old paint; a "Since `tend map T16`" line
-  under the first says what is true. The loop rewords no rule line. Two records say it too (the T16 review's F4):
-  `docs/NATIVE_UNVERIFIED.md`'s first Quality of life check ("with the `match` stroke colour"; an indented note under
-  it points to the next check), and T22 above ("QL2's end ring ('in the walked orange') takes it too": since T16 the
-  end is a fill, which takes it the same way).
-  Since `tend map T25` (Nov 13; decision 0162): the end is a bullseye, a walked centre, a white band and a walked
-  outer ring with a thin white edge, as wide as the start (22 px); the start and the walker's dot are unchanged. Amend
-  QL2 instead to "a bullseye in the walked colour (a walked centre, a white band, a walked outer ring), so shape, not
-  colour alone, tells it from the start and from the walker's dot", in the doc and the mirror. `.claude/rules/map.md`
-  has a "Since `tend map T25`" line under the T16 one, whose "the end solid" now says the old paint, as does
-  `docs/NATIVE_UNVERIFIED.md`'s T16 check (noted there).
-- **The map's rule lines after `/tend map`** (Nov 12): `.claude/rules/map.md` says "`fitBounds` keeps the current
-  bearing in maplibre; never pass a bearing to a follow or a fit" (l.68), but maplibre-gl 6's fit turns the map to
-  north unless given one; since `tend map 2` the web's fit passes the map's own bearing, and since `tend map audit 4`
-  north while the compass's ease runs. Reword it to "a fit keeps the bearing the map has (the web passes
-  `map.getBearing()`, or 0 while the compass turns it north; maplibre's default is north); never a fixed one".
-  Its scale-bar line says the walk screen's map "bottom edge is the strip's top", but the live walk's runs under the
-  strip (`mapEndsAtStrip: false`, `walk.tsx`; only the ready screen's ends there). And it has no line yet for two
-  things this run shipped: only a map given `onBearingChange` (one with a compass) turns (`tend map 1`), and the credits
-  (i) sit beside the scale bar on every map but Chronicle's, with a 44 px target (`creditsAt`, `tend map 3`); opened,
-  the box starts at `openLeft`, clear of a 44 px control over the scale bar, keeps the (i) on its bottom row and says so
-  through `onCreditsOpen` (`tend map audit 1`, `2`); and a trap: `window.__turn` turns the map mounted last, which on
-  Explore can be another screen's, so a journey turns Explore with two real touches. The loop rewords no rule line, and
-  adds none to a file its commits cite.
 - **QL8's and QL11's wording** (Nov 12; `/tend map`): QL8 says the scale bar "reads at AA: ink text on a white pill,
   like the status chips"; the owner chose a white halo with no background (Nov 4, `ScaleBar.tsx`). QL11 says Locate is
   "disabled" while it reads the fix; since `tend map 5` it is not `disabled` (a disabled button loses the keyboard's
