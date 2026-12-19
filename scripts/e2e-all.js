@@ -345,7 +345,7 @@ function main(argv) {
     const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
     const seen = new Date().toISOString().slice(0, 10);
     fs.writeFileSync(file, `${JSON.stringify(redRegistry(prev, s.red, journeys, base, seen), null, 2)}\n`);
-    console.log(`e2e:all: scripts/e2e/red.json written (${s.red.length} red); commit it with the run's record.`);
+    console.log(`e2e:all: scripts/e2e/red.json written (${s.red.length} red); commit it with the run's record (the one file under scripts/ a loop commit may hold).`);
   }
   return s.red.length ? 1 : 0;
 }

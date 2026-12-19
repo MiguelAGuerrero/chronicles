@@ -212,14 +212,16 @@ const dropBoundary = (commits, boundary) => commits.filter((c) => !boundary.has(
 
 // What a loop commit may never touch: the identity, its exceptions, the baselines, the gates and the
 // procedures themselves, the sources it cites, the specs (the owner's doc wins), the schema and the
-// dependencies (architectural calls). A journey is the one script it may change.
+// dependencies (architectural calls). A journey is the one script it may change; the known-red list a full pass writes,
+// scripts/e2e/red.json (decision 0226), is part of that run's record (the owner's answer, 2026-12-19: "Let loop commits
+// hold it").
 const FORBIDDEN = [
   /^docs\/VISION\.md$/,
   /^docs\/research\//,
   /^\.claude\/rules\/ui-patterns\.md$/,
   /\.baseline\.json$/,
   /^eslint-suppressions\.json$/,
-  /^scripts\/(?!e2e\/journeys\/)/,
+  /^scripts\/(?!e2e\/journeys\/|e2e\/red\.json$)/,
   // The record documents' gate (decision 0156): the loop changes them only through scripts/records.js,
   // and never the script or the tests that hold it (the line above covers the script; it is named here
   // so that loosening that line does not free the gate).
@@ -240,7 +242,7 @@ const FORBIDDEN = [
   /^src\/lib\/db\/migrations\.ts$/,
 ];
 // The run's record and the notes: no test asked of these.
-const RECORD = [/^docs\//, /^\.claude\/rules\//, /^\.claude\/skills\/tend\/(ledger\.json|runs\.jsonl)$/, /^\.claude\/records\/[^/]+\.json$/, /^README\.md$/];
+const RECORD = [/^docs\//, /^\.claude\/rules\//, /^\.claude\/skills\/tend\/(ledger\.json|runs\.jsonl)$/, /^scripts\/e2e\/red\.json$/, /^\.claude\/records\/[^/]+\.json$/, /^README\.md$/];
 const TEST_FILE = /(^src\/lib\/__tests__\/.+\.test\.tsx?$|^scripts\/e2e\/journeys\/.+\.js$)/;
 const UNREAL_TEST = /(\{\s*todo\b|\btodo:|\.todo\(|\.skip\(|\bskip:|\bx(test|it)\()/;
 

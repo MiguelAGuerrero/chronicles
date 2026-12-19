@@ -2052,3 +2052,13 @@ test('tend fix D1: the journeys\' covers read from their text are what loading t
   assert.equal(coversOf('module.exports = { covers: [...OTHER, \'x\'] };'), undefined, 'not plain strings: unread');
   assert.equal(coversOf('module.exports = { covers: [`src/${x}`] };'), undefined);
 });
+
+test('tend fix D4: a loop commit may hold scripts/e2e/red.json, the list a full pass writes (decision 0226); nothing else leaves FORBIDDEN', () => {
+  const forbidden = (p: string) => tend.FORBIDDEN.some((re) => re.test(p));
+  assert.equal(forbidden('scripts/e2e/red.json'), false);
+  for (const p of ['scripts/e2e/flaky.json', 'scripts/e2e/red.jsonl', 'scripts/e2e/red.json.bak', 'scripts/e2e/x/red.json', 'scripts/e2e-all.js', 'scripts/e2e/economy.js', 'scripts/tend.js', 'scripts/records.js']) assert.ok(forbidden(p), p);
+  assert.equal(forbidden('scripts/e2e/journeys/launch.js'), false, 'a journey, as before');
+  const record = { subject: "tend e2e: the run's record", body: '', files: [M('docs/STATUS.md'), M('.claude/skills/tend/runs.jsonl'), M('scripts/e2e/red.json')] };
+  assert.deepEqual(tend.tendCommitProblems(record), [], 'the run\'s record holds it, with no test asked');
+  assert.match(readFileSync(join(ROOT, 'scripts', 'e2e-all.js'), 'utf8'), /red\.json written \(\$\{s\.red\.length\} red\); commit it with the run's record/);
+});
