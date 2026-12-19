@@ -2013,3 +2013,42 @@ test('tend fix P36: a T build whose only changed files are journeys (and tests, 
   assert.equal(fx.reviewBudget([ch(9, 'tend explore T64: a journey removed', '', [{ status: 'D', path: 'scripts/e2e/journeys/outing.js' }]), audit(50)]).length, 1, 'a removal is no build');
   assert.equal(fx.reviewBudget([journey, journey, audit(50), audit(51)]).length, 1, 'the same entry named twice is still one');
 });
+
+// The Dec 13-15 insights (the owner's answer, 2026-12-19: "Tooling + skills"): the orchestrator runs tend.js and
+// bookkeeping.js from a bare origin/main worktree, with node, git and curl and no node_modules.
+const noPackages = () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tend-bare-'));
+  const hook = join(dir, 'no-packages.js');
+  // Every bare package name fails to resolve, as in a worktree where `npm ci` never ran; node's own modules still load.
+  writeFileSync(hook, [
+    "const Module = require('module');",
+    'const resolve = Module._resolveFilename;',
+    'Module._resolveFilename = function (request, ...rest) {',
+    "  if (!/^(\\.|\\/|node:)/.test(request) && !Module.builtinModules.includes(request)) { const e = new Error(`Cannot find module '${request}'`); e.code = 'MODULE_NOT_FOUND'; throw e; }",
+    '  return resolve.call(this, request, ...rest);',
+    '};',
+    '',
+  ].join('\n'));
+  return hook;
+};
+
+test('tend fix D1: balance, next, state, compass, e2e-due and next-decision run with no node_modules (fflate unresolvable)', () => {
+  const hook = noPackages();
+  for (const args of [['balance'], ['next'], ['state'], ['compass'], ['e2e-due'], ['next-decision']]) {
+    const r = spawnSync(process.execPath, ['-r', hook, join(ROOT, 'scripts', 'tend.js'), ...args], { cwd: ROOT, encoding: 'utf8' });
+    assert.doesNotMatch(r.stderr, /Cannot find module/, `${args.join(' ')}: ${r.stderr.slice(0, 400)}`);
+    assert.ok(r.status === 0 || (r.status === 1 && /shallow history/.test(r.stderr)), `${args.join(' ')} exits ${r.status}: ${r.stderr.slice(0, 400)}`);
+  }
+});
+
+test('tend fix D1: the journeys\' covers read from their text are what loading them gives', () => {
+  const { SCENARIOS } = createRequire(__filename)(join(ROOT, 'scripts', 'e2e-scenarios.js')) as { SCENARIOS: { file: string; covers: string[] }[] };
+  const fromText = (tend as unknown as { journeyCovers(): { file: string; covers: string[] }[] | null }).journeyCovers();
+  assert.ok(fromText, 'every journey\'s covers is a list of plain strings');
+  assert.deepEqual(fromText, SCENARIOS.map((s) => ({ file: s.file, covers: s.covers })));
+  const coversOf = (tend as unknown as { coversOf(text: string): string[] | null | undefined }).coversOf;
+  assert.deepEqual(coversOf("module.exports = { name: 'a', covers: [\n  // a note\n  'src/a/**', \"B1\",\n], run };"), ['src/a/**', 'B1']);
+  assert.equal(coversOf('module.exports = { name: \'a\', run };'), null, 'no covers');
+  assert.equal(coversOf('module.exports = { covers: [...OTHER, \'x\'] };'), undefined, 'not plain strings: unread');
+  assert.equal(coversOf('module.exports = { covers: [`src/${x}`] };'), undefined);
+});

@@ -1075,8 +1075,8 @@ function gitFacts({ runs, tip, today, days = LIMITS.days }) {
     const out = execFileSync('git', ['log', '--stdin', '--no-walk=unsorted', '--raw', '-p', '-U0', '--format=%x00%H%x01%s', '--', 'src/*.tsx', 'src/app'], { cwd: ROOT, encoding: 'utf8', input: shas.join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
     for (const c of readPatches(out)) patches.set(c.sha, c);
   }
-  const { SCENARIOS } = require('./e2e-scenarios');
-  const covered = (f) => SCENARIOS.some((j) => (j.covers ?? []).some((g) => globToRegExp(g).test(f)));
+  const covers = journeyCovers() ?? loadedCovers();
+  const covered = (f) => covers.some((j) => (j.covers ?? []).some((g) => globToRegExp(g).test(f)));
   const routes = git('ls-tree', '-r', '--name-only', tip, '--', 'src/app').split('\n').filter((f) => f && isRoute(f));
   const perArea = {};
   for (const a of areas) {
@@ -1089,6 +1089,61 @@ function gitFacts({ runs, tip, today, days = LIMITS.days }) {
     else perArea[r.area].between[r.key] = hits;
   }
   return { areas, perArea, history, windowStart };
+}
+
+/**
+ * A journey's `covers` read from its text: the strings of its `covers: [...]` list (comments skipped), null with no
+ * list, undefined when the list holds anything but plain strings (a spread, a name, a template with `${}`).
+ */
+function coversOf(text) {
+  const m = /\bcovers:\s*\[/.exec(text);
+  if (!m) return null;
+  const out = [];
+  for (let i = m.index + m[0].length; i < text.length; ) {
+    const c = text[i];
+    if (c === ']') return out;
+    if (/[\s,]/.test(c)) i++;
+    else if (text.startsWith('//', i)) i = text.indexOf('\n', i) < 0 ? text.length : text.indexOf('\n', i);
+    else if (text.startsWith('/*', i)) i = text.indexOf('*/', i) < 0 ? text.length : text.indexOf('*/', i) + 2;
+    else if (c === "'" || c === '"' || c === '`') {
+      let s = '';
+      let j = i + 1;
+      for (; j < text.length && text[j] !== c; j++) {
+        if (text[j] === '\\') s += text[++j];
+        else if (c === '`' && text.startsWith('${', j)) return undefined;
+        else s += text[j];
+      }
+      out.push(s);
+      i = j + 1;
+    } else return undefined;
+  }
+  return undefined;
+}
+
+/**
+ * The journeys and their `covers` (scripts/e2e-scenarios.js's list, the full flow apart), read from the files' text, not by
+ * loading them: a journey may load a package (backup.js, fflate), and the orchestrator runs the balance from a bare
+ * origin/main worktree with no node_modules (the Dec 13-15 insights). Null when a journey's `covers` is not plain strings.
+ */
+function journeyCovers(dir = path.join(__dirname, 'e2e', 'journeys')) {
+  const out = [];
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js')).sort()) {
+    const covers = coversOf(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (covers === undefined) return null;
+    if (covers !== null) out.push({ file: `scripts/e2e/journeys/${f}`, covers });
+  }
+  return out;
+}
+
+/** The journeys loaded, for a `covers` its text cannot give; that needs the packages a journey loads. */
+function loadedCovers() {
+  try {
+    return require('./e2e-scenarios').SCENARIOS;
+  } catch (e) {
+    if (e?.code !== 'MODULE_NOT_FOUND') throw e;
+    console.error(`tend: a journey's covers is not a plain list and loading the journeys needs node_modules (${e.message.split('\n')[0]}): run npm ci`);
+    process.exit(1);
+  }
 }
 
 /** The whole reading at `tip`, from the documents of `from`: the report, with the slices grown and the history's notices. */
@@ -2118,4 +2173,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { highClaims, highProblems, proxyBaseProblems, wordsProblems, logLineProblems, leaseAddProblems, leaseRemoved, reviewBudget, regressionClaims, addedLoopItems, filedProblems, lastWasRotation, rotationArea, nextPick, answerProblems, confirmProblems, classOf, answerTakeUp, balanceJson, inboxAge, leaseRows, leaseProblems, leaseRemovalProblems, agentForbiddenProblems, isProcess, ROUGH_SHARE, areaState, deferredItems, beforeItems, readInbox, evolveDue, historyProblems, baseWarning, givenStateProblems, noSurfaceBuild, report, severityOf, areasNamed, compassReading, compassText, FORBIDDEN, LIMITS, STATES, classify, criteriaPrefixes, tally, readStatus, reading, nextArea, isLoops, dropBoundary, testName, tendCommitProblems, citedOwnEdits, rewritesBaseLines, mainOrHere, findingsOf, logProblems, runLine, fullPassDue, controlsIn, isRoute, resetsArea, readPatches };
+module.exports = { coversOf, journeyCovers, highClaims, highProblems, proxyBaseProblems, wordsProblems, logLineProblems, leaseAddProblems, leaseRemoved, reviewBudget, regressionClaims, addedLoopItems, filedProblems, lastWasRotation, rotationArea, nextPick, answerProblems, confirmProblems, classOf, answerTakeUp, balanceJson, inboxAge, leaseRows, leaseProblems, leaseRemovalProblems, agentForbiddenProblems, isProcess, ROUGH_SHARE, areaState, deferredItems, beforeItems, readInbox, evolveDue, historyProblems, baseWarning, givenStateProblems, noSurfaceBuild, report, severityOf, areasNamed, compassReading, compassText, FORBIDDEN, LIMITS, STATES, classify, criteriaPrefixes, tally, readStatus, reading, nextArea, isLoops, dropBoundary, testName, tendCommitProblems, citedOwnEdits, rewritesBaseLines, mainOrHere, findingsOf, logProblems, runLine, fullPassDue, controlsIn, isRoute, resetsArea, readPatches };
