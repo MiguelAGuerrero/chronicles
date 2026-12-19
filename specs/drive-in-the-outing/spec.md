@@ -63,8 +63,8 @@ Everywhere:
 
 Start a journey in the car:
 
-- **DO6.** A place further than a walk to its start (2 km) asks "Start now" or "When I get there", at every distance, including past
-  10 km where today nothing is offered (DW14).
+- **DO6.** On Explore's area card, a tile and a pressed spot, a place further than a walk asks Start now or When I get there, at
+  every distance; Plan an outing offers Start alone (decision 0274).
 - **DO7.** "Start now" begins the outing where you are; the drive is recorded as a ride inside it, drawn dashed, and can hold
   moments.
 - **DO8.** On a ride the session's screen shows what it shows today: the "On a ride" chip and the capture stack. Nothing is added.

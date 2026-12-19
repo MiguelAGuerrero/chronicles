@@ -188,7 +188,8 @@ A journey, town by town:
 Starting, and the way:
 
 - **OJ28.** "Start the outing" begins a recorded session at once, wherever you are, with the journey as its plan; nothing is recorded
-  before that tap (0209, 0036).
+  before that tap (0209, 0036). On Plan an outing, a named place past 2 km shows Start alone, with a line over it saying where
+  recording begins; Start begins the session wherever you are, with no position too (decision 0274).
 - **OJ29.** Between towns the session's bar names the next town and how far away it is, with "Open in Maps", which hands the town's own point to the phone's maps app, never a stop's position, so Maps names no stop (0195;
   the steward's S8; a lone stop by the road is the owner's call, D2). The app draws no road route and gives no turn. The bar can be put
   away for the session, names no town within reach of a chapter's stops, and goes with no line at the destination's town.

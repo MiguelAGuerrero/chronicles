@@ -118,7 +118,7 @@ A cell is then one of: **foot**, **car**, **neither** (drawn as nothing), or **e
    seams between them). The tint draws beneath the trace, fog and pins.
 10. **UF10 · The legend shows what is drawn.** *Amended by specs/walkability-car-ground (CG5): one row, "Built around cars", its swatch the hatch.* The Walkability layer's legend, in the Layers panel under its switch, lists two rows, each a swatch of its tint beside its icon and its words ("Easy on
     foot", "Built around cars"). The pedestrian with a caution badge is no longer drawn on the map or in the legend. Both rows are visible
-    whenever the layer is on and the panel is open; the status lines ("Reading…", "Not available now") and the credit stay.
+    whenever the layer is on and the panel is open; the status lines ("Reading…", "Not available now", "Some ground here couldn’t be read", UF19) and the credit stay.
 11. **UF11 · Both ends appear in a real town.** *Amended by specs/walkability-car-ground (decision 0232 retires both ends): the layer draws the car ground and leaves the walkable ground plain; the e2e checks the car ground is drawn and the grid is not.* On the Allentown fixture, the layer tints the walkable core light blue and the outer ground slate.
     The e2e journey checks both tints are drawn.
 12. **UF12 · Nothing is a score.** No number, share, rank or comparison between places is shown or stored for display. The tooltips are the
@@ -149,8 +149,9 @@ A cell is then one of: **foot**, **car**, **neither** (drawn as nothing), or **e
     off and no card is open (WK4). The only new network request is Overture's `connector` layer, which sits in the transportation tile already read.
 18. **UF18 · Cost.** Judging up to 12 tiles' cells takes under a second on a laptop and is O(n log n) in the ways, with a spatial index
     (AGENTS.md). Cells are recomputed only when the tile set or its facts change.
-19. **UF19 · Failure says nothing.** If the tiles can't be read, or no cell is foot or car, nothing is tinted, the legend's status says
-    "Not available now" only if nothing could be read, and nothing else changes (WK3).
+19. **UF19 · Failure says what it could not read.** If the tiles can't be read, or no cell is judged, nothing is drawn for it and the
+    Walkability row's status says "Not available now"; if some tile within the read could not be read but cells were judged, the status
+    says "Some ground here couldn’t be read". Words only, never a count; nothing else changes (WK3).
 20. **UF20 · Truth is untouched; local-only holds.** Walks, trace points and captures, and what a walk credited, are unchanged. No
     `SNAP_RULES` bump. After a tile is cached, nothing about walkability leaves the device (WK18).
 

@@ -100,7 +100,8 @@ what is drawn, off unless wanted, is the quieter map.
 ### States
 
 14. **ML14 · A layer that is on but cannot draw says why.** In the panel, under that layer, in words: "Waiting for your position" with no fix, "Reading…"
-    while its tiles are read, "Not available now" when nothing could be had. Never a silent blank, and never for a layer that is off.
+    while its tiles are read, "Not available now" when nothing could be had, and Walkability "Some ground here couldn’t be read" when a
+    tile within its read could not be read but cells were judged (UF19). Never a silent blank, and never for a layer that is off.
 15. **ML15 · The drawing is not rebuilt once a fix.** On a live walk, Busy streets are sent to the map again only when the set of remembered areas near
     changes, not on each fix.
 

@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "OJ28's far ask and DO6's wording",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:9d379481466a7e11b5083b741907cb7335451c14d129398a36e0118793032af0"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "UF19's words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:80d147fb5c366f69924219f5cdc62cec5f43b2fc09a1b5e2f288bc00bb1c53f9"
+    }
+  ]
+}
