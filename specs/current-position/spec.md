@@ -114,7 +114,7 @@ plan's review (decision 0275), are in YH1, YH4, YH5 and YH6 (slice step 2).
    says a walk time or distance from you (the owner, "No walk time (Recommended)"), nor does Walk there, Walk to, a
    storefront's or a complex's row, a look or a search measure from a point it did not read; the areas stay where it last
    listed them (AT1), never drawn as you, the selected one framed; the title and the row say "Around <town>", the town the
-   list is around (the existing words of a look; the owner, “"Around <town>" (Recommended)”), never near or around you.
+   list is around (the existing words of a look; the owner, “"Around <town>" (Recommended)”), never near or around you; with no fix and no town to name, the title says "Explore" with no subtitle, and "Around <town>" takes the two lines a look's title takes, the name whole when it fits them and ending with "…" at the end of the second line when it does not (the owner, “"Explore", two-line town (Recommended)”).
 6. **YH6** When a fresh fix does not come in time, a screen that lists or plans from where you are uses one up to 30
    minutes old (`FRESH_FIX_MS`) and says so in one line ("From where you were twenty minutes ago."); on Explore its dot is
    drawn muted and nothing says "You're here"; an older one is no position (YH5). Explore ages the fix it holds while it

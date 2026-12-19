@@ -39,7 +39,7 @@ place like?" before a walk. Planning (keeping areas for later) is a later slice.
    (NV16, the owner's call, Nov 3: Explore is now the opening tab)"). Until it comes,
    or when it fails, it shows the areas around where it last listed them, without
    "You're here", a dot or a walk time from you; with none at all, it says how to
-   get a position (Find me) instead of an empty grid.
+   get a position (Find me) instead of an empty grid. Its title then says "Explore" (specs/current-position YH5).
 2. **AT2 · The hierarchy is the grid** (the owner, Nov 3: a switch between
    levels didn't work, because they nest). Explore opens on the town you are in:
    its name is the title, the neighborhoods near you are the grid, and "Towns

@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The contents' words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:503c9a0cd40bb6756a2cca07ea6fc2042202f58280547500c0a6328748b5417c"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "YH5's and AT1's fallback",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:a4c833462329925341b1ada58d5b624d6f179f5c8762a40554fc6bac192fec7e"
+    }
+  ]
+}
