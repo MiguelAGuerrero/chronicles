@@ -89,6 +89,7 @@ Previews, storage and accessibility
 After capture
 
 23. **ME23** Right after a photo or video is kept, the place that took it offers Edit for 6 seconds, as the caption pill does today: the walk screen ("Photo saved here" or "Video saved here", replacing "Aa Caption" and the video's toast), Navigate's ready screen (a moment outside a walk) and the minimized walk's recording bar ("Photo saved to your walk" or "Video saved to your walk"). The button is `testID` `capture-edit`, label "Edit". A tap opens the editor on Crop for that capture, as a Modal of its own (none of the three is inside another Modal). Taking another capture replaces the offer with the new one. Done there saves exactly as from the viewer (ME2, ME20, ME21).
+    - **Amended (owner, Nov 20, decision 0240):** there is no offer at all: once a new moment's photo or video is accepted and kept, its editor opens by itself on every capture place, the recording bar's included.
 
 ## Audit (Nov 4, report-only pass by the auditor; the owner asked for one)
 

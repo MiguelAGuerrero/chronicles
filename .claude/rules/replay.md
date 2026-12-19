@@ -76,10 +76,15 @@ A walk's replay and the day replay: the five beats, the story and its ceremonies
 
 ## The card
 
-- **Counts are words** (U13, `lib/quietLines`): the card's new streets are a
-  clause in its line ("your first time down Elm Street", "3 streets new to
-  you"), from `ReplayData.newStreets` (visited named keys not walked
-  before); the fog beat says the same, or "Familiar ground". The low names
+- **Counts are words** (U13, `lib/quietLines`): the card's line says its
+  streets in words, "899 m · 40 min · three streets walked, three streets new
+  to you", or "three streets, all new to you" when every street walked is
+  new, one or two new streets still named ("one street walked, your first
+  time down Transit Street"; `walkCardStreets`, `newStreetsLine`, `tend
+  replay T31`, `audit 14`), from `ReplayData.newStreets` (visited named keys
+  not walked before), and its finds "Found A · B · C and two more"
+  (`foundList`); the fog beat says "Three streets new to you", or "Familiar
+  ground". The low names
   one or two places, else "a few places" (`passedPlaces`, `passedLine`).
   The walks list row is date, distance, time and captures (`walkRowMeta`).
   No accent colour or large number on the card; the e2e scans for both.

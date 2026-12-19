@@ -30,8 +30,8 @@ Capture anywhere
 Your day
 
 6. **M6** A day runs local midnight to midnight. A moment belongs to the day of its time; a walk to the day it started.
-7. **M7** The home sheet lists days, newest first, each as "\<weekday, date> · N moments · M walks". Only days with something in them are listed.
-8. **M8** A day's timeline lists its moments and walks in time order. A walk is one row ("Walk · 2.1 km · 4 moments") that opens its own replay. A moment opens in the viewer.
+7. **M7** The home sheet lists days, newest first, each as "\<weekday, date> · Three moments · one walk", its counts in words; a day whose walk kept nothing says "One walk", never "zero moments". Only days with something in them are listed.
+8. **M8** A day's timeline lists its moments and walks in time order. A walk is one row ("Walk · 2.1 km · four moments"; one that kept nothing "Walk · 145 m") that opens its own replay. A moment opens in the viewer.
 9. **M9** Today is at the top of the list and grows as moments are made.
 
 The day's replay
@@ -39,7 +39,7 @@ The day's replay
 10. **M10** "Replay this day" moves the map to each moment's pin in time order and shows each the way a walk's replay does: photos and videos full screen, memos and videos played to the end.
 11. **M11** A walk inside the day plays its path and its moments, then the day carries on. Its fog beat is skipped inside a day's replay.
 12. **M12** The first replay of a day waits at each moment until Continue. Watching again, or opening it later, advances by itself, as walks do.
-13. **M13** It ends on a quiet card: "\<weekday> · N moments · P places", with the walk distance if any. No streaks, badges or confetti.
+13. **M13** It ends on a quiet card that says its moments as a clause, "Four moments, around Wickenden Street and the Old Mill" (one or two named places: the place a moment found, else the street it was on), else "Four moments around Fox Point" (the area the day's walks share), a place or area only when every moment of the day has a place inside it, otherwise the count alone, "Three moments"; with the walk distance if any. No streaks, badges or confetti.
 14. **M14** A moment with no place appears in time order without moving the map.
 15. **M15** No notification or prompt ever suggests watching the day.
 

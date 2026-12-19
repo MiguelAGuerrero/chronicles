@@ -37,14 +37,14 @@ paths:
 - **A pin of several moments** (`tend map T14`, decision 0154): its head shows its kinds, the first two taken,
   fanned (`pin-kind` discs; one kind shows twice), never a numeral (`pinHeadKinds`, `lib/pins.ts`), and never a
   still or a video's play mark, which are a pin of one moment's (VS3, VS4); its name says
-  them in words with the minutes in (`pinSpoken`, `pinInto`): "A photo and a note, twelve minutes in. Open". The
-  time needs the walk's clock, which the walk screen, the replay and a day pass as `clocks` (each walk's id, start
-  and pauses, memoized); without it (Chronicle's map, memory pins, moments of two walks) the name says the kinds
-  alone. On web the name is set in place when a clock arrives after the pin. The e2e finds a pin of several by
+  them in words with when (`pinSpoken`, `pinWhen`, the next bullet): "A photo and a note, twelve minutes in. Open". The
+  minutes need the walk's clock, which the walk screen, the replay and a day pass as `clocks` (each walk's id, start
+  and pauses, memoized); without it (Chronicle's map, memory pins, moments of two walks) the name says the part of
+  the day. On web the name is set in place when a clock arrives after the pin. The e2e finds a pin of several by
   `button[data-ids*=","]:not([data-testid=memory-pin])`, never by its words.
   - A third kind is said and opened, never drawn: the head holds two (decision 0154). Pins group by place, never
-    time, so a pin whose moments lie more than `JUST_AFTER_MS` apart in walked time (a loop's start and end) says its
-    kinds alone (`tend map audit 19`).
+    time, so a pin whose moments lie more than `JUST_AFTER_MS` apart in walked time (a loop's start and end) says the
+    span (`tend map audit 19`, the next bullet).
   - Every pin of several has the neutral head (`MIXED`), one kind's two discs too (`tend map audit 22`). The fan is
     its own layer over the head (`fanLayer`), shrunk with a memory pin but never faded, as the clock is (MR10; `tend
     map audit 23`); its icons turn, never its discs, so a disc's box is its circle. On a pin of several the bell sits
@@ -55,12 +55,15 @@ paths:
   more than `JUST_AFTER_MS` apart in walked time, the span ("A photo and a note, from the start to fifty-eight minutes
   in. Open"); with none (no `clocks`, as on Chronicle's map and the ready screen; moments of two walks on a day; a
   moment outside a walk; a memory pin, always), the part of the day of its first moment by `dayPartLine`, the moment's
-  own line's words ("Memories: a photo and a note, Tuesday evening"). `now` is the map's `openedAt`. This supersedes
-  the "kinds alone" cases in the two bullets above. The e2e finds a pin of one moment by its kind and ". Open"
+  own line's words ("Memories: a photo and a note, Tuesday evening"), and past a week how long ago alone, no month and
+  no part of the day: "last week" (seven to thirteen days), "three weeks ago", "last month", "five months ago", "a year
+  ago", "two years ago", counted as time elapsed (whole months passed, years as whole twelve-month spans: Dec 15, 2024,
+  heard Jan 5, 2026, is "a year ago"; `agoLine`, `tend map 11`, `tend map audit 32`, decision 0172 O16). `now` is the
+  map's `openedAt`. The e2e finds a pin of one moment by its kind and ". Open"
   (`[aria-label^="Photo, "][aria-label$=". Open"]`), never by its whole name, which holds the time.
   - A pin no clock holds whose moments fall on different days (as `dayPartLine` reckons a day: the small hours are
     the evening before's) says the span of their days, "from three weeks ago to Tuesday evening", an end whose line
-    has its own comma giving the part before it, and two ends that read alike said once (`dayWhen`, `tend map audit 27`).
+    has its own comma giving the part before it, an end past a week how long ago alone, and two ends that read alike said once (`dayWhen`, `tend map audit 27`).
   - A map whose `clocks` hold more than one walk (a day's replay of several walks) says every pin's part of the day:
     "ten minutes in" would not say which walk. A day of one walk keeps the minutes or the span (`tend map audit 28`).
   - A map's `now` prop is what a pin's part of the day is said from; without it, `openedAt`, which stays the drop's

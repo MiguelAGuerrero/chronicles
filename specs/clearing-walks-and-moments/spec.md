@@ -25,7 +25,7 @@ What can be cleared
 
 Confirm and Undo
 
-4. **D4 · It asks first, and says what goes.** For example: "Delete this walk? Its trace, 12 moments and 9 streets walked go. Frees about 34 MB." Cancel and a red Delete button; Back or Escape cancels.
+4. **D4 · It asks first, and says what goes.** For example: "Delete this walk? Its trace, three moments and twelve streets walked go. Frees about 34 MB." Cancel and a red Delete button; Back or Escape cancels.
 5. **D5 · Undo for 5 s.** Once confirmed, it disappears at once and a pill says "Walk deleted" (or "Moment deleted", or "Photos, videos and memos removed") with Undo for 5 s. Undo brings it back as it was. Storage is changed only after the 5 s, or sooner when the app goes to the background or another delete is confirmed. A delete still waiting when the app is killed doesn't happen.
 6. **D6 · A failure says so.** If the delete fails, what was hidden comes back with "Couldn't delete. Try again."
 

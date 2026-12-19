@@ -208,7 +208,7 @@ Acceptance criteria:
 - R4. It carries the content: the note's text (its first 120 characters), a photo's thumbnail where the platform shows one, or "Voice memo, Oct 20" ("Video, Oct 20"). Tapping opens the capture in the viewer, and a memo or video plays.
 - R5. "At most weekly" waits 7 days from `last_fired_at`, "at most monthly" 30 days.
 - R6. "Once" clears the flag on its first fire. After the until-date the flag ends silently, and the capture stays an ordinary memory.
-- R7. One notification at a time: a reminder never shows beside an ambient alert. When both are due, the reminder goes first and the alert waits. Reminders don't use the ambient budget. Two reminders in reach show as one: "2 memories here".
+- R7. One notification at a time: a reminder never shows beside an ambient alert. When both are due, the reminder goes first and the alert waits. Reminders don't use the ambient budget. Two or more reminders in reach show as one card that says its count in words, "Two memories here" ("Many memories here" from thirteen, decision 0172 O11), its body the pins' words for its kinds in the order taken ("A voice memo and two photos").
 - R8. Every flagged capture has "Stop reminding me", in the viewer and as a notification action. Quiet walk silences reminders.
 - R9. A reminder resolves when viewed or dismissed, and `fired_count` and `last_fired_at` are written.
 - R10. Nothing leaves the device; reminders need no network.

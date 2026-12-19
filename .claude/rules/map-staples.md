@@ -12,14 +12,15 @@ paths:
 - **Start and end markers** (`lib/traceEnds.ts`, pure): every map that draws a
   trace marks the first point of the first run (a white disc, a ring in the
   trace's green) and, once the walk has ended (`ended` prop: the replay and the
-  day replay), the last point of the last run (a ring in `COLORS.walked`). A live
+  day replay), the last point of the last run (a bullseye in `COLORS.walked`, the next
+  lines). A live
   walk has no end marker; the dot is its end. One `ends` circle layer above the
   trace and under the walker and pins, with the trace's opacity (hidden while
   navigating). Its data is re-sent only when the ends string changes, never per
   publish. Chronicle draws no trace, so no markers. A walk begun on a ride is
   marked where the walking began (accepted).
   - Since `tend map T16` (decision 0154) shape tells the two apart, not colour alone: the start hollow (white,
-    ringed in the trace's green), the end solid (filled in `COLORS.walked`, a white ring). One paint for both
+    ringed in the trace's green), the end filled (since T25 a bullseye, below). One paint for both
     maps, `ENDS_PAINT` (`map/types.ts`). The `qol` journey reads both middles on the replay with the pins and the
     walker hidden: they are DOM markers standing over the end.
   - Since `tend map T25` (decision 0162) the end is a bullseye, so it differs in shape from the walker's solid dot
@@ -60,8 +61,9 @@ paths:
   hidden from screen readers (`aria-hidden`, so an e2e locator that skips hidden
   ancestors must allow the bar itself when reaching its line). Each screen keeps
   it clear of its bottom UI with `scaleInset`: the walk screen above the capture
-  row (the map's bottom edge is the strip's top, so `insets.bottom` doesn't
-  apply inside it), the tabs above the sheet at its current height, the replay
+  row (`insets.bottom` doesn't apply inside it: the ready screen's map ends at
+  the strip's top, and the live walk's runs under the strip, `mapEndsAtStrip:
+  false`, `walk.tsx`), the tabs above the sheet at its current height, the replay
   above the card. Native's `view` updates every 0.25 zoom (the existing
   threshold), so the bar is coarser there.
 - **Locate** (`lib/useLocate.ts`, `components/LocateButton.tsx`): a 44 pt edge
@@ -83,7 +85,7 @@ paths:
   The fit centres the fix in the view above the drawer, so the canvas's own
   middle (`data-center`) sits off the fix by the padding: the check is "inside
   the 250 m framed", never "at the middle".
-- **Native** (unverified on a device): the `ends` layer's `match` stroke colour
+- **Native** (unverified on a device): the `ends` and `ends-ring` layers' paint (`ENDS_PAINT`, `ENDS_RING_PAINT`)
   on MapLibre RN, the scale bar over the native map, `locateOnce` fresh on
   expo-location, the edge button over the native sheet.
 - **The scale bar follows the units setting** (QL15, round 2): `scaleBar(mpp, maxPx,

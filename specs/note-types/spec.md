@@ -39,7 +39,7 @@ The set (`NOTE_TYPES`, in `src/lib/noteType.ts`), in this fixed order, which the
 7. **NY7** A note saved with a type stores its text and its type together; a type chosen on the page is kept at once by itself, leaving the words and their format as kept; a failed save puts the type back in the viewer.
 8. **NY8** A note saved with a type left as it was, or with none chosen, is unchanged by the editor: capture takes no extra tap, and the composers that exist today (the capture band, the stack's note, the walk's note) make a note with no type.
 9. **NY9** The viewer's note card shows the type's glyph and its spoken name above the note's text; a note with no type shows neither.
-10. **NY10** A pin of exactly one note with a type wears the type's glyph in place of the generic note glyph, and says it ("Note, idea"); a pin of several captures keeps its kind's glyph and its count; any picture drawn for a note falls back to the type's glyph.
+10. **NY10** A pin of exactly one note with a type wears the type's glyph in place of the generic note glyph, and says it ("Note, idea"); a pin of several shows its kinds (the first two taken, fanned), never a numeral, and says them in words with when ("A photo and a note, twelve minutes in. Open"); any picture drawn for a note falls back to the type's glyph.
 11. **NY11** A screen reader hears the type by its spoken name wherever its glyph is drawn, and the glyph is never the only way to tell the types apart: all eight are drawn in the one ink colour (a test asserts a single colour), so shape and name carry it, never colour.
 12. **NY12** No count of a type appears: no "3 questions", no tile, no tally, and nothing sorts, filters or searches notes by type, and no like or dislike is read by Explore, a place, a route or any recommendation.
 13. **NY13** Nothing sets a type from a note's text, its time or its place: a type exists only because the owner chose it.
@@ -55,7 +55,7 @@ The set (`NOTE_TYPES`, in `src/lib/noteType.ts`), in this fixed order, which the
 - **Finding 2** accepted: fixed order, single ink colour asserted (NY1, NY11).
 - **Finding 3** answered: the second type is "Emphasis", an insight or eureka.
 - **Callers undercounted** accepted: twelve call sites, listed in the plan; NY16.
-- **Pin data** accepted: only a pin of exactly one capture that is a note wears a type; a pin of several keeps its kind glyph and count (NY10).
+- **Pin data** accepted: only a pin of exactly one capture that is a note wears a type; a pin of several shows its kinds, never a count (NY10).
 - **NY12's grep test** accepted: the test asserts the public API, no function taking types and returning a count or filter, with a scan only as a backstop that lists no files.
 - **Response note** accepted as NY15.
 - **Thread bubbles**: the owner chose to carry the mark (NY17). Search results: a later slice goes through the gate again.

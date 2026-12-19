@@ -23,7 +23,7 @@ A capture with "Remind me here" set looks like any other pin on the map, so you 
 4. **RB4** A faint memory pin with a reminder shows the bell over its top-left corner and keeps its clock top-right; both stay solid and full size outside the fade.
 5. **RB5** Setting, changing or stopping a reminder in the viewer shows or hides the bell on the map behind it at once, with no reload, and on the same pin (focus returns to it; a photo keeps its picture). A reminder's end passing with the map open takes its bell off then. A "once" reminder that fires and clears loses its bell; a capture deleted with its reminder takes the bell with it.
 6. **RB6** The bell shows on every map that draws capture pins: the walk screen, the replay, a day, Chronicle and Navigate (the home map draws no capture pins).
-7. **RB7** The pin's spoken label says so: "Note, reminder set. Open"; "3 captures here, reminder set. Open"; "Memory: Note, reminder set".
+7. **RB7** The pin's spoken label says so: "Note, reminder set. Open"; "A photo and a note, twelve minutes in, reminder set. Open"; "Memory: Note, reminder set".
 
 ## Routes and data
 

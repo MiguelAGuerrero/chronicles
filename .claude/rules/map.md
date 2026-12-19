@@ -33,13 +33,16 @@ The map component (maplibre-gl on web, MapLibre RN on native), the reactivity bu
   (`attributionControl: false`). The e2e's fake source carries an OSM credit
   so the control is drawn (`map attribution` checks in `qol`). Native's
   MapLibre RN `attribution` prop is its own (i) button, untouched.
+- The credits (i) sit beside the scale bar on every map but Chronicle's, with a 44 px target (`creditsAt`, `tend map 3`);
+  opened, the box starts at `openLeft`, clear of a 44 px control over the scale bar, keeps the (i) on its bottom row and
+  says so through `onCreditsOpen` (`tend map audit 1`, `2`).
 
 ## The compass (CP1-CP8, decision 0082)
 
-- Two fingers turn the map (web: touch rotate with `dragRotate`, `touchPitch` and `pitchWithRotate` off; native: `touchRotate`, `touchPitch={false}`). `onBearingChange` reports a change of half a degree; the web also writes `data-bearing`. `resetNorth()` eases the bearing to 0 (`MOTION.camera`, instant when reduced) and keeps centre and zoom (web `easeTo`, native `setStop`).
+- Two fingers turn the map (web: touch rotate with `dragRotate`, `touchPitch` and `pitchWithRotate` off; native: `touchRotate`, `touchPitch={false}`). Only a map given `onBearingChange` (one with a compass) turns (`tend map 1`); it reports a change of half a degree; the web also writes `data-bearing`. `resetNorth()` eases the bearing to 0 (`MOTION.camera`, instant when reduced) and keeps centre and zoom (web `easeTo`, native `setStop`).
 - `CompassButton` draws only while `showsCompass(bearing)` (more than 1° off north). On the live walk it is the top of the column: the `compass` slot above Walk me back while that is shown, else Walk me back's own slot (so no gap and no other button moves); on the ready screen it sits above Locate; on Explore above Locate, only while focused. A map taken down and brought back opens north-up, so Explore resets its bearing state on blur.
-- `fitBounds` keeps the current bearing in maplibre; never pass a bearing to a follow or a fit. The one fit that turns the map is the replay's first beat's, north-up before a path told north-up (`fitNorth`; `fitBearing` in `lib/compass.ts` decides; `replay-ceremony.md`).
-- The e2e turns the newest web map through `window.__turn(deg)`, defined only when `window.__perf` is (a two-finger gesture can't be made headless). The `ready` scenario sets `__perf` itself.
+- A fit keeps the bearing the map has (the web passes `map.getBearing()`, or 0 while the compass turns it north; maplibre's default is north); never a fixed one. The one fit that turns the map is the replay's first beat's, north-up before a path told north-up (`fitNorth`; `fitBearing` in `lib/compass.ts` decides; `replay-ceremony.md`).
+- The e2e turns the newest web map through `window.__turn(deg)`, defined only when `window.__perf` is (a two-finger gesture can't be made headless). The `ready` scenario sets `__perf` itself. Trap: `window.__turn` turns the map mounted last, which on Explore can be another screen's, so a journey turns Explore with two real touches.
 - **Trap: a follow jump cuts an ease** (tend map 15). maplibre's `jumpTo` starts with `stop()`, so the live walk's follow (each glide frame's `jumpTo({ center })`, and the recenter on a fix) cut the compass's ease to north after one frame. Both ask `followMoves` (`lib/compass.ts`), which waits while `northAsked` holds; a new camera move made in code while following gets the same gate. The `qol` step turns the walk's map with two real fingers (`twoFingerTurn`: `__turn` has no `originalEvent`, so following never stops) and taps the compass with fixes still coming. Native's follow has no such gate yet (`docs/NATIVE_UNVERIFIED.md`, Compass).
 - tend map 15's precedent is recorded in `docs/research/adjacent-apps.md`, "Bring the map back to north while following" (Apple Maps, read Nov 18).
 

@@ -34,9 +34,9 @@ Walking past a spot where you captured something on an earlier walk, the app qui
 The owner's call, Nov 1: memories show on **every walk**, quiet or exploring, like Remind me here.
 
 1. **MR1 · Which.** Captures from earlier walks, with a place, within 100 m of the latest accepted fix show as memory pins. There are at most 6, nearest first. This walk's own captures never show as memories.
-2. **MR2 · Grouped.** Memory pins group by screen distance, as capture pins do, and a group shows its count.
+2. **MR2 · Grouped.** Memory pins group by screen distance, as capture pins do, and a group shows its kinds (the first two taken, fanned), never a numeral, and says them in words with its part of the day ("Memories: a photo and a note, Tuesday evening").
 3. **MR3 · Distinct.** Memory pins have the same round shape as capture pins, smaller (75%) and faded (55% opacity). They never look like the square ? marks.
-4. **MR4 · The preview.** A tap opens a small card above the capture row. It shows a photo's thumbnail, or a kind icon when there is none (other kinds, or a missing file); a note's first line or the kind's name; and the date and the walk's title. With a group, it adds "N more here". A map tap, ✕, Back or Escape closes it, and so does walking 30 m away.
+4. **MR4 · The preview.** A tap opens a small card above the capture row. It shows a photo's thumbnail, or a kind icon when there is none (other kinds, or a missing file); a note's first line or the kind's name; and the date and the walk's title. With a group, it adds the rest in number words up to fifty-nine ("and two more here", "and twelve more here"). A map tap, ✕, Back or Escape closes it, and so does walking 30 m away.
 5. **MR5 · Into the viewer.** A tap on the card opens the full viewer with every memory from that spot, as What happened here lists them, oldest first, with their walk context.
 6. **MR6 · Every walk, never loud.** Memories show on quiet and exploring walks alike. They never buzz and never notify.
 7. **MR7 · No doubling.** While a capture's reminder card is showing, that capture has no memory pin.

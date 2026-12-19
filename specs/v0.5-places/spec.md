@@ -106,7 +106,7 @@ One level of stars at a time, chosen by zoom, so the map never shows a state and
 | z6 to z10 | Towns and cities | The town's sheet; "Show neighborhoods" zooms in |
 | z11 and up | Neighborhoods, plus "Elsewhere in \<town>" at the town's spot | The neighborhood's sheet |
 
-- **A star is the same size and colour everywhere.** It doesn't grow with walks or streets. Stars within 44 px merge into one with a count, as capture pins do (`useZoomPins`).
+- **A star is the same size and colour everywhere:** a white star on an ink disc. It doesn't grow with walks or streets. Stars within 44 px merge into one, two white stars fanned in its one ink disc, with no numeral, as capture pins do (`useZoomPins`); its spoken name says its places and walks in words ("Two places, two walks. Zoom in"; a lone star "Fox Point, one walk. Open"), and a selected star keeps its disc and gains an ink ring outside its white edge (decisions 0154, 0172 O14).
 - **The sheet:** name and its parents ("Fox Point · Providence · Rhode Island"), walks, streets walked, first and last visit, then its walks newest first, by title and date.
 - **A walk opens its replay**, as from the log: a re-watch that moves on by itself. The places map draws no traces, so it never loads them in bulk.
 - **From the other side:** the replay card's area name and a walk row in the home sheet's area name open that area on the places map.
@@ -221,7 +221,7 @@ Area assignment
 Stars
 
 12. Below z6 the map must show state stars only; from z6 to z10 town stars only; from z11 neighborhood and "Elsewhere" stars only (country stars below z3 once criterion 26 applies).
-13. Stars within 44 px of each other must merge into one star with a count.
+13. Stars within 44 px of each other must merge into one star, two white stars fanned in one ink disc, with no numeral.
 14. Every star must be the same size whatever its walks or streets.
 
 List
@@ -267,7 +267,7 @@ Placement and levels
 | 10 | `area: a moved place keeps its key` | Unit |
 | 11 | `area: old rows stay until the walk re-snaps` | Unit |
 | 12 | `places: star level follows zoom` | Unit |
-| 13 | `places: stars within 44 px merge with a count` | Unit |
+| 13 | `places: stars within 44 px merge into one` | Unit |
 | 14 | `e2e places: stars are one size` | e2e |
 | 15 | `places: tree orders by last visit, then name` | Unit |
 | 16 | `places: a two-neighborhood walk appears under both, once in its town` | Unit |
@@ -304,7 +304,7 @@ There is no places tree (owner, Oct 31). Places are only stars on the map, and t
 - **H4.** A sheet peeks with "N walks · M places". Dragging it up, or tapping Walks, lists every stopped walk, newest first, with title, date, distance and new streets. Dragging down, or tapping Map, returns.
 - **H5.** A walk opens its replay as a re-watch; back returns to the same map view and sheet state.
 - **H6.** A star opens that place's walks in the sheet, headed by its name and parents, with its walks count and distance walked there. Streets walked per area waits; nothing maps streets to areas yet.
-- **H7.** Stars by zoom as in criteria 12–14 and 26: neighborhoods and "Elsewhere in \<town>" from z11, towns from z6, states below, countries below z3 once two countries are walked. They merge within 44 px with a count. Every star is the same size.
+- **H7.** Stars by zoom as in criteria 12–14 and 26: neighborhoods and "Elsewhere in \<town>" from z11, towns from z6, states below, countries below z3 once two countries are walked. They merge within 44 px into one star, two white stars fanned in one ink disc, with no numeral. Every star is the same size.
 - **H8.** Walks not yet placed are listed under "Not placed yet". The first opening places them in one pass, in the background from the tiles since decision 0137 (no cover; the walk at hand says "Placing…"), and a failure waits for the next launch (criterion 25).
 - **H9.** The open walk shows nowhere until it stops (criterion 21).
 - **H10.** The home reads only walks, summaries, Area and WalkArea, never traces or media (criterion 24).

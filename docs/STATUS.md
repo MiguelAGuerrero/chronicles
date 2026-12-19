@@ -521,34 +521,6 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
   for the owner to confirm, not asked: past fifty-nine the card says "many streets walked" and "many streets new to
   you" (`numberWord`'s "many"). Until then the words are in `walkCardStreets`', `newStreetsLine`'s, `foundList`'s,
   `dayCounts`', `agoLine`'s, `severalHere`'s and `moreHere`'s comments.
-- **M13's, MR4's and D4's words after T19 and T30** (Nov 14; decisions 0165, 0170, and the owner's answers in person
-  during the review of `tend replay T19`): since `tend replay T19` a day's card says its moments as a clause, "Four
-  moments, around Wickenden Street and the Old Mill" (one or two named places: the place a moment found, else the
-  street it was on), else "Four moments around Fox Point" (the area the day's walks share), and, the owner's "Only when
-  all are placed" (`tend replay audit 12`), a place or area only when every moment of the day has a place inside it,
-  loose moments checked against the streets the day's walks read; otherwise the count alone, "Three moments". "Tap a
-  pin to open it" is each card's last line above its buttons, and only with a pin on its map (`audit 10`, `11`). The
-  walk's card says "Two photos, a video, a voice memo and a note"; the walks row takes that clause lowercase after its
-  dot, the owner's "Lowercase after a dot" ("Nov 14, 2026 · 589 m · 4 min · a photo, a video, a voice memo and a note",
-  `tend tabs audit 23`). Since `tend memories T30` a memory preview of a group adds "and two more here"; since `tend
-  deletion T30` a delete asks "Its trace, three moments and twelve streets walked go." and "Two photos and a voice memo
-  go.", and past fifty-nine, the owner's "its moments", "Its trace, its moments and its streets walked go." and "Its
-  photos and a voice memo go." (`tend deletion audit 1`). A day's walk that kept nothing reads "Walk · 145 m" (`tend
-  tabs audit 22`). Amend, in the docs and their mirrors (the loop may not edit a spec): M13
-  (`specs/moments-and-days/spec.md` l.42, "\<weekday> · N moments · P places"), MR4 (`specs/memories-on-revisit/spec.md`
-  l.39, "N more here"), D4's example (`specs/clearing-walks-and-moments/spec.md` l.28, "Its trace, 12 moments and 9
-  streets walked go."), and M8's example (the item below, O18, built as `tend tabs 11`) with its walk that kept
-  nothing. Until then the words are in `dayLine`'s, `dayPlaces`', `formatCaptures`', `walkRowMeta`'s, `moreHere`'s and
-  `walkDeleteText`'s comments.
-- **The spec wording the owner's answers of Nov 14 need** (Nov 14; decision 0172): the answers to the deferred list
-  change words or placements that shipped criteria pin. Amend, in the docs and their mirrors (the loop may not edit a
-  spec): QL3 (`specs/quality-of-life/spec.md` l.23), whose markers sit under the capture pins: a pin standing on a
-  start or end stops its stalk at the marker's edge (O13); QL11 (l.37): "Couldn't find your position" becomes
-  "Couldn't find your position. Try again in a moment.", in the quiet notice's tone (O21); M8's example
-  (`specs/moments-and-days/spec.md` l.34): "Walk · 2.1 km · 4 moments" becomes "Walk · 2.1 km · four moments" (O18,
-  ending 0052's carve-out there); and when the pins' examples after T14 and T28 are written into QL26, NY10 and RB7
-  (the item on them below), a pin of moments past a week says the span alone, "a photo and a note, two years ago"
-  (O16). No criterion pins the place sheet's walks line (O15). Until then the loop builds them, citing decision 0172.
 - **v1-discovery R7's example after T29** (Nov 14; decision 0164): since `tend explore T29` two or more reminders in
   reach show as one card that says its count in words, "Two memories here" (`numberWord`; "Many memories here" past
   fifty-nine), its body the pins' words for its kinds in the order taken ("A voice memo and two photos",

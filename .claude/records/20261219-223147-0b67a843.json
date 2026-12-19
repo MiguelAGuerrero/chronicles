@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "M13's, MR4's and D4's words after T19 and T30",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:e5308c1d9e339358155b63eaf64ac8499ea69660fe1f0ade4651b1c1786d32e9"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The spec wording the owner's answers of Nov 14 need",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:bb23a9521e3f20043d54228f61cff98f4825b7472473ffeddc9f709a25a60433"
+    }
+  ]
+}
