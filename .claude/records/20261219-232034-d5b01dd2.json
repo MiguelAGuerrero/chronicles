@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "A feature's verbs and E-walk-screen-1's verb after decision 0261",
+        "--reason",
+        "the owner's answer, 2026-12-19: Add the operation now (Recommended)"
+      ],
+      "target": "sha256:8ec8115cddf763211c416d2863fe6c93226397675f7f88c5bfd0668eaa0c0c8c"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "lease chore-owner-batch6-20261219",
+        "--reason",
+        "the holder's last record commit: the batch lands"
+      ],
+      "target": "sha256:bbf7cfb74921bd1898e61bbc27b0badf8dba7501efaefc85132a43b0d8eb4cdb"
+    }
+  ]
+}
