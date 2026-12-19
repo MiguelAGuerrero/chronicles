@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "JN21's, JN23's and ui 6's words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:d80d4bf72f7a27a59f15ec048630b46d093f74801e5d25f1ef629b169bb7662a"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "JN4's and JN20's words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:c33221f396246dfa5562206e010a705d346fcac9d38288ae80abc50533e713fd"
+    }
+  ]
+}
