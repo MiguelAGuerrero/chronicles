@@ -39,7 +39,9 @@ a G build: after the plan (steward), then after the diff | evolve: before filing
 picks the look (the entry's `Open:`): before building (before the plan, in a G build), a look pause (the candidates side by side, each
 with its worst case beside it: `.claude/skills/tend/traps.md`, "Looks, questions and claims"), and before publishing, a look check (the built look's
 pictures); at each, hand back `LOOK PAUSE:` with the pictures' paths and end your turn, and I resume you
-with the owner's pick verbatim.] At the
+with the owner's pick verbatim. Before the look check, a blind check: hand back `REVIEW REQUEST:` for the
+`ux-reviewer` with the built pictures alone, unlabelled, asking it to name what each shows; the owner's look check
+comes after, with its answers beside the pictures.] At the
 first, the `steward` also checks your drafted expectation lines and amendments (/tend lens 0) against
 VISION's Never lines and the persona: list them in its prompt; at the diff pause, give the `auditor` each
 `met` line with its evidence (decision 0236). At each, fetch and rebase first, then
@@ -47,10 +49,13 @@ write each reviewer's complete,
 self-contained prompt (absolute paths that exist; at the diff pause the after pictures for every
 reviewer of a screen, each changed state at 320 px and at 390 where width matters, a before picture
 only when the change cannot be judged without one; your own judgment calls for it to rule on) to
-SCRATCH/reviews/<your branch>-<pause>-<agent>-prompt.md. Then give your hand-back (your final
+SCRATCH/reviews/<your branch>-<pause>-<agent>-prompt.md. A reviewer is read-only: a prompt never asks it to
+write a file; it returns its report and I save it. Your pictures go in SCRATCH/pictures/<your branch>/, never a
+folder another run writes. Then give your hand-back (your final
 report, through the hand-back tool you have) as `REVIEW REQUEST:` (agent type and prompt path, one
 per line) and `RESUME WITH: …`, and end your turn: never wait on a file, never ask me mid-run.
-Leave the worktree in place; I resume you with the findings. In each prompt name every surface that
+Leave the worktree in place; I resume you with the findings. When I tell you a question of this run's is with the
+owner, publish nothing until I resume you with the answer. In each prompt name every surface that
 shows what you changed (grep the source and every consumer), and for a marker or a line the
 degenerate geometries (coincident, overlapping, a loop's start on its end, off-screen), pictured.
 Reviewers by risk (ship.md, "The faster lane"): words or style only, one (the `ux-reviewer`, or the
@@ -120,7 +125,9 @@ a red that comes and goes with load is a check race until shown otherwise; bisec
 confirmed.[ The owner's answers to record in this run's decision: SCRATCH/owner-answers.md, <entries>.]
 
 Economy: commit as soon as each piece works; export once per pause after the last code change.
-A usage limit or a restart saves your work: stop, say so in one line, and you will be resumed.
+A usage limit or a restart saves your work: stop, say so in one line, and you will be resumed. Keep
+SCRATCH/<your branch>-progress.md current at each step (the step you are on, your commits, what waits on whom): a
+resume after a restart starts from it.
 
 Never use AskUserQuestion. Commit trailers: <the session's attribution lines>. No model name
 anywhere else in the repo. Temp files in SCRATCH. node_modules: `cp -al` from the primary if it
@@ -168,8 +175,8 @@ the live check, cleanup, and the final report in the shape I asked for.
 ```
 You were stopped by <a usage limit | an API error>; it has reset. Your worktree is intact
 (HEAD <sha>, <uncommitted state>). Your last step was "<step>". The worker restarted, so background
-processes and exports are gone: check `git status --short -uall` and `git log --oneline
-origin/main..HEAD`, then
+processes and exports are gone: check `git status --short -uall`, `git log --oneline
+origin/main..HEAD` and SCRATCH/<your branch>-progress.md, then
 carry on from there with the rulings you have.
 ```
 

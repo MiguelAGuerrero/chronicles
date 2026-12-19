@@ -206,7 +206,7 @@ prompt the run wrote. The pauses are:
 | a `G` build | after the plan (`steward`, slice step 3); after the diff |
 | `evolve` | before it files (`steward`, on its expectation lines) |
 | a `/fix` (section 6) | after the diff |
-| a build whose `Open:` is a look the owner picks | also a look pause before building (before the plan, in a `G` build) and a look check of the built pictures before it publishes: no reviewer; the run hands back `LOOK PAUSE:` with the pictures' paths, you ask the owner (each candidate with its worst case), and resume it with the pick verbatim |
+| a build whose `Open:` is a look the owner picks | also a look pause before building (before the plan, in a `G` build) and a look check of the built pictures before it publishes: the run hands back `LOOK PAUSE:` with the pictures' paths, you ask the owner (each candidate with its worst case), and resume it with the pick verbatim; before the look check, the `ux-reviewer`'s blind check of the built pictures, unlabelled (it names what each shows), its answers shown to the owner beside them (G41: a dog's head the owner approved, the blind check could not name) |
 
 At a run's first pause the `steward` also checks the run's drafted expectation lines and amendments
 (`/tend` lens 0) against VISION's Never lines and the persona, whoever else the pause calls for; at the
@@ -227,7 +227,9 @@ gets the `steward`** (0157).
 3. **Save each report** to `reviews/<run branch>-<pause>-<agent>.md` as it arrives: each finding in
    substance (failing input, file and line, change, test name), the steward's quoted lines and its
    Silent questions verbatim, the commands and counts, the verdict.
-4. **Wait for every reviewer of the pause**, then send one resume message (section 5), except for a
+4. **Wait for every reviewer of the pause**, and for the owner's answer to any question of the run's you put to them
+   (a ruling that arrives after a run published becomes a new decision, as 0304 and 0305 did), then send one resume
+   message (section 5), except for a
    reviewer lost to a restart: one that ends with no report (a transcript of tool calls is no report) is rerun
    with the same prompt pinned to the committed range it reviews (the relay's range line). At the diff pause,
    resume the run with the other reports and the resume's hold line, so it fixes them but does not publish; send

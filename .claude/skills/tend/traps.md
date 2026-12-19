@@ -36,6 +36,10 @@ run's report as friction, facts only; the loop never edits this file.
   walk notes file stay free for agents. Without `--loop-only` the same command refuses every non-`tend` commit. The record gate and the expectation and walk-note gates read every agent commit
   either way. A gate passing is no grant: what the loop may touch is section 1's, and a `G` build's process files
   need `ship.md`'s lease ("Open the worktree").
+- **Write a commit message to a file and commit with `git commit -F <file>`:** an unquoted heredoc in the shell eats
+  backticks, and a message that names a path or a command lost its words that way (Dec 15).
+- **Two removals or rewrites per section per commit** (`remove`, `set`, `retag`; decision 0156, the owner's cap, kept
+  on 2026-12-19): a clean-up that needs more spreads them over commits, each carrying its own trailers.
 - **`--loop-only` reads none of a `G` build's slice commits,** and no `tend …` commit until the record commit exists
   (run 4): a clean exit before then says nothing about the run's own loop commits.
 
@@ -88,6 +92,9 @@ run's report as friction, facts only; the loop never edits this file.
   that changes with zoom is pictured between whole levels too.
 - **A full pass that dies says nothing about the journeys it never reached.** A missing log is "not run", never
   green: the Nov 24 "green" for `nudge` was a pass killed before it had a log.
+- **`npm test` measured slow while journeys ran is the load, not the suite** (about 13 s at rest; a run reported 14
+  minutes with journeys going, Dec 13-15): run it with no journeys going, and measure before calling it slow. It stays
+  the gate before publishing (the owner, 2026-12-19).
 - **Two heavy journeys on one machine make reds.** T80's red came entirely from overlapping `qol` runs: run a journey
   alone before judging a red, and never two runs' journeys at once.
 
