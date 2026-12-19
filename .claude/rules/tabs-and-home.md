@@ -199,8 +199,10 @@ The three tabs (Chronicle, Explore, Navigate), the home sheet and the home map's
   for US, GB, LR, MM); `lib/unitsStore` (a shell, `unitsStore/shell.ts`, built on the app's ports in `unitsStore/index.ts`) loads it from meta `units` at launch
   (`_layout.tsx`) and saves it; `useUnits()` subscribes a component. `formatDistance`
   reads the store, so every formatter follows; a component that stays mounted across a
-  change (the recording bar, a walks list row, the maps' scale bar) calls `useUnits()`
-  so it redraws. The setting is the ready bar's "Distances" segment (`units-km`,
+  change (the recording bar, a walks list row, the maps' scale bar) takes its formatters
+  from `useDistance()` (`lib/useUnits`, bound to the units) or passes the units it holds:
+  one that only calls `useUnits()` is redrawn but keeps each line the React Compiler
+  memoized (decision 0244, `.claude/rules/map.md`). The setting is the ready bar's "Distances" segment (`units-km`,
   `units-mi`). The e2e's headless Chromium reports en-US, so the default there is
   miles. The store starts at km and only `loadUnits` at launch applies the device
   region's default, so pure code and `npm test` never depend on the machine's locale

@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "(NV9) still says \"It has no Stop.\"",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:4ea1fce26d4be3aebfe0ac2729142b10111a2e00006efd87313bdfb89f5bcd2a"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The tabs' rule files and `specs/v0.5-places/spec.md` quote",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:4abd8d3071cba5bcdd56045ff4b460b6867bd041560c76b90ffbfc5d2dfe9593"
+    }
+  ]
+}
