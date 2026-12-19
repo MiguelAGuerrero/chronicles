@@ -1,0 +1,14 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "lease tooling-dec15-insights",
+        "--reason",
+        "the holder's last record commit: the batch lands (decision 0308)"
+      ],
+      "target": "sha256:baa35b076a38c6100ddacaf9e055b700bb52e97802d39f7f600776c7417d6d09"
+    }
+  ]
+}
