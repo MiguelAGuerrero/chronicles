@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "M5's words and motion-polish.md's springs line",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:254f03379ff5e33a8e860b4737655210c438135d09446474463179cef9fe498c"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "footRoom line after `tend tabs audit 34`",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:16c9ae6215f10128c7a90524e7f0e9c1534873c74a1d48c6f49ee1590e329839"
+    }
+  ]
+}
