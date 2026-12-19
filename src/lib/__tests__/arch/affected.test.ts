@@ -261,3 +261,41 @@ test('AC11 the docs say the inner loop is check:affected and the end of a slice 
   assert.match(slice, /npm run check:affected/);
   assert.match(slice, /npm run typecheck && npm run lint && npm test/);
 });
+
+// The Dec 13-15 insights (the owner's answer, 2026-12-19: "Tooling + skills"): a test committed as a todo first (/slice,
+// check:test-first) was listed under "Failed tests:" by check:affected's dot reporter, though nothing failed.
+test('affected fix D9: check:affected reports a todo as a todo, not as a failed test', () => {
+  const src = readFileSync(join(ROOT, 'scripts', 'affected.js'), 'utf8');
+  const reporter = /--test-reporter=\$\{([A-Z_]+)\}/.exec(src);
+  assert.ok(reporter, 'the affected tests run with the todo-aware reporter');
+  const file = (load(join(ROOT, 'scripts', 'affected.js')) as Record<string, string>)[reporter[1]];
+  const dir = mkdtempSync(join(tmpdir(), 'affected-todo-'));
+  write(dir, 'todo.test.ts', [
+    "import { test } from 'node:test';",
+    "test('a pass', () => {});",
+    "test.todo('ZZ1: a todo with no body');",
+    "test('ZZ2: a todo written first, failing', { todo: true }, () => { throw new Error('not yet'); });",
+    '',
+  ].join('\n'));
+  // Not as a child of this runner: node:test's child context would make the inner run report to it, not print.
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = (extra: string[]) => {
+    try {
+      return { status: 0, out: execFileSync('npx', ['tsx', '--test', `--test-reporter=${file}`, ...extra, join(dir, 'todo.test.ts')], { cwd: ROOT, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) };
+    } catch (e) {
+      const x = e as { status: number; stdout: string };
+      return { status: x.status, out: x.stdout };
+    }
+  };
+  const todo = run([]);
+  assert.equal(todo.status, 0);
+  assert.doesNotMatch(todo.out, /Failed tests/, todo.out);
+  assert.match(todo.out, /2 todo/);
+  assert.match(todo.out, /ZZ2: a todo written first, failing/);
+  write(dir, 'todo.test.ts', "import { test } from 'node:test';\ntest('ZZ3: a real failure', () => { throw new Error('broken'); });\n");
+  const failed = run([]);
+  assert.equal(failed.status, 1);
+  assert.match(failed.out, /Failed tests/);
+  assert.match(failed.out, /ZZ3: a real failure/);
+});

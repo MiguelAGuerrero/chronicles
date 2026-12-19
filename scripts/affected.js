@@ -25,6 +25,8 @@ const economy = require('./e2e/economy');
 
 const ROOT = path.join(__dirname, '..');
 const TESTS_DIR = 'src/lib/__tests__';
+// The dot reporter with a todo told apart from a failure (a test committed first is no failed test).
+const TODO_REPORTER = path.join(__dirname, 'todo-reporter.js');
 
 /**
  * Files whose change can affect any test, or any lint result: the test
@@ -401,7 +403,7 @@ function testsStep(changed, all) {
   }
   if (!r.all && !r.tests.length) return { ok: true, output: '' };
   const files = r.all ? allTests() : r.tests.map((t) => t.file);
-  const res = spawnSync('npx', ['tsx', '--test', '--test-reporter=dot', ...files], { cwd: ROOT, stdio: 'inherit' });
+  const res = spawnSync('npx', ['tsx', '--test', `--test-reporter=${TODO_REPORTER}`, ...files], { cwd: ROOT, stdio: 'inherit' });
   return { ok: res.status === 0, output: res.status === 0 ? '' : 'Affected unit tests failed (above).' };
 }
 
@@ -437,7 +439,7 @@ function featureStep(names) {
   }
   const files = allTests().filter((f) => r.folders.some((d) => f.startsWith(`${d}/`)));
   console.log(`Running ${files.length} test file${files.length === 1 ? '' : 's'} of ${names.join(', ')}.`);
-  const res = spawnSync('npx', ['tsx', '--test', '--test-reporter=dot', ...files], { cwd: ROOT, stdio: 'inherit' });
+  const res = spawnSync('npx', ['tsx', '--test', `--test-reporter=${TODO_REPORTER}`, ...files], { cwd: ROOT, stdio: 'inherit' });
   return { ok: res.status === 0, output: res.status === 0 ? '' : `Tests of ${names.join(', ')} failed (above).` };
 }
 
@@ -634,4 +636,4 @@ async function main(cmd) {
 
 if (require.main === module) main(process.argv[2]);
 
-module.exports = { needsExpectations, expectationsStep, checkSteps, HARNESS, e2eHint, criterionIds, ownJourneys, splitComment, changedFiles, changedPaths, importGraph, affectedTests, describeTests, lintTargets, e2eFor, runSteps, hookPlan, globToRegExp, coverage, describeCoverage, featureFolders, featureOfTest, allTests, coverageArgs };
+module.exports = { TODO_REPORTER, needsExpectations, expectationsStep, checkSteps, HARNESS, e2eHint, criterionIds, ownJourneys, splitComment, changedFiles, changedPaths, importGraph, affectedTests, describeTests, lintTargets, e2eFor, runSteps, hookPlan, globToRegExp, coverage, describeCoverage, featureFolders, featureOfTest, allTests, coverageArgs };
