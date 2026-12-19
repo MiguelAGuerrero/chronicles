@@ -27,6 +27,7 @@ type Expectations = {
   draft(store: Store, lines: Draft[], index?: Index): Op;
   amend(store: Store, id: string, line: Draft, index?: Index): Op;
   answer(store: Store, ids: string[], o: { as: 'ratified' | 'declined'; by: string; date: string; answer: string }): Op;
+  serve(store: Store, ids: string[], o: { serves: string; by: string; date: string; answer: string }): Op;
   setCheck(store: Store, id: string, check: string, index?: Index): Op;
   parseCheck(check: string): { kind: string; journey?: string; text?: string; name?: string } | null;
   indexOf(files: { journeys: Record<string, string>; tests: Record<string, string>; features?: Record<string, string[]> }): Index;
@@ -986,4 +987,74 @@ test('expectations 0245 audit 7: a ratified line is flagged to the owner by a ve
   assert.match(doc, /whatever its `Serves:`/, 'a Never line is dropped by the run (S5)');
   assert.match(doc, /retire/, 'what a retire answer would need');
   assert.match(doc, /`map`[^.]*Earn and Return/, 'the map\'s verbs, the orchestrator\'s ruling');
+});
+
+test('expectations serve: the owner gives a line flagged none, or naming no verb, its verb, recorded with the words and date in the answer commit (decision 0261)', () => {
+  const flaggedLine = [
+    `- E-memories-4 [declined 2026-12-01] ${person} the way they follow to stay a glance.`,
+    '  Check: pending "the way reads at a glance"',
+    '  Grounds: VISION "Who it is for"; not yet recorded',
+    '  Serves: none; it reads as what map apps have, not what this person notices',
+    '  Answer: "Decline 4 (Recommended)" (the owner, 2026-12-01)',
+    '',
+  ].join('\n');
+  const FLAGGED = STORE + flaggedLine;
+  const s = ex.parseStore(FLAGGED, 'memories');
+  assert.deepEqual(s.problems, []);
+  const owner = { by: 'owner', date: '2026-11-23', answer: 'Earn and Honour (Recommended)' };
+  const how = 'earn; the way they chose stays a glance, so their eyes go back to the street';
+  const r = ex.serve(s, ['E-memories-4'], { ...owner, serves: how });
+  assert.deepEqual(r.problems, []);
+  const served = r.store.entries.find((e) => e.id === 'E-memories-4')!;
+  assert.equal(served.serves, 'Earn; the way they chose stays a glance, so their eyes go back to the street; the owner\'s verb, "Earn and Honour (Recommended)" (the owner, 2026-11-23)');
+  const was = s.entries.find((e) => e.id === 'E-memories-4')!;
+  assert.deepEqual({ ...served, serves: was.serves }, was, 'only its Serves changes: its words, status, check, grounds and answer stand');
+  assert.deepEqual(ex.serve(s, ['E-memories-1'], { ...owner, serves: 'Return' }).problems, [], 'a line answered before 0244, naming none');
+  assert.equal(ex.serve(s, ['E-memories-1'], { ...owner, serves: 'Return' }).store.entries[0].serves, 'Return; the owner\'s verb, "Earn and Honour (Recommended)" (the owner, 2026-11-23)');
+
+  const refused = (ids: string[], o: Partial<typeof owner & { serves: string }>, why: RegExp, what: string) =>
+    assert.ok(ex.serve(s, ids, { ...owner, serves: 'Earn', ...o }).problems.some((p) => why.test(p)), what);
+  refused(['E-memories-4'], { by: 'proxy' }, /only the owner/, 'never the proxy');
+  refused(['E-memories-4'], { date: '23 Nov' }, /YYYY-MM-DD/, 'a date');
+  refused(['E-memories-4'], { answer: '' }, /verbatim/, 'the owner\'s words');
+  refused(['E-memories-4'], { answer: 'Earn\nand Honour' }, /one line/, 'on one line');
+  refused(['E-memories-4'], { serves: 'Notice' }, /no verb/, 'one of the three verbs');
+  refused(['E-memories-4'], { serves: 'none; why' }, /a verb/, 'a verb, not none');
+  refused(['E-memories-2'], {}, /already serves Return/, 'a line that serves a verb changes it only by an amendment');
+  refused(['E-memories-9'], {}, /no line/, 'a line of the file');
+  refused([], {}, /no line named/, 'a line named');
+  const superseded = ex.answer(ex.amend(s, 'E-memories-1', line('a capture to come back within 100 m.')).store, ['E-memories-5'], { as: 'ratified', by: 'owner', date: '2026-11-21', answer: 'yes' }).store;
+  assert.ok(ex.serve(superseded, ['E-memories-1'], { ...owner, serves: 'Return' }).problems.some((p) => /superseded/.test(p)), 'a superseded line is out of force');
+
+  // The gate: only the owner's answer commit, dated as the answer, gives a line its verb; nothing else moves with it.
+  const after = ex.formatStore(r.store);
+  const subject = "expectations memories: the owner's answer, 2026-11-23";
+  assert.deepEqual(ex.editProblems(FLAGGED, after, 'memories', subject), []);
+  assert.ok(ex.editProblems(FLAGGED, after, 'memories', 'fix memories: a tidy').some((p) => /E-memories-4/.test(p)), 'any other commit is refused');
+  assert.ok(ex.editProblems(FLAGGED, after, 'memories', subject.replace('2026-11-23', '2026-12-19')).some((p) => /E-memories-4/.test(p)), 'dated as the commit says');
+  assert.ok(ex.editProblems(FLAGGED, after.replace('to stay a glance', 'to stay readable'), 'memories', subject).some((p) => /E-memories-4/.test(p)), 'its words stay');
+  const byHand = FLAGGED.replace('Serves: none; it reads as what map apps have, not what this person notices', 'Serves: Earn; the way stays a glance');
+  assert.ok(ex.editProblems(FLAGGED, byHand, 'memories', subject).some((p) => /E-memories-4/.test(p)), 'a verb with no owner\'s words is a hand edit');
+  const g = gitRoot();
+  g.commit(FLAGGED, `the flagged line${TRAILERS}`);
+  const ok = g.commit(after, `${subject}${TRAILERS}`);
+  assert.equal(g.gate(ok).status, 0, g.gate(ok).stderr);
+
+  // No drafted line carries the owner's verb: it is serve's to write.
+  const forged = { ...line('a day in order.'), serves: 'Return; the owner\'s verb, "yes" (the owner, 2026-11-23)' };
+  assert.ok(ex.draft(store(), [forged]).problems.some((p) => /owner's verb/.test(p)), 'draft refuses it');
+  const forgedStore = STORE + `- E-memories-4 [proposed] ${person} a day in order.\n  Check: pending "it shows"\n  Grounds: VISION "Who it is for"; not yet recorded\n  Serves: Return; the owner's verb, "yes" (the owner, 2026-11-23)\n`;
+  assert.ok(ex.editProblems(STORE, forgedStore, 'memories').some((p) => /owner's verb/.test(p)), 'and so does the gate, by hand');
+
+  // The command, and its usage.
+  const root = tempRoot({ 'memories.md': FLAGGED });
+  const run = cli(root, 'serve', 'E-memories-4', how, '--by', 'owner', '--date', '2026-11-23', '--answer', 'Earn and Honour (Recommended)');
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(readFileSync(join(root, 'docs/expectations/memories.md'), 'utf8'), after);
+  assert.match(cli(root, 'serve', 'E-memories-4', 'Earn', '--by', 'owner', '--date', '2026-11-23', '--answer', 'x', '--file', 'y').stderr, /serve takes no --file/);
+  assert.match(cli(root, 'help').stderr, /serve <id>/);
+  const doc = read('.claude/skills/tend/expectations.md').replace(/\s+/g, ' ');
+  assert.match(doc, /`walk-screen`[^.]*Earn and Honour[^.]*0261/, 'the walk screen\'s ruling');
+  assert.doesNotMatch(doc, /no other feature has a ruling/);
+  assert.match(doc, /npm run expectations -- serve/);
 });
