@@ -663,11 +663,12 @@ test('tend balance: the balance reads the documents as origin/main holds them, n
   const src = read('scripts/tend.js');
   const body = (name: string) => src.slice(src.indexOf(`function ${name}(`), src.indexOf('\n}\n', src.indexOf(`function ${name}(`)));
   // Since area-states (decision 0235): the balance reads one reading of main's documents and main's commits.
-  assert.match(body('balance'), /readingAt\(\{ from: 'main', tip: 'origin\/main'/, 'the documents and the commits are main\'s');
+  assert.match(body('balance'), /balanceReading\(/, 'the command and an e2e pass\'s log line read one reading (tend fix D5)');
+  assert.match(body('balanceReading'), /readingAt\(\{ from: 'main', tip: 'origin\/main'/, 'the documents and the commits are main\'s');
   assert.match(body('documentsFrom'), /from === 'main'\s*\?\s*\(rel\) => mainOrHere\(rel, showMain, readHere\)/, 'the open entries, DEFERRED and the ledger are main\'s');
   assert.match(body('documentsFrom'), /read\('docs\/STATUS\.md'\)/);
   assert.match(body('documentsFrom'), /read\(LEDGER_REL\)/);
-  assert.doesNotMatch(body('balance'), /readFileSync\(path\.join\(ROOT, 'docs', 'STATUS\.md'\)/);
+  assert.doesNotMatch(body('balanceReading'), /readFileSync\(path\.join\(ROOT, 'docs', 'STATUS\.md'\)/);
   assert.match(body('readingAt'), /log\(`--since=\$\{facts\.windowStart\}`, tip\)/, 'the commits are the tip\'s, main\'s for the balance');
 });
 
@@ -2061,4 +2062,22 @@ test('tend fix D4: a loop commit may hold scripts/e2e/red.json, the list a full 
   const record = { subject: "tend e2e: the run's record", body: '', files: [M('docs/STATUS.md'), M('.claude/skills/tend/runs.jsonl'), M('scripts/e2e/red.json')] };
   assert.deepEqual(tend.tendCommitProblems(record), [], 'the run\'s record holds it, with no test asked');
   assert.match(readFileSync(join(ROOT, 'scripts', 'e2e-all.js'), 'utf8'), /red\.json written \(\$\{s\.red\.length\} red\); commit it with the run's record/);
+});
+
+test('tend fix D5: tend:log of an e2e pass writes the ledger\'s balance and compass, as the Dec 7 pass\'s record held them', () => {
+  const r = repo();
+  mkdirSync(join(r.root, 'docs'), { recursive: true });
+  writeFileSync(join(r.root, 'docs/STATUS.md'), '# Status\n\n## Last tend\n\nnone\n');
+  writeFileSync(join(r.root, 'docs/DEFERRED.md'), '# Deferred\n');
+  writeFileSync(join(r.root, '.claude/skills/tend/ledger.json'), `${JSON.stringify({ lastT: 1, lastG: 1, areas: {}, declined: [] }, null, 2)}\n`);
+  const base = r.commit({}, 'the documents, by hand');
+  r.git('update-ref', 'refs/remotes/origin/main', base);
+  const given = { mode: 'e2e', e2e: 'full', deploy: 'main', base: base.slice(0, 8), journeys: 2, ok: 10, red: [], flaky: [], minutes: 5 };
+  const logged = r.tendJs('log', `${base}..HEAD`, JSON.stringify(given));
+  assert.equal(logged.status, 0, logged.stderr);
+  const ledger = JSON.parse(readFileSync(join(r.root, '.claude/skills/tend/ledger.json'), 'utf8')) as Record<string, unknown>;
+  assert.ok(ledger.balance && typeof ledger.balance === 'object', 'the balance, as tend:balance -- --write writes it');
+  assert.ok(ledger.compass && typeof ledger.compass === 'object', 'and the compass');
+  assert.equal(ledger.lastT, 1, 'the run\'s own fields kept');
+  assert.equal(readFileSync(join(r.root, '.claude/skills/tend/runs.jsonl'), 'utf8').trim().split('\n').length, 1, 'and its line');
 });

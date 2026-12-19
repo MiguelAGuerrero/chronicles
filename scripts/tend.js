@@ -19,7 +19,9 @@
 //                                                       range holds (every finding a subject names:
 //                                                       shipped, audit fixes, builds, reverts) with
 //                                                       what only the run knows (found, filed, answers,
-//                                                       expectations and compass: decision 0236)
+//                                                       expectations and compass: decision 0236); an e2e
+//                                                       pass's line writes the ledger's balance and compass too,
+//                                                       as balance --write does
 //   node scripts/tend.js next                           the area to sweep when the owner names none, or
 //                                                       `evolve <area>` after fourteen days with no
 //                                                       loop-filed G (decision 0235); refused when shallow
@@ -1171,22 +1173,29 @@ function refuseShallow(facts) {
  */
 function balance(argv) {
   const at = argv.indexOf('--days');
-  const days = at >= 0 ? Number(argv[at + 1]) : LIMITS.days;
+  const out = balanceReading(at >= 0 ? Number(argv[at + 1]) : LIMITS.days);
+  if (!out) return;
+  console.log(JSON.stringify(out, null, 2));
+  if (argv.includes('--write')) writeBalance(out);
+}
+
+/** The balance's reading of origin/main, or null (exit 1, the problems said) on a shallow history that cannot answer. */
+function balanceReading(days = LIMITS.days) {
   const docs = documentsFrom('main');
   const { r, t, facts } = readingAt({ from: 'main', tip: 'origin/main', days, docs });
-  if (refuseShallow(facts)) return;
+  if (refuseShallow(facts)) return null;
   // LB4: the owner's take-up and the proxy's unconfirmed yeses, from main's run log, printed last.
-  const out = balanceJson({ r, t, days, runs: docs.runs, today: new Date().toISOString().slice(0, 10), walks: docs.walks, walkSilence: docs.ledger.walkSilence ?? null });
-  console.log(JSON.stringify(out, null, 2));
-  if (argv.includes('--write')) {
-    // Into this checkout's ledger, beside the run's own record.
-    const mine = readLedger();
-    mine.balance = out;
-    mine.compass = compassReading(readRuns()).ledger;
-    // The gap the silence was said for, so the next run does not say it again (walk-notes audit 6).
-    if (out.walks.silence) mine.walkSilence = out.walks.gap;
-    fs.writeFileSync(LEDGER, JSON.stringify(mine, null, 2) + '\n');
-  }
+  return balanceJson({ r, t, days, runs: docs.runs, today: new Date().toISOString().slice(0, 10), walks: docs.walks, walkSilence: docs.ledger.walkSilence ?? null });
+}
+
+/** The balance and the compass into this checkout's ledger, beside the run's own record (`balance --write`). */
+function writeBalance(out) {
+  const mine = readLedger();
+  mine.balance = out;
+  mine.compass = compassReading(readRuns()).ledger;
+  // The gap the silence was said for, so the next run does not say it again (walk-notes audit 6).
+  if (out.walks.silence) mine.walkSilence = out.walks.gap;
+  fs.writeFileSync(LEDGER, JSON.stringify(mine, null, 2) + '\n');
 }
 
 /** `state [<area>…] [--here | --at <commit>] [--json]`: each area's computed state and why (AS1). */
@@ -1310,9 +1319,18 @@ function appendLog(argv) {
     console.error(`tend log: ${problems.join('; ')}`);
     process.exit(1);
   }
+  // An e2e pass sweeps no area and names no section 8 of its own, so its ledger entry is the balance and the compass,
+  // as `tend:balance -- --write` writes them (the Dec 7 pass's record held them; the Dec 15 pass's had none), read
+  // before the line is written so that a history which cannot answer writes neither.
+  const e2eBalance = line.mode === 'e2e' && fs.existsSync(LEDGER) ? balanceReading() : undefined;
+  if (e2eBalance === null) {
+    console.error('tend log: the e2e pass\'s ledger entry (the balance) cannot be read here: fetch as said above, then log again');
+    process.exit(1);
+  }
   // The shots folder is the run's scratchpad: it checks the pictures and is not the log's to keep.
   delete line.shots;
   fs.appendFileSync(RUNS, JSON.stringify(line) + '\n');
+  if (e2eBalance) writeBalance(e2eBalance);
   if (computed) console.error(`tend log: ${line.area} is ${computed.state} (${computed.why.join('; ')})`);
   if (computed && fs.existsSync(LEDGER)) {
     // The ledger's state is the script's, beside the run's own swept, note and main.
