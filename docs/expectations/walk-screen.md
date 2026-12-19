@@ -6,7 +6,7 @@ owner. Changed only through `npm run expectations`; a line's words, status and a
 - E-walk-screen-1 [declined 2026-12-01] A person who goes out to notice, using the walk screen, would reasonably expect the way they are following to stay readable at a glance on a small phone: how far and where to, whole, and the time left only on a way they asked for themselves.
   Check: walk:"tend walk-screen T42: the navigation bar is two rows beside Minimize, the line whole on up to two lines over Open in Maps and End in words, 44 pt, at 390 and 320 ("
   Grounds: VISION "Who it is for"; adjacent-apps "Guide a drive" (Apple Maps, Organic Maps: guidance on the device; the bar's layout not yet recorded)
-  Serves: none; it reads as what map apps have (a legible guidance bar), not what raises what this person notices
+  Serves: Earn; the way they chose stays a glance, so their eyes go back to the street; the owner's verb, "Earn and Honour (Recommended)" (the owner, 2026-11-23)
   Answer: "Ratify 2-5, decline 1 (Recommended)" (the owner, 2026-12-01)
 - E-walk-screen-2 [ratified 2026-12-01] A person who goes out to notice, using the walk screen, would reasonably expect a photo taken while being guided somewhere to be kept on the walk, the walk going on recording under the guidance.
   Check: walk:"N12: while navigating, the walk records, a photo is kept, Pause holds the bar's distance, and the fog draws ("
