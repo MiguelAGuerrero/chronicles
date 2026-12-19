@@ -34,7 +34,8 @@ the operations are in `scripts/expectations.js`'s header). A line, its text on o
   that upholds an Always line names its feature's verb and says which in its clause (decision 0245):
   `Serves: Earn; upholds "Guidance is structural": a street's card says what it holds`. The `map` feature's verbs are
   Earn and Return, since it spans Explore and Navigate, and the replays: the orchestrator's ruling (decision 0157 proxy,
-  Nov 20); no other feature has a ruling, and none is needed where VISION's table names one. A line drafted or amended
+  Nov 20). The `walk-screen` feature's are Earn and Honour, the owner's ruling (decision 0261). No other feature has a
+  ruling, and none is needed where VISION's table names one. A line drafted or amended
   names it, in its own `Serves:` or by `--serves` for each line of the file that names none; `check` fails a proposed
   line without one, and so does `check:tend` on a commit adding one by hand.
 - **Serving none: flagged to the owner.** A line the steward finds serving no verb is drafted with the steward's
@@ -48,6 +49,14 @@ the operations are in `scripts/expectations.js`'s header). A line, its text on o
   to that flag: ratify it, and the amendment supersedes the line, in force and marked as serving none by the owner's
   choice; decline it, and the line stands, awaiting a verb; retire the line, which no operation records yet: the store
   has no status that takes a ratified line out of force, so that answer needs one of its own, by a decision, first.
+- **The owner's verb for a line: `serve`.** When the owner rules a line's verb (decision 0261: E-walk-screen-1 serves
+  Earn), the session that asked records it as it records an answer, in a worktree of its own and a commit of its own
+  with the answer commit's subject, dated with the ruling: `npm run expectations -- serve <id> "<Verb[,Verb][; how]>"
+  --by owner --date <date> --answer "<the owner's words>"`. It writes the verb into the line's `Serves:`, then
+  `; the owner's verb, "<words>" (the owner, <date>)`, and changes nothing else: words, status, check, grounds and
+  answer stand. It takes a line that names no verb or is flagged `none`, in any status but superseded; a line with a
+  verb changes it only by an amendment. `check:tend` takes that mark only in the answer commit of its date, and refuses
+  it on a line drafted or edited by hand. The proxy never serves.
 - **A change to the store's form lands first, alone.** CI judges a push with the scripts its base held (records
   audit 19), so a push that teaches `scripts/expectations.js` a new key or form and also writes lines in it is refused
   ("<key> is no key"), and nothing deploys. Push the script change, then the lines, in a push of their own (run 17).

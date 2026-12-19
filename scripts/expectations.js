@@ -17,6 +17,9 @@
 //   npm run expectations -- decline <id>... --by owner --date YYYY-MM-DD --answer "<verbatim>"
 //                                                                 the owner's answer, recorded; never the proxy's
 //                                                                 (decision 0157: identity is the owner's)
+//   npm run expectations -- serve <id> "<Verb[,Verb][; clause]>" --by owner --date YYYY-MM-DD --answer "<verbatim>"
+//                                                                 the owner's verb for a line naming none, or flagged
+//                                                                 none: its words, status and answer stand (0261)
 //   npm run expectations -- set-check <id> --check <check>        the evidence a line names, filled in or moved
 //   npm run expectations -- check [<feature>]                     every line's check exists (run by check:docs)
 //   npm run expectations -- due [<feature>...]                    of the features named (all, with none), those with no
@@ -36,10 +39,15 @@
 //             owner as serving no verb, kept or dropped by the owner's answer (decision 0245)
 //     Answer: "<the owner's words>" (the owner, YYYY-MM-DD)       (ratified or declined only)
 //
+// The owner's verb (serve, decision 0261) is written into the Serves it gives, after its verbs and clause:
+// `Serves: Earn; <how>; the owner's verb, "<the owner's words>" (the owner, YYYY-MM-DD)`, committed as the answer commit
+// is, dated with the ruling. Only serve writes that mark, on a line that serves no verb or is flagged none; a line
+// with a verb changes it only by an amendment, and a superseded line takes none.
+//
 // A --file of lines holds the same entries without the id and status: `- A person …` and its Check, Grounds and
 // Serves; --serves gives its verb to each line of the file that names none. The verb is VISION's "The three verbs"
 // (decision 0244): a line drafted or amended names it. A line the owner answered before 0244 keeps its words and
-// gets a verb only by a verb-only amendment the owner answers (decision 0245); no operation gives it one in place.
+// gets a verb by a verb-only amendment the owner answers (decision 0245), or by the owner's ruling, `serve` (0261).
 // An operation refuses a flag it does not take, and a flag with no word after it.
 // Every operation prints the same thing for the same store. The decisions are pure and exported for
 // arch/expectations.test.ts; the files are read and written in main(). EXPECTATIONS_ROOT reads another checkout.
@@ -306,6 +314,7 @@ function newLines(store, lines, amends, index, exempt) {
     const what = `"${String(l.text ?? '').slice(0, 60)}"`;
     if (blank(l.serves)) problems.push(`${what} serves no verb: name it, Serves: Earn, Honour or Return, or --serves (decision 0244)`);
     else problems.push(...servesProblems(l.serves).map((p) => `${what}: ${p}`));
+    if (OWNERS_MARK.test(l.serves ?? '')) problems.push(ownersVerbWhy(what));
     // A check the script cannot find is refused at the write, so no write of the loop's reddens check:docs (audit 21).
     if (index && parseCheck(l.check) && resolveCheck(l.check, index, store.feature) === 'missing') problems.push(missingWhy(`"${String(l.text).slice(0, 60)}"`, l.check, index));
     const was = seen.get(norm(l.text ?? ''));
@@ -403,6 +412,49 @@ function answerOf(store, ids, { as, by, date, answer: words }) {
     }
   }
   return { store: { ...store, entries: entries.map(ordered) }, ids, problems: [] };
+}
+
+// The owner's verb, as serve writes it at the end of a Serves (decision 0261), and its date.
+const OWNERS_VERB = /; the owner's verb, ".*" \(the owner, (\d{4}-\d{2}-\d{2})\)$/;
+const OWNERS_MARK = /(?:^|;)\s*the owner's verb, /;
+const ownersVerbWhy = (what) => `${what}'s Serves carries the owner's verb, which only npm run expectations -- serve writes (decision 0261)`;
+
+/** The owner's verb for lines that serve none or are flagged none: only their Serves changes (decision 0261). */
+function serve(store, ids, how) {
+  return settle(store, serveOf(store, ids, how));
+}
+
+function serveOf(store, ids, { serves, by, date, answer: words }) {
+  const problems = [];
+  if (by !== 'owner') problems.push(`--by ${by || '(none)'}: only the owner gives a line its verb, never the proxy (decisions 0157, 0261)`);
+  if (!DATE.test(date ?? '')) problems.push(`--date ${date || '(none)'} is not YYYY-MM-DD`);
+  if (!String(words ?? '').trim()) problems.push('--answer is the owner\'s words, verbatim');
+  if (/[\r\n]/.test(String(words ?? ''))) problems.push('--answer is one line: put the owner\'s words on one line, verbatim');
+  // A verb given in any case is written as VISION names it.
+  const { verbs, clause } = servesOf(serves);
+  const named = verbs.map((v) => VERBS.find((x) => x.toLowerCase() === v.toLowerCase()) ?? v);
+  const given = `${named.join(', ')}${clause === null ? '' : `; ${clause}`}`;
+  if (named.includes(NONE)) problems.push('serve names a verb, Earn, Honour or Return: none is the steward\'s flag (decision 0245)');
+  else problems.push(...servesProblems(given));
+  if (OWNERS_MARK.test(given)) problems.push(ownersVerbWhy('the verb given'));
+  for (const id of ids) {
+    const e = store.entries.find((x) => x.id === id);
+    if (!e) problems.push(`${id} is no line of ${fileOf(store.feature)}`);
+    else if (e.status === 'superseded') problems.push(`${id} is superseded by ${e.by}: the line in force takes the verb`);
+    else if (e.serves !== undefined && !flagged(e.serves)) problems.push(`${id} already serves ${e.serves}: a line with a verb changes it only by an amendment`);
+  }
+  if (!ids.length) problems.push('no line named');
+  if (problems.length) return { store, ids: [], problems };
+  const value = `${servesText(given)}; the owner's verb, "${words}" (the owner, ${date})`;
+  return { store: { ...store, entries: store.entries.map((e) => (ids.includes(e.id) ? ordered({ ...e, serves: value }) : e)) }, ids, problems: [] };
+}
+
+/** Whether `now` is `e` given its verb by serve on `date`: its Serves alone changed, to the owner's verb so dated. */
+function servedBy(e, now, date) {
+  if (e.status === 'superseded' || (e.serves !== undefined && !flagged(e.serves))) return false;
+  const m = OWNERS_VERB.exec(now.serves ?? '');
+  if (!m || m[1] !== date || flagged(now.serves) || servesProblems(now.serves).length) return false;
+  return JSON.stringify(ordered({ ...e, serves: now.serves })) === JSON.stringify(ordered(now));
 }
 
 // Key order kept as entryOf writes it, so an answered line compares and prints the same as one read back.
@@ -688,6 +740,10 @@ function editProblems(before, after, feature, subject = '', { missing = () => fa
       if (JSON.stringify(ordered(now)) !== JSON.stringify(expect)) out.push(`supersedes ${e.id} in ${where} otherwise than by ${replacedBy.id} on ${answering}: ${why}`);
       continue;
     }
+    if (answering && now.serves !== e.serves) {
+      if (!servedBy(e, now, answering)) out.push(`gives ${e.id} a verb in ${where} otherwise than serve does, the owner's verb dated ${answering} and nothing else moved: npm run expectations -- serve (decision 0261)`);
+      continue;
+    }
     if (JSON.stringify(was) !== JSON.stringify(is)) {
       const verb = now.status !== e.status ? `marks ${e.id} ${now.status}` : `changes ${e.id}`;
       out.push(`${verb} in ${where}${now.status !== e.status && !answering ? ', outside the owner\'s answer commit' : ''}: ${why}`);
@@ -702,6 +758,7 @@ function editProblems(before, after, feature, subject = '', { missing = () => fa
     else {
       // What draft and amend refuse, a commit by hand may not do either (decision 0244 audit 2).
       if (e.serves === undefined) out.push(`adds ${e.id} to ${where} with no Serves: a drafted line names its verb (npm run expectations -- draft, decisions 0244, 0245)`);
+      else if (OWNERS_MARK.test(e.serves)) out.push(`adds ${e.id} to ${where}: ${ownersVerbWhy(e.id)}`);
       const target = e.amends !== undefined ? targetProblem(a.entries, e.amends, e.id) : null;
       if (target) out.push(`adds ${e.id} to ${where}, amending ${e.amends}: ${target}`);
       // As newLines: a declined amendment is left out only beside a verb-only amendment of the same line (0245 audit 1).
@@ -801,7 +858,7 @@ function check(root = ROOT) {
 }
 
 // The flags each operation takes (decision 0244 audit 3): any other is refused, so none is dropped without a word.
-const TAKES = { list: [], draft: ['file', 'serves'], amend: ['file', 'serves'], ratify: ['by', 'date', 'answer'], decline: ['by', 'date', 'answer'], 'set-check': ['check'], check: [], due: [] };
+const TAKES = { list: [], draft: ['file', 'serves'], amend: ['file', 'serves'], ratify: ['by', 'date', 'answer'], serve: ['by', 'date', 'answer'], decline: ['by', 'date', 'answer'], 'set-check': ['check'], check: [], due: [] };
 
 /** An operation's flags and words; a flag it does not take, or one with no word after it, is refused. */
 function readFlags(op, rest) {
@@ -898,6 +955,24 @@ function main(argv) {
     console.log(`${op}: ${args.join(', ')} ${as} ${flags.date} ("${flags.answer}")`);
     return 0;
   }
+  if (op === 'serve') {
+    // The ids, then the verb (with its clause): `serve <id>... "<Verb[,Verb][; clause]>"`.
+    const ids = args.filter((a) => ID.test(a));
+    const words = args.filter((a) => !ID.test(a));
+    if (words.length !== 1) return fail([`serve takes the line's id and then one verb, quoted with its clause: serve <id> "<Verb[,Verb][; clause]>" (given ${words.length})`]);
+    const byFeature = new Map();
+    for (const id of ids) byFeature.set(featureOfId(id), [...(byFeature.get(featureOfId(id)) ?? []), id]);
+    if (!ids.length) return fail(['no line named']);
+    const done = [];
+    for (const [f, fids] of byFeature) {
+      const r = serve(storeOf(f), fids, { serves: words[0], by: flags.by, date: flags.date, answer: flags.answer });
+      if (r.problems.length) return fail(r.problems);
+      done.push(r.store);
+    }
+    for (const s of done) write(s);
+    console.log(`serve: ${ids.join(', ')} serve ${servesOf(words[0]).verbs.join(', ')} by the owner's verb, ${flags.date} ("${flags.answer}"); commit it as the answer commit: expectations <feature>: the owner's answer, ${flags.date}`);
+    return 0;
+  }
   if (op === 'set-check') {
     const feature = featureOfId(args[0]);
     if (!feature) return fail([`${args[0] || '(none)'} is no id: E-<feature>-<n>`]);
@@ -923,10 +998,10 @@ function main(argv) {
     if (d.awaiting.length) console.log(`awaiting the owner: ${d.awaiting.join(', ')}`);
     return 0;
   }
-  console.error(fs.readFileSync(__filename, 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 23).map((l) => l.slice(3)).join('\n'));
+  console.error(fs.readFileSync(__filename, 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 26).map((l) => l.slice(3)).join('\n'));
   return op === 'help' ? 0 : 2;
 }
 
-module.exports = { VERBS, servesProblems, servesText, withServes, ANSWER_COMMIT, writeProblems, ID, DIR, LENS_LINE, parseStore, formatStore, parseDraft, draft, amend, answer, setCheck, parseCheck, indexOf, resolveCheck, checkProblems, due, listText, editProblems, logRefProblems, readStores, readIndex, check };
+module.exports = { VERBS, servesProblems, servesText, withServes, ANSWER_COMMIT, writeProblems, ID, DIR, LENS_LINE, parseStore, formatStore, parseDraft, draft, amend, answer, serve, setCheck, parseCheck, indexOf, resolveCheck, checkProblems, due, listText, editProblems, logRefProblems, readStores, readIndex, check };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
