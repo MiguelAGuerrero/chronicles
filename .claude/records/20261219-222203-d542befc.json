@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The rule line \"One way to find you\"",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:72139b8675373fae6b3463597da9ad3cf94803f8366f5a2be0b99231cd2b568b"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "CG5's words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:081fd6ed6d94bbd60ca2972c35dc6f3c13ff1f958bd88475199ad7d9a6ba29e9"
+    }
+  ]
+}

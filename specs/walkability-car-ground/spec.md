@@ -97,7 +97,8 @@ the route's own stretch carries the mark the heads-up points at; like the charts
 - **The route's casing** (CG6): only the walk screen navigates a route (`navigation.nav`); the ready map shows a
   destination's preview, not a navigated route, and Explore none. A route preview (choosing among routes) draws no
   casing, as it draws no trace or fog.
-- **The legend** (CG5): `LayersControl`'s key, in the Layers panel's drawer on Explore, Navigate and the walk.
+- **The legend** (CG5): the key (`LayersKey`), in the walk's and Navigate's settings drawers only; the Layers panel over
+  Explore's map carries the status line and no legend (the `walkability` journey pins it).
 - **The car icon** (CG7, the owner's "Everywhere"): `WalkBandIcon` with `band="car"`, drawn by the heads-up
   (`walk.tsx`, `walk-ahead`) and the legend's row (`LayersControl`); `grep -rn "<WalkBandIcon" src` finds no other host.
   The area card's "On foot" section draws no icon and gains none. The foot and mixed icons keep their colours.
@@ -121,7 +122,10 @@ G5's ten, in its words, numbered with the slice's prefix; CG11 is the states the
    meets ground that was read; toward the read's edge the hatch (and any edge line reaching it) fades out over about
    100 m, never a straight cut (the owner, "Fade over ~100 m").
 5. **CG5** The legend shows one row, "Built around cars", its swatch the hatch as drawn in a square with no border (two
-   lines, none corner to corner), a short route cased in slate beside it, and its icon in the same slate.
+   lines, none corner to corner), a short route cased in slate beside it, and its icon in the same slate. Under the row
+   its note ends with a short sample of the dashed line that marks the edge of what has been read, drawn as the map
+   draws it, standing before the words that name it; it is a sample and not a row, it has no number, and a screen reader
+   hears the note once.
 6. **CG6** While navigating with the layer on, the route's stretch inside car ground is drawn with a slate casing under
    the route's own colour, from the runs the heads-up already finds; with the layer off it is not. Only runs of car
    ground are cased (`areaStretches`, 300 m or more along the route): a fast road on plain ground is not, and a
