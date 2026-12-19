@@ -409,8 +409,9 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   route it re-routes on the same leaning. Within 5 km; with nothing scenic,
   the direct way at once. Walk me back stays the shortest way. A fourth leaning, **New to you** (decision 0293, off until you turn it on),
   goes down named streets none of your recorded walks has been down ("New to you · 1.2 km · down Hope Street, not on your walks"):
-  never a count or a share, offered only when every walk near the way has been read, and with only that leaning on and no walk of
-  yours near, "No walks of yours near here".
+  never a count or a share, offered only when every walk near the way has been read. With only that leaning on and Direct alone
+  back, it says why (decision 0310): "Your walks aren’t read yet", "None of your walks went down streets here" on a first walk, or
+  "None of your walks are near here".
 - **Open in Maps** hands the destination to the phone's maps app (Apple Maps
   on iPhone, the Android chooser, Google Maps elsewhere) for walking
   directions, when Chronicles' route is wrong: in the blue bar, on a route

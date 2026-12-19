@@ -226,7 +226,7 @@ export function useNavigation(opts: {
               AccessibilityInfo.announceForAccessibility(`${options.length} routes to ${dest.label}`);
               return;
             }
-            // NU5: only New to you on and no walk near the way has its own words; else today's.
+            // NU5: only New to you on, with no walk near the way or the walks unread, has its own words (tend navigation T90); else today's.
             latest.current.onNotice(newToYouNotice(leanings, read.signals, options) ?? 'No scenic way nearby');
             if (options.length === 1) return await begin(walk.id, dest, options[0].route, [streets]);
           }

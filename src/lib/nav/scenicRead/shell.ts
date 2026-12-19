@@ -38,15 +38,17 @@ export interface ScenicOpts {
  * yet: a stopped walk not snapped (`snapped_build` null) with a fix in the corridor, or more than `unreadCap` of them (each would read
  * its trace; after a rules change every walk is one, until its replay opens). Then nothing is called new.
  */
-async function readWalked(p: Pick<Ports, 'db'>, from: LngLat, to: LngLat): Promise<{ keys: Set<string>; unread: boolean }> {
-  const unsnapped = (await p.db.listWalks()).filter((w) => !w.open && w.snapped_build == null);
-  if (unsnapped.length > NEW_TO_YOU.unreadCap) return { keys: new Set(), unread: true };
+async function readWalked(p: Pick<Ports, 'db'>, from: LngLat, to: LngLat): Promise<{ keys: Set<string>; unread: boolean; first: boolean }> {
+  const stopped = (await p.db.listWalks()).filter((w) => !w.open);
+  const unsnapped = stopped.filter((w) => w.snapped_build == null);
+  if (unsnapped.length > NEW_TO_YOU.unreadCap) return { keys: new Set(), unread: true, first: false };
   const [w0, s0, e0, n0] = corridorBounds(from, to);
   for (const w of unsnapped) {
     const near = untilEnd(await p.db.getPoints(w.id), w.ended_at).some((q) => q.lon >= w0 && q.lon <= e0 && q.lat >= s0 && q.lat <= n0);
-    if (near) return { keys: new Set(), unread: true };
+    if (near) return { keys: new Set(), unread: true, first: false };
   }
-  return { keys: await p.db.streetKeysBefore(Number.MAX_SAFE_INTEGER), unread: false };
+  // tend navigation T90: no stopped walk at all, so the walk under way is the first.
+  return { keys: await p.db.streetKeysBefore(Number.MAX_SAFE_INTEGER), unread: false, first: stopped.length === 0 };
 }
 
 /** How often the read of the walks asks whether the find was cancelled (audit 3). */
@@ -110,7 +112,7 @@ export function createScenicRead(p: Pick<Ports, 'db'>, io: ScenicIo, readMs: num
         const green = greenFromTiles(features.landcover ?? [], places.filter((x) => x.category === 'parks'));
         if (shouldStop()) return null;
         const signals: Signals = { green, sights: sightsFrom(places, hidden, found), storefronts };
-        if (opts.newToYou) signals.newToYou = walked && !walked.unread ? newToYouFrom(segments, walked.keys, false, opts.openTrace) : newToYouFrom([], new Set(), true);
+        if (opts.newToYou) signals.newToYou = walked && !walked.unread ? newToYouFrom(segments, walked.keys, false, opts.openTrace, walked.first) : newToYouFrom([], new Set(), true);
         return { segments, signals };
       } catch {
         return null;

@@ -125,15 +125,34 @@ test('NU3: a street is walked by any piece of it, as the replay counts it; no wa
   assert.deepEqual(newToYouFrom(halves, WALKED_WICK, true), { ground: 'unread', streets: [], walked: [] }, 'unread says nothing is new');
 });
 
-test('NU5: newToYouNotice says "No walks of yours near here" only for New to you alone and only Direct back, by ground', () => {
+test('NU5: newToYouNotice says why only for New to you alone and only Direct back, by ground (words: tend navigation T90)', () => {
   const direct: RouteOption[] = [{ leanings: [], route: { path: [from, to], lengthM: 1000, source: 's' }, passes: { parks: [], streets: [], found: [], unfound: 0 } }];
   const sigs = (ground: 'none' | 'read' | 'unread'): Signals => ({ ...none, newToYou: { ground, streets: [], walked: [] } });
-  assert.equal(newToYouNotice(['newToYou'], sigs('none'), direct), 'No walks of yours near here');
+  assert.equal(newToYouNotice(['newToYou'], sigs('none'), direct), 'None of your walks are near here');
   assert.equal(newToYouNotice(['newToYou'], sigs('read'), direct), null, 'a walk near, nothing gaining: today\'s "No scenic way nearby"');
-  assert.equal(newToYouNotice(['newToYou'], sigs('unread'), direct), null, 'an unread walk near: today\'s words');
+  assert.equal(newToYouNotice(['newToYou'], sigs('unread'), direct), 'Your walks aren’t read yet', 'an unread walk near: its own words (T90)');
   assert.equal(newToYouNotice(['green', 'newToYou'], sigs('none'), direct), null, 'with other leanings on, today\'s notices');
   assert.equal(newToYouNotice(['newToYou'], none, direct), null, 'no signal: today\'s words');
   assert.equal(newToYouNotice(['newToYou'], sigs('none'), [...direct, ...direct]), null, 'a row was offered: no notice');
+});
+
+test('tend navigation T90: the notice says why in the owner\'s words: walks not read, a first walk, the plain none; nothing else changes', () => {
+  const direct: RouteOption[] = [{ leanings: [], route: { path: [from, to], lengthM: 1000, source: 's' }, passes: { parks: [], streets: [], found: [], unfound: 0 } }];
+  const sigs = (ny: Signals['newToYou']): Signals => ({ ...none, newToYou: ny });
+  // Case 1: a rules change, more than eight unsnapped walks, one near the way, or a read that failed: not "No scenic way nearby".
+  assert.equal(newToYouNotice(['newToYou'], sigs({ ground: 'unread', streets: [], walked: [] }), direct), 'Your walks aren’t read yet');
+  // Case 2: no stopped walk at all; the walk under way is the first (its streets are not credited until it stops).
+  assert.equal(newToYouNotice(['newToYou'], sigs({ ground: 'none', streets: [], walked: [], first: true }), direct), 'None of your walks went down streets here');
+  // Case 4: stopped walks, none crediting a street of the corridor (case 3 is not told apart by the read: these words).
+  assert.equal(newToYouNotice(['newToYou'], sigs({ ground: 'none', streets: [], walked: [] }), direct), 'None of your walks are near here');
+  // Every other case keeps today's words: a walk near and nothing gaining, another leaning on, a row offered.
+  assert.equal(newToYouNotice(['newToYou'], sigs({ ground: 'read', streets: [], walked: [] }), direct), null);
+  assert.equal(newToYouNotice(['green', 'newToYou'], sigs({ ground: 'unread', streets: [], walked: [] }), direct), null);
+  assert.equal(newToYouNotice(['newToYou'], sigs({ ground: 'none', streets: [], walked: [], first: true }), [...direct, ...direct]), null);
+  const segs = ladder();
+  assert.equal(newToYouFrom(segs, new Set(), false, [], true).first, true, 'no stopped walk: the first');
+  assert.equal(newToYouFrom(segs, new Set(), false).first, undefined, 'stopped walks, none crediting the corridor: not the first');
+  assert.equal(newToYouFrom(segs, WALKED_WICK, false, [], true).ground, 'read', 'a walked street of the corridor is read whatever is said of the first');
 });
 
 test('NU5: Direct itself down unwalked streets never says "No new streets on the way", nor "familiar", "nothing new", a count', () => {

@@ -132,6 +132,16 @@ test('NU3: with no walk at all, the ground is none', async () => {
   assert.equal(r?.signals.newToYou?.ground, 'none');
 });
 
+test('tend navigation T90: with no stopped walk the walk under way is the first; one stopped walk, near or far, makes it not', async () => {
+  const { p, io } = await setup();
+  await walkOf(p, 'open', nearTheWay, null, { open: true });
+  const r = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.deepEqual(r?.signals.newToYou, { ground: 'none', streets: [], walked: [], first: true }, 'only the open walk: none, and the first');
+  await walkOf(p, 'w1', farAway, ['name:Elsewhere Street']);
+  const later = await createScenicRead(p, io).read(from, to, () => false, { newToYou: true });
+  assert.deepEqual(later?.signals.newToYou, { ground: 'none', streets: [], walked: [] }, 'a stopped walk far from the way: none, not the first');
+});
+
 test('NU3b: with the switch off nothing is read: no walk, no trace, no visited row, and no signal', async () => {
   const { p, io } = await setup();
   await walkOf(p, 'w1', nearTheWay, ['name:Wickenden Street']);

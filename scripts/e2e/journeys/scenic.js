@@ -153,7 +153,9 @@ async function run(h) {
       // The walker's way here has no other row (no park or shop on it): without the switch it is Direct alone, which starts at once.
       const offDirect = await o.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
       const offRows = await o.pg.locator('[data-testid=route-preview]').count();
-      check(offDirect && offRows === 0 && !(await noteSaid(o.pg, 'No walks of yours near here')),
+      // tend navigation T90: none of New to you's notices (the owner's words) is said with the switch off.
+      const offSaid = (await Promise.all(['None of your walks', 'Your walks aren’t read yet'].map((w) => noteSaid(o.pg, w)))).some(Boolean);
+      check(offDirect && offRows === 0 && !offSaid,
         `scenic NU10: with New to you off, a recorded walk along the way changes nothing: no New to you row, no notice (${JSON.stringify({ offDirect, offRows })})`);
       await o.c.close();
     }
@@ -192,13 +194,43 @@ async function run(h) {
     await startWalk(bare.pg);
     await goHere(bare.pg, north);
     const direct = await bare.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
-    const said = await noteSaid(bare.pg, 'No walks of yours near here');
+    // tend navigation T90: no stopped walk at all, so the walk under way is the first: the owner's words for it.
+    const said = await noteSaid(bare.pg, 'None of your walks went down streets here');
     await shot(bare.pg, 'nty-notice-390');
+    await bare.pg.setViewportSize({ width: 320, height: 568 });
+    await shot(bare.pg, 'nty-notice-320');
+    await bare.pg.setViewportSize({ width: 390, height: 844 });
     const bareRows = await bare.pg.locator('[data-testid=route-preview]').count();
     // E-navigation-5, both halves in the one check (the expectation names it).
     check(shown && inWords && direct && said && bareRows === 0,
       `scenic NU2: a recorded walk along one street, Go here offers New to you down a street not on that walk, in words with no count or minutes, and with no recorded walk near the way none is offered (${JSON.stringify({ row: row?.text, direct, notice: said, preview: bareRows, rows: ntyRows.map((x) => x.label) })})`);
     await bare.c.close();
+    // tend navigation T90: only New to you on and only Direct back, the notice in the owner's words: stopped walks, none near the
+    // way, "None of your walks are near here" (case 4); one stopped walk near the way not read yet, "Your walks aren’t read yet" (case 1).
+    {
+      const said = {};
+      for (const [label, walks, words] of [
+        ['plain', farWalks, 'None of your walks are near here'],
+        ['unread', [{ ...transitWalk('seed-u', 1), keys: null }], 'Your walks aren’t read yet'],
+      ]) {
+        const o = await openAtHome(`scenic-nty-${label}`);
+        await drawerTo(o.pg, 'half');
+        await switchOn(o.pg, ['green', 'sights', 'storefronts'], false);
+        await switchOn(o.pg, ['newToYou'], true);
+        await drawerTo(o.pg, 'peek');
+        await seed(o.pg, walks);
+        await startWalk(o.pg);
+        await goHere(o.pg, north);
+        const direct = await o.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
+        said[label] = direct && (await noteSaid(o.pg, words)) && (await o.pg.locator('[data-testid=route-preview]').count()) === 0;
+        await shot(o.pg, `nty-notice-${label}-390`);
+        await o.pg.setViewportSize({ width: 320, height: 568 });
+        await shot(o.pg, `nty-notice-${label}-320`);
+        await o.c.close();
+      }
+      check(said.plain && said.unread,
+        `tend navigation T90: New to you alone goes Direct and says why in the owner's words, "None of your walks are near here" with walks far away and "Your walks aren’t read yet" with one not read near the way (${JSON.stringify(said)})`);
+    }
     // NU8: at 390 and 320 px the New to you row is whole, its target 44 pt and its spoken label the whole row.
     const geometry = (pg) => pg.evaluate(() => {
       const card = document.querySelector('[data-testid=route-preview]')?.getBoundingClientRect();

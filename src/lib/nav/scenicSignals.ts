@@ -47,6 +47,8 @@ export interface NewToYou {
   ground: 'none' | 'unread' | 'read';
   streets: UnwalkedStreet[];
   walked: LngLat[][];
+  /** With ground `none` only: no stopped walk is held, so the walk under way is the first (its notice's words: tend navigation T90). */
+  first?: true;
 }
 
 /** The read's constants (NU2-NU4): a sample is on a street within `probeM`, a run counts from `runM`; the open walk's own trace hides a street within `openTraceM`. */
@@ -64,10 +66,11 @@ export interface Signals {
  * NU3: the corridor's named streets nobody has walked, by the replay's own key (`streetKey`: the name, else the segment id), so
  * a street the replay calls familiar is never offered as new, whichever piece of it a walk was on. `openTrace` is the walk
  * under way, its walked runs (`liveRuns` of `readTrace`: no pause, ride or bad fix, no chord across a break): it has no visited rows until it is stopped, so a street within `openTraceM` of it counts as walked now.
+ * `first`: no stopped walk is held (tend navigation T90), said on ground `none` only.
  */
-export function newToYouFrom(segments: StreetSegment[], walkedKeys: ReadonlySet<string>, unread: boolean, openTrace: LngLat[][] = []): NewToYou {
+export function newToYouFrom(segments: StreetSegment[], walkedKeys: ReadonlySet<string>, unread: boolean, openTrace: LngLat[][] = [], first = false): NewToYou {
   if (unread) return { ground: 'unread', streets: [], walked: [] };
-  if (!segments.some((s) => walkedKeys.has(streetKey(s)))) return { ground: 'none', streets: [], walked: [] };
+  if (!segments.some((s) => walkedKeys.has(streetKey(s)))) return first ? { ground: 'none', streets: [], walked: [], first: true } : { ground: 'none', streets: [], walked: [] };
   const keys = new Set(walkedKeys);
   if (openTrace.some((r) => r.length)) for (const k of keysNear(segments, openTrace)) keys.add(k);
   const walked: LngLat[][] = [];

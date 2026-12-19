@@ -120,7 +120,7 @@ function mount(
   findGate: Record<string, unknown>,
   // `leanings` sets the switches (and uses the real `scenicPlan`); `onlyDirect` makes the routes found Direct alone; `ground` is what the
   // read says of the walks (G29); `resume` is a saved destination a reload finds.
-  o: { scenic?: boolean; leanings?: string[]; onlyDirect?: boolean; ground?: 'none' | 'read' | 'unread'; resume?: Waypoint; points?: { lon: number; lat: number; t: number }[]; pauses?: { started_at: number; ended_at: number | null }[] } = {},
+  o: { scenic?: boolean; leanings?: string[]; onlyDirect?: boolean; ground?: 'none' | 'read' | 'unread'; first?: true; resume?: Waypoint; points?: { lon: number; lat: number; t: number }[]; pauses?: { started_at: number; ended_at: number | null }[] } = {},
 ) {
   const reads: unknown[][] = [];
   const world = { streets: true, trace: true, open: true };
@@ -198,7 +198,7 @@ function mount(
     scenicRead: {
       read: async (...a: unknown[]) => {
         reads.push(a);
-        return holdable('scenicRead', () => ({ segments: [], signals: o.ground ? { green: [], sights: [], storefronts: [], newToYou: { ground: o.ground, streets: [], walked: [] } } : {} }))();
+        return holdable('scenicRead', () => ({ segments: [], signals: o.ground ? { green: [], sights: [], storefronts: [], newToYou: { ground: o.ground, streets: [], walked: [], ...(o.first ? { first: true as const } : {}) } } : {} }))();
       },
     },
     clearNav: async () => {
@@ -514,18 +514,21 @@ test('NU3b: a reload of a way chosen as New to you reads once, whatever the swit
   assert.equal(askedFor(h)[0]?.newToYou, true, 'reading the walks again, from the destination\'s own leanings (SR11)');
 });
 
-test('NU5: New to you alone with no walk near says "No walks of yours near here" and goes Direct; a walk near says today\'s words', async (t) => {
+test('NU5: New to you alone with no walk near says why and goes Direct; a walk near says today\'s words (words: tend navigation T90)', async (t) => {
   const findGate = await gate();
   const none = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'none' });
   await none.nav.goTo(dest());
-  assert.deepEqual(none.notices, ['No walks of yours near here']);
+  assert.deepEqual(none.notices, ['None of your walks are near here']);
   assert.ok(none.nav.nav, 'Direct is followed at once');
   const read = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'read' });
   await read.nav.goTo(dest());
   assert.deepEqual(read.notices, ['No scenic way nearby']);
   const unread = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'unread' });
   await unread.nav.goTo(dest());
-  assert.deepEqual(unread.notices, ['No scenic way nearby'], 'an unread walk near: today\'s words');
+  assert.deepEqual(unread.notices, ['Your walks aren’t read yet'], 'an unread walk near: its own words (T90)');
+  const first = mount(t, findGate, { leanings: ['newToYou'], onlyDirect: true, ground: 'none', first: true });
+  await first.nav.goTo(dest());
+  assert.deepEqual(first.notices, ['None of your walks went down streets here'], 'the first walk: its own words (T90)');
   const other = mount(t, findGate, { leanings: ['green', 'newToYou'], onlyDirect: true, ground: 'none' });
   await other.nav.goTo(dest());
   assert.deepEqual(other.notices, ['No scenic way nearby'], 'with another leaning on: today\'s words');

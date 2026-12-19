@@ -383,13 +383,17 @@ export function passesLine(p: Passes): string | null {
 }
 
 /**
- * NU5: what to say when New to you is the only leaning on and only Direct came back, or null (today's "No scenic way nearby"):
- * "No walks of yours near here" when no street of the corridor has been walked. Never a claim about streets left, which is false
- * in some cases (Direct itself goes down unwalked streets) and, heard often, would read as a completion message.
+ * NU5: what to say when New to you is the only leaning on and only Direct came back, or null (today's "No scenic way nearby").
+ * The words are the owner's (tend navigation T90, 2026-12-19): the walks not read yet; no street of the corridor walked, on the
+ * first walk and otherwise. Never a claim about streets left, which is false in some cases (Direct itself goes down unwalked
+ * streets) and, heard often, would read as a completion message.
  */
 export function newToYouNotice(leanings: readonly Leaning[], signals: Signals, options: readonly RouteOption[]): string | null {
   if (leanings.length !== 1 || leanings[0] !== 'newToYou' || options.length > 1) return null;
-  return signals.newToYou?.ground === 'none' ? 'No walks of yours near here' : null;
+  const ny = signals.newToYou;
+  if (ny?.ground === 'unread') return 'Your walks aren’t read yet';
+  if (ny?.ground === 'none') return ny.first ? 'None of your walks went down streets here' : 'None of your walks are near here';
+  return null;
 }
 
 /**
