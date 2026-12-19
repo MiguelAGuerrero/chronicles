@@ -521,54 +521,6 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
   for the owner to confirm, not asked: past fifty-nine the card says "many streets walked" and "many streets new to
   you" (`numberWord`'s "many"). Until then the words are in `walkCardStreets`', `newStreetsLine`'s, `foundList`'s,
   `dayCounts`', `agoLine`'s, `severalHere`'s and `moreHere`'s comments.
-- **QL26's, NY10's, MR2's and RB7's words after T14** (Nov 13; decision 0154): since `tend map T14` a pin of several
-  moments shows its kinds (the first two taken, fanned discs on the neutral head, one kind twice) and never a numeral,
-  and says them in words with the minutes in ("A photo and a note, twelve minutes in. Open"; a memory pin "Memories: a
-  photo and a note"; with a bell ", reminder set"); since `tend map audit 19` a pin whose moments lie more than ten
-  walked minutes apart, or one on a map with no walk clock, says its kinds alone. Amend, in the docs and their
-  mirrors (the loop may not edit a spec): QL26 (`specs/quality-of-life/spec.md` l.72, "A pin of several captures keeps
-  its count"; since video thumbnails a pin of one photo or one video shows its copy or still, VS3, VS4, and a pin of
-  several shows neither); NY10 (`specs/note-types/spec.md` l.42 and its record l.58, "a pin of several captures keeps
-  its kind's glyph and its count"); MR2 (`specs/memories-on-revisit/spec.md` l.37, "a group shows its count"); RB7's
-  example (`specs/reminder-bell/spec.md` l.26, "3 captures here, reminder set. Open"). The rule lines that say the old
-  shape, which the loop rewords not: `.claude/rules/captures-and-media.md` (Note types, "a pin of several keeps its
-  count") and `.claude/rules/memories.md` ("Its label is "N memories here""); a "Since `tend map T14`" line under each
-  says what is true, and `.claude/rules/map.md` has the new "A pin of several moments" bullet.
-  Since `tend map T28` (Nov 13; decision 0164) every pin says when: a pin of one moment its minutes too ("Photo, twelve
-  minutes in. Open"); a pin whose moments lie more than ten walked minutes apart the span ("A photo and a note, from
-  the start to fifty-eight minutes in. Open"); a pin no walk clock holds (Chronicle's map, the ready screen, memory
-  pins, moments of two walks on a day, a moment outside a walk) the part of the day of its first moment ("A photo and
-  a note, Tuesday evening. Open"; "Memories: a photo and a note, Tuesday evening"). So the amended examples of QL26,
-  NY10 and RB7 take the time too (RB7's "A photo and a note, twelve minutes in, reminder set. Open"), and MR2's memory
-  pin its part of the day. `.claude/rules/map.md` has a "When a pin says it" bullet, which supersedes the "kinds
-  alone" cases in the T14 bullet above it, and `.claude/rules/memories.md` a "Since `tend map T28`" line.
-  Since the T28 review (`tend map audit 27`-`30`; the owner's answers in decision 0165): a pin whose moments fall on
-  different days says the span of their days ("Memories: a photo and a note, from three weeks ago to Tuesday
-  evening. Open"); on a map of several walks every pin says its part of the day; a span under an hour shares its unit
-  ("from twelve to fifty minutes in"). And `.claude/rules/map.md`'s "A pin of several moments" bullet and its
-  sub-bullet (l.153-163: "without it (Chronicle's map, memory pins, moments of two walks) the name says the kinds
-  alone", "says its kinds alone (`tend map audit 19`)", `pinInto`, now deleted) contradict the "When a pin says it"
-  bullet under them (the T28 review's auditor 5): reword them when you amend the specs; the loop rewords no rule line.
-- **QL11's and the map rule's words after T17** (Nov 13; decision 0154): QL11 in the quality-of-life doc (mirrored in
-  `specs/quality-of-life/spec.md`) says "Denied location shows the error banner a moment's placement shows"; since
-  `tend map T17` a refused location is the quiet notice (the cream banner, its text the dark brown `#6b4500`, no
-  alert), "Location is off for this site.
-  Turn it on in the browser's settings to see where you are." on the web, and with no fix and no tiles drawn Navigate and
-  Explore show no scale bar. Amend QL11 to say so, in the doc and the mirror; the loop may not edit a spec. Decision 0154
-  calls T17's words "the words the recorder's start uses", which they never were: the web recorder's start says "Location
-  permission was denied. Allow location for this site in the browser settings, then try again." (`recorder/index.web.ts`),
-  Locate's old line. So `.claude/rules/map.md`'s "Denied says what the recorder's start says" (the Locate line) is no
-  longer true on the web until the inbox entry "Walk: Start refused still reads as a fault" is answered; the loop
-  rewords no rule line.
-  QL5 is amended too (the T17 review's F2): it says "Every map shows a scale bar in its bottom-left corner"; since
-  `tend map T17` Navigate and Explore show none with no fix and no tiles drawn. Amend QL5 beside QL11, in the doc and
-  the mirror, so a sweep does not read the hidden bar as a regression; decision 0154's header names neither.
-  True again on the web since `tend recording T26` (the owner's yes, Nov 13; decision 0162): Start, refused, reads its
-  line from `locate/notice.ts` beside Locate's, "Location is off for this site. Turn it on in the browser's settings to
-  record a walk.", as the same quiet notice on the ready screen and in the walk's "Not recording" notice. So QL19 and
-  the map rule's "Denied says what the recorder's start says" hold on the web again, the two lines sharing their
-  beginning and each its own end. QL11's and QL5's wording still wait for your edit.
-  Since `tend walk-screen 4` (Nov 14; decision 0172, O19) the web's lines say "Turn it on in your browser’s or your phone’s settings to see where you are." (Locate) and "… to record a walk." (Start); and since `tend walk-screen 5` (O21) a Locate that finds nothing in time says "Couldn’t find your position. Try again in a moment." in the quiet notice's tone, not red: use these words when you amend QL11 (the O21 bullet above names its wording too).
 - **Since Nov 13, 2026 (decision 0156): the record gate is on `main`.** Agents change `docs/STATUS.md`,
   `docs/DEFERRED.md` and `docs/NATIVE_UNVERIFIED.md` only through `npm run records -- <op>`, and CI replays every
   agent commit (a `Claude-Session:` or `Co-Authored-By: Claude` trailer); your own hand edits are not gated. A

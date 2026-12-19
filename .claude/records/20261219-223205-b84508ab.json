@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "QL26's, NY10's, MR2's and RB7's words after T14",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:78007a088e72e55a9e26cba6020b9ae9da33648818dfb9420f41c31759e0c371"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "QL11's and the map rule's words after T17",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:3dab974c45e49e7d79846342831eccdc7355141978e4e06fc61c93b4fdd32e4f"
+    }
+  ]
+}
