@@ -60,7 +60,7 @@ Open: VISION.md's Shapes row "Several routes to one point, Apple Maps style: out
 - A detour via one named stop; a loop with no destination ("back here in 30 min").
 - Explore's Walk here and an area's "Walk to its busiest street" with the preview (the draft "Walk this way").
 - Choosing a route on the ready screen before Start (here the preview comes up as the walk starts).
-- "Streets new to you" as a leaning; a choice of detour size; water and riversides as green.
+- A choice of detour size; water and riversides as green.
 - Scenic routes past 5 km.
 
 ## Record (Nov 5)

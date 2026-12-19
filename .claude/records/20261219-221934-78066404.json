@@ -1,0 +1,36 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "set",
+        "Scenic routes (decision 0095), left out",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "body": "- Scenic routes (decision 0095), left out: a detour via one named stop; a loop with no destination (\"back here in 30 min\"); choosing a route on the ready screen before Start (the preview comes up as Start records); a choice of detour size; water and riversides as green; routes past 5 km\n",
+      "target": "sha256:55504b18b9e90e98dd74e48dbf9caaee8549a176ae9866cec7470c7627b737cd"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "New to you is built (G29",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:94e7b5810476dd2df62c4c1d85617e92171516d044cd1c92e5fcc02fc79a4e36"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "MG6's words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:82a816c57a385d0cc56df9bf29d5d7b4201165b01b7051b64b565c68d1e1b129"
+    }
+  ]
+}
