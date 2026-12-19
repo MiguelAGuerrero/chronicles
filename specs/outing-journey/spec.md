@@ -171,7 +171,7 @@ The journeys:
 A journey, town by town:
 
 - **OJ23.** A town's line says what it is made of, from what the atlas reads of it (its storefront streets, the kinds of place it
-  holds, its green), in words built only from a closed table of the atlas's own words and its street names; it never says how many (no "few", "lots" or
+  holds, its green), in words built only from each chip's word for a sentence (`chipWord`, `lib/outing/chips.ts`: a kind's noun from the one table, `lib/discovery/categories.ts`, its green said as the parks kind's noun, "green"; a shop chip's label, `lib/outing/wants.ts`), ending "here."; it never says how many (no "few", "lots" or
   number word: what a town lacks is said by saying nothing), how good or how busy, describes no single place, and never names a place
   you have not found (the steward's S5, S6).
 - **OJ24.** A town's chapter is said as one of two things: a walk among a few stops with its distance on foot, or one stop by the road

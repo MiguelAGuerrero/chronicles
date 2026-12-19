@@ -1,6 +1,6 @@
 # 0050. Chronicle's peek: an empty line and Navigate before any walk, else a Walks | Days switch
 
-Date: 2026-11-02 · Status: accepted · Area: tabs, chronicle
+Date: 2026-11-02 · Status: accepted · Area: tabs, chronicle · Amended by [0148](0148-the-empty-peek-one-way-and-a-true-line.md)
 
 ## Context
 The second batch of the tabs audit (U5-U15, audit 6; the owner's calls, Nov 2).

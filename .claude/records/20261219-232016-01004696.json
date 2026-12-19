@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "OJ21's \"as the chips' own words\", and OJ23",
+        "--reason",
+        "the owner's answer, 2026-12-19: Reword OJ23 like OJ21 (Recommended)"
+      ],
+      "target": "sha256:bae92e06dde7d2ded24181d5913e717ed0abe6a928820cc094b0df33ac78bea0"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "Chronicle's empty peek after T10",
+        "--reason",
+        "the owner's answer, 2026-12-19: Add the 'Amended by' note only (Recommended)"
+      ],
+      "target": "sha256:4089e9888a787ce544b14df1db45b6729571e12e44ee1ab181f00a91547b75df"
+    }
+  ]
+}
