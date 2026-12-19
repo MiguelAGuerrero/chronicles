@@ -28,7 +28,8 @@ owner. Changed only through `npm run expectations`; a line's words, status and a
   Grounds: VISION "Who it is for"; VISION Always, "Capture is one tap away"; adjacent-apps "Capture in one tap" (Day One, Apple Journal)
   Serves: Honour; upholds "Capture is one tap away": the stack at the screen's edge, ready and walking
   Answer: "Ratify 2-5, decline 1 (Recommended)" (the owner, 2026-12-01)
-- E-walk-screen-6 [proposed] A person who goes out to notice, using the walk screen, would reasonably expect to look at the areas around them, and pick one to head for, without minimizing the walk or leaving its screen.
+- E-walk-screen-6 [ratified 2026-12-19] A person who goes out to notice, using the walk screen, would reasonably expect to look at the areas around them, and pick one to head for, without minimizing the walk or leaving its screen.
   Check: exploresheet:"XN6: When I get there sets the destination and the screen stays, ready ("
   Grounds: VISION "Who it is for"; adjacent-apps "Browse what is near from the map you walk on" (Apple Maps' search card over its one map, verified; Google Maps' Explore sheet, unverified)
   Serves: Earn; the sheet puts noticing where the walk is
+  Answer: "Ratify all four as drafted (Recommended)" (the owner, 2026-12-19)
