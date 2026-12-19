@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Lease: the owner's batch 6 (an expectations operation for a line's verb, the owner's answers 2026-12-19) | `chore/owner-batch6-20261219` | holds `scripts/expectations.js`, `.claude/skills/tend/expectations.md`, `src/lib/__tests__/arch/expectations.test.ts` from 2026-12-19T23:16Z, lease chore-owner-batch6-20261219 |\n"
+    }
+  ]
+}
