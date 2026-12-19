@@ -430,6 +430,16 @@ test('bookkeeping: landed checks the range is on origin/main, the branch and its
   r.write('dist/index.html', '<script src="/chronicles/_expo/static/js/web/entry-aaa111.js" defer></script>');
   assert.equal(r.run('landed', `${base}..${head}`, '--live', `file://${live}`).status, 0);
   assert.equal(r.run('landed', `${base}..${head}`, '--live', `file://${join(tmp, 'gone.html')}`).status, 1, 'a page that cannot be read fails');
+  // bookkeeping fix D8: the e2e's export (npm run export:web) bakes in its own places host, so its bundle is never the
+  // one Pages builds, whatever its base path: it is named so and not compared.
+  r.write('dist/index.html', '<script src="/chronicles/_expo/static/js/web/entry-ddd444.js" defer></script>');
+  r.write('dist/_expo/static/js/web/entry-ddd444.js', 'var base="/places-e2e/";\n');
+  const e2e = r.run('landed', `${base}..${head}`, '--live', `file://${live}`);
+  assert.equal(e2e.status, 0, e2e.stderr);
+  assert.match(e2e.stdout, /dist\/: entry-ddd444\.js is the e2e's export \(EXPO_PUBLIC_PLACES_BASE=\/places-e2e\/\), not the Pages build: not compared/);
+  assert.equal(r.run('landed', `${base}..${head}`, '--live', `file://${live}`, '--json').stdout.includes('"e2e": true'), true);
+  r.write('dist/_expo/static/js/web/entry-ddd444.js', 'var base="https://example.org/places/";\n');
+  assert.equal(r.run('landed', `${base}..${head}`, '--live', `file://${live}`).status, 1, 'another export for the same base path is still compared');
 });
 
 test('bookkeeping audit 6: landed refuses origin/main as the head, checks the branch alone after cleanup, and says when it compared nothing', () => {

@@ -21,6 +21,8 @@
 //                                       range on main; no worktree under .claude/worktrees/ and no
 //                                       local branch left for <name>; the live page's entry bundle,
 //                                       against dist/'s when that is an export for the same base path
+//                                       and not the e2e's (npm run export:web's places host in its
+//                                       bundle), which is named and not compared
 //   npm run book:review-paths -- <prompt.md>...   each prompt exists and every absolute path in it
 //   npm run book:items -- deferred|native|inbox|open [--tag <tag>|none] [--section <text>] [--worktree]
 //                                       each item: section, tag, first line, and the shortest match
@@ -193,6 +195,19 @@ const ENTRY = /<script\b[^>]*\bsrc="([^"]*?)\/?_expo\/static\/js\/web\/([\w.-]+\
 /** An Expo web export's entry bundle, as its page names it. */
 function entryBundle(html) {
   return ENTRY.exec(String(html))?.[2] ?? null;
+}
+/**
+ * The places host the e2e's export bakes into its bundle (package.json's `export:web`, EXPO_PUBLIC_PLACES_BASE): a
+ * bundle that holds it is the e2e's export, never the one Pages builds, so it is not compared (the Dec 13-15 insights,
+ * item 8). The Pages bundle carries no commit marker to check instead.
+ */
+function e2eExportBase() {
+  try {
+    const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts?.['export:web'] ?? '';
+    return /\bEXPO_PUBLIC_PLACES_BASE=(\S+)/.exec(script)?.[1] ?? '/places-e2e/';
+  } catch {
+    return '/places-e2e/';
+  }
 }
 /** The base path the page loads its bundle under ("/chronicles", or "" at the root). */
 function entryBase(html) {
@@ -584,8 +599,12 @@ function landed(argv) {
         const html = fs.readFileSync(index, 'utf8');
         const local = entryBundle(html);
         const [lb, db] = [entryBase(page.html), entryBase(html)];
-        result.dist = { entry: local, compared: local !== null && lb === db };
+        const bundle = local ? path.join(ROOT, 'dist', '_expo', 'static', 'js', 'web', local) : null;
+        const places = e2eExportBase();
+        const e2e = Boolean(bundle && fs.existsSync(bundle) && fs.readFileSync(bundle, 'utf8').includes(places));
+        result.dist = { entry: local, e2e, compared: local !== null && lb === db && !e2e };
         if (!local) lines.push('dist/index.html names no entry bundle: not compared');
+        else if (e2e) lines.push(`dist/: ${local} is the e2e's export (EXPO_PUBLIC_PLACES_BASE=${places}), not the Pages build: not compared; the live bundle is only printed (it carries no commit marker to check)`);
         else if (lb !== db) lines.push(`dist/: ${local}, exported for "${db || '/'}", not "${lb || '/'}": not compared (the Pages export is CHRONICLES_BASE_URL=/chronicles npx expo export --platform web)`);
         else if (local === live) lines.push(`dist/: ${local}, the same`);
         else problems.push(`landed: dist/ exports ${local}, the live page loads ${live}`);
