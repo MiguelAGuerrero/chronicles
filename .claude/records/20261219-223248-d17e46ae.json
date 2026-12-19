@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "Place search's GZ9 and GZ10 on the web",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:35e4640036ec6f67ffc8288ed1df88587676287305d4819da97aa70068c04c01"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The Navigation & tabs doc",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:fab76a6f7d14da8557f823a1e7094cb626dd67fcdcafcd80655e1217a75f3d94"
+    }
+  ]
+}
