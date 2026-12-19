@@ -71,7 +71,7 @@ A walk's replay and the day replay: the five beats, the story and its ceremonies
 - **Photos and videos are full screen in the viewer** (0003), opened from the stack
   (newest first) or from a picture standing on the map (that moment; `replay-stage.md`); in the path they are cards.
 - **Video** comes from the camera button (the system camera's own video mode),
-  capped at 30 s on phones and 15 s on web. The mic stays the separate pocket
+  capped at 30 s on phones; on the web a clip of any length is kept whole (decision 0233). The mic stays the separate pocket
   recorder.
 
 ## The card

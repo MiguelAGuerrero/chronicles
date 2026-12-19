@@ -36,7 +36,7 @@ Open: none (the plan's questions answered Nov 9).
 - **Nov 9:** OpenStreetMap only corroborates ("Corroborate only"): its tags decide whether a listed Wikidata item is public, closed or gone; a place found only in OSM is not added (deferred, with its licence question: an archive with OSM-only places is a derived ODbL database). This supersedes 0109's "a place found only there enters by the same pinned class table" (recorded in a new decision with the slice).
 - **Nov 9:** Overture stays for busy streets; historic hotels are not added to `tilePois`.
 - **Nov 9 (the plan's questions):** the new kind is "Buildings and structures", on by default; the replay's whispers follow the card's rule ("Bound them like the card"; amends RR15); reachability is not a filter ("Trust the tags, but just develop a way to warn or inspect whether something might or may not be accessible, but don't limit the data because of it"), and the warning goes to both the owner's review and the walker's card ("Both").
-- **Nov 9:** "Viewpoints and attractions" (the kind) and "Viewpoints & oddities" (its category) are two levels, not two names for one thing; both stay.
+- **Nov 9:** "Viewpoints and attractions" (the kind) and "Views & oddities" (its category) are two levels, not two names for one thing; both stay.
 
 ## Acceptance criteria
 

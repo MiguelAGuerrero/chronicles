@@ -110,7 +110,7 @@ The owner's task, in their words: "turn a kind on or off in What I'm into, from 
   the list was; a tap anywhere on the row opens the page; neither drawer holds a kind's switch any more.
 - **WI2** (finding): someone told only "turn off ghost towns", shown the ready bar pulled up with Explore chosen, finds
   the row (ink, the words "What I'm into", a chevron, a row of at least 44 pt), and on the page finds Ghost towns
-  under the pinned heading "Viewpoints & oddities", under Curiosities (the cold find, decision 0167); the same told
+  under the pinned heading "Views & oddities", under Curiosities (the cold find, decision 0167); the same told
   "turn on waterfalls", from a picture of the page scrolled to its middle.
 - **WI3** one page from both: the row in the ready bar and the row in the walk's drawer open the same route, and it
   shows the same headings and rows in the same order (XS24 moves here: "the same list in both" becomes "one page
@@ -151,7 +151,7 @@ From the review of Nov 18 (the cold find and the UI review of the page's picture
 local fixes):
 
 - **WI17** two levels pinned: while a kind's subtypes scroll under the pinned heading, the heading carries that kind's
-  name as a second line ("Viewpoints & oddities", then "› Zoos and aquariums"), so an indented row at the top of the
+  name as a second line ("Views & oddities", then "› Zoos and aquariums"), so an indented row at the top of the
   page always shows its kind; when the first row under the heading is a kind's own row, its name goes again. The same on
   the web and on a phone: one pinned level is all the platforms' sticky headers carry, so the second is the heading's
   words, changing as the page scrolls. The heading's height never changes with it, and a screen reader hears the

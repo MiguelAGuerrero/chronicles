@@ -57,7 +57,7 @@ One order everywhere: on screen, in the native baker, in the web canvas and in t
 - `src/lib/media/thumb.ts`: `makeThumb` applies the crop and rotation through the manipulator. A new `remakeThumb(c, bakedUri)` downsizes the edited bake to 240 px and keeps it with `replace` (ME20). The viewer calls it after Done, where the baker is mounted.
 - `src/lib/videoEdit/` (new adapter: `index.ts`, `index.native.ts`, `index.web.ts`, `types.ts`): `exportVideo(sourceUri, plan, overlayUri) => outputUri`.
   - Native calls the local module.
-  - Web plays the kept part into a canvas (rotate, crop, overlay), records `canvas.captureStream()` plus the video's audio track with `MediaRecorder`, and resolves a Blob URL. Real time: at most 15 s on the web.
+  - Web plays the kept part into a canvas (rotate, crop, overlay), records `canvas.captureStream()` plus the video's audio track with `MediaRecorder`, and resolves a Blob URL. Real time: as long as the kept part.
 - `src/lib/export/index.native.ts` / `index.web.ts`: `saveKeeper` takes the made video like a baked photo. `dropBaked` deletes it after.
 - `modules/chronicles-video-edit/` (new local Expo module, found by autolinking from `./modules`):
   - `expo-module.config.json`, `index.ts`;

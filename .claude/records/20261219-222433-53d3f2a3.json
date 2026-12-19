@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "Decision 0003's and the rules' \"15 s on web\"",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:2ca93c8b9e6b058d3561fb7de45271b4bf34acccf61a4cee61faa59f4ee23086"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The category words and the card's kind rows",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:edd3be5a5529779146a656763d9bc575bab642979909b23ca6b995da8fd7d906"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ Idea: "Two separate indicators: one for the points of interest, the findables, a
 Verb: earn (Explore: "where there is a lot, what makes a place itself"; the card stops promising "?" pins it cannot show).
 Touches: Always "Guidance is structural… never whether it is good"; Always "Counts are words"; Never "Tallies…"; Never "Popularity, trending, foot traffic, other people's activity" (nearest fit: "Presence of places from open data (0080, 0084)"); Always "Restraint"; decisions 0067 (presence as dots; the card shows every kind), 0084 (what each bar counts), 0127 (no two bars redundant), 0194 (shops are presence, not points of interest), 0200.
 Verdict: aligned if reshaped
-Shape: the card's kinds under two quiet headings, Sights then Local life, each in a fixed order; tiles keep one row, the groups apart; dots and step words as today; Local life never yields a "?", a find, a name or a ranking, and "Local life" means what is there, never how busy it is.
+Shape: the card's kinds under two quiet headings, Sights then Local life, each in a fixed order; tiles keep one row, the groups apart; each kind row two lines, its name over its amount word, the dots trailing (decision 0264); Local life never yields a "?", a find, a name or a ranking, and "Local life" means what is there, never how busy it is.
 Precedent: Atlas Obscura lists only curiosities, never businesses (a Sights-only list); Google Maps' nearby search splits "Things to do" from Restaurants, Coffee and Shopping chips (a type split); Walk Score groups amenities by type with a score (a counter-example). All from memory, unverified.
 Criteria: SG1-SG14.
 Open: none for phase 1 (phase 2's two are in decision 0200).

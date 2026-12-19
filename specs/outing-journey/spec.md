@@ -161,7 +161,7 @@ The journeys:
 - **OJ20.** A journey holds the destination's town and the towns between, near the straight line from here to there, that each add a
   kind of place the journey does not yet hold: chosen for variety of kinds, never to a fixed number (the owner, Nov 17, decision 0210).
   How many towns a journey may take is a setting. No sentence says how many as a digit. A destination within the walking ceiling gives journeys of one chapter.
-- **OJ21.** A card's summary is words: the towns in order by name, what it includes by kind, as the chips' own words ("second-hand
+- **OJ21.** A card's summary is words: the towns in order by name, what it includes by kind, in each chip's word for a sentence (a kind's noun from the one table, a shop chip's label) ("second-hand
   shops, storefronts, old places"), and the distance on foot in all (the owner's "overall travel commitment"; the steward's S7 would
   move the figure off the card: the owner's call). It holds no quantity word about places (few, many, several, a number word) and
   singles out no landmark (the steward's S5, S6).

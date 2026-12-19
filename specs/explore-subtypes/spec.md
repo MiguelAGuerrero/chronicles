@@ -47,13 +47,13 @@ The owner's task, in their words: "a more rich exploring experience, no matter h
 
 - **XS1** (the task): on an exploring walk, an archive waterfall within the range shows as a "?", is named within 60 m,
   and a capture beside it finds it ("Found: Bushkill Falls · Waterfalls", as every named find says its kind); the same for a covered bridge, a fountain and a carousel.
-- **XS2** (finding): "What I'm into" shows five headings in order, Art, History, Parks & green spaces, Culture,
-  Viewpoints & oddities, each over its kinds; someone told only "turn on ghost towns" finds the row under Curiosities,
-  under Viewpoints & oddities.
+- **XS2** (finding): "What I'm into" shows five headings in order, Art, History, Green, Culture,
+  Views & oddities, each over its kinds; someone told only "turn on ghost towns" finds the row under Curiosities,
+  under Views & oddities.
 - **XS3** each archive class of contract v4 maps to one category, kind and subtype, pinned (the plan's table); the app
   pins chronicles-data's contract v4 (PP17).
-- **XS4** two new kinds: "Nature" (Parks & green spaces: waterfalls, caves, hot springs and geysers, old trees) and "Zoos and
-  aquariums" (Viewpoints & oddities: the map's zoos and aquariums, and the archive's); the map's attractions and theme parks
+- **XS4** two new kinds: "Nature" (Green: waterfalls, caves, hot springs and geysers, old trees) and "Zoos and
+  aquariums" (Views & oddities: the map's zoos and aquariums, and the archive's); the map's attractions and theme parks
   stay under "Viewpoints and attractions" (amended by the audit, explore-subtypes audit 12: "attractions" names a draw, so
   it is no new kind's name; the shipped label's word is the owner's open question).
 - **XS5** a subtype's row shows indented under its kind only while the kind is on, and is off and locked under a kind
@@ -82,7 +82,7 @@ The owner's task, in their words: "a more rich exploring experience, no matter h
 - **XS16** none of the new classes weighs toward storefronts but a concert hall, an observatory, a zoo and a historic
   tavern (places you walk into).
 - **XS17** the planner and scenic routes treat a new subtype's place as its kind's (a covered bridge pulls a History
-  route; a waterfall is a scenic Sight, though Nature sits under Parks & green spaces); the small subtypes and every
+  route; a waterfall is a scenic Sight, though Nature sits under Green); the small subtypes and every
   unnamed place stay out of them, and small subtypes out of the community-park rule (SP16, SP19; steward S4).
 - **XS18** the walk's card and the replay's passed line keep their bounds; a small place is named only when nothing else
   was passed (SP20), and the new small subtypes (markers, fountains, signs, old trees, survey marks) count as

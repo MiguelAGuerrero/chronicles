@@ -25,7 +25,7 @@ come from chronicles-data's contract (v4 brought the subtypes, its ST1-ST10; v6 
   stay out of the planner, scenic Sights and the community-park rule, and are named in a passed line only when nothing
   else was (SP16, SP19, SP20, XS17, XS18). Bridges, waterfalls and the like are full places there. An unnamed place of
   any subtype never pulls a route or a Sight (steward S4).
-- **Nature is a sight** though it sits under Parks & green spaces (`isSightKind`, `nav/scenicSignals.ts`): scenic routes
+- **Nature is a sight** though it sits under Green (`isSightKind`, `nav/scenicSignals.ts`): scenic routes
   read parks as green areas, never as points.
 - **Defaults:** `DEFAULT_OFF` (the small things and ghost towns, XS6) is added by `parseHidden` for every kind missing
   from `explore_kinds_known`; a save writes every kind as known, so a switch the reader turned on stays on. A reader
