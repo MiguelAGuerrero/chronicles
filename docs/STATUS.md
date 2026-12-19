@@ -533,10 +533,6 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
   a walk open and none finished, the line is 'This walk is starred here when it ends'" (as criterion 25's); and
   `.claude/rules/tabs-and-home.md` lines 123-125 state U7 in the present tense (a "Since T10" line under them says
   what is true). The loop edits no decision record, no spec and no rule line already there.
-- **QL23's wording after T1** (Nov 11): the quality-of-life doc (mirrored in `specs/quality-of-life/spec.md`) says "an
-  empty title becomes the suggested one"; the build now stores no title for an empty one or the suggestion kept as it
-  was, shown as the suggestion. Amend the doc to "an empty title, or the suggestion unchanged, is no title, shown as
-  the suggested one", and the mirror with it; the loop may not edit a spec.
 - **Explore, a neighborhood past its town's reach** (fix explore-town-scope audit 3, decision 0126): answered by Whole towns (decision 0132, shipped Nov 11): a town's page takes every neighborhood inside its border.
 - **History reads thin in a city** (Whole towns, Nov 11): Allentown's map has 122 history places and 2 count, because AG1 counts worship and memorials only with a notable word in their name. Keep the rule, or widen it?
 

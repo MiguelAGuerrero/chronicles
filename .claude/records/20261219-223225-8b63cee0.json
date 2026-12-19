@@ -1,0 +1,14 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "QL23's wording after T1",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:59a4891479e7f361751b459acea80a5d7c51b028f2ba432d54c53a528360baf7"
+    }
+  ]
+}
