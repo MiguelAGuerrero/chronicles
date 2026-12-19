@@ -521,28 +521,6 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
   for the owner to confirm, not asked: past fifty-nine the card says "many streets walked" and "many streets new to
   you" (`numberWord`'s "many"). Until then the words are in `walkCardStreets`', `newStreetsLine`'s, `foundList`'s,
   `dayCounts`', `agoLine`'s, `severalHere`'s and `moreHere`'s comments.
-- **v1-discovery R7's example after T29** (Nov 14; decision 0164): since `tend explore T29` two or more reminders in
-  reach show as one card that says its count in words, "Two memories here" (`numberWord`; "Many memories here" past
-  fifty-nine), its body the pins' words for its kinds in the order taken ("A voice memo and two photos",
-  `pinKindsWords`), the same on the card, in the notification and in the announcements of the walk screen and the
-  recording bar. Amend, in the doc and its mirror (the loop may not edit a spec): `specs/v1-discovery/spec.md` l.211,
-  R7's "Two reminders in reach show as one: "2 memories here"". No rule line said the old words, and none says the
-  new: `.claude/rules/explore-and-discovery.md`, which holds "Remind me here", is at 39,957 of the 40,000 characters
-  `check:docs` allows, so the loop could add no line; a split of it into two files is yours (the loop changes no
-  line it did not write). Until then the words are in `reminderText`'s and `reminderHeld`'s comments (since `tend explore audit 6` the announcements say the card's own title, for all it holds).
-  O11's answer, Nov 14 (decision 0172): "Many memories here" from thirteen, not past fifty-nine.
-- **v0.5-places' "merge with a count" after T15** (Nov 13; decision 0154): since `tend places T15` every walked-place
-  star is a white star on an ink disc, one size, and a merged star draws no numeral; its spoken name says its places
-  and walks in words ("Two places, two walks. Zoom in"; a lone star "Fox Point, one walk. Open", `tend places audit
-  5`); a selected star keeps its disc and gains an ink ring outside its white edge (`tend places audit 1`). Amend, in
-  the doc and its mirror (the loop may not edit a spec): `specs/v0.5-places/spec.md` l.109 ("A star is the same size
-  and colour everywhere ... Stars within 44 px merge into one with a count"; the colour is ink now), criterion 13
-  (l.224, "must merge into one star with a count"), its test row (l.269, "`places: stars within 44 px merge with a
-  count`") and H7 (l.306, "They merge within 44 px with a count"). The unit test's name says it too
-  (`src/lib/__tests__/places/places.test.ts` l.84, "stars within 44 px merge into one with a count"; `Star.count` is
-  still the number of places, now only spoken). Decision 0154's "Amends" names 0019 only. No rule line said the
-  accent or the numeral; `.claude/rules/places-and-areas.md` has a "Since `tend places T15`" line under "Stars".
-  Since `tend map 14` (decision 0172, O14), Nov 16: a merged star draws two white stars fanned in its one ink disc, still no numeral and one size; criterion 13, H7 and the test row's "with a count" read so too.
 - **QL26's, NY10's, MR2's and RB7's words after T14** (Nov 13; decision 0154): since `tend map T14` a pin of several
   moments shows its kinds (the first two taken, fanned discs on the neutral head, one kind twice) and never a numeral,
   and says them in words with the minutes in ("A photo and a note, twelve minutes in. Open"; a memory pin "Memories: a

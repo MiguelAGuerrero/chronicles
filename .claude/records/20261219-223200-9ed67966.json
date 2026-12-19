@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "v1-discovery R7's example after T29",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:a35bd7486733d4892827e7cec712ed4eba58e9a645733fbf95e87eb3b76587a0"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "merge with a count\" after T15",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:79b219911a993ef4b3763d8a116080e2b0ee5aa17d10ac2a71662535569247a6"
+    }
+  ]
+}
