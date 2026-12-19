@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Test-first, read from the history (specs/test-organization, TG24).
 //
-//   npm run check:test-first <spec>
+//   npm run check:test-first [<spec>]
+//
+// <spec> is a slug, or its folder or spec.md path (specs/<slug>/spec.md). With none, it checks each spec whose spec.md
+// the branch changes (the Dec 13-15 insights: "check:test-first wants a slug"), and says when there is none.
 //
 // On the branch (the commits since the merge base with origin/main, or main), each live criterion of
 // specs/<spec>/spec.md must first be named by a todo test (`test('XX1: ...', { todo: 'test first' }, ...)`,
@@ -215,12 +218,27 @@ function testCalls(sha, words) {
   return out;
 }
 
+/** A spec named by its slug, its folder or its spec.md: the slug. */
+const slugOf = (arg) => /^(?:\.\/)?specs\/([^/]+)(?:\/(?:spec\.md)?)?$/.exec(arg)?.[1] ?? arg;
+
 function main(argv) {
-  const slug = argv[0];
-  if (!slug) {
-    console.error('usage: npm run check:test-first <spec>');
+  if (argv[0]) return checkSpec(slugOf(argv[0]));
+  const b = base();
+  const slugs = b ? [...new Set(git('diff', '--name-only', b, '--', 'specs').split('\n').map((f) => /^specs\/([^/]+)\/spec\.md$/.exec(f)?.[1]).filter(Boolean))].filter((x) => fs.existsSync(path.join(ROOT, 'specs', x, 'spec.md'))).sort() : [];
+  if (!slugs.length) {
+    console.error('usage: npm run check:test-first [<spec>]: no spec changed on this branch, so name the one its criteria are in');
     process.exit(64);
   }
+  let failed = false;
+  for (const slug of slugs) {
+    console.log(`checking specs/${slug}, the spec this branch changes`);
+    failed = checkSpec(slug, { exit: false }) || failed;
+  }
+  if (failed) process.exit(1);
+}
+
+/** One spec's criteria against the branch's history; exits 1 on a criterion not tested first (or returns true, `exit` false). */
+function checkSpec(slug, { exit = true } = {}) {
   const specFile = path.join(ROOT, 'specs', slug, 'spec.md');
   if (!fs.existsSync(specFile)) {
     console.error(`No spec at specs/${slug}/spec.md.`);
@@ -252,7 +270,8 @@ function main(argv) {
   for (const x of r) console.log(`${x.id} ${x.ok ? 'ok' : 'FAILED'}: ${x.why}`);
   const bad = r.filter((x) => !x.ok);
   console.log(`\n${r.length - bad.length} of ${r.length} criteria of ${slug} were tested first.`);
-  if (bad.length) process.exit(1);
+  if (bad.length && exit) process.exit(1);
+  return bad.length > 0;
 }
 
 if (require.main === module) main(process.argv.slice(2));

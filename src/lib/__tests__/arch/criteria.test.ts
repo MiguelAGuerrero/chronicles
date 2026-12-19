@@ -471,3 +471,45 @@ test('TG20 an audit finding: a bold audit finding id in a spec\'s prose ("**F3 i
   ].join('\n');
   assert.deepEqual(idsOf(spec), { ids: ['PS1', 'PS2', 'PS3', 'PS4'], prefixes: ['PS'] });
 });
+
+// The Dec 13-15 insights (the owner's answer, 2026-12-19: "Tooling + skills"): "check:test-first wants a slug". With
+// none named it checks the specs the branch changes; a spec's path is read as its slug.
+test('test-first fix D9: with no slug, the specs the branch changes are checked; a path names its spec', () => {
+  const repo = join(tmp, 'd9-test-first');
+  const git = (...a: string[]) => execFileSync('git', ['-c', 'user.email=t@example.invalid', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: repo, encoding: 'utf8' });
+  mkdirSync(join(repo, 'src', 'lib', '__tests__', 'pins'), { recursive: true });
+  mkdirSync(join(repo, 'specs', 'old'), { recursive: true });
+  writeFileSync(join(repo, 'specs', 'old', 'spec.md'), '1. **OL1** an old criterion\n');
+  writeFileSync(join(repo, 'src', 'lib', '__tests__', 'pins', 'demo.test.ts'), '');
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'main');
+  git('checkout', '-qb', 'slice');
+  const run = (...args: string[]) => {
+    try {
+      return { code: 0, out: execFileSync('node', [join(ROOT, 'scripts', 'test-first.js'), ...args], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, TEST_FIRST_ROOT: repo, TEST_FIRST_BASE: 'main' } }) };
+    } catch (e) {
+      const err = e as { status: number; stdout: string; stderr: string };
+      return { code: err.status, out: `${err.stdout}${err.stderr}` };
+    }
+  };
+  git('commit', '-q', '--allow-empty', '-m', 'nothing yet');
+  const none = run();
+  assert.equal(none.code, 64);
+  assert.match(none.out, /no spec changed on this branch/);
+  mkdirSync(join(repo, 'specs', 'demo'), { recursive: true });
+  writeFileSync(join(repo, 'specs', 'demo', 'spec.md'), '1. **DM1** a criterion\n');
+  writeFileSync(join(repo, 'src', 'lib', '__tests__', 'pins', 'demo.test.ts'), "test('DM1: one', { todo: 'test first' }, () => {});\n");
+  git('add', '-A');
+  git('commit', '-qm', 'the spec and its todo');
+  writeFileSync(join(repo, 'src', 'lib', '__tests__', 'pins', 'demo.test.ts'), "test('DM1: one', () => {});\n");
+  git('add', '-A');
+  git('commit', '-qm', 'the code');
+  const changed = run();
+  assert.equal(changed.code, 0, changed.out);
+  assert.match(changed.out, /checking specs\/demo, the spec this branch changes/);
+  assert.match(changed.out, /1 of 1 criteria of demo were tested first/);
+  assert.doesNotMatch(changed.out, /OL1/, 'a spec the branch left alone is not read');
+  assert.match(run('specs/demo/spec.md').out, /1 of 1 criteria of demo/);
+  assert.match(run('specs/demo').out, /1 of 1 criteria of demo/);
+});
