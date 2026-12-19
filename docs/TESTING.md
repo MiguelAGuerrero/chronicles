@@ -585,7 +585,11 @@ eight journeys for 27 minutes where three, about 12, proved every fix):
    `flaky.json` the same way; and prints a summary and the run log's line, mode `e2e`
    (`npm run tend:log -- <range> '{"mode":"e2e","e2e":"full","deploy":"main","base":…,"journeys":…,"ok":…,"red":[{"journey":…,"check":…}],"flaky":[],"minutes":…}'`).
    It exits 1 while a check is red. `--only <a,b>` runs those journeys by name (`full` for the full
-   flow), `--no-export` keeps `dist/`, `--out <dir>` keeps each run's output there. A red check is
+   flow), `--no-export` keeps `dist/`, `--out <dir>` keeps each run's output there. Each run's log
+   ends with a status line (passed, red, timed out at the limit, stopped by a signal, or the exit),
+   so a pass killed midway can be read; `--resume` with the same `--out` reads a journey whose log
+   ends with its status line from the same build instead of running it again, so a pass runs in
+   chunks, each under a background command's two hours. A red check is
    triaged as a finding; a pass made on its own writes only its log line and the records of what it
    found.
 

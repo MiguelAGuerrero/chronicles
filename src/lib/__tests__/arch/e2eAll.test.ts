@@ -1,6 +1,7 @@
 // @tree-wide: the weekly full pass's runner (scripts/e2e-all.js), the full flow's list it reads, and the run log's e2e line
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -148,4 +149,47 @@ test('e2e all (decision 0226): the known-red list keeps journeys the pass did no
   const next = all.redRegistry({ atlas: [{ check: 'AT9' }], upgrade: [{ check: 'old' }] }, [{ journey: 'upgrade', check: 'MT9' }], ['upgrade', 'walk'], 'b1', '2026-11-18');
   assert.deepEqual(next, { atlas: [{ check: 'AT9' }], upgrade: [{ check: 'MT9', base: 'b1', seen: '2026-11-18' }] });
   assert.deepEqual(all.redRegistry({ walk: [{ check: 'gone' }] }, [], ['walk'], 'b1', 'd'), {}, 'a journey green now leaves the list');
+});
+
+// The Dec 13-15 insights (the owner's answer, 2026-12-19: "Tooling + skills"): a pass killed by a session's limit left
+// logs nobody could read as finished or not, and could only start again from the first journey.
+type Status = { name: string; at: string; what: string; status: number; minutes: number };
+const pass = load(join(ROOT, 'scripts', 'e2e-all.js')) as {
+  statusLine(s: { name: string; at: string; status: number | null; signal?: string | null; timedOut?: boolean; limit: number; ok: number; notOk: number; minutes: number }): string;
+  readStatus(log: string): Status | null;
+  logText(stdout: string, stderr: string, status: string): string;
+  resumed(log: string, name: string, at: string): Record<string, Run> | null;
+};
+
+test('e2e all 6: each journey\'s log ends with its status line: passed, red, timed out at the limit, or the exit', () => {
+  const line = (o: Partial<Parameters<typeof pass.statusLine>[0]>) => pass.statusLine({ name: 'atlas', at: 'acb18b06', status: 0, limit: 25, ok: 12, notOk: 0, minutes: 3.4, ...o });
+  assert.equal(line({}), '# e2e:all: atlas on acb18b06: passed, 12 ok; 3.4 min');
+  assert.equal(line({ notOk: 2 }), '# e2e:all: atlas on acb18b06: red, 12 ok, 2 not ok; 3.4 min');
+  assert.equal(line({ status: null, signal: 'SIGTERM', timedOut: true, minutes: 25 }), '# e2e:all: atlas on acb18b06: timed out at the 25 min limit, 12 ok, 0 not ok; 25.0 min');
+  assert.equal(line({ status: null, signal: 'SIGKILL' }), '# e2e:all: atlas on acb18b06: stopped by SIGKILL, 12 ok, 0 not ok; 3.4 min');
+  assert.equal(line({ status: 3, notOk: 1 }), '# e2e:all: atlas on acb18b06: exit 3, 12 ok, 1 not ok; 3.4 min');
+  const log = pass.logText('ok - AT1: grid\n', 'boom\n', line({ status: 3, notOk: 1 }));
+  assert.ok(log.endsWith('# e2e:all: atlas on acb18b06: exit 3, 12 ok, 1 not ok; 3.4 min\n'), 'the status is the log\'s last line');
+  assert.deepEqual(pass.readStatus(log), { name: 'atlas', at: 'acb18b06', what: 'exit 3', status: 3, minutes: 3.4 });
+  assert.equal(pass.readStatus(pass.logText('ok - AT1: grid\n', '', line({ timedOut: true, status: null, signal: 'SIGTERM' })))?.status, 1, 'a timeout reads as a stop');
+  assert.equal(pass.readStatus(pass.logText('ok - AT1: grid\n', '', line({ notOk: 1 })))?.status, 0, 'red is a run that finished');
+  assert.equal(pass.readStatus('ok - AT1: grid\n--- stderr ---\n'), null, 'a log with no status line is unfinished');
+  assert.equal(pass.readStatus(`${log}ok - more\n`), null, 'the status line must be the last');
+});
+
+test('e2e all 7: --resume reads a journey whose log ends with a status line of the same build, and runs the rest', () => {
+  const at = 'acb18b06';
+  const line = (name: string, o: Partial<Parameters<typeof pass.statusLine>[0]> = {}) => pass.statusLine({ name, at, status: 0, limit: 25, ok: 1, notOk: 0, minutes: 2, ...o });
+  const done = pass.logText(`ok - AT1: grid (12)\nnot ok - ${AT9}\n`, '', line('atlas', { notOk: 1 }));
+  assert.deepEqual(pass.resumed(done, 'atlas', at), { atlas: run(['AT1: grid (12)'], [AT9]) });
+  assert.equal(pass.resumed(done, 'atlas', 'ffff0000'), null, 'another build runs again');
+  assert.equal(pass.resumed(done, 'walk', at), null, 'another journey\'s log');
+  assert.equal(pass.resumed(`ok - AT1: grid (12)\n--- stderr ---\n`, 'atlas', at), null, 'killed before its status line: runs again');
+  const timedOut = pass.logText('ok - AT1: grid (12)\n', 'timed out: stopped by SIGTERM after 25 min\n', line('atlas', { status: null, signal: 'SIGTERM', timedOut: true }));
+  assert.deepEqual(pass.resumed(timedOut, 'atlas', at), { atlas: run(['AT1: grid (12)'], [], 'timed out: stopped by SIGTERM after 25 min') }, 'a timeout stays a stop');
+  const full = pass.logText(FULL, '', line('full', { notOk: 2 }));
+  assert.deepEqual(Object.keys(pass.resumed(full, 'full', at) ?? {}).sort(), ['atlas', 'full', 'launch', 'walk'], 'the full flow\'s journeys come back from its log');
+  const src = readFileSync(join(ROOT, 'scripts', 'e2e-all.js'), 'utf8');
+  assert.match(src.slice(0, src.indexOf('\nconst ')), /--resume/, 'the header says the flag');
+  assert.match(readFileSync(join(ROOT, 'docs', 'TESTING.md'), 'utf8'), /`--resume`/, 'docs/TESTING.md says it where e2e:all is described');
 });

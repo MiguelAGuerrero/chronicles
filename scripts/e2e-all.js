@@ -7,6 +7,14 @@
 //                                         journey the full flow holds is read from it, not run again)
 //   npm run e2e:all -- --no-export        use the dist/ already exported
 //   npm run e2e:all -- --out <dir>        where each run's output is kept (default: a new folder in the system's temp dir)
+//   npm run e2e:all -- --out <dir> --resume   a pass in chunks: a journey whose log in <dir> already ends with its status
+//                                         line from this build (the same HEAD, uncommitted changes or not) is read from
+//                                         that log, not run again; the rest run. Each chunk stays under a session's
+//                                         limit (a background command's two hours); add --no-export to keep dist/
+//
+// Each journey's log (<out>/<name>.log, a rerun's in <out>/rerun/) ends with one status line, so a pass killed midway can
+// be read: `# e2e:all: <name> on <HEAD>: passed | red | timed out at the <N> min limit | stopped by <signal> | exit <N>,
+// <n> ok, <n> not ok; <m> min`. A log with no status line is a run that never finished.
 //
 // The journeys come from where the harness defines them: scripts/e2e/journeys/ (scripts/e2e-scenarios.js) and the full
 // flow's own list (`journeys` of scripts/e2e/journeys/full.js, whose `# journey: <name>` lines say whose checks follow).
@@ -152,6 +160,47 @@ function knownFlake(registry, journey, text) {
   return (registry[journey] ?? []).find((e) => checkKey(e.check) === checkKey(text)) ?? null;
 }
 
+const STATUS = /^# e2e:all: (\S+) on (\S+): (passed|red|timed out at the \d+ min limit|stopped by \S+|exit (\d+)), \d+ ok(?:, \d+ not ok)?; ([\d.]+) min$/;
+
+/**
+ * A journey run's status line, the last line of its log: `at` is the build (HEAD's short sha, `-dirty` with uncommitted
+ * changes); a run spawnSync stopped at `limit` minutes timed out; else a signal, else a non-zero exit; else red with a
+ * check not ok, else passed.
+ */
+function statusLine({ name, at, status, signal = null, timedOut = false, limit, ok, notOk, minutes }) {
+  const what = timedOut ? `timed out at the ${limit} min limit` : signal ? `stopped by ${signal}` : status !== 0 ? `exit ${status}` : notOk ? 'red' : 'passed';
+  const counts = what === 'passed' ? `${ok} ok` : `${ok} ok, ${notOk} not ok`;
+  return `# e2e:all: ${name} on ${at}: ${what}, ${counts}; ${minutes.toFixed(1)} min`;
+}
+
+const STDERR = '\n--- stderr ---\n';
+
+/** A run's log: its output, its errors, and its status line last. */
+function logText(stdout, stderr, status) {
+  return `${stdout}${STDERR}${stderr}${!stderr || stderr.endsWith('\n') ? '' : '\n'}${status}\n`;
+}
+
+/** A log's status line, read: null when its last line is none (the run never finished). Passed and red exited 0. */
+function readStatus(log) {
+  const last = String(log).trimEnd().split('\n').pop();
+  const m = STATUS.exec(last ?? '');
+  if (!m) return null;
+  const status = m[3] === 'passed' || m[3] === 'red' ? 0 : m[4] ? Number(m[4]) : 1;
+  return { name: m[1], at: m[2], what: m[3], status, minutes: Number(m[5]) };
+}
+
+/** `--resume`: a finished log of `name` on the build `at`, read back as its run; null when it must run again. */
+function resumed(log, name, at) {
+  const st = readStatus(log);
+  if (!st || st.name !== name || st.at !== at) return null;
+  const text = String(log).trimEnd();
+  const body = text.slice(0, text.lastIndexOf('\n') + 1);
+  const cut = body.indexOf(STDERR);
+  const stdout = cut < 0 ? body : body.slice(0, cut);
+  const stderr = cut < 0 ? '' : body.slice(cut + STDERR.length);
+  return parseRun({ journey: name, stdout, status: st.status, stderr });
+}
+
 const quote = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
 
 /**
@@ -202,23 +251,38 @@ function arg(argv, name) {
   return at >= 0 ? argv[at + 1] : undefined;
 }
 
-function runOnce(name, out, env) {
+const count = (parsed, key) => Object.values(parsed).reduce((n, r) => n + r[key].length, 0);
+
+/** One journey (or the full flow) run, its log written with its status line last; `resume` reads a finished log instead. */
+function runOnce(name, out, { at, resume = false, env = {} }) {
   const isFull = name === 'full';
+  const file = path.join(out, `${name}.log`);
+  const before = resume && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  const again = before === null ? null : resumed(before, name, at);
+  if (again) {
+    const st = readStatus(before);
+    console.log(`e2e:all: ${name}: read from its log (--resume): ${st.what}, ${count(again, 'ok')} ok, ${count(again, 'notOk')} not ok`);
+    return { parsed: again, minutes: st.minutes, read: true };
+  }
   const started = Date.now();
+  const limit = isFull ? 60 : 25;
   const r = spawnSync(process.execPath, ['scripts/e2e-web.js'], {
     cwd: ROOT,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
-    timeout: (isFull ? 60 : 25) * 60 * 1000,
+    timeout: limit * 60 * 1000,
     env: { ...process.env, ...env, E2E_SOFT: '1', E2E_FORCE: '1', ...(isFull ? {} : { E2E_ONLY: name }) },
   });
+  const timedOut = r.error?.code === 'ETIMEDOUT';
+  const minutes = (Date.now() - started) / 60000;
   const stdout = r.stdout ?? '';
-  const stderr = `${r.stderr ?? ''}${r.signal ? `\ntimed out: stopped by ${r.signal} after ${Math.round((Date.now() - started) / 60000)} min` : ''}`;
-  fs.writeFileSync(path.join(out, `${name}.log`), `${stdout}\n--- stderr ---\n${stderr}`);
+  const stderr = `${r.stderr ?? ''}${r.signal ? `\n${timedOut ? 'timed out' : 'stopped'}: stopped by ${r.signal} after ${Math.round(minutes)} min` : ''}`;
   const parsed = parseRun({ journey: name, stdout, status: r.status ?? 1, stderr });
+  const status = statusLine({ name, at, status: r.status, signal: r.signal, timedOut, limit, ok: count(parsed, 'ok'), notOk: count(parsed, 'notOk'), minutes });
+  fs.writeFileSync(file, logText(stdout, stderr, status));
   const mine = parsed[name] ?? empty();
-  console.log(`e2e:all: ${name}: ${mine.ok.length} ok, ${mine.notOk.length} not ok${mine.stopped ? ', stopped' : ''}${isFull ? ' (its own closing checks)' : ''}, ${((Date.now() - started) / 60000).toFixed(1)} min`);
-  return parsed;
+  console.log(`e2e:all: ${name}: ${mine.ok.length} ok, ${mine.notOk.length} not ok${mine.stopped ? ', stopped' : ''}${isFull ? ' (its own closing checks)' : ''}, ${minutes.toFixed(1)} min`);
+  return { parsed, minutes, read: false };
 }
 
 function main(argv) {
@@ -232,12 +296,25 @@ function main(argv) {
     console.error(`e2e:all: no such journey: ${p.unknown.join(', ') || '(none named)'}. One of: full, ${all.join(', ')}`);
     return 64;
   }
+  const resume = argv.includes('--resume');
+  if (resume && !arg(argv, '--out')) {
+    console.error('e2e:all: --resume reads the logs of an earlier chunk: name its folder with --out <dir>');
+    return 64;
+  }
   const out = path.resolve(arg(argv, '--out') ?? fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-all-')));
   fs.mkdirSync(out, { recursive: true });
   const base = execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
   const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '';
+  const at = `${base}${dirty ? '-dirty' : ''}`;
   const started = Date.now();
-  console.log(`e2e:all: on ${base}, each run's output in ${out}`);
+  // The minutes of the runs read back from an earlier chunk's logs, so the summary counts the whole pass.
+  let earlier = 0;
+  const once = (name, dir) => {
+    const r = runOnce(name, dir, { at, resume });
+    if (r.read) earlier += r.minutes;
+    return r.parsed;
+  };
+  console.log(`e2e:all: on ${base}, each run's output in ${out}${resume ? ' (resuming)' : ''}`);
   if (!argv.includes('--no-export')) {
     const exp = spawnSync('npm', ['run', 'export:web'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     fs.writeFileSync(path.join(out, 'export.log'), `${exp.stdout}\n${exp.stderr}`);
@@ -247,19 +324,19 @@ function main(argv) {
     }
   }
   const first = {};
-  if (p.full) Object.assign(first, runOnce('full', out));
+  if (p.full) Object.assign(first, once('full', out));
   const alone = [...p.byName, ...(p.full ? unreached(first, fullFlow.journeys) : [])];
-  for (const name of alone) Object.assign(first, { [name]: runOnce(name, out)[name] });
+  for (const name of alone) Object.assign(first, { [name]: once(name, out)[name] });
   const rerunDir = path.join(out, 'rerun');
   fs.mkdirSync(rerunDir, { recursive: true });
   const rerun = {};
   for (const name of Object.keys(first).sort()) {
     if (!failures(first[name]).size) continue;
-    const again = runOnce(name, rerunDir);
+    const again = once(name, rerunDir);
     rerun[name] = again[name] ?? empty();
   }
   const journeys = Object.keys(first).filter((n) => n !== 'full').sort();
-  const s = summarize({ base, full: p.full && !onlyArg, journeys, first, rerun, registry: economy.readFlaky(ROOT), minutes: Math.round((Date.now() - started) / 60000), dirty });
+  const s = summarize({ base, full: p.full && !onlyArg, journeys, first, rerun, registry: economy.readFlaky(ROOT), minutes: Math.round(earlier + (Date.now() - started) / 60000), dirty });
   console.log('');
   for (const l of s.lines) console.log(l);
   // A clean full pass records what is red on main (decision 0226); a partial or dirty one leaves the list as it is.
@@ -275,4 +352,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { STOPPED, checkKey, checkId, parseRun, plan, unreached, failures, classify, knownFlake, redRegistry, summarize };
+module.exports = { STOPPED, statusLine, logText, readStatus, resumed, checkKey, checkId, parseRun, plan, unreached, failures, classify, knownFlake, redRegistry, summarize };
