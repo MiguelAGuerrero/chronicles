@@ -84,9 +84,10 @@ for its layout only. Chronicles keeps its own palette, Start button and map styl
    They are in the same place before and after Start. Before Start they keep
    moments, placed by one fix and shown on Chronicle (NV18). After Start they are
    the walk's captures.
-10. **NR10 · A memo in the stack.** While a memo records, Stop & save takes the
-    mic's slot, Discard takes the camera's, and the pulsing timer sits beside the
-    stack. The pills (the caption offer, voice Undo, Retry) sit left of the stack,
+10. **NR10 · A memo in the stack.** While a memo records, the camera keeps its
+    slot (photos only), Stop & save takes the mic's, the note's slot is empty, and
+    Discard then the pulsing timer sit in one row left of the stack. The pills (the
+    caption offer, a discarded memo's Undo and Close, which stays until used, Retry) sit left of the stack,
     above the bar, and never move it. Start can't be pressed while a memo records
     (NV28). On the ready screen the chevron still closes, and the memo is saved as it goes, as leaving
     mid-memo does today; the walk's Minimize stays disabled mid-memo, as before.

@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "BC2's, BC9's, NR10's and decision 0008's words",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:f95def33a9d20c199abb4243e9e9d2eda0f2fffd132d88b1ec1feb378650223d"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "NR10's, MS3's and the walk-screen rule's words",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:e903eb9430eca2b3a2d54040be9924d79823506f724f624343aff91ce31aaf4f"
+    }
+  ]
+}
