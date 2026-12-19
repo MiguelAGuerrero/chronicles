@@ -156,7 +156,7 @@ accepted 8, deferred 0, rejected 0.
   stored object; `sqliteStore.ts`'s `place` table has no column for them), so the class is reachable only by a migration
   or a checklist rebuild, neither in this slice. Kept: the retired reading (HK10; audit 2). It heals with the area's next
   read: at the next tile build (E4), or once the places in its archive block change (`archiveStale`, PP13); towers come
-  only from the places archive. Rebuilding a checklist that holds `towers` on entry (amends E4) is filed for the owner.
+  only from the places archive. Rebuilding a checklist that holds `towers` on entry (amends E4) is built (`tend explore T65`, decision 0267).
 - S3 (medium): the gate's "a find stays" and "turning it back on there brings the places back" had no test. HK3;
   audit 3.
 - S4 (low): "no number" against the card's "43 m away". HK8; audit 4.

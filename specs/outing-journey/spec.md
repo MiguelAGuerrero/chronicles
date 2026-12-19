@@ -155,7 +155,7 @@ The journeys:
 
 - **OJ17.** At most three journeys are offered, one per leaning that the picked chips reach, in a fixed order of leanings; two that come
   out with the same towns and stops are one card. With one, there is no row to swipe.
-- **OJ18.** A journey is named for its leaning in words ("Along the storefronts", "Past old places", "Through green"); no card carries a
+- **OJ18.** A journey is named for its leaning in words ("Among the shops", "Past old places", "Through green and views"); no card carries a
   rank, a number, "best", "fastest", "shorter", "recommended" or a badge, and no two cards are compared.
 - **OJ19.** The same position, destination, chips and data always give the same journeys in the same order: no randomness.
 - **OJ20.** A journey holds the destination's town and the towns between, near the straight line from here to there, that each add a

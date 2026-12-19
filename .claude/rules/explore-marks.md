@@ -104,7 +104,7 @@ Places of interest from the tiles, marks, checklists and finds (Explore), and Re
     so the home matches by that, not by the key (`placeCount`).
   - **Storage:** `checklist_area`, `checklist_item`, `find` (kept), `explore_read`
     (derived: a build change clears it, so areas are read again and rebuilt,
-    E4). SQLite migration 9, IndexedDB v8. Items snapshot the place; `kind` is
+    E4, as is an area holding a retired kind, on entry: below). SQLite migration 9, IndexedDB v8. Items snapshot the place; `kind` is
     set only on fresh reads (presence's class kind), never read back from `place` (SQLite has no column; IndexedDB keeps it, unread).
   - **A retired kind is stale too** (tend explore T65, decision 0267, amending E4): an area whose items hold a kind a split
     retired (`retiredAreas`, `RETIRED`) is read again on entry beside `archiveStale` (`readCentre`'s `retired`), around its

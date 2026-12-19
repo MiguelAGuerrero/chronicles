@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "E4's words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:f5a0ab2c60a8ebfb8073926ff969eae80b5c10a4e482f5e3771c1e1b8ca89e72"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "OJ18's and SHF27's leaning names",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:3c8af727233b6069a178a96d69ffbfbe3bd433da5d074da762845cf7d9c33dd4"
+    }
+  ]
+}

@@ -113,7 +113,7 @@ Every stop (the widening):
   garden in one journey are two kinds, so they widen; "Inside" with Green narrows to nothing and says so, SHF11).
 - **SHF26.** The page's first proposal still follows "What I'm into" (OJ12): the kinds switched on there are the kinds picked as
   it opens, and no step stands before it.
-- **SHF27.** The journeys' leanings ("Among the shops", "Past old places", "Through green", "A bit of each") are drawn from the
+- **SHF27.** The journeys' leanings ("Among the shops", "Past old places", "Through green and views", "A bit of each") are drawn from the
   groups of kinds, by the same table, not from a list of chips kept beside it.
 - **SHF28.** (the owner, Nov 18: "there has to be some consideration on operational hours as well") Opening hours are carried
   with a place where its source states them, in the source's own form, in both packs (the stores contract's reserved `hours`
