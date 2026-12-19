@@ -1,0 +1,71 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "section",
+        "item",
+        "remove",
+        "From the road engine's audit (2026-11-18)",
+        "DO1 against arrival (road-engine audit 25): \"no arrival ever offers anything\", yet with the town at hand guiding ends by itself and the bar offers \"Show the way\" (OJ30, RE24). Which gives way, or whether DO1 names these as its two exceptions.",
+        "--reason",
+        "unanswered for 30 days (decision 0235)"
+      ],
+      "target": "sha256:2500cded2d7d11df57ea7aa520039f63ca6c887008a8bf37944bb9f809ba9d16"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "From the inbox, unanswered for 30 days"
+      ],
+      "body": "- [owner] DO1 against arrival (road-engine audit 25): \"no arrival ever offers anything\", yet with the town at hand guiding ends by itself and the bar offers \"Show the way\" (OJ30, RE24). Which gives way, or whether DO1 names these as its two exceptions.\n  Moved from the inbox (\"From the road engine's audit (2026-11-18)\") on 2026-12-19, unanswered since 2026-11-18 (decision 0235).\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T90",
+        "--reason",
+        "the owner's yes, built in tend navigation T90"
+      ],
+      "target": "sha256:14bda020b80376f24266d0f59d1c2deec14e1b7e9a981252fe75c54a5116fdd8"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T93",
+        "--reason",
+        "the owner's answer in person, 2026-12-19: \"Keep it as built (Recommended)\"; nothing to build"
+      ],
+      "target": "sha256:bf6f4525b7a7fae71e55ee18798ddd6e8bc2773ddaa24645aa4ad4693456d90e"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "remove",
+        "[loop] New to you's notice words could say more",
+        "--reason",
+        "shipped in tend navigation T90 (the owner's words, decision 0310)"
+      ],
+      "target": "sha256:70006500b1a880e744294f36434da2d62bcca1870a652b36b5aa7edba1bb91a6"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **NU5's words after `tend navigation T90`** (Dec 19; the owner's answer in person to T90, \"Fix 1-3; plain: 'None of your walks are near here' (Recommended)\"; `specs/new-to-you-route/spec.md`, decision 0310, which amends 0293). What ships: with New to you the only leaning on and only Direct back, the walk goes Direct at once with \"Your walks aren’t read yet\" when the walks are not read (NU4's unread), \"None of your walks went down streets here\" when no stopped walk is held (a first walk), and \"None of your walks are near here\" otherwise; a walk near the way with nothing gaining keeps \"No scenic way nearby\". Still saying the old: NU5's \"with the notice \"No walks of yours near here\" when no recorded walk is near the way, and with today's \"No scenic way nearby\" when a walk is near and nothing gains the floor, or an unread walk is near (NU4)\", and the Decisions bullet \"**The row's words:** … the notice \"No walks of yours near here\" (the entry's, kept for the case of no recorded walk near the way)\". The loop never edits a spec. The wording for the spec (the repo's mirror and the doc), in NU5: replace that sentence with \"with the notice \"None of your walks went down streets here\" when no stopped walk is held (the walk under way is the first), \"None of your walks are near here\" when stopped walks are held and none credited a street of the corridor, \"Your walks aren’t read yet\" when an unread walk is near or the walks are not read (NU4), and today's \"No scenic way nearby\" when a walk is near and nothing gains the floor (decision 0310)\"; in the Decisions bullet, replace \"the notice \"No walks of yours near here\" (the entry's, kept for the case of no recorded walk near the way)\" with \"the notices in the owner's words of 2026-12-19 (decision 0310)\".\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "add"
+      ],
+      "body": "- **T? [owner] Go here's New to you notice: a stopped walk near the way that credited no street says the plain none's words** (2026-12-19)\n  Area: navigation. Seen: `tend navigation T90` (decision 0310): the read tells T90's case 1 (`ground: 'unread'`) and case 2 (no stopped walk: `first` on ground `none`, `src/lib/nav/scenicSignals.ts`, `src/lib/nav/scenicRead/shell.ts` `readWalked`) apart, but case 3 (a stopped walk that passed near the way and credited no street: a ride-only walk, or one under a block of each named street) is ground `none` like case 4, since the read holds only the walks' credited street keys (`streetKeysBefore`) and the fixes of unsnapped walks. So case 3 says \"None of your walks are near here\", which is untrue there; the owner's words for it are \"None of your walks went down streets here\". Rests on: T90, the owner's answer in person, 2026-12-19 (\"Fix 1-3; plain: 'None of your walks are near here' (Recommended)\").\n  Recommended: read the walk lines Where I've been already keeps (`walk_line`, `getWalkLinesIn` of the corridor's z12 tiles: one indexed read, `src/lib/pastLines/core.ts`), and say \"None of your walks went down streets here\" when a stopped walk's walked line crosses the corridor's box and no street of it was credited; a ride-only walk has no walked line and keeps the plain none (a ride is not walking, R6), and a walk whose line is not built yet keeps it too. /vision: aligned (the owner's own words, no count, no new screen; reads a cache, writes none). About three source files (`scenicRead/shell.ts`, `scenicSignals.ts`, `scenic.ts`) and their tests.\n  Precedent: none found among the adjacent apps in `docs/research/adjacent-apps.md` for a notice that says no recorded walk went down a street near a way (T90's search: 0 hits); Apple Maps' Visited Places keeps places you have been (verified, \"Where you have been: visits and history\") and says nothing of a way.\n  Otherwise: a narrow `Db` read of stopped walks' fixes inside the corridor's box (the query DEFERRED's \"New to you reads up to eight unsnapped walks' traces\" item names, held by the contract suite), which also covers a ride-only walk; or leave case 3 with the plain none's words.\n",
+      "number": "T94"
+    }
+  ]
+}
