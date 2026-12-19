@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "NH3's words after",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:b1238ec7e5cfe4fad1f97f3577cf949f08af9809af6467a39c34931a3f8b86a4"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "BC6's words and the recording bar's rule",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:ef249a6bb510cd045fbbb095d8be3ae3f12c871845b2f78a4b754d157e3be298"
+    }
+  ]
+}

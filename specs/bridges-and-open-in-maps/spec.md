@@ -29,7 +29,7 @@ Open in Maps
 
 8. **NH1** `mapsUrl` (pure, `lib/nav/handoff.ts`): Apple `https://maps.apple.com/?daddr=<lat>,<lon>&dirflg=w`; Google `https://www.google.com/maps/dir/?api=1&destination=<lat>,<lon>&travelmode=walking`; Android `geo:<lat>,<lon>?q=<lat>,<lon>(<label>)`. Six decimals. Only the destination leaves the app, only on a tap.
 9. **NH2** `mapsTarget`: the iOS app and iPhone or iPad browsers (an iPad reporting a Mac with touch too) → Apple; the Android app → the chooser, falling back to the Google link when no app takes it; any other browser → Google.
-10. **NH3** The navigation bar: a 44 pt `open-outline` button left of End, label "Open in Maps", hint "Opens your maps app with walking directions. Chronicles keeps recording.", testID `nav-handoff`.
+10. **NH3** The navigation bar, two rows inside the blue bar beside Minimize: the line over "Open in Maps" in words (an outline, no icon) left of "End", both 44 pt, 12 apart, the row wrapping at a larger text size; label "Open in Maps", hint "Opens your maps app with walking directions. Chronicles keeps recording.", testID `nav-handoff`.
 11. **NH4** Retired (the owner's call, Nov 3): the first re-route clears the chip at once, so its button was rarely there; the bar's button covers it. Removed from the app on Nov 3. Was: the chip carries an "Open in Maps" button (`offroute-handoff`).
 12. **NH5** A route that can't be found ("No walking route found nearby", "Too far to walk from here") shows its error banner with an "Open in Maps" action to the destination asked for.
 13. **NH6** The long-press card has "Open in Maps" beside Go here (`spot-handoff`), wrapping within 320 px. A pin's viewer on the walk has "Open in Maps" in its More menu (`viewer-handoff`) when the capture has a place.

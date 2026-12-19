@@ -24,8 +24,9 @@ paths:
   - **The bar's photo opens its editor by itself** (decision 0240, fix edit-after-capture; it superseded 0149's pill, which
     waited above the bar): once kept, `useEditAfterCapture` draws `MediaEditor` as a Modal of its own, on the tab the photo
     was taken from; Close keeps it as taken. Not while the walk is stopping from the bar (`barStopping`, tend tabs audit
-    19: the stop's replay would close it). The line keeps its time (the distance in its spoken name since T11); paused it reads "1 min · Paused"
-    (numbers first, so a cut at 320 px takes the word). `tabsHidden`'s `barOfferUp` is set by nothing since; its readers
+    19: the stop's replay would close it). The line keeps its time (the distance in its spoken name since T11); paused it draws the pause
+    glyph (`recording-paused`) and the time alone, then the chevron, with "Walk paused" in its spoken name (`tend tabs T59`,
+    the owner's Paused390, Nov 22: there is no `recording-word`, and `recordingLine` has no `word`). `tabsHidden`'s `barOfferUp` is set by nothing since; its readers
     (Explore's press hint, the storage notice's sight) wait to be removed (`docs/DEFERRED.md`).
   - **The bar keeps a memo and a note** (T11, `specs/recording-bar-captures`, BC1-BC10): `bar-voice` and `bar-note` after
     `bar-photo`, all three hidden on Memories (`barCaptures` in `lib/captureBand`). The memo is the bar's own
@@ -35,12 +36,10 @@ paths:
     Chronicle's section saves the memo by an effect (`where`); a screen over the tabs unmounts the bar, and
     `useCaptures` saves it then; `back()` saves it before the walk screen opens. Its words (`recording-said`) stand on
     a row of their own above the buttons; the discarded memo's pill (`bar-voice-undo`) sits above the bar on the page's
-    ground. The line draws `recordingLine(...).time` (the time alone), its label the distance; `barChevron(width, memo)`
-    hides the chevron below 360 px. Its buttons are `BarRound`, a component: a `round()` helper called in render
+    ground. The line draws `recordingLine(...).time` (the time alone), its label the distance; `barChevron(width, memo, paused)`
+    shows the chevron at every width outside a memo, and `barDot(width)` the red dot from 360 px; paused below 360 px the
+    chevron gives way to the pause glyph (`tend tabs T58`, the owner's "Keep chevron, drop dot", "Chevron gives way"). Its buttons are `BarRound`, a component: a `round()` helper called in render
     tripped the React Compiler's ref rule on `photo` (it reads refs).
-  - **Paused, the line draws no word** (`tend tabs T59`, the owner's Paused390, Nov 22): the pause glyph
-    (`recording-paused`) and the time alone, then the chevron; "Walk paused" is in the line's spoken name. There is no
-    `recording-word` and `recordingLine` has no `word`; where a line above quotes "1 min · Paused", it predates T59.
   - **The bar has its own Stop** (`bar-stop`, held as on the walk screen; a
     tap says to hold), beside its camera: a way out even when the walk screen
     can't be reached (the owner's quick fix, Nov 2). It refuses under a memo

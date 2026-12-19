@@ -233,7 +233,8 @@ List
 
 Empty states
 
-19. With no stopped walks, the map and the list must show one line, "Walk somewhere and it is starred here", and no permission prompt.
+19. With no stopped walks, the map and the list must show one line, "Walk somewhere and it is marked here", and no permission prompt.
+    - **Amended (owner, Nov 12, decision 0148):** with a walk open and none finished, the line is "This walk is marked here when it ends".
 20. A stopped walk with no areas yet (offline at stop) must be listed under "Not placed yet", and placed when its replay next opens online.
 21. The open walk must not appear until it is stopped.
 
@@ -298,7 +299,7 @@ Previous walks are reached from the sheet's Walks button. The home opens fitted 
 There is no places tree (owner, Oct 31). Places are only stars on the map, and tapping one lists its walks in the sheet. The criteria below replace 15–18.
 
 - **H1.** The app opens on the places map, fitted to every place walked, with no permission prompt until a walk starts.
-- **H2.** With no stopped walks: a world view, the line "Walk somewhere and it is starred here", and Start.
+- **H2.** With no stopped walks: a world view, the line "Walk somewhere and it is marked here", and Start.
 - **H3.** One Start button, bottom center above the sheet. With a walk open it reads "Return to your walk". Start errors show as they did on the log, with Open Settings when relevant.
 - **H4.** A sheet peeks with "N walks · M places". Dragging it up, or tapping Walks, lists every stopped walk, newest first, with title, date, distance and new streets. Dragging down, or tapping Map, returns.
 - **H5.** A walk opens its replay as a re-watch; back returns to the same map view and sheet state.
