@@ -1,0 +1,58 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T88",
+        "--reason",
+        "the owner's answer in person, 2026-12-19, \"Rest last, three names in all (Recommended)\", built in tend gallery T88 (decision 0309)"
+      ],
+      "target": "sha256:6899dd3731932328a19cd0c2350c6502a6d0956ba4b45b6f9fe83a2246b5d68c"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T89",
+        "--reason",
+        "the owner's answer in person, 2026-12-19, \"Keep it as built (Recommended)\": the entry closes as built, nothing to build"
+      ],
+      "target": "sha256:87034df0491d3f18087ed5576dd5810e5d56c740b67b36213f13c232b2d07423"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "T90"
+      ],
+      "body": "  Dec 19: the owner's answer in person, \"Fix 1-3; plain: 'None of your walks are near here' (Recommended)\": case 1\n  \"Your walks aren't read yet\"; cases 2 and 3 \"None of your walks went down streets here\"; case 4, the plain none,\n  \"None of your walks are near here\". One build per run (`tend inbox T88`), so it waits for the next `/tend inbox`.\n",
+      "target": "sha256:7c956a28c7d3a5366e25dc6d23ec5fb3bcaa635ea196aab8d4b60c834c706721"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "T91"
+      ],
+      "body": "  Dec 19: yes, the proxy's yes under 0157, 2026-12-19, after /vision (aligned; Open none; no mock-up needed), to the\n  recommended shape. One build per run (`tend inbox T88`), so it waits for the next `/tend inbox`.\n",
+      "target": "sha256:014463d549cf94a89636001da3b260b50510473642b5dd00737bc7d07fabe623"
+    },
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "G9"
+      ],
+      "body": "  Dec 19: the owner, in person, \"Build G9 on today's drawer\": the \"After: the walk drawer sections slice\" dependency\n  is dropped (that slice never reached main), and it is built against the drawer main has now; the yes of Nov 21\n  stands. One build per run (`tend inbox T88`), so it waits for the next `/tend inbox`.\n",
+      "target": "sha256:c23f81b35a8e1bfc36f0cf5c2685409b3b2d8d3b5b8f53cb7191d0785fbf3233"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **MG19's words after `tend gallery T88`** (Dec 19; the owner's answer in person to T88, \"Rest last, three names in all (Recommended)\"; `specs/media-gallery/spec.md`, decision 0309, which amends 0292). What ships: a month's or a year's line says the rest of its untitled walks with no area after the last name, as a day's line ends (\"An evening walk, Mill Lane and another walk\"), and its first untitled walk with no area is one of the three names, so two places stand beside it at most and the rest are \"another place\" or \"other places\"; with both in words the walks come first (\"D, C, a morning walk, another walk and other places\"); \", and outside a walk\" only when every place is named. Still saying the old: MG19's \"after three names, the rest as \"and another place\" or \"and other places\"\" names neither the walk counted among the names nor where the walks' rest stands, and the T87 wording above (\"with more than one the rest in words … as a day's line says them\") does not say it ends the names. The loop never edits a spec. The wording for the spec (the repo's mirror and the doc), in MG19: replace \"after three names, the rest as \"and another place\" or \"and other places\"\" with \"after three names, an untitled walk with no area counted among them, the rest as \"and another place\" or \"and other places\"; the rest of the untitled walks with no area are said after the names and before the places in words (\"An evening walk, Mill Lane and another walk\")\".\n"
+    }
+  ]
+}
