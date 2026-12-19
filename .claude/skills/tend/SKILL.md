@@ -363,7 +363,10 @@ The owner picks; the loop never starts a `G` entry unasked.
    run that changed code runs every journey once with `npm run e2e:all` before
    publishing (the full flow and each journey it does not hold, a failing one
    rerun alone; it prints red and flaky checks and the log line), and a red
-   check is triaged as a finding of the run. Before diagnosing or bisecting a red
+   check is triaged as a finding of the run. A pass logged as mode `e2e` writes the ledger's balance and compass
+   with its line (stage `ledger.json`), and its record may hold the `scripts/e2e/red.json` it wrote, the one file
+   under `scripts/` a loop commit may hold (the owner, 2026-12-19); a pass longer than a session's limit runs in
+   chunks, `npm run e2e:all -- --out <dir> --resume`. Before diagnosing or bisecting a red
    check, confirm it red at rest: the check alone, k of n runs, on both ends (the
    base and the head). A red that comes and goes with load is a check race until
    shown otherwise, not a regression of whatever landed last.

@@ -90,8 +90,9 @@ run's report as friction, facts only; the loop never edits this file.
   not by tiles served later.
 - **MapLibre evaluates a `fill-pattern` expression at whole zooms only** (`.claude/rules/walkability.md`): a look
   that changes with zoom is pictured between whole levels too.
-- **A full pass that dies says nothing about the journeys it never reached.** A missing log is "not run", never
-  green: the Nov 24 "green" for `nudge` was a pass killed before it had a log.
+- **A full pass that dies says nothing about the journeys it never reached.** A missing log, or one with no status line
+  at its end, is "not run", never green: the Nov 24 "green" for `nudge` was a pass killed before it had a log. Resume
+  the pass with `--out <dir> --resume`, which reads back each finished log of the same build.
 - **`npm test` measured slow while journeys ran is the load, not the suite** (about 13 s at rest; a run reported 14
   minutes with journeys going, Dec 13-15): run it with no journeys going, and measure before calling it slow. It stays
   the gate before publishing (the owner, 2026-12-19).
