@@ -527,15 +527,6 @@ The loop's proposals for what to build next (`G<n>`, three at most, decision 012
   session that was in flight merges `origin/main` (on a conflict in these three, `npm run records -- redo` takes
   main's side, and the session files its entries again after the merge); a hand edit it commits after that, or one
   made before and rebased on, is refused by name with its fix (`.claude/skills/ship.md`, "The record documents").
-- **QL8's and QL11's wording** (Nov 12; `/tend map`): QL8 says the scale bar "reads at AA: ink text on a white pill,
-  like the status chips"; the owner chose a white halo with no background (Nov 4, `ScaleBar.tsx`). QL11 says Locate is
-  "disabled" while it reads the fix; since `tend map 5` it is not `disabled` (a disabled button loses the keyboard's
-  focus): a press while busy does nothing, and it says busy (`aria-busy`). Amend both in the quality-of-life doc and its mirror; the loop may not edit a spec.
-- **ME23's wording after T12** (Nov 12): `specs/media-editing/spec.md` ME23 says every place offers Edit for 6 seconds;
-  since `tend tabs T12` (decision 0149) the recording bar's offer is a pill above the bar that waits for Edit, Close or
-  the next capture (or the tabs leaving the screen). Amend ME23 with "Amended (owner, Nov 12, decision 0149): on the
-  recording bar, a pill above it that waits", in the doc and the mirror; the loop may not edit a spec.
-  - Since decision 0240 (Nov 20, `/fix` edit-after-capture, the owner's answers) there is no offer at all: once a new moment's photo or video is accepted and kept, its editor opens by itself on every capture place, the recording bar's pill included. Amend ME23 to that instead, in the doc and the mirror.
 - **Chronicle's empty peek after T10** (Nov 12; the T10 review's F4): decision 0148 amends 0050, but three texts still
   say the old peek. `docs/decisions/0050-chronicle-peek.md` line 3 has no "Amended by [0148](0148-the-empty-peek-one-way-and-a-true-line.md)"
   (as 0030's names 0082); `specs/v0.5-places/spec.md` criterion 19 wants an "Amended (owner, Nov 12, decision 0148): with

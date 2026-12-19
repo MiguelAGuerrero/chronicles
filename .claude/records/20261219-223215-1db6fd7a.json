@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "QL8's and QL11's wording",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:f016b757eaa1eb6093dcbca6912565bf6e6ca46880b21b103c16c250aa4ba65c"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "ME23's wording after T12",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:290356959b676d606172433f9e735079448c562836fc32e0bbc7f0b65c196626"
+    }
+  ]
+}
