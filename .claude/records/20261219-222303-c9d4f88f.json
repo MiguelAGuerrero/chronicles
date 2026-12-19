@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "NV16 and NV17 in the concept doc",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:8c187972357b706e290db831c904a89fab193146160725321004b7e09bc4c59d"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The brief's `Status:` line after G7",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:c1d122b77d4c4f1785681e8b9ec2f0d2610f548de653455f2d1ce81bb38345f7"
+    }
+  ]
+}
