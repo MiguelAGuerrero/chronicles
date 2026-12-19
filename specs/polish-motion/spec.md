@@ -10,7 +10,7 @@ Small effects that make actions feel deliberate. The restraint rule still holds:
 2. **M2 · Reduce motion.** With the system's reduce-motion setting on, every effect is instant: the camera jumps, the sheet snaps, pills simply appear. The e2e can force the same.
 3. **M3 · No cost to walking.** Effects run off React's render cycle. The walk screen's render budget (2.5 a second in the e2e) still holds while pills animate.
 4. **M4 · Buttons press down.** Large buttons shrink slightly (to 97%) while pressed and spring back. Hold to stop keeps its own fill.
-5. **M5 · The sheet settles.** The home sheet settles at its height with a spring rather than a fixed timing. A drag still follows the finger.
+5. **M5 · The sheet settles.** The home sheet settles at its height with a spring rather than a fixed timing; its first known height is set, not sprung (its mount's move and the one Chronicle's first read asks for), and the spring holds for every move after it (decision 0219). A drag still follows the finger.
 6. **M6 · Zoom out to where you've been.** Opening the walks list zooms the home map out to every place walked, in one 600 ms fit. Closing the list leaves the map where it is. Selecting a star still eases to it.
 7. **M7 · Pills lift in.** Pills and banners on the walk screen fade and lift in over 180 ms, and fade out.
 8. **M8 · One feedback call.** Actions share one feedback call (tap, success, warning): a haptic on phones, nothing on web. No sounds in this slice. The call has a place for them, off by default, kept apart from the voice memo's audio session.

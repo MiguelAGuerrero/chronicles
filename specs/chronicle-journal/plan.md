@@ -218,7 +218,7 @@ The owner approved this from two mock-ups of the real app ("Tighten, then build"
 
 ### Files
 - `src/components/journal/OpenLine.tsx`: the bar is always drawn on the page as on the other screens; at rest its row is the field (`bar-compose`, grey, the app's sans, 15 px, tight padding), the pen (`bar-write`, or Done in its place while an entry is open), the camera and the mic. The row under the line, its slot, the "+", `voiceIn` and the `opened` prop go. The page's field loses its placeholder.
-- `src/lib/journal/bar.ts`: `controlsAt` goes; `footRoom` stays (with the bar always drawn, it is `max(barH, aboveH)` and the keyboard's room).
+- `src/lib/journal/bar.ts`: `controlsAt` goes; `footRoom` stays (with the bar always drawn, it is `barH + aboveH`, the toolbar and the messages above it, both, and the keyboard's room).
 - `src/components/journal/JournalPage.tsx`: `onOpen`, `lineRoom` and the row-in-view threshold go; `onAway` returns to "the empty page is out of view" (it no longer moves anything; kept only if a reader needs it, else removed).
 - `src/components/chronicle/MemoriesScreen.tsx`: `sheetOpen` and `penInBar` go.
 - `scripts/e2e/journeys/journal.js`: the JN34-JN40 block and its audit checks (61, 64, 65, 68, 69, 77) are replaced by JN41-JN46; the checks amended for "no bar at rest" go back to reading the bar.

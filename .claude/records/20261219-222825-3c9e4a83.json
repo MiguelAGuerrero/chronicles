@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "open",
+        "remove",
+        "(N11) still says \"What happened here (N)\"",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:fd1591b1ae8aaec4f2e22868b98aba8cdb0d056765d9a908e4d42c5d0891a08b"
+    },
+    {
+      "argv": [
+        "open",
+        "remove",
+        "The bar's Stop under a memo, and the empty-walk drop",
+        "--reason",
+        "the owner's answer, 2026-12-19: A non-loop run applies them (Recommended)"
+      ],
+      "target": "sha256:1965f85149eb061f28aae119c1e7852807298f6b960378934f384abb80dc3a71"
+    }
+  ]
+}
