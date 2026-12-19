@@ -1,0 +1,11 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Lease: the Dec 13-15 insights (tooling and skills, the owner's answers 2026-12-19) | `tooling/dec15-insights`, `tooling/dec15-skills` | holds `scripts/tend.js`, `scripts/bookkeeping.js`, `scripts/e2e-all.js`, `scripts/affected.js`, `scripts/test-first.js`, `src/lib/__tests__/arch/tend.test.ts`, `.claude/skills/tend-orchestrator/SKILL.md`, `.claude/skills/tend-orchestrator/briefs.md`, `.claude/skills/tend/traps.md`, `.claude/skills/tend/SKILL.md`, `.claude/skills/ship.md` from 2026-12-19T21:54Z, lease tooling-dec15-insights |\n"
+    }
+  ]
+}
