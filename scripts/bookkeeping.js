@@ -7,7 +7,9 @@
 //
 //   npm run book:next-decision [-- --check <NNNN> [<file>]]   the next free decision number; with
 //                                       --check, fails when main gave that number to another file, or
-//                                       the number skips one, and prints the next free one
+//                                       the number skips one, and prints the next free one; the
+//                                       worktree's decisions not on main that follow main's last with
+//                                       no gap are the run's own, and the number may follow them
 //   npm run book:next-audit -- "<prefix>"     the highest "<prefix> audit N" on main (commit subjects,
 //                                       tests under src/ and scripts/e2e/journeys/; ranges and lists
 //                                       read), and the next N
@@ -62,9 +64,12 @@ function decisionState(names) {
 
 /**
  * Whether `number` (with the file that claims it, if given) may be published: no other file on main
- * holds it, it skips no free number, and the file is numbered so.
+ * holds it, it skips no free number, and the file is numbered so. `here`, the worktree's decision files:
+ * those not on main that follow main's highest with no gap are the run's own, not yet published, and the
+ * number may follow them (a run writing 0310 and 0311 checks the second after the first: the Dec 13-15
+ * insights, item 7).
  */
-function checkDecision(names, number, file) {
+function checkDecision(names, number, file, here = []) {
   const s = decisionState(names);
   const strip = ({ pad, ...rest }) => rest;
   if (!/^\d+$/.test(String(number ?? ''))) return { ...strip(s), ok: false, number: String(number), problem: `"${number}" is not a decision number` };
@@ -81,12 +86,21 @@ function checkDecision(names, number, file) {
   const others = holders.filter((f) => f !== base);
   if (others.length) return { ...out, ok: false, taken: others, problem: `${padded} is taken on ${MAIN} by ${others.join(' and ')}; the next free is ${s.next}` };
   if (holders.length) return { ...out, ok: true, published: true };
-  const next = Number(s.next);
+  const onMain = new Set(names.map((x) => path.basename(x)));
+  const mine = here.map((x) => path.basename(x)).filter((f) => DECISION.test(f) && !onMain.has(f) && f !== base);
+  const numbered = (k) => mine.filter((f) => Number(DECISION.exec(f)[1]) === k).sort();
+  const twin = numbered(n);
+  if (twin.length) return { ...out, ok: false, problem: `${padded} is held in this worktree by ${twin.join(' and ')} too` };
+  // The run's own, from main's next on with no gap: the first number none of them holds is the next free here.
+  const pending = [];
+  let next = Number(s.next);
+  while (next < n && numbered(next).length) pending.push(...numbered(next++));
+  const free = s.pad(next);
   if (n > next) {
     const skipped = n - 1 === next ? s.pad(next) : `${s.pad(next)}-${s.pad(n - 1)}`;
-    return { ...out, ok: false, problem: `${padded} skips ${skipped}; the next free is ${s.next}` };
+    return { ...out, ok: false, pending, free, problem: `${padded} skips ${skipped}; the next free is ${free}${pending.length ? ` (after this worktree's ${pending.join(', ')})` : ''}` };
   }
-  return { ...out, ok: true };
+  return { ...out, ok: true, pending };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -402,10 +416,14 @@ function nextDecision(argv) {
     return emit(f, { ref: MAIN, sha, next: s.next, highest: s.highest, duplicates: s.duplicates }, lines);
   }
   if (words.length > 1) throw new Usage(`unexpected words: ${words.slice(1).join(' ')}`);
-  const c = checkDecision(names, f.check, words[0]);
-  const result = { ref: MAIN, sha, number: c.number, file: c.file ?? null, next: c.next, taken: c.taken ?? [] };
-  if (!c.ok) return emit(f, result, [c.next], [`next-decision: ${c.problem}`]);
-  return emit(f, result, [`${c.number} ${c.published ? 'is this file\'s' : 'is free'} ${head}${c.file ? ` for ${c.file}` : ''}`]);
+  // The worktree's own decision files, untracked included: those not on main yet may precede the one checked.
+  const dir = path.join(ROOT, 'docs', 'decisions');
+  const here = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  const c = checkDecision(names, f.check, words[0], here);
+  const result = { ref: MAIN, sha, number: c.number, file: c.file ?? null, next: c.next, taken: c.taken ?? [], pending: c.pending ?? [] };
+  if (!c.ok) return emit(f, result, [c.free ?? c.next], [`next-decision: ${c.problem}`]);
+  const after = c.pending?.length ? `, after this worktree's ${c.pending.join(', ')}` : '';
+  return emit(f, result, [`${c.number} ${c.published ? 'is this file\'s' : 'is free'} ${head}${c.file ? ` for ${c.file}` : ''}${after}`]);
 }
 
 /** Every line holding "audit" in a tree (`rev`), or in the working tree, untracked files included. */

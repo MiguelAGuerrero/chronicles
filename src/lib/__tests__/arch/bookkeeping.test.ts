@@ -17,7 +17,7 @@ type Item = { section: string; tag: string | null; first: string; match: string 
 type Records = { apply(kind: string, name: string, text: string, args?: Record<string, unknown>): { text: string } };
 type Book = {
   decisionState(names: string[]): { next: string; width: number; highest: { number: string; file: string } | null; duplicates: { number: string; files: string[] }[] };
-  checkDecision(names: string[], number: string, file?: string): { ok: boolean; number: string; next: string; problem?: string };
+  checkDecision(names: string[], number: string, file?: string, here?: string[]): { ok: boolean; number: string; next: string; problem?: string; pending?: string[] };
   auditNumbers(prefix: string, sources: { where: string; text: string }[]): { highest: number | null; next: number; hits: { n: number; where: string }[] };
   groupOf(path: string): string;
   entryBundle(html: string): string | null;
@@ -128,6 +128,37 @@ test('bookkeeping: next-decision reads origin/main, not HEAD or the working tree
 test('bookkeeping audit 11: a decision file with no slug holds its number', () => {
   assert.equal(book.decisionState(['0174-a.md', '0175.md']).next, '0176');
   assert.equal(book.checkDecision(['0174-a.md', '0175.md'], '0175', '0175-mine.md').ok, false);
+});
+
+test('bookkeeping fix D7: --check counts the run\'s own decisions not yet on main, when they follow main\'s last with no gap', () => {
+  const main = ['0308-a.md', '0309-b.md'];
+  const here = [...main, '0310-first.md', '0311-second.md'];
+  assert.equal(book.checkDecision(main, '0310', '0310-first.md', here).ok, true);
+  const second = book.checkDecision(main, '0311', '0311-second.md', here);
+  assert.equal(second.ok, true, second.problem);
+  assert.deepEqual(second.pending, ['0310-first.md']);
+  assert.match(book.checkDecision(main, '0311', '0311-second.md', main.concat('0311-second.md')).problem ?? '', /skips 0310/, 'with no 0310 here it still skips one');
+  assert.match(book.checkDecision(main, '0313', '0313-x.md', [...here, '0313-x.md']).problem ?? '', /skips 0312/, 'a gap after the run\'s own is a gap');
+  assert.match(book.checkDecision(main, '0310', '0310-second.md', [...here, '0310-second.md']).problem ?? '', /0310-first\.md/, 'two of the run\'s own on one number');
+});
+
+test('bookkeeping fix D7: next-decision --check reads the worktree\'s unpublished decisions after main\'s', () => {
+  const r = repo('decisions-run');
+  r.write('docs/decisions/0001-a.md', '# 0001\n');
+  r.publish(r.commit('one decision'));
+  r.write('docs/decisions/0002-first.md', '# 0002\n');
+  r.commit('the run\'s first');
+  r.write('docs/decisions/0003-second.md', '# 0003\n');
+  const second = r.run('next-decision', '--check', '0003', 'docs/decisions/0003-second.md');
+  assert.equal(second.status, 0, second.stderr);
+  assert.match(second.stdout, /after this worktree's 0002-first\.md/);
+  const third = r.run('next-decision', '--check', '0005', 'docs/decisions/0005-third.md');
+  assert.equal(third.status, 1);
+  assert.match(third.stdout, /^0004$/m, 'the next free here, after the run\'s own');
+  rmSync(join(r.dir, 'docs/decisions/0002-first.md'));
+  const gap = r.run('next-decision', '--check', '0003', 'docs/decisions/0003-second.md');
+  assert.equal(gap.status, 1);
+  assert.match(gap.stderr, /skips 0002/);
 });
 
 // ---------------------------------------------------------------------------------------------------
