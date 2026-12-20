@@ -196,6 +196,8 @@ async function run(h) {
     const moved = before.dot && after.dot ? Math.hypot(after.dot[0] - before.dot[0], after.dot[1] - before.dot[1]) : 0;
     const camMoved = Math.hypot((cam1[0] - cam0[0]) * 111320 * Math.cos((cam0[1] * Math.PI) / 180), (cam1[1] - cam0[1]) * 111320);
     check(moved > 15 && camMoved < 1 && !near(after.dot, aboveMiddle(after)), `DR2: a pan while it is up stops following: a later fix leaves the camera where the pan left it (${JSON.stringify({ before: before.dot, after: after.dot, moved: r1(moved), camMoved: r1(camMoved) })})`);
+    // The degenerate place: panned, the dot may sit near or under the drawer's edge, as a pan leaves it today.
+    await shot(pg, 'drawerfollow-panned-390');
     await lower(pg);
     await pg.click(id('recenter')).catch(() => {});
     await pg.waitForTimeout(1500);
