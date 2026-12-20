@@ -209,6 +209,7 @@ async function run(h) {
     // way, "None of your walks are near here" (case 4); one stopped walk near the way not read yet, "Your walks aren’t read yet" (case 1).
     {
       const said = {};
+      const stays = {};
       for (const [label, walks, words] of [
         ['plain', farWalks, 'None of your walks are near here'],
         ['unread', [{ ...transitWalk('seed-u', 1), keys: null }], 'Your walks aren’t read yet'],
@@ -223,13 +224,18 @@ async function run(h) {
         await goHere(o.pg, north);
         const direct = await o.pg.waitForSelector('[data-testid=nav-bar]', { timeout: 60000 }).then(() => true, () => false);
         said[label] = direct && (await noteSaid(o.pg, words)) && (await o.pg.locator('[data-testid=route-preview]').count()) === 0;
+        const seenAt = Date.now();
         await shot(o.pg, `nty-notice-${label}-390`);
         await o.pg.setViewportSize({ width: 320, height: 568 });
         await shot(o.pg, `nty-notice-${label}-320`);
+        // tend navigation audit 7: a walk's notice stays MOTION.walkNotice (6 s), not the arrival's 4 s: still up 4.6 s after it was first seen.
+        await o.pg.waitForTimeout(Math.max(0, 4600 - (Date.now() - seenAt)));
+        stays[label] = await noteSaid(o.pg, words);
         await o.c.close();
       }
       check(said.plain && said.unread,
         `tend navigation T90: New to you alone goes Direct and says why in the owner's words, "None of your walks are near here" with walks far away and "Your walks aren’t read yet" with one not read near the way (${JSON.stringify(said)})`);
+      check(stays.plain && stays.unread, `tend navigation audit 7: New to you's notice stays as long as a walk's notice (MOTION.walkNotice), still shown 4.6 s after it was first seen (${JSON.stringify(stays)})`);
     }
     // NU8: at 390 and 320 px the New to you row is whole, its target 44 pt and its spoken label the whole row.
     const geometry = (pg) => pg.evaluate(() => {

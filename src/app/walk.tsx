@@ -762,10 +762,11 @@ function WalkScreen(props: { onMinimize: () => void }) {
   }, [gapOpenAt, live.here]);
 
   // Navigating (slice 4): inside the walk, which keeps recording.
-  const [arrived, setArrived] = useState<string | null>(null);
+  // tend navigation audit 7: an arrival or a find stays MOTION.arrival; a walk's notice (`onNotice`) stays MOTION.walkNotice, as O23 says.
+  const [arrived, setArrived] = useState<{ text: string; ms: number } | null>(null);
   useEffect(() => {
     if (!arrived) return;
-    const t = setTimeout(() => setArrived(null), MOTION.arrival);
+    const t = setTimeout(() => setArrived(null), arrived.ms);
     return () => clearTimeout(t);
   }, [arrived]);
   const navigation = useNavigation({
@@ -779,14 +780,14 @@ function WalkScreen(props: { onMinimize: () => void }) {
     onArrive: (dest) => {
       feedback('success');
       // Said once: the line on screen is announced by the screen reader here, not by a live region.
-      setArrived(`You’re here: ${dest.label}`);
+      setArrived({ text: `You’re here: ${dest.label}`, ms: MOTION.arrival });
       AccessibilityInfo.announceForAccessibility(`You're here: ${dest.label}`);
     },
     // Errors stay up long enough to read at a glance, and can be dismissed. A route that
     // can't be found offers the phone's maps app (NH5).
     // It stays until dismissed: the destination is already forgotten, so it is the way back (audit 6).
     onError: (m, dest) => setNotice({ message: m, tone: 'error', maps: dest && { at: dest.at, label: dest.label }, sticky: !!dest }),
-    onNotice: (m) => setArrived(m),
+    onNotice: (m) => setArrived({ text: m, ms: MOTION.walkNotice }),
     // This walk's pace for the spoken time left (QL18), over its moving time as WalkStats counts it.
     pace: () => {
       const t = Date.now();
@@ -919,7 +920,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
       if (!placesOn) return;
       feedback('success');
       if (how.via === 'offer') setTied({ key: item.key, name: item.name, captureId: how.captureId });
-      else setArrived(`Found: ${item.name}`);
+      else setArrived({ text: `Found: ${item.name}`, ms: MOTION.arrival });
       AccessibilityInfo.announceForAccessibility(`Found: ${item.name}, ${categoryOf(item.category).label}`);
     },
   });
@@ -1926,7 +1927,7 @@ function WalkScreen(props: { onMinimize: () => void }) {
         )}
         {arrived && (
           <LiftIn style={styles.toast}>
-            <Text style={[styles.toastText, styles.flashText]}>{arrived}</Text>
+            <Text style={[styles.toastText, styles.flashText]}>{arrived.text}</Text>
           </LiftIn>
         )}
         {problem && status.kind === 'error' && !paused ? (
