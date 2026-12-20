@@ -136,4 +136,17 @@ No route, no stored field, no read, no migration, no host, no dependency.
 
 ## Record
 
-(Written at the end of the build.)
+Built Dec 20, 2026 under `/tend inbox G9 yes` (branch `tend/inbox-20261220-0315`), on the drawer `main` has now, web verified by the
+e2e; native never run on a phone (`docs/NATIVE_UNVERIFIED.md`, "Navigate, ready", one item).
+
+- **DR1-DR4:** passed: `src/lib/__tests__/map/followLift.test.ts` (7 tests) and the `drawerfollow` journey (17 checks: Places off and
+  on, 390 x 844 and 320 x 568, north-up and turned, the drawer rising, falling and dragged, reduced motion, a pan, the ring's box
+  after a raise and a lowering); each criterion's todo came first (`check:test-first`, 4 of 4). The pin of tend map 15
+  (`map/followNorth.test.ts`) now counts the follow's three jumps, the drawer's lift the third.
+- **The plan review (the steward, Dec 20):** three drifts, no breach: S1 to the owner, answered "Follow with the ring too
+  (Recommended)" (DR4); S2 and S3 accepted into the Vision block (the plan's "The steward's review").
+- **Found at the build:** a mouse drag on the resting grip did not lift the bar in headless Chromium, a drag on the numbers did (the
+  journey drags the numbers; the grip's own rule holds touches, `navigate-ready touch 1-2`).
+- **Deferred:** the native follow with the lift (above).
+- **The base:** `node scripts/tend.js base --here walk-screen map` reads both areas rough by resets (controls added), as before the
+  slice; nothing above low is open that was not: left walk-screen and map no rougher.

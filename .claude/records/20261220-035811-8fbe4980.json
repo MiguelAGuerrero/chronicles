@@ -1,0 +1,22 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Navigate, ready"
+      ],
+      "body": "- [ ] **Do:** on a walk, following, raise This walk (a drag on the grip, a tap on the numbers) with Places off, walk on, turn the map with two fingers, then lower it; again with Places on. **Expect:** the dot sits in the middle of the map above the raised drawer, moving with the drawer as it rises, falls and is dragged, and stays there as you walk and with the map turned; with Places on the range ring is fitted above the drawer first, then follows you around the dot; lowered, the dot is back in the middle of the screen, and a later fit lands as before. `GlideFollow` jumps to `liftedCenter` at the zoom and bearing `onRegionDidChange` last reported, and MapLibre RN's `jumpTo` is assumed to take a centre only (specs/walk-map-above-drawer). (DR1, DR2, DR4)\n"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| The walk's map keeps you above its raised drawer (G9, on today's drawer: following, with This walk raised the walker's dot is drawn in the middle of the map above the drawer, moving with it as it rises, falls and is dragged, at once with reduced motion, a pan stopping the follow as today; with Places on the range ring is fitted above the drawer first, then followed; lowered, the dot is back in the middle; the follow's centre is offset, never a padding, so every fit lands as before; DR1-DR4) | aligned; no mock-up (decision 0259: a camera offset, nothing drawn); the owner's yes, 2026-11-21, and in person, 2026-12-19 (\"Build G9 on today's drawer\"); at the plan review, in person, 2026-12-20, \"Follow with the ring too (Recommended)\" | built 2026-12-20 under `/tend inbox G9 yes`, test-first by history (4 of 4): unit tests (`map/followLift.test.ts`, 7: the lift, the lifted centre at any bearing, the ring's padding and hold, the wiring), the `drawerfollow` journey (17 ok: Places off and on, 390 x 844 and 320 x 568, turned, rising, falling, dragged, reduced motion, a pan, the ring's box), `npm test` green; six source files and `scripts/features.js`, no data change; native unverified: `GlideFollow` with the lift (`docs/NATIVE_UNVERIFIED.md`, one item) | `specs/walk-map-above-drawer/spec.md` | reviewed at the diff (the auditor and the ux-reviewer) |\n"
+    }
+  ]
+}
