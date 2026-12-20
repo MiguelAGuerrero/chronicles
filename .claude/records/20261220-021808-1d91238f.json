@@ -1,0 +1,21 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "T91",
+        "--reason",
+        "the proxy's yes under 0157, 2026-12-19, built in tend explore T91"
+      ],
+      "target": "sha256:a436fa00746d6d3184ffa6a1035bd62dd30c30ff262541e88698e818bb838835"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **EP1's words, and the layers and What I'm into rules', after `tend explore T91`** (Dec 20; the proxy's yes under decision 0157, 2026-12-19, to T91, after /vision aligned; `specs/everyday-places/spec.md`, decision 0302's \"Later, as its own item (Recommended)\"). What ships: on the Explore tab the Layers panel's Everyday places line names the kinds (\"Cafés and Antiques.\") or says \"No kinds picked yet.\", then \"Set in What I’m into.\", a link that opens What I'm into over the tab, as Walk settings' row does; Back returns to the map; Navigate's line is as it was. Still saying the old: EP1's \"so the Explore tab's line names the kinds alone (\"Cafés and Antiques.\") or says \"No kinds picked yet.\"\", and the Decisions bullet \"**The Layers line** … On the Explore tab, which has no way to the page yet, the line names the kinds alone, or says \"No kinds picked yet.\" (steward 3)\"; `.claude/rules/layers.md`'s Everyday places line \"`reach` true only where the map has a way to What I'm into (Navigate's), so the Explore tab's names the kinds alone\"; `.claude/rules/what-im-into.md`'s opening \"reached by one row, \"What I’m into ›\" (`IntoRow`), in the ready bar's settings with Explore chosen and in the walk's drawer with Explore on\". The loop never edits a spec or changes a rule line `main` holds (it added a line to each rule). The wording for the spec (the repo's mirror and the doc), in EP1: replace \"so the Explore tab's line names the kinds alone (\"Cafés and Antiques.\") or says \"No kinds picked yet.\"\" with \"so the Explore tab's line names the kinds (\"Cafés and Antiques.\") or says \"No kinds picked yet.\", then \"Set in What I’m into.\", a link that opens What I'm into over the tab; Back returns to the map (T91)\"; in the Decisions bullet, replace \"On the Explore tab, which has no way to the page yet, the line names the kinds alone, or says \"No kinds picked yet.\" (steward 3)\" with \"On the Explore tab the line names the kinds, or says \"No kinds picked yet.\", then the link \"Set in What I’m into.\" to the page (steward 3; T91)\". For the rules: in layers.md, \"so the Explore tab's names the kinds alone\" becomes \"so the Explore tab's names the kinds alone and its panel draws the link after it (`links`)\"; in what-im-into.md, \"reached by one row\" becomes \"reached by one row … and from the Explore tab's Layers panel, by the Everyday places line's link\".\n"
+    }
+  ]
+}
