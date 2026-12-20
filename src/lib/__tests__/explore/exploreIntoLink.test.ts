@@ -1,0 +1,33 @@
+/// <reference types="node" />
+// tend explore T91 (the proxy's yes under decision 0157, 2026-12-19): on the Explore tab the Everyday places line ends "Set in
+// What I’m into.", those words a link that opens What I'm into over the tab, as Walk settings' row does (`openInto`), and Back
+// returns to the map. Navigate's line keeps its words, plain, since its way to the page is Walk settings' row. The view's wiring
+// is read from its source (nothing a test imports may import React Native); the `everyday` journey holds what the screen does.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const SRC = join(__dirname, '..', '..', '..');
+const read = (rel: string) => readFileSync(join(SRC, rel), 'utf8');
+
+test('tend explore T91: the Explore tab\'s Everyday places line ends with a link, "Set in What I’m into.", that opens What I\'m into', async () => {
+  const { EVERYDAY_SET_IN, everydayLine } = await import('../../presence/everydayKinds');
+  // The link's words are the ones Navigate's line ends with, one constant.
+  assert.equal(EVERYDAY_SET_IN, 'Set in What I’m into.');
+  assert.ok(everydayLine(['cafes', 'antiques'], true).endsWith(` ${EVERYDAY_SET_IN}`), 'Navigate\'s line ends with the same words');
+  // The tab's line itself names the kinds alone; the link follows it.
+  assert.equal(everydayLine(['cafes', 'antiques'], false), 'Cafés and Antiques.');
+  const explore = read('app/(tabs)/explore.tsx');
+  const host = explore.slice(explore.indexOf('<LayersControl map="explore"'));
+  assert.match(host.slice(0, host.indexOf('/>')), /links=\{\{\s*everyday:\s*\{\s*label:\s*EVERYDAY_SET_IN,\s*onOpen:\s*openExploreInto\s*\}\s*\}\}/, 'the tab hands the panel the link');
+  assert.match(explore, /const openExploreInto = useCallback\(\(\) => openInto\(\), \[\]\)/, 'the link opens the page the way Walk settings\' row does');
+  // The panel draws a host's link under that layer's line, a link in ink at a target's size, only while the layer is on.
+  const panel = read('components/LayersControl.tsx');
+  assert.match(panel, /on && props\.links\?\.\[l\.id\]/, 'drawn only while the layer is on');
+  assert.match(panel, /testID=\{`layer-link-\$\{l\.id\}`\}[^>]*accessibilityRole="link"/, 'a link, by its role');
+  // react-native-web leaves Enter on a link to an `<a>`, which a Pressable is not: the panel opens it on Enter itself.
+  assert.match(panel, /accessibilityRole="link"[^>]*\{\.\.\.linkKeys\(props\.links\[l\.id\]!\.onOpen\)\}/, 'Enter opens the link on the web');
+  // Navigate's hosts hand no link: their line is plain words, and Walk settings' row is their way there.
+  for (const nav of ['components/walk/useReady.tsx', 'app/walk.tsx']) assert.doesNotMatch(read(nav), /links=\{/, `${nav}: no link in Navigate's panel`);
+});

@@ -108,16 +108,20 @@ export const pickedToMeta = (picked: Iterable<string>): string => JSON.stringify
 /** EP1: the first kind picked turns the layer on; a later pick or an unpick leaves the switch as the person set it. */
 export const firstPick = (before: Iterable<string>, after: Iterable<string>): boolean => known(before).length === 0 && known(after).length > 0;
 
+/** Where the kinds are set: the end of Navigate's line, and the Explore tab's link after its line (tend explore T91). */
+export const EVERYDAY_SET_IN = 'Set in What I’m into.';
+
 /**
  * EP1, EP6: the Layers line, in words: up to three kinds by name in the page's order, then "and others"; no number. `reach`: the map
- * has a way to What I'm into, so the line can send the person there (the Explore tab has none: steward 3).
+ * has a way to What I'm into in Walk settings, so the line can send the person there. The Explore tab's line names the kinds alone
+ * and its panel draws `EVERYDAY_SET_IN` after it as a link to the page (steward 3; tend explore T91).
  */
 export function everydayLine(picked: Iterable<string>, reach: boolean): string {
   const names = known(picked).map((id) => BY_ID.get(id)?.kind.label ?? id);
   if (!names.length) return reach ? 'Pick the kinds in Walk settings, What I’m into.' : 'No kinds picked yet.';
   const shown = names.length > 3 ? [...names.slice(0, 2), 'others'] : names;
   const said = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`;
-  return reach ? `${said}. Set in What I’m into.` : `${said}.`;
+  return reach ? `${said}. ${EVERYDAY_SET_IN}` : `${said}.`;
 }
 
 export interface EverydaySign {

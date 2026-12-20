@@ -113,3 +113,7 @@ UI code on both platforms: React Compiler lint rules, react-native-web differenc
   stood lower. The map's own pixels were right and a clipped screenshot showed them; a whole-page one did not. Give
   the ground and the corners to a plain `View` around the `ScrollView` (`overflow: 'hidden'`, `flexShrink: 1`) and
   leave the scroller with no ground of its own, as the walk's card does (`app/replay/[id].tsx` `sheetFrame`).
+- **Enter on a `role="link"` Pressable does nothing** (tend explore T91): react-native-web's press responder leaves a
+  link's Enter to the browser's own `<a>`, and a Pressable is a `div`, so it neither clicks nor calls `onPress`. Give the
+  link an `onKeyDown` that opens it on Enter, on the web only (`linkKeys` in `components/LayersControl.tsx`); a journey
+  presses Enter on it.

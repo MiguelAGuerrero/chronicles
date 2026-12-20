@@ -34,7 +34,8 @@ import { useStorefrontsLayer } from '../../lib/layers/useStorefrontsLayer';
 import { usePastLines } from '../../lib/pastLines/usePastLines';
 import { useLayers } from '../../lib/layers/useLayers';
 import { useExploreSettings } from '../../lib/explore/useExploreSettings';
-import { everydayLine } from '../../lib/presence/everydayKinds';
+import { EVERYDAY_SET_IN, everydayLine } from '../../lib/presence/everydayKinds';
+import { openInto } from '../../lib/intoNav';
 import { useWalkability } from '../../lib/walk/useWalkability';
 import { WalkMap } from '../../components/map/WalkMap';
 import { OutingPage } from '../../components/outing/OutingPage';
@@ -491,6 +492,8 @@ export default function Explore() {
   const placesOn = !!layers.on.places;
   // Everyday places (EP1, EP8): the kinds picked in What I'm into, heard at once when they change there.
   const everydayPicked = useExploreSettings().settings?.everyday;
+  // tend explore T91: the Everyday places line's link opens What I'm into over the tab, as Walk settings' row does; Back returns here.
+  const openExploreInto = useCallback(() => openInto(), []);
   const found = useMemo(() => new Set(fresh.finds.map((f) => f.key)), [fresh.finds]);
   const ringOf = useMemo(() => {
     const m = new Map<string, { waiting: ReturnType<typeof waitingMarks>; finds: Find[] }>();
@@ -1117,7 +1120,7 @@ export default function Explore() {
       ) : null}
       {youBox && sel ? <YouAndAreaButton box={youBox} label={youAndAreaLabel(sel.area.name)} onPress={frameBoth} bottom={column.frame} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.frameRight - 12} /> : null}
       {/* The compass (CP2): above Locate, only while the map is turned and on screen. */}
-      {focused && !spot && <LayersControl map="explore" layers={layers} notes={{ ...layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status }), everyday: everydayLine(everydayPicked ?? [], false) }} top={insets.top + 8} right={12} paneWidth={screen.w} clearBottom={insets.bottom + 100} />}
+      {focused && !spot && <LayersControl map="explore" layers={layers} notes={{ ...layerNotes({ walkability: wk.status, storefrontsReading: storefronts.reading, storefrontsFailed: storefronts.failed, past: past.status }), everyday: everydayLine(everydayPicked ?? [], false) }} links={{ everyday: { label: EVERYDAY_SET_IN, onOpen: openExploreInto } }} top={insets.top + 8} right={12} paneWidth={screen.w} clearBottom={insets.bottom + 100} />}
       {focused && !spot && <CompassButton bearing={bearing} onPress={() => mapRef.current?.resetNorth()} bottom={column.compass} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.compassRight - 12} focusAfter={finding.edgeLocate ? locateRef : moveMapRef} />}
       {/* Free look (FL2, FL5): Move map above the compass's slot; while it is on, the middle is marked and Show areas here loads it. */}
       {focused && !plan && !outingOpen && <MoveMapToggle ref={moveMapRef} on={free} onPress={() => setFree((f) => !f)} bottom={column.moveMap} right={Math.max(12, (screen.w - 640) / 2 + 12) + column.moveMapRight - 12} />}

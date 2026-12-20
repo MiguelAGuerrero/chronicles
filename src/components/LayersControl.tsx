@@ -117,6 +117,11 @@ export function LayersControl(props: {
   /** Which map's panel this is: it lists the layers that map can draw (PL9). */
   map: LayerMap;
   notes?: Record<string, string | null | undefined>;
+  /**
+   * A way from a layer's line to where it is set, drawn after the line while the layer is on (tend explore T91: the Explore tab's
+   * Everyday places line ends "Set in What I’m into.", a link to the page). A link in ink, underlined, at a target's height.
+   */
+  links?: Record<string, { label: string; onOpen: () => void } | undefined>;
   /** Anchored from the bottom (the walk) or from the top (Explore); the panel is placed from the button's top either way. */
   bottom?: number;
   top?: number;
@@ -181,8 +186,13 @@ export function LayersControl(props: {
                     <SwitchRow testID={`layer-${l.id}`} label={l.name} icon={l.icon as IconName} value={on} onChange={() => layers.toggle(l.id)} />
                   </View>
                   {on && props.notes?.[l.id] ? (
-                    <View style={[styles.legend, styles.noteInset]}>
-                      <Text testID={`layer-status-${l.id}`} role="status" accessibilityLiveRegion="polite" style={styles.note}>{props.notes[l.id]}</Text>
+                    <View style={[styles.legend, styles.noteInset, props.links?.[l.id] && styles.noteWithLink]}>
+                      <Text testID={`layer-status-${l.id}`} role="status" accessibilityLiveRegion="polite" style={[styles.note, props.links?.[l.id] && styles.noteBeside]}>{props.notes[l.id]}</Text>
+                      {on && props.links?.[l.id] ? (
+                        <Pressable testID={`layer-link-${l.id}`} role="link" accessibilityRole="link" accessibilityLabel={props.links[l.id]!.label} onPress={props.links[l.id]!.onOpen} {...linkKeys(props.links[l.id]!.onOpen)} style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+                          <Text style={styles.linkText}>{props.links[l.id]!.label}</Text>
+                        </Pressable>
+                      ) : null}
                     </View>
                   ) : null}
                 </View>
@@ -193,6 +203,21 @@ export function LayersControl(props: {
       ) : null}
     </>
   );
+}
+
+/**
+ * tend explore T91: react-native-web leaves Enter on a `role="link"` to the browser's own link (an `<a>`), and a Pressable is a
+ * `div`, so Enter did nothing; on the web the link opens on Enter itself, as a link does.
+ */
+function linkKeys(onOpen: () => void): object {
+  if (Platform.OS !== 'web') return {};
+  return {
+    onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => {
+      if ((e.key ?? e.nativeEvent?.key) !== 'Enter') return;
+      e.preventDefault?.();
+      onOpen();
+    },
+  };
 }
 
 const styles = StyleSheet.create({
@@ -219,4 +244,10 @@ const styles = StyleSheet.create({
   hatchSwatch: { width: 20, height: 20, overflow: 'hidden', backgroundColor: theme.bg },
   label: { color: theme.ink, fontSize: 14, flexShrink: 1 },
   note: { color: theme.muted, fontSize: 12, lineHeight: 16 },
+  /** tend explore T91: the line and its link flow as one sentence, the link wrapping under the line when it has no room beside it. */
+  noteWithLink: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4, rowGap: 0, paddingBottom: 0 },
+  noteBeside: { flexShrink: 1 },
+  /** A link is found (decision 0167): in ink, underlined as the reaction links are, its target 44 pt tall (X0). */
+  link: { minHeight: 44, justifyContent: 'center' },
+  linkText: { color: theme.ink, fontSize: 12, lineHeight: 16, textDecorationLine: 'underline' },
 });

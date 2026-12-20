@@ -156,14 +156,40 @@ async function run(h) {
   await pg.waitForTimeout(3000);
   check((await signs(pg)).some((s) => s.startsWith('cafes')), `EP1: a reload keeps the picks and the layer (${(await signs(pg)).length}, ${await pg.evaluate(() => [...document.querySelectorAll('[data-everyday]')].map((e) => e.getAttribute('data-everyday')).join(' / '))})`);
 
-  // EP1: the Explore tab names the kinds without pointing to a page it cannot open.
+  // EP1, tend explore T91: the Explore tab's line names the kinds, then "Set in What I’m into.", a link that opens the page over the
+  // tab, as Walk settings' row does; Back, or Escape on the web, returns to the map.
   await pg.goto(exploreUrl);
   await pg.waitForSelector(id('layers'), { timeout: 30000 }).catch(() => {});
   await pg.waitForTimeout(2500);
   await openPanel(pg);
   const tabLine = await panelLine(pg);
-  check(tabLine === 'Cafés and Antiques.', `EP1: the Explore tab's line names the kinds alone (${tabLine})`);
+  check(tabLine === 'Cafés and Antiques.', `EP1: the Explore tab's line names the kinds (${tabLine})`);
+  const linkOf = () => pg.locator(`${id('layers-panel')} ${id('layer-link-everyday')}:visible`).first();
+  const linkSaid = () => linkOf().evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    const t = e.querySelector('*') || e;
+    return { text: e.innerText, role: e.getAttribute('role'), h: Math.round(r.height), color: getComputedStyle(t).color, line: getComputedStyle(t).textDecorationLine };
+  }).catch(() => null);
+  const said = await linkSaid();
+  check(said && said.text === `Set in ${INTO}.` && said.role === 'link' && said.h >= 44 && /underline/.test(said.line),
+    `tend explore T91: the Explore tab's Everyday places line ends "Set in What I’m into.", an underlined link 44 px tall (${JSON.stringify(said)})`);
   await shot(pg, 'everyday-explore-panel');
+  await linkOf().click().catch(() => {});
+  const opened = await pg.waitForSelector(id('into-page'), { state: 'visible', timeout: 8000 }).then(() => true, () => false);
+  const overTab = opened && (await pg.evaluate(() => location.pathname.endsWith('/into')));
+  check(opened && overTab, `tend explore T91: the link opens What I'm into over the Explore tab (${opened}, ${await pg.evaluate(() => location.pathname)})`);
+  await shot(pg, 'everyday-explore-into');
+  const back = await closeInto(pg);
+  const home = back && (await pg.evaluate(() => location.pathname.endsWith('/explore'))) && (await pg.locator(`${id('layers')}:visible`).count()) > 0;
+  check(home, `tend explore T91: Back from the page returns to the Explore map (${back}, ${await pg.evaluate(() => location.pathname)})`);
+  // The keyboard: the link takes focus and Enter opens the page; Escape there comes back.
+  await openPanel(pg);
+  await linkOf().focus().catch(() => {});
+  const focusedOn = await pg.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName);
+  await pg.keyboard.press('Enter');
+  const byKey = await pg.waitForSelector(id('into-page'), { state: 'visible', timeout: 8000 }).then(() => true, () => false);
+  const escaped = byKey && (await closeInto(pg, 'escape'));
+  check(byKey && escaped && (await pg.evaluate(() => location.pathname.endsWith('/explore'))), `tend explore T91: on the web Enter on the link opens the page and Escape returns to the map (${focusedOn}, ${byKey}, ${escaped})`);
   await pg.keyboard.press('Escape');
 
   // OS1, OS5 (everyday-own-signs): Garden centres and Bakeries, which Ionicons has no fair glyph for, wear our own drawings, on the
@@ -278,6 +304,43 @@ async function run(h) {
   };
   await lineAt(['antiques', 'thrift', 'chemists'], 'Antiques, Secondhand and thrift and Pharmacies and drugstores.', 'pharmacies');
   await lineAt(['jewellery', 'garden', 'newsagents'], 'Jewelry and watches, Plants and gardening and Newsstands and kiosks.', 'renamed');
+
+  // tend explore T91, the worst case: the Explore tab's longest line (three kinds by their longest names) and then none picked, each
+  // with its link after the line, whole at 320 and 390 px, nothing clipped.
+  const explorePanel = async (want, name) => {
+    for (const w of [320, 390]) {
+      await pg.setViewportSize({ width: w, height: w === 320 ? 640 : 844 });
+      await pg.goto(exploreUrl);
+      await pg.waitForSelector(id('layers'), { timeout: 30000 }).catch(() => {});
+      await pg.waitForTimeout(2000);
+      await openPanel(pg);
+      const line = await panelLine(pg);
+      const room = await pg.evaluate(() => {
+        const panel = document.querySelector('[data-testid=layers-panel]')?.getBoundingClientRect();
+        const link = document.querySelector('[data-testid=layer-link-everyday]');
+        const words = link && (link.querySelector('*') || link);
+        const r = words && words.getBoundingClientRect();
+        return panel && r ? { inside: r.left >= panel.left - 0.5 && r.right <= panel.right + 0.5, oneLine: r.height <= 20, text: link.innerText } : null;
+      });
+      check(line === want && room && room.inside && room.oneLine && room.text === `Set in ${INTO}.`,
+        `tend explore T91: at ${w} px the Explore tab's line reads "${want}" and its link "Set in What I’m into." sits whole inside the panel (${line}; ${JSON.stringify(room)})`);
+      await pg.locator(`${id('layer-link-everyday')}:visible`).first().scrollIntoViewIfNeeded().catch(() => {});
+      await pg.waitForTimeout(300);
+      await shot(pg, `everyday-explore-${name}-${w}`);
+      await pg.keyboard.press('Escape');
+    }
+  };
+  await explorePanel('Jewelry and watches, Plants and gardening and Newsstands and kiosks.', 'longest');
+  await pg.goto(navUrl);
+  await pg.waitForSelector(id('layers'), { timeout: 30000 }).catch(() => {});
+  await pg.waitForTimeout(2000);
+  if (await openInto(pg)) {
+    const on = await pg.evaluate(() => [...document.querySelectorAll('[data-testid=into-page] [data-testid^=everyday-kind-]')]
+      .filter((e) => e.getAttribute('aria-checked') === 'true').map((e) => e.getAttribute('data-testid').slice('everyday-kind-'.length)));
+    for (const k of on) await pick(pg, k);
+    await closeInto(pg);
+  }
+  await explorePanel('No kinds picked yet.', 'none');
   await c.close();
 }
 

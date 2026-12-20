@@ -113,3 +113,6 @@ plan's questions and the review's four calls, Nov 18, are in its Decisions. Subt
   under its pinned heading); never again on that visit. The sheet's switches are this page's (`useExploreSettings`), so
   either one turned back on brings the places back.
 - **Everyday places** (EP2): the page's last section, after Complexes: a pinned heading, its muted line, then `subhead` children ("Food and drink", "Shops") over `everyday` children, one per `EVERYDAY_KINDS` kind (`intoChildren`'s third argument). A switch saves `{ ...settings, everyday }` through `saveSettings` at once and keeps its own copy (`picked`) so a second tap builds on the first before the save's echo. Test ids `everyday-kind-<id>`, `everyday-subhead-<id>`, `kind-heading-everyday`, `into-line-everyday`. Places and Sights off with Everyday places on still shows the row (`intoRowShown`'s `everyday`).
+- **A way in from the Explore tab** (tend explore T91): the Layers panel's Everyday places line ends with the link "Set in
+  What I’m into.", which calls `openInto()` (no `from`, so Back is "Go back") and opens the page over the tabs; Back returns
+  to the Explore map. The page opens at its top, as the ready bar's row opens it.

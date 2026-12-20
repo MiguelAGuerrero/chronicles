@@ -103,7 +103,7 @@ test('EP1: the line names kinds in the page\'s order, whatever the map shows', a
 
 test('EP1: every map whose Layers line names What I\'m into has a way to it', async () => {
   const { everydayLine } = await kinds();
-  // The Explore tab has no way to the page (the owner's "Later"): its line names the kinds alone, or says none is picked.
+  // The Explore tab's line names the kinds alone, or says none is picked; its panel draws the way to the page after it as a link (tend explore T91).
   assert.equal(everydayLine(['cafes', 'antiques'], false), 'Cafés and Antiques.');
   assert.equal(everydayLine([], false), 'No kinds picked yet.');
   for (const n of [0, 1, 2, 5]) assert.doesNotMatch(everydayLine(['cafes', 'antiques', 'books', 'florists', 'clothes'].slice(0, n), false), /What I’m into/);
