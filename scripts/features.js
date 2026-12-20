@@ -280,7 +280,7 @@ const FEATURES = [
     source: [
       'src/components/map/**',
       'src/components/{icons,CapturePinView,MarkPinView,LocateButton,CompassButton}.tsx',
-      'src/lib/{pins,scaleBar,perfCount,mapReads,useTabMap,traceEnds,useLocate,units,useUnits,format,compass,mapTopInset}.ts',
+      'src/lib/{pins,scaleBar,perfCount,mapReads,useTabMap,traceEnds,useLocate,units,useUnits,format,compass,mapTopInset,followLift}.ts',
       'src/lib/unitsStore/**',
     ],
     journeys: ['qol', 'palette'],

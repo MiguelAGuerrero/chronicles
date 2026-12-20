@@ -39,6 +39,7 @@ import { useUnits } from '../../lib/useUnits';
 import { useReminded } from '../../lib/useReminded';
 import { MOTION, REPLAY_ENGINE } from '../../lib/motionTokens';
 import { fitBearing, followMoves } from '../../lib/compass';
+import { liftedCenter } from '../../lib/followLift';
 import { groundGeoJSON, groundStyle } from '../../lib/areas/groundDraw';
 import {
   alternatesGeoJSON, alternatesPaint, townBandGeoJSON, TRACE_EDGE_OPACITY, storefrontNameLayers, storefrontNameRotate, storefrontNamesGeoJSON, roomCells, routeGradesGeoJSON, pinsGeoJSON, BORDER, borderFillOpacity, borderMoves, bordersGeoJSON, WALK_STYLE, WALK_READ, WALK_TEXT, WALK_ROOM, walkRoomGeoJSON, walkHatchAt, ROUTE_CAR_WIDTH, ROUTE_CAR_LAYOUT, ROUTE_CAR_START_PAINT, carRouteGeoJSON, walkabilityGeoJSON, walkFade, walkKind, COLORS, coneGeoJSON, OVERTURE_CREDIT, GAZETTEER_CREDIT, DERIVE_ZOOM, endsGeoJSON, endsLoopGeoJSON, ENDS_LOOP_PAINT, ENDS_PAINT, ENDS_RING_PAINT, FOG_STYLE, HOTSPOT, marksGeoJSON, pocketsGeoJSON, waitingDotsGeoJSON, WAITING_DOT_PAINT, ringGeoJSON, RING_COLOR, stripsGeoJSON, PLACES_ZOOM, pressRadiusM, routeGeoJSON, FOG_BOLD, MAP_STYLE_URL, WORLD_VEIL, segmentsGeoJSON, splitTrace, traceGeoJSON, RIDE_DASH, FAINT_OPACITY, GAP_LINK_DASH, GAP_LINK_WIDTH, HOP_EDGE, hopEdgeOpacity, traceShown, DRAWING_DASH, useZoomPins, walkerGeoJSON, WALKER_FILL, BASE_VECTOR_SOURCE, POI_SOURCE_LAYER, poiLabelLayers,
@@ -429,6 +430,8 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
   const puck = useRef<{ marker: Marker; el: HTMLElement; cone: HTMLElement } | null>(null);
   const lastFrame = useRef<GlideFrame>({ walker: null, heading: null });
   const followRef = useRef(props.follow);
+  // How far above the screen's middle the follow keeps the walker: the walk's raised drawer, told through the handle (DR1, DR2).
+  const lift = useRef(0);
   // The trace's newest point. The link to the dot is drawn once per fix, to where the dot is
   // heading, never per frame: each draw re-tiles the source in the worker (motion audit 5).
   const linkFrom = useRef<LngLat | null>(null);
@@ -585,7 +588,9 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
     if (f.heading != null) p.cone.style.transform = `rotate(${f.heading}deg)`;
     // The camera follows the dot, so they move together; never while a hand is on the map, nor while the compass eases
     // north (a jump would cut the ease: tend map 15).
-    if (followMoves({ following: !!followRef.current, handOnMap: pointerDown.current, northEasing: northAsked.current })) mapRef.current?.jumpTo({ center: f.walker });
+    // Above the raised drawer, the walker is kept `lift` pixels above the middle: a centre only, no padding (DR1, DR3).
+    const m = mapRef.current;
+    if (m && followMoves({ following: !!followRef.current, handOnMap: pointerDown.current, northEasing: northAsked.current })) m.jumpTo({ center: liftedCenter(f.walker, lift.current, m.getZoom(), m.getBearing()) });
   };
   useGlideFrames(props.walker, props.walkerHeading, glideOn, applyFrame, 0, props.walkerSource);
   useEffect(() => {
@@ -654,6 +659,8 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
         };
         // A two-finger turn can't be made headless: the e2e turns the newest map in code (CP1-CP5).
         (window as { __turn?: (deg: number) => void }).__turn = (deg) => { map.rotateTo(deg, { duration: 0 }); };
+        // The padding the map keeps: none, whatever the drawer did (DR3).
+        (window as { __padding?: () => unknown }).__padding = () => map.getPadding();
         // What the map draws in a box of its own pixels: each layer with a feature's kind, `layer:kind` (G5's journeys).
         (window as { __renderedIn?: (box: [[number, number], [number, number]]) => string[] }).__renderedIn = (box) =>
           [...new Set(map.queryRenderedFeatures(box).map((f) => `${f.layer.id}:${(f.properties as { kind?: string } | null)?.kind ?? ''}`))];
@@ -1824,12 +1831,12 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
     const to = glideOn ? (lastFrame.current.walker ?? props.follow) : props.follow;
     const zoom = props.followZoom == null ? null : Math.round(props.followZoom * 100) / 100;
     const rezoom = zoom != null && Math.abs(map.getZoom() - zoom) >= 0.005;
-    // Under 2 px is no move worth a frame (perf).
+    // Under 2 px is no move worth a frame (perf): measured from where the follow keeps the walker, above a raised drawer (DR1).
     const p = map.project(to);
     const c = map.getCanvas();
-    if (!rezoom && Math.hypot(p.x - c.clientWidth / 2, p.y - c.clientHeight / 2) < 2) return;
+    if (!rezoom && Math.hypot(p.x - c.clientWidth / 2, p.y - (c.clientHeight / 2 - lift.current)) < 2) return;
     perfCount('camera');
-    map.jumpTo(rezoom ? { center: to, zoom: zoom! } : { center: to });
+    map.jumpTo(rezoom ? { center: liftedCenter(to, lift.current, zoom!, map.getBearing()), zoom: zoom! } : { center: liftedCenter(to, lift.current, map.getZoom(), map.getBearing()) });
   }, [ready, props.follow, props.followZoom, glideOn]);
   // A fit is a request made while mounted: a map brought back (the home, after a walk) keeps its view.
   const fitAtMount = useRef(props.fitKey);
@@ -1933,6 +1940,15 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
     },
     focus() {
       mapRef.current?.getCanvas().focus();
+    },
+    liftFollow: (px) => {
+      lift.current = px;
+      // The camera moves in the drawer's own frame, a fix or not (DR2); only while following, never over a hand or the compass's ease.
+      const map = mapRef.current;
+      const to = lastFrame.current.walker ?? followRef.current;
+      if (!map || !to || !followMoves({ following: !!followRef.current, handOnMap: pointerDown.current, northEasing: northAsked.current })) return;
+      perfCount('camera');
+      map.jumpTo({ center: liftedCenter(to, px, map.getZoom(), map.getBearing()) });
     },
     resetNorth() {
       const map = mapRef.current;

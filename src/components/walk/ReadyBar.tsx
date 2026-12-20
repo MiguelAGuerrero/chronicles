@@ -48,6 +48,11 @@ export function ReadyBar(props: {
   locked: boolean;
   /** The raised panel's heading ("Walk settings", "This walk"): pinned with Done above the settings (tend walk-screen audit 35). */
   heading: ReactNode;
+  /**
+   * The bar's height as it moves (each frame of its spring, each move of a drag, once with reduced motion), with its height at rest
+   * and raised: the walk's map keeps the walker above it (specs/walk-map-above-drawer, DR1, DR2).
+   */
+  onHeight?: (h: number, rest: number, full: number) => void;
   children: ReactNode;
 }) {
   const at = useStackLayout();
@@ -59,6 +64,15 @@ export function ReadyBar(props: {
   const target = up ? full : rest;
   const [h] = useState(() => new Animated.Value(rest));
   const reduced = useReducedMotion();
+  // Its height, told as it moves, outside React: a listener on the value the spring and the drag set (DR2).
+  const onHeightRef = useRef(props.onHeight);
+  useEffect(() => {
+    onHeightRef.current = props.onHeight;
+  });
+  useEffect(() => {
+    const id = h.addListener(({ value }) => onHeightRef.current?.(value, rest, full));
+    return () => h.removeListener(id);
+  }, [h, rest, full]);
   // The settings stay mounted while the bar lowers, so the foot never jumps up before it.
   const [shown, setShown] = useState(false);
   useEffect(() => {

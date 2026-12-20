@@ -421,6 +421,9 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   directions, when Chronicles' route is wrong: in the blue bar, on a route
   that can't be found, beside Route here on the long-press
   card and in a pin's viewer. Navigation and the walk go on.
+- **The map above the walk's drawer** (specs/walk-map-above-drawer, G9): with This walk raised, the map keeps following you in the
+  middle of the part left above it, moving with the drawer as it rises and falls; with Places on it fits the range ring there first,
+  then follows you with the ring around you. Lowered, you are in the middle of the screen again. Not run on a phone.
 - **No Explore mode** (decision 0234; a walk starts with the layers the ready map shows, and a switch on it is remembered for every map, decision 0260). The walk's Layers panel lists **Places**: "?" marks
   within range (60-300 m), with the range ring while the settings are up, an optional pocket alert (a double-tap once per place, on phones and
   browsers that can buzz; its row says it needs Places on), and a place's card carrying **Camera**, **Voice** and **Note**

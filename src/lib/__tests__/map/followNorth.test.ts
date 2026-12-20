@@ -67,10 +67,11 @@ const asksFollowWithNorth = (g: ts.Expression) => {
   return found;
 };
 
-test('tend map 15: both follow jumps of the web map ask followMoves with the ease to north (the glide frame and the recenter on a fix)', () => {
+// Since specs/walk-map-above-drawer (DR1, DR2) every follow jump goes to the lifted centre, and the drawer's own frames are a third.
+test('tend map 15: every follow jump of the web map asks followMoves with the ease to north (the glide frame, the recenter on a fix, the drawer\'s lift)', () => {
   const sf = ts.createSourceFile(WEB, readFileSync(WEB, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const follows = jumpsWithGuards(sf).filter((j) => /center:\s*(f\.walker|to\b)/.test(j.text));
-  assert.equal(follows.length, 2, `the follow's two jumps are found (${follows.map((j) => j.text).join('; ')})`);
+  const follows = jumpsWithGuards(sf).filter((j) => /center:\s*(f\.walker|to\b|liftedCenter\()/.test(j.text));
+  assert.equal(follows.length, 3, `the follow's three jumps are found (${follows.map((j) => j.text).join('; ')})`);
   for (const j of follows) {
     assert.ok(j.guards.some(asksFollowWithNorth), `${j.text} waits while the compass eases north (followMoves with northEasing: northAsked.current)`);
   }

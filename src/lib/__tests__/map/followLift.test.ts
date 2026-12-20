@@ -34,21 +34,21 @@ function onScreen(p: [number, number], c: [number, number], zoom: number, bearin
 
 const DRAWER = { restH: 69, fullH: 506 };
 
-test('DR1: fully raised, the lift is half the drawer\'s height, so the walker is in the middle of the map above it', { todo: 'test first' }, async () => {
+test('DR1: fully raised, the lift is half the drawer\'s height, so the walker is in the middle of the map above it', async () => {
   const { followLift } = await load();
   assert.equal(followLift({ drawerH: 506, ...DRAWER }), 253);
   // On an 844 px canvas the walker is then drawn at 422 - 253 = 169, the middle of the 338 px above the drawer.
   assert.equal(844 / 2 - followLift({ drawerH: 506, ...DRAWER }), (844 - 506) / 2);
 });
 
-test('DR1: lowered, the lift is 0 and the camera\'s centre is the walker\'s own point', { todo: 'test first' }, async () => {
+test('DR1: lowered, the lift is 0 and the camera\'s centre is the walker\'s own point', async () => {
   const { followLift, liftedCenter } = await load();
   assert.equal(followLift({ drawerH: 69, ...DRAWER }), 0);
   const at: [number, number] = [-71.4, 41.82];
   assert.deepEqual(liftedCenter(at, 0, 16, 37), at);
 });
 
-test('DR1: the lifted centre draws the walker the lift\'s pixels above the middle, at any bearing', { todo: 'test first' }, async () => {
+test('DR1: the lifted centre draws the walker the lift\'s pixels above the middle, at any bearing', async () => {
   const { liftedCenter } = await load();
   for (const at of [[-71.4, 41.82], [10.5, -33.9]] as [number, number][]) {
     for (const bearing of [0, 90, 200]) {
@@ -61,7 +61,7 @@ test('DR1: the lifted centre draws the walker the lift\'s pixels above the middl
   }
 });
 
-test('DR2: the lift moves in proportion with the drawer\'s height, from 0 at rest to half the raised height, never past either', { todo: 'test first' }, async () => {
+test('DR2: the lift moves in proportion with the drawer\'s height, from 0 at rest to half the raised height, never past either', async () => {
   const { followLift } = await load();
   const mid = followLift({ drawerH: (69 + 506) / 2, ...DRAWER });
   assert.ok(Math.abs(mid - 253 / 2) <= 0.5, `mid-travel ${mid}`);
@@ -77,7 +77,7 @@ test('DR2: the lift moves in proportion with the drawer\'s height, from 0 at res
   assert.equal(followLift({ drawerH: 69, restH: 69, fullH: 69 }), 0);
 });
 
-test('DR3: no follow jump of either map passes a padding, and the web map never sets one', { todo: 'test first' }, () => {
+test('DR3: no follow jump of either map passes a padding, and the web map never sets one', () => {
   const web = src(WEB);
   const native = src(NATIVE);
   assert.ok(!/setPadding\s*\(/.test(web) && !/setPadding\s*\(/.test(native), 'no map sets a padding it would keep');
@@ -85,11 +85,11 @@ test('DR3: no follow jump of either map passes a padding, and the web map never 
   assert.ok((web.match(/liftedCenter\(/g) ?? []).length >= 2, 'the web follow (the glide frame and the recenter) jumps to the lifted centre');
   assert.ok(/liftedCenter\(/.test(native), 'the native follow jumps to the lifted centre');
   for (const m of web.matchAll(/jumpTo\(([^;]*liftedCenter[^;]*)\)/g)) assert.ok(!/padding/.test(m[1]), `a follow jump with a padding: ${m[1]}`);
-  assert.ok(/liftFollow\s*\(/.test(web) && /liftFollow\s*\(/.test(native), 'both maps take the lift through their handle');
+  assert.ok(/liftFollow\s*[:(]/.test(web) && /liftFollow\s*[:(]/.test(native), 'both maps take the lift through their handle');
   assert.ok(/onHeight=\{[^}]*liftFollow\(followLift\(/.test(src('app/walk.tsx')), 'the walk\'s drawer tells the map its lift');
 });
 
-test('DR4: the ring\'s fit padding has its middle where the lift keeps the walker', { todo: 'test first' }, async () => {
+test('DR4: the ring\'s fit padding has its middle where the lift keeps the walker', async () => {
   const { aboveDrawer, followLift } = await load();
   const pad = aboveDrawer({ top: 24, drawerH: 506, side: 24 });
   const H = 844;
@@ -100,7 +100,7 @@ test('DR4: the ring\'s fit padding has its middle where the lift keeps the walke
   assert.equal(H - pad.bottom, H - 506 - 24);
 });
 
-test('DR4: the follow waits while the ring\'s fit has not landed, and follows once it has', { todo: 'test first' }, async () => {
+test('DR4: the follow waits while the ring\'s fit has not landed, and follows once it has', async () => {
   const { ringHolds } = await load();
   assert.equal(ringHolds({ ringKey: 0, landedKey: 0 }), false, 'no ring: nothing holds the follow');
   assert.equal(ringHolds({ ringKey: 100800, landedKey: 0 }), true, 'the ring\'s fit is on its way');

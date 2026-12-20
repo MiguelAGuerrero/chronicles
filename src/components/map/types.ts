@@ -381,6 +381,11 @@ export interface WalkMapHandle {
   /** Eases the bearing back to north, keeping the centre and zoom (CP4). */
   resetNorth(): void;
   /**
+   * While following, the camera keeps the walker this many pixels above the screen's middle (0: the middle), told outside React
+   * on each frame of the walk's drawer (specs/walk-map-above-drawer, DR1, DR2). A centre only: the map keeps no padding (DR3).
+   */
+  liftFollow(px: number): void;
+  /**
    * One frame of a replay, drawn now and without a render (replay ceremony RC1-RC3): the walker, the camera and how
    * much of the walked line shows, together. Null ends the telling: the walker goes, and the line with it once the
    * map has drawn the trace it is given as a prop.

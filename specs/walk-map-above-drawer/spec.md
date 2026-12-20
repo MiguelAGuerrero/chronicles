@@ -115,7 +115,7 @@ The follow camera's hosts (`grep -rn "follow=" src`) and the drawer's (`grep -rn
   in the middle of the map above the drawer's top edge, and in the middle of the map's width, within 8 px, at 390 x 844 and at
   320 x 568, the map turned or north-up, with Places on (the ring drawn) and off; lowered, it is in the middle of the screen as
   today.
-- **DR2. With the drawer, not after it.** The camera moves with the drawer: a raise, a lowering and a drag of its grip move the dot
+- **DR2. With the drawer, not after it.** The camera moves with the drawer: a raise, a lowering and a drag of the drawer (its grip or its numbers) move the dot
   in the same frames as the drawer's edge (at once with reduced motion); a pan while it is up stops following as today, so a later
   fix leaves the camera where the pan left it.
 - **DR3. Nothing left on the map.** After the drawer is lowered, the dot is in the middle of the screen again, and a later fit

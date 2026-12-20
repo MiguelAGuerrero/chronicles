@@ -51,6 +51,7 @@ import { reach } from '../lib/explore/reach';
 import { reachLine } from '../lib/explore/reach/rule';
 import { db } from '../lib/db';
 import { focusOn } from '../lib/focus';
+import { aboveDrawer, followLift, ringHolds } from '../lib/followLift';
 import { boundsOf, type Bounds, distanceM, distanceToLinesM, nearPoints, pausedMs } from '../lib/geo';
 import { capturesHere, type HereResult } from '../lib/here';
 import { groupFirst, groupRadiusM, MEMORY_RULES, memoriesNear, memoryReader } from '../lib/memories';
@@ -973,6 +974,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
   const ringFit = useMemo(() => (ring ? boundsOf([ring.center], ring.radiusM * 1.15) : null), [ring]);
   // Each new range refits the map to the ring, in the part left above the raised drawer.
   const ringKey = ring ? 100000 + ring.radiusM : 0;
+  // The ring's fit that last landed: the follow waits for each raise's and each range's own (DR4).
+  const [ringLanded, setRingLanded] = useState(0);
   const drawerH = raisedHeight(screenH, BAR_H + insets.bottom);
   // Remind me here (v1 slice 4): a flagged capture comes back when this walk
   // passes it (R2, R3). The web checks on each accepted fix in the open walk's
@@ -1282,6 +1285,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
       return;
     }
     if (u) {
+      // Each raise's ring fits first, then the follow takes over (DR4).
+      setRingLanded(0);
       setSpot(null);
       setMarkOpen(null);
       setMemory(null);
@@ -1574,7 +1579,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
         walkerHeading={live.heading}
         // Not while a route is found: the street read moves the camera itself.
         // Drawing holds the map where it is: a new fix never moves it under a tap (GW8).
-        follow={following && !exploreUp && !navigation.finding && !navigation.preview && !ring && !isDrawing ? live.here : null}
+        // The ring follows too (the owner, Dec 20, DR4): only while its fit lands does the camera wait, so no jump cuts it.
+        follow={following && !exploreUp && !navigation.finding && !navigation.preview && !ringHolds({ ringKey, landedKey: ringLanded }) && !isDrawing ? live.here : null}
         drawing={drawing.line}
         onPress={(at, radiusM) => {
           layers.closePanel();
@@ -1639,10 +1645,17 @@ function WalkScreen(props: { onMinimize: () => void }) {
         borders={draw?.borders ?? drawn.borders}
         fitBounds={fit.bounds}
         fitKey={fit.key}
-        onFitSettled={(k: number) => setRestore((r) => restoreAfter(r, k))}
+        onFitSettled={(k: number) => {
+          setRestore((r) => restoreAfter(r, k));
+          // The ring's fit landed: the follow takes over where it put the walker (DR4).
+          if (ring && k === ringKey) setRingLanded(k);
+        }}
         fitPadding={draw?.fitPadding ?? (previewFit
           ? { top: insets.top + 24, bottom: wraps ? previewFitBottom({ cardBottom: cardAt.bottom, cardHeight: previewH, top: insets.top + 24, canvasHeight: screenH }) : cardAt.bottom + 300, left: 24, right: 24 }
-          : { top: insets.top + 24, bottom: drawerH - BAR_H - insets.bottom + 16, left: 24, right: 24 })}
+          : ring
+            // The ring is framed in the part above the raised drawer, its middle where the follow keeps you (DR4).
+            ? aboveDrawer({ top: insets.top + 24, drawerH, side: 24 })
+            : { top: insets.top + 24, bottom: drawerH - BAR_H - insets.bottom + 16, left: 24, right: 24 })}
         onCameraChange={onCam}
         // One finger pans the map with the sheet up too, and the camera follows again once it is lowered (XN4).
         onUserMove={() => {
@@ -2101,6 +2114,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
         areaHeight={screenH}
         locked={recordingVoice}
         heading={<Text style={styles.spotTitle} accessibilityRole="header">This walk</Text>}
+        // The map keeps you above the drawer as it moves (specs/walk-map-above-drawer, DR1, DR2).
+        onHeight={(h, rest, full) => mapRef.current?.liftFollow(followLift({ drawerH: h, restH: rest, fullH: full }))}
         // Named with what it draws, word for word, as the ready bar's twin is (tend walk-screen 12, audit 12): read each second
         // by the bar's own summary, never a live region.
         summaryLabel={(t) => walkSummaryLabel({ elapsedMs: walk ? t - walk.started_at - pausedMs(pauses, walk.started_at, t) : 0, distanceM: live.distanceM, rideM: live.rideM, units })}

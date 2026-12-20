@@ -33,6 +33,7 @@ import { hopLines, hopsKey, revealedRuns } from '../../lib/ceremony/reveal';
 import { perfCount } from '../../lib/perfCount';
 import { litStreets } from '../../lib/replay';
 import { distanceM } from '../../lib/geo';
+import { liftedCenter } from '../../lib/followLift';
 import { releaseSwipe, SNAP } from '../../lib/atlas/snap';
 import { capFitBounds } from '../../lib/zoomOut';
 import type { DotSource } from '../../lib/liveDot';
@@ -345,6 +346,11 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const shownMarks = useMemo(() => marksIn, [marksKey]);
   const jump = useCallback((to: { center: LngLat; zoom?: number }) => cameraRef.current?.jumpTo(to), []);
+  // The walk's raised drawer (DR1, DR2): the lift, told through the handle into a store only `GlideFollow` reads, so a drawer frame
+  // never renders the map; the zoom and bearing it is reckoned at are the ones the map last reported (unverified on a device).
+  const [lift] = useState(() => createStore<number>(0));
+  const camZoom = useRef(props.initialZoom ?? 16);
+  const camAt = useCallback(() => ({ zoom: camZoom.current, bearing: lastBearing.current }), []);
   // A replay's path (replay ceremony RC1-RC3, RC9; decision 0206): its frames come through the handle, outside React,
   // into a store only the replay's own dot and lines read, so a frame never renders the map. The camera is told where
   // to be in the same call as the dot. The line is sent as data, cut where it ends: whether MapLibre RN can reveal a
@@ -455,6 +461,9 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
     },
     // A phone's screen reader moves on by itself when the compass goes (unverified on a device).
     focus() {},
+    liftFollow(px) {
+      lift.set(px);
+    },
     resetNorth() {
       void cameraRef.current?.setStop({ bearing: 0, duration: props.animate === false || reduced ? 0 : MOTION.camera });
     },
@@ -548,6 +557,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
           regionChanged.current?.();
           props.onMoveState?.(false);
           const { zoom, center, bearing } = e.nativeEvent;
+          camZoom.current = zoom;
           swiper.at([center[0], center[1]], zoom);
           const nb = typeof bearing === 'number' ? Math.round(bearing / 5) * 5 : 0;
           if (nb !== namesBearingNow.current) {
@@ -645,7 +655,7 @@ export const WalkMap = forwardRef<WalkMapHandle, WalkMapProps>(function WalkMap(
         <ReplayDot store={replayShown} />
         {/* The storefront names (DC1-DC6, DC14, DC16), the map's own text. Unverified on a device. */}
         <StorefrontNamesSource data={storefrontNameData} layers={nameLayers} beforeId={namesBelow} />
-        <GlideFollow frames={frames} walker={props.walker} heading={props.walkerHeading} enabled={glideOn} source={props.walkerSource} ready={ready} follow={props.follow} followZoom={props.followZoom} jump={jump} />
+        <GlideFollow frames={frames} walker={props.walker} heading={props.walkerHeading} enabled={glideOn} source={props.walkerSource} ready={ready} follow={props.follow} followZoom={props.followZoom} jump={jump} lift={lift} camAt={camAt} />
         {/* Memories from earlier walks: the same pins, faint, with their own tap (MR1-MR4), drawn
             before this walk's pins so those stay on top (audit 6). */}
         <MemoryPinMarkers pins={memoryPins} sets={sets} reminded={reminded} now={props.now ?? openedAt} pressable={!!props.onMemoryPress} handlers={handlers} standOn={standOn} zoom={view?.zoom ?? props.initialZoom ?? 16} bearing={namesBearing} />
@@ -1106,18 +1116,23 @@ const PointsSource = memo(function PointsSource({ frames, walker, heading, enabl
   );
 });
 
+const sameLift = (n: number) => n;
+
 /** The follow camera: rides the gliding dot, so the camera and the dot move together. Draws nothing. */
-const GlideFollow = memo(function GlideFollow(p: GlideIn & { ready: boolean; follow: LngLat | null | undefined; followZoom: number | null | undefined; jump: (to: { center: LngLat; zoom?: number }) => void }) {
+const GlideFollow = memo(function GlideFollow(p: GlideIn & { ready: boolean; follow: LngLat | null | undefined; followZoom: number | null | undefined; jump: (to: { center: LngLat; zoom?: number }) => void; lift: Store<number>; camAt: () => { zoom: number; bearing: number } }) {
   const g = useGlideShown(p.frames, p.walker, p.heading, p.enabled, p.source);
-  const { ready, follow, followZoom, enabled, jump } = p;
+  const px = useStore(p.lift, sameLift);
+  const { ready, follow, followZoom, enabled, jump, camAt } = p;
   useEffect(() => {
     if (!ready || !follow) return;
     // The replay holds a zoom while it follows (RR3; unverified on a device).
     const zoom = followZoom == null ? undefined : Math.round(followZoom * 100) / 100;
     // Gliding (the live walk), the camera rides the dot; otherwise it goes where `follow` says (a ceremony's camera, audit 25).
-    const center = enabled ? (g.walker ?? follow) : follow;
+    // Above the walk's raised drawer the walker is kept `px` above the middle: a centre only, no padding (DR1, DR3).
+    const cam = camAt();
+    const center = liftedCenter(enabled ? (g.walker ?? follow) : follow, px, zoom ?? cam.zoom, cam.bearing);
     jump(zoom == null ? { center } : { center, zoom });
-  }, [ready, follow, followZoom, enabled, g.walker, jump]);
+  }, [ready, follow, followZoom, enabled, g.walker, jump, px, camAt]);
   return null;
 });
 

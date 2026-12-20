@@ -75,7 +75,7 @@ async function run(h) {
   // ---- DR1, lowered: the middle of the screen, as today.
   const g0 = await geom(pg);
   const mid0 = [g0.canvas.x + g0.canvas.w / 2, g0.canvas.y + g0.canvas.h / 2];
-  check.todo(near(g0.dot, mid0, 2), `DR1: lowered, the dot is in the middle of the screen as today (${JSON.stringify({ dot: g0.dot, mid0 })})`);
+  check(near(g0.dot, mid0, 2), `DR1: lowered, the dot is in the middle of the screen as today (${JSON.stringify({ dot: g0.dot, mid0 })})`);
   const rest = g0.barH;
 
   // ---- DR2: a raise moves the dot in the same frames as the drawer's edge.
@@ -87,23 +87,23 @@ async function run(h) {
   const full = g1.barH;
   const steps = inStep(rising, g1.canvas, rest, full);
   const moving = steps.filter((s) => s.barH > rest + 4 && s.barH < full - 4);
-  check.todo(moving.length >= 3 && moving.every((s) => Math.abs(s.y - s.want) <= 8),
+  check(moving.length >= 3 && moving.every((s) => Math.abs(s.y - s.want) <= 8),
     `DR2: mid-raise, the dot is between where it began and where it ends, in step with the drawer's edge (${JSON.stringify(moving.slice(0, 12))})`);
 
   // ---- DR1, raised, Places off, 390 x 844, north-up.
-  check.todo(near(g1.dot, aboveMiddle(g1)), `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places off, 390 x 844 (${JSON.stringify({ dot: g1.dot, want: aboveMiddle(g1), barTop: g1.barTop })})`);
+  check(near(g1.dot, aboveMiddle(g1)), `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places off, 390 x 844 (${JSON.stringify({ dot: g1.dot, want: aboveMiddle(g1), barTop: g1.barTop })})`);
   await shot(pg, 'drawerfollow-raised-390');
   // A later fix: still there.
   await fix(c, at(-0.5, -0.46));
   await pg.waitForTimeout(2500);
   const g1b = await geom(pg);
-  check.todo(near(g1b.dot, aboveMiddle(g1b)), `DR1: a later fix keeps the dot above the drawer, following (${JSON.stringify({ dot: g1b.dot, want: aboveMiddle(g1b) })})`);
+  check(near(g1b.dot, aboveMiddle(g1b)), `DR1: a later fix keeps the dot above the drawer, following (${JSON.stringify({ dot: g1b.dot, want: aboveMiddle(g1b) })})`);
   // Turned: the lift is along the screen's down, whatever the bearing.
   await pg.evaluate(() => window.__turn?.(90));
   await fix(c, at(-0.5, -0.48));
   await pg.waitForTimeout(2500);
   const gt = await geom(pg);
-  check.todo(near(gt.dot, aboveMiddle(gt)), `DR1: with the map turned, the dot stays in the middle of the map above the drawer (${JSON.stringify({ dot: gt.dot, want: aboveMiddle(gt) })})`);
+  check(near(gt.dot, aboveMiddle(gt)), `DR1: with the map turned, the dot stays in the middle of the map above the drawer (${JSON.stringify({ dot: gt.dot, want: aboveMiddle(gt) })})`);
   await shot(pg, 'drawerfollow-turned-390');
   await pg.evaluate(() => window.__turn?.(0));
   await pg.waitForTimeout(800);
@@ -114,15 +114,15 @@ async function run(h) {
   await pg.waitForTimeout(1600);
   const falling = inStep(await pg.evaluate(() => window.__dr), g1.canvas, rest, full).filter((s) => s.barH > rest + 4 && s.barH < full - 4);
   const g2 = await geom(pg);
-  check.todo(falling.length >= 3 && falling.every((s) => Math.abs(s.y - s.want) <= 8), `DR2: a lowering moves the dot down with the drawer's edge (${JSON.stringify(falling.slice(0, 12))})`);
-  check.todo(near(g2.dot, [g2.canvas.x + g2.canvas.w / 2, g2.canvas.y + g2.canvas.h / 2], 2), `DR3: lowered, the dot is back in the middle of the screen (${JSON.stringify({ dot: g2.dot })})`);
+  check(falling.length >= 3 && falling.every((s) => Math.abs(s.y - s.want) <= 8), `DR2: a lowering moves the dot down with the drawer's edge (${JSON.stringify(falling.slice(0, 12))})`);
+  check(near(g2.dot, [g2.canvas.x + g2.canvas.w / 2, g2.canvas.y + g2.canvas.h / 2], 2), `DR3: lowered, the dot is back in the middle of the screen (${JSON.stringify({ dot: g2.dot })})`);
   const pad = await pg.evaluate(() => window.__padding?.() ?? null);
-  check.todo(!!pad && ['top', 'bottom', 'left', 'right'].every((k) => pad[k] === 0), `DR3: after a raise and a lowering, the map's padding is 0 on every side (${JSON.stringify(pad)})`);
+  check(!!pad && ['top', 'bottom', 'left', 'right'].every((k) => pad[k] === 0), `DR3: after a raise and a lowering, the map's padding is 0 on every side (${JSON.stringify(pad)})`);
   await shot(pg, 'drawerfollow-lowered-390');
 
-  // ---- DR2: a drag of the grip moves the dot with it.
+  // ---- DR2: a drag of the drawer (its numbers take hold, as its grip does) moves the dot with it.
   {
-    const grip = await pg.locator(id('walk-grip')).boundingBox();
+    const grip = await pg.locator(id('walk-summary')).boundingBox();
     const gx = grip.x + grip.width / 2;
     const gy = grip.y + grip.height / 2;
     await pg.mouse.move(gx, gy);
@@ -133,7 +133,7 @@ async function run(h) {
     const gd = await geom(pg);
     const lift = (Math.min(Math.max(gd.barH, rest), full) - rest) / (full - rest) * (full / 2);
     const want = gd.canvas.y + gd.canvas.h / 2 - lift;
-    check.todo(gd.barH > rest + 40 && gd.barH < full && Math.abs(gd.dot[1] - want) <= 8, `DR2: a drag of the grip moves the dot with it (${JSON.stringify({ barH: gd.barH, dot: gd.dot, want: r1(want) })})`);
+    check(gd.barH > rest + 40 && gd.barH < full && Math.abs(gd.dot[1] - want) <= 8, `DR2: a drag of the drawer moves the dot with it (${JSON.stringify({ barH: gd.barH, dot: gd.dot, want: r1(want) })})`);
     await pg.mouse.move(gx, gy, { steps: 6 });
     await pg.mouse.up();
     await pg.waitForTimeout(1500);
@@ -145,7 +145,7 @@ async function run(h) {
   await pg.click(id('walk-summary'));
   await pg.waitForTimeout(120);
   const gr = await geom(pg);
-  check.todo(gr.barH >= full - 1 && near(gr.dot, aboveMiddle(gr)), `DR2: with reduced motion, the dot is above the drawer at once (${JSON.stringify({ barH: gr.barH, dot: gr.dot, want: aboveMiddle(gr) })})`);
+  check(gr.barH >= full - 1 && near(gr.dot, aboveMiddle(gr)), `DR2: with reduced motion, the dot is above the drawer at once (${JSON.stringify({ barH: gr.barH, dot: gr.dot, want: aboveMiddle(gr) })})`);
   await pg.click(id('walk-done'));
   await pg.waitForTimeout(300);
   await pg.emulateMedia({ reducedMotion: 'no-preference' });
@@ -157,40 +157,45 @@ async function run(h) {
   await pg.waitForTimeout(1000);
   const g4 = await geom(pg);
   const ring1 = await ringBox(pg);
-  check.todo(!!ring1 && near(g4.dot, aboveMiddle(g4)) && ring1.top >= g4.canvas.y && ring1.bottom <= g4.barTop,
+  check(!!ring1 && near(g4.dot, aboveMiddle(g4)) && ring1.top >= g4.canvas.y && ring1.bottom <= g4.barTop,
     `DR4: with Places on, raising fits the ring above the drawer, the dot in its middle (${JSON.stringify({ dot: g4.dot, want: aboveMiddle(g4), ring1, barTop: g4.barTop })})`);
-  check.todo(near(g4.dot, aboveMiddle(g4)), `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places on, 390 x 844 (${JSON.stringify({ dot: g4.dot, want: aboveMiddle(g4) })})`);
+  check(near(g4.dot, aboveMiddle(g4)), `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places on, 390 x 844 (${JSON.stringify({ dot: g4.dot, want: aboveMiddle(g4) })})`);
   await shot(pg, 'drawerfollow-ring-390');
   await fix(c, at(-0.5, -0.44));
   await pg.waitForTimeout(2500);
   const g4b = await geom(pg);
   const ring1b = await ringBox(pg);
-  check.todo(!!ring1b && near(g4b.dot, aboveMiddle(g4b)) && ring1b.top >= g4b.canvas.y && ring1b.bottom <= g4b.barTop,
+  check(!!ring1b && near(g4b.dot, aboveMiddle(g4b)) && ring1b.top >= g4b.canvas.y && ring1b.bottom <= g4b.barTop,
     `DR4: once the ring's fit lands, a later fix leaves the dot above the drawer and the ring whole above its edge (${JSON.stringify({ dot: g4b.dot, want: aboveMiddle(g4b), ring1b, barTop: g4b.barTop })})`);
   // DR3: lowered and raised again, the ring's fit lands on the same box.
   await lower(pg);
   await raise(pg);
   await pg.waitForTimeout(1000);
   const ring2 = await ringBox(pg);
-  check.todo(!!ring1b && !!ring2 && ['top', 'bottom', 'left', 'right'].every((k) => Math.abs(ring1b[k] - ring2[k]) <= 2),
+  check(!!ring1b && !!ring2 && ['top', 'bottom', 'left', 'right'].every((k) => Math.abs(ring1b[k] - ring2[k]) <= 2),
     `DR3: after a raise and a lowering, raising with Places on fits the ring to the same box, within 2 px (${JSON.stringify({ ring1b, ring2 })})`);
 
   // ---- DR2: a pan while it is up stops following.
   {
     const g = await geom(pg);
     const x = g.canvas.x + g.canvas.w / 2;
-    const y = g.canvas.y + 60;
-    await pg.mouse.move(x, y);
+    // Between the top row and the drawer, on bare map.
+    const y = g.barTop - 90;
+    await pg.mouse.move(x - 40, y);
     await pg.mouse.down();
-    await pg.mouse.move(x + 60, y + 40, { steps: 8 });
+    await pg.mouse.move(x + 40, y + 30, { steps: 10 });
     await pg.mouse.up();
     await pg.waitForTimeout(600);
+    const cam = async () => ((await pg.locator('.maplibregl-map').first().getAttribute('data-center')) || '0,0').split(',').map(Number);
     const before = await geom(pg);
-    await fix(c, at(-0.5, -0.4));
+    const cam0 = await cam();
+    await fix(c, at(-0.4, -0.4));
     await pg.waitForTimeout(2500);
     const after = await geom(pg);
+    const cam1 = await cam();
     const moved = before.dot && after.dot ? Math.hypot(after.dot[0] - before.dot[0], after.dot[1] - before.dot[1]) : 0;
-    check.todo(moved > 15 && !near(after.dot, aboveMiddle(after)), `DR2: a pan while it is up stops following: a later fix leaves the camera where the pan left it (${JSON.stringify({ before: before.dot, after: after.dot, moved: r1(moved) })})`);
+    const camMoved = Math.hypot((cam1[0] - cam0[0]) * 111320 * Math.cos((cam0[1] * Math.PI) / 180), (cam1[1] - cam0[1]) * 111320);
+    check(moved > 15 && camMoved < 1 && !near(after.dot, aboveMiddle(after)), `DR2: a pan while it is up stops following: a later fix leaves the camera where the pan left it (${JSON.stringify({ before: before.dot, after: after.dot, moved: r1(moved), camMoved: r1(camMoved) })})`);
     await lower(pg);
     await pg.click(id('recenter')).catch(() => {});
     await pg.waitForTimeout(1500);
@@ -203,7 +208,7 @@ async function run(h) {
   await pg.waitForTimeout(1000);
   const s4 = await geom(pg);
   const sRing = await ringBox(pg);
-  check.todo(near(s4.dot, aboveMiddle(s4)) && !!sRing && sRing.top >= s4.canvas.y && sRing.bottom <= s4.barTop,
+  check(near(s4.dot, aboveMiddle(s4)) && !!sRing && sRing.top >= s4.canvas.y && sRing.bottom <= s4.barTop,
     `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places on, 320 x 568 (${JSON.stringify({ dot: s4.dot, want: aboveMiddle(s4), sRing, barTop: s4.barTop })})`);
   await shot(pg, 'drawerfollow-ring-320x568');
   await lower(pg);
@@ -211,7 +216,7 @@ async function run(h) {
   await pg.waitForTimeout(800);
   await raise(pg);
   const s1 = await geom(pg);
-  check.todo(near(s1.dot, aboveMiddle(s1)), `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places off, 320 x 568 (${JSON.stringify({ dot: s1.dot, want: aboveMiddle(s1), barTop: s1.barTop })})`);
+  check(near(s1.dot, aboveMiddle(s1)), `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places off, 320 x 568 (${JSON.stringify({ dot: s1.dot, want: aboveMiddle(s1), barTop: s1.barTop })})`);
   await shot(pg, 'drawerfollow-raised-320x568');
   await lower(pg);
   await switchLayer(pg, 'places', true);

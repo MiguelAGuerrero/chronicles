@@ -2,7 +2,7 @@
 
 From: the owner's /investigate, 2026-11-20, picking the walk drawer's deferred item: "With This walk or the settings
 menu up, your dot and trace sit under the raised drawer, so the visible map is mostly empty ground; only the Explore
-section's ring is fitted. The riding capture buttons can also cover a pin." Queued as G9. Status: queued.
+section's ring is fitted. The riding capture buttons can also cover a pin." Queued as G9. Status: built in walk-map-above-drawer (Dec 20, on today's drawer).
 
 The drawer this is about is the walk drawer sections slice (`specs/walk-drawer-sections`, built Nov 19 on
 `claude/serene-sagan-lz8nzp`, not yet on `main`). On `main` the same raised drawer holds the walk's settings in one
