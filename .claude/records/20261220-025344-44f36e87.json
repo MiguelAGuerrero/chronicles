@@ -1,0 +1,56 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [loop] (low) After Back from What I'm into, reached by the Explore tab's Everyday places link, focus is nowhere on the web: the tab's Layers panel unmounts with the tab's focus (`focused && !spot`, `src/app/(tabs)/explore.tsx`) and closes, so the link's row is gone and nothing takes focus back, where `PageRow` puts it back on its row (WI14). Shape: focus the Layers button after Back. `tend explore T91`'s diff review, the auditor's 2 and the ux-reviewer's 4 (low)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Explore atlas"
+      ],
+      "body": "- [loop] (low) `tend explore T91`'s tests leave two gaps: the everyday journey's Enter check logs where focus was (`focusedOn`) without asserting it is the link, and nothing rendered checks that the panel shows no `layer-link-everyday` with Everyday places off (only a source pin, `exploreIntoLink.test.ts`). The diff review, the auditor's 6 (low)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigate, ready"
+      ],
+      "body": "- [loop] (low) Navigate's Layers panel says \"Set in What I’m into.\" in plain muted words while the Explore tab's same words are a link (`tend explore T91`): the same words act on one map and not the other. The shape barred changing Navigate's line; the way there is Walk settings' row. A link there too, or other words. `tend explore T91`'s diff review, the ux-reviewer's 3 (low)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Reactions (RX1-RX36, decision 0176)"
+      ],
+      "body": "- [loop] (low) **Reaction links** (`tend explore T91`'s diff review, the auditor's 5; inferred, not run): a reaction link is a `Pressable` with `role=\"link\"` (`src/components/reactions/ReactionMarks.tsx` l.34) and no key handler, and react-native-web's press responder leaves a link's Enter to an `<a>` (`node_modules/react-native-web/dist/modules/usePressEvents/PressResponder.js` l.209-224), so on the web Enter on a focused reaction link likely does nothing, as the Everyday places link's did until `linkKeys`. To investigate: press Enter on one in a journey; the fix the react-native-web rule names.\n"
+    },
+    {
+      "argv": [
+        "open",
+        "set",
+        "EP1's words, and the layers and What I'm into rules', after"
+      ],
+      "body": "- **EP1's words, and the layers and What I'm into rules', after `tend explore T91`** (Dec 20; the proxy's yes under decision 0157, 2026-12-19, to T91, after /vision aligned; `specs/everyday-places/spec.md`, decision 0302's \"Later, as its own item (Recommended)\"). What ships: on the Explore tab the Layers panel's Everyday places line names the kinds (\"Cafés and Antiques.\") or says \"No kinds picked yet.\", then a link, \"Set in What I’m into.\" (with none picked, \"Pick them in What I’m into.\"), that opens What I'm into over the tab at its Everyday places heading (`?at=everyday`); Back returns to the map; Navigate's line is as it was. The landing and the empty words are the owner's answers in person at the diff review, 2026-12-20: \"Open at Everyday places (Recommended)\" and \"Change the words now\". Still saying the old: EP1's \"so the Explore tab's line names the kinds alone (\"Cafés and Antiques.\") or says \"No kinds picked yet.\"\", and the Decisions bullet \"**The Layers line** … On the Explore tab, which has no way to the page yet, the line names the kinds alone, or says \"No kinds picked yet.\" (steward 3)\"; `.claude/rules/layers.md`'s Everyday places line \"`reach` true only where the map has a way to What I'm into (Navigate's), so the Explore tab's names the kinds alone\"; `.claude/rules/what-im-into.md`'s opening \"reached by one row, \"What I’m into ›\" (`IntoRow`), in the ready bar's settings with Explore chosen and in the walk's drawer with Explore on\". The loop never edits a spec or changes a rule line `main` holds (it added a line to each rule). The wording for the spec (the repo's mirror and the doc), in EP1: replace \"so the Explore tab's line names the kinds alone (\"Cafés and Antiques.\") or says \"No kinds picked yet.\"\" with \"so the Explore tab's line names the kinds (\"Cafés and Antiques.\") or says \"No kinds picked yet.\", then a link, \"Set in What I’m into.\" or with none picked \"Pick them in What I’m into.\", that opens What I'm into over the tab at its Everyday places heading; Back returns to the map (T91)\"; in the Decisions bullet, replace \"On the Explore tab, which has no way to the page yet, the line names the kinds alone, or says \"No kinds picked yet.\" (steward 3)\" with \"On the Explore tab the line names the kinds, or says \"No kinds picked yet.\", then the link \"Set in What I’m into.\" (\"Pick them in What I’m into.\" with none) to the page's Everyday places section (steward 3; T91)\". For the rules: in layers.md, \"so the Explore tab's names the kinds alone\" becomes \"so the Explore tab's names the kinds alone and its panel draws the link after it (`links`)\"; in what-im-into.md, \"reached by one row\" becomes \"reached by one row … and from the Explore tab's Layers panel, by the Everyday places line's link, which opens it at Everyday places\".\n",
+      "target": "sha256:9f081d4329df7f357b6be99c99106de31c5b185c77c1fea6db76aa6b1793c7a6"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T91 yes** (2026-12-20, base 0021cf98), `--deploy main`. One build: T91.\n  - Commits: `tend explore T91` (on the Explore tab the Everyday places line ends \"Set in What I’m into.\", a link in ink, underlined, 44 px tall, that opens What I'm into over the tab as Walk settings' row does, Back or Escape returning to the map; Enter opens it on the web; `LayersControl` gains `links`, Navigate's hosts pass none); `tend explore T91` (with no kind picked the link reads \"Pick them in What I’m into.\": the owner's answer in person at the review, Dec 20, \"Change the words now\"); `tend explore audit 61` (the link opens the page at its Everyday places heading, `?at=everyday` beside HK6's kinds; the owner's answer in person, Dec 20, \"Open at Everyday places (Recommended)\"; docs/PRODUCT.md says the link); the run's record in two commits.\n  - Answered: T91 (the proxy's yes under 0157, 2026-12-19, after /vision aligned; built). At the review, the owner in person, Dec 20: \"Open at Everyday places (Recommended)\"; \"Change the words now\"; and, asked how with the one-fix cap, \"Both now, I waive the cap\": the cap waived by the owner for this run only.\n  - /vision on the built words: aligned (earn; touches no Never line; Always \"Counts are words\" and \"Restraint\" kept; decisions 0167, 0294, 0302); Open none.\n  - Filed: four `[loop]` lows (focus after Back and the journey's two gaps under Explore atlas; Navigate's same words plain under Navigate, ready; reaction links' Enter on the web, inferred, under Reactions); \"Open before the loop\": EP1's words and the layers and What I'm into rules' lines after `tend explore T91`. The inbox's age moved nothing. G9 (the owner's yes) and the T72 mock-up wait: one build per run.\n  - Review: diff (the auditor, the ux-reviewer and the steward, one round): accepted 1 (the auditor's 1 = the ux-reviewer's 1 = the steward's 1, medium, fixed as audit 61) and 1 more by the owner's answer (the auditor's 3 = the ux-reviewer's 2, the empty words), deferred 4 (filed `[loop]` low), the auditor's 4 fixed in the docs (PRODUCT.md), rejected 0, high 0; the steward: no breach.\n  - Journeys: everyday, launch. npm test 4704 pass, 1 todo not mine.\n  - Balance: not read (an inbox run). Lenses not run (an inbox run); lens 0: E-explore-2 and E-explore-4 met this run, E-explore-1 and E-explore-3 met at their last runs (not rerun: their screens unchanged). Nothing here has run on a phone.\n"
+    }
+  ]
+}
