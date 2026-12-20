@@ -1,0 +1,203 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-20T05:40:00Z"
+},
+"title": "Car ground names mock-up",
+"launch": {
+"view": "canvas"
+},
+"pages": [],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Today at 390 px, at its best: the one name, at the area's heart"
+},
+"DeepToday.dc.html": {
+"x": 0,
+"y": 964,
+"w": 390,
+"h": 844,
+"title": "Today at 390 px: deep in a large area, far from its heart (no name)"
+},
+"DeepBest.dc.html": {
+"x": 470,
+"y": 964,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, best: the same screen, a name about once a screen"
+},
+"DeepWorst.dc.html": {
+"x": 940,
+"y": 964,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, worst: the grid's names fall under Plan an outing and the sheet (none until the map moves)"
+},
+"WalkToday.dc.html": {
+"x": 0,
+"y": 1928,
+"w": 390,
+"h": 844,
+"title": "Today at 390 px: the walk, zoomed out to 15 inside the car ground (no name)"
+},
+"WalkBest.dc.html": {
+"x": 470,
+"y": 1928,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, best: between 15 and 16, the coarse set, one name (drawn over the walk at 15)"
+},
+"WalkWorst.dc.html": {
+"x": 940,
+"y": 1928,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, worst: at 15, the coarse set at its closest, two names a screen's width apart"
+},
+"ArmToday.dc.html": {
+"x": 0,
+"y": 2892,
+"w": 390,
+"h": 844,
+"title": "Today at 390 px: an arm two cells wide reaching from a named area (no name; the arm drawn over the real map)"
+},
+"ArmBest.dc.html": {
+"x": 470,
+"y": 2892,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, best: the arm named where it crosses the screen"
+},
+"ArmWorst.dc.html": {
+"x": 940,
+"y": 2892,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, worst: the arm's nearest name a screen along it (none in view)"
+},
+"Explore320Today.dc.html": {
+"x": 0,
+"y": 3856,
+"w": 320,
+"h": 700,
+"title": "Today at 320 px: Explore's map above the sheet, inside the car ground (no name)"
+},
+"Explore320Best.dc.html": {
+"x": 470,
+"y": 3856,
+"w": 320,
+"h": 700,
+"title": "Recommended at 320 px, best: one name in the map above the sheet"
+},
+"Explore320Worst.dc.html": {
+"x": 940,
+"y": 3856,
+"w": 320,
+"h": 700,
+"title": "Recommended at 320 px, worst: the names fall under the title card and the sheet (none in view, about one time in three)"
+},
+"PairToday.dc.html": {
+"x": 0,
+"y": 4676,
+"w": 390,
+"h": 844,
+"title": "Today at 390 px: two areas read; this one's name at its heart, which moves as more of it is read"
+},
+"PairBest.dc.html": {
+"x": 470,
+"y": 4676,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, best: the grid's name stays where it was as the second area comes into the read"
+},
+"PairWorst.dc.html": {
+"x": 940,
+"y": 4676,
+"w": 390,
+"h": 844,
+"title": "Recommended at 390 px, worst: a name added at the room's farthest point (an arm's or lobe's) moves when more is read"
+}
+},
+"order": [
+"Main.dc.html",
+"DeepToday.dc.html",
+"DeepBest.dc.html",
+"DeepWorst.dc.html",
+"WalkToday.dc.html",
+"WalkBest.dc.html",
+"WalkWorst.dc.html",
+"ArmToday.dc.html",
+"ArmBest.dc.html",
+"ArmWorst.dc.html",
+"Explore320Today.dc.html",
+"Explore320Best.dc.html",
+"Explore320Worst.dc.html",
+"PairToday.dc.html",
+"PairBest.dc.html",
+"PairWorst.dc.html"
+],
+"notes": {
+"row0": {
+"x": -460,
+"y": 0,
+"w": 400,
+"size": "m",
+"fill": "gray",
+"text": "Today's one name per area, at its best."
+},
+"row1": {
+"x": -460,
+"y": 964,
+"w": 400,
+"size": "m",
+"fill": "gray",
+"text": "1. A screen deep in a large area, far from its heart, at walking zoom (Explore, 390 px)."
+},
+"row2": {
+"x": -460,
+"y": 1928,
+"w": 400,
+"size": "m",
+"fill": "gray",
+"text": "2. Zoom 15 to 16, where the first build's grid crowded: the walk, 390 px."
+},
+"row3": {
+"x": -460,
+"y": 2892,
+"w": 400,
+"size": "m",
+"fill": "gray",
+"text": "3. An arm two cells wide and kilometres long, reaching from a named area (the arm is drawn over the real map; the rest is the build)."
+},
+"row4": {
+"x": -460,
+"y": 3856,
+"w": 400,
+"size": "m",
+"fill": "gray",
+"text": "4. Explore at 320 px: the map above the sheet is about 320 by 335."
+},
+"row5": {
+"x": -460,
+"y": 4676,
+"w": 400,
+"size": "m",
+"fill": "gray",
+"text": "5. A second area coming into the read."
+},
+"legend": {
+"x": 470,
+"y": 0,
+"w": 420,
+"size": "m",
+"fill": "gray",
+"text": "Car ground names: about once a screen (T72)\n\nWhat changes: the hatch's name, \u201cBuilt around cars\u201d, written about once a screen instead of once per area. Each row puts today beside the recommended shape, its best and its worst.\n\n\u2022 Bounded in screen pixels: a coarse set shown from zoom 15, the finer set only from walking zoom, so no two names are closer than a screen's width at any zoom.\n\u2022 On a grid fixed to the ground, the same for every read, so a second area coming in moves no name; the room's farthest point is named too, so arms and lobes get one.\n\u2022 Still the legend's words, in slate, at the map's label size, italic, giving way to other labels and kept clear of the controls and the edge.\n\nRests on: T68's aim (a screen wholly inside car ground still says what the hatch is); NN/g H6, recognition rather than recall.\n\nIt does not: add a number, a colour or a control. A name is the hatch's sign, never a count.\n\nWorst cases kept in: a screen can still show no name for a moment (rows 1, 3, 4), and a name placed at the room's farthest point can move as more is read (row 5).\n\nChoice drawn as recommended: the names' places follow the grid; where a point falls under a control, the name moves aside or is left out, as today."
+}
+},
+"designSystems": []
+}
