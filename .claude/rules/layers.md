@@ -51,6 +51,6 @@ A layer puts graphics on the base map; one Layers button opens a panel with a sw
 - **Explore's map pane is `zIndex: 5`** so the panel can overlay the cards; anything that must cover it (the area card, `AtlasCard`'s wrapper, `zIndex: 6`) needs a higher one, or the map takes the card's handle when it is full height.
 - **A layer's link** (tend explore T91, the proxy's yes to T91 under decision 0157): `LayersControl`'s `links` draws a host's
   link after a layer's line while the layer is on, in ink, underlined, 44 px tall, wrapping under the line when it has no
-  room beside it (`layer-link-<id>`). Only the Explore tab passes one: Everyday places' "Set in What I’m into." (`EVERYDAY_SET_IN`),
-  which opens What I'm into over the tab (`openInto()`); Navigate's line keeps those words plain, its way there being Walk
+  room beside it (`layer-link-<id>`). Only the Explore tab passes one: Everyday places' "Set in What I’m into.", or with no kind picked
+  "Pick them in What I’m into." (`everydayLink`; the owner, 2026-12-20), which opens What I'm into over the tab (`openInto()`); Navigate's line keeps those words plain, its way there being Walk
   settings' row. The panel unmounts with the tab's focus, so Back from the page finds it closed.

@@ -110,6 +110,11 @@ export const firstPick = (before: Iterable<string>, after: Iterable<string>): bo
 
 /** Where the kinds are set: the end of Navigate's line, and the Explore tab's link after its line (tend explore T91). */
 export const EVERYDAY_SET_IN = 'Set in What I’m into.';
+/** The Explore tab's link with no kind picked (the owner's answer in person, 2026-12-20: "Change the words now"). */
+export const EVERYDAY_PICK_IN = 'Pick them in What I’m into.';
+
+/** The Explore tab's link after its line: where the kinds are set, or, with none picked, where to pick them (tend explore T91). */
+export const everydayLink = (picked: Iterable<string>): string => (known(picked).length ? EVERYDAY_SET_IN : EVERYDAY_PICK_IN);
 
 /**
  * EP1, EP6: the Layers line, in words: up to three kinds by name in the page's order, then "and others"; no number. `reach`: the map

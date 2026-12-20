@@ -306,8 +306,8 @@ async function run(h) {
   await lineAt(['jewellery', 'garden', 'newsagents'], 'Jewelry and watches, Plants and gardening and Newsstands and kiosks.', 'renamed');
 
   // tend explore T91, the worst case: the Explore tab's longest line (three kinds by their longest names) and then none picked, each
-  // with its link after the line, whole at 320 and 390 px, nothing clipped.
-  const explorePanel = async (want, name) => {
+  // with its link after the line ("Set in What I’m into.", or with none "Pick them in What I’m into."), whole at 320 and 390 px, nothing clipped.
+  const explorePanel = async (want, name, link = `Set in ${INTO}.`) => {
     for (const w of [320, 390]) {
       await pg.setViewportSize({ width: w, height: w === 320 ? 640 : 844 });
       await pg.goto(exploreUrl);
@@ -322,8 +322,8 @@ async function run(h) {
         const r = words && words.getBoundingClientRect();
         return panel && r ? { inside: r.left >= panel.left - 0.5 && r.right <= panel.right + 0.5, oneLine: r.height <= 20, text: link.innerText } : null;
       });
-      check(line === want && room && room.inside && room.oneLine && room.text === `Set in ${INTO}.`,
-        `tend explore T91: at ${w} px the Explore tab's line reads "${want}" and its link "Set in What I’m into." sits whole inside the panel (${line}; ${JSON.stringify(room)})`);
+      check(line === want && room && room.inside && room.oneLine && room.text === link,
+        `tend explore T91: at ${w} px the Explore tab's line reads "${want}" and its link "${link}" sits whole inside the panel (${line}; ${JSON.stringify(room)})`);
       await pg.locator(`${id('layer-link-everyday')}:visible`).first().scrollIntoViewIfNeeded().catch(() => {});
       await pg.waitForTimeout(300);
       await shot(pg, `everyday-explore-${name}-${w}`);
@@ -340,7 +340,8 @@ async function run(h) {
     for (const k of on) await pick(pg, k);
     await closeInto(pg);
   }
-  await explorePanel('No kinds picked yet.', 'none');
+  // With none picked the link says where to pick them (the owner's answer in person, 2026-12-20: "Change the words now").
+  await explorePanel('No kinds picked yet.', 'none', `Pick them in ${INTO}.`);
   await c.close();
 }
 

@@ -20,7 +20,7 @@ test('tend explore T91: the Explore tab\'s Everyday places line ends with a link
   assert.equal(everydayLine(['cafes', 'antiques'], false), 'Cafés and Antiques.');
   const explore = read('app/(tabs)/explore.tsx');
   const host = explore.slice(explore.indexOf('<LayersControl map="explore"'));
-  assert.match(host.slice(0, host.indexOf('/>')), /links=\{\{\s*everyday:\s*\{\s*label:\s*EVERYDAY_SET_IN,\s*onOpen:\s*openExploreInto\s*\}\s*\}\}/, 'the tab hands the panel the link');
+  assert.match(host.slice(0, host.indexOf('/>')), /links=\{\{\s*everyday:\s*\{\s*label:\s*everydayLink\([^)]*\),\s*onOpen:\s*openExploreInto\s*\}\s*\}\}/, 'the tab hands the panel the link');
   assert.match(explore, /const openExploreInto = useCallback\(\(\) => openInto\(\), \[\]\)/, 'the link opens the page the way Walk settings\' row does');
   // The panel draws a host's link under that layer's line, a link in ink at a target's size, only while the layer is on.
   const panel = read('components/LayersControl.tsx');
@@ -30,4 +30,15 @@ test('tend explore T91: the Explore tab\'s Everyday places line ends with a link
   assert.match(panel, /accessibilityRole="link"[^>]*\{\.\.\.linkKeys\(props\.links\[l\.id\]!\.onOpen\)\}/, 'Enter opens the link on the web');
   // Navigate's hosts hand no link: their line is plain words, and Walk settings' row is their way there.
   for (const nav of ['components/walk/useReady.tsx', 'app/walk.tsx']) assert.doesNotMatch(read(nav), /links=\{/, `${nav}: no link in Navigate's panel`);
+});
+
+test('tend explore T91: with no kind picked the Explore tab\'s link reads "Pick them in What I’m into." (the owner, 2026-12-20)', async () => {
+  // The owner's answer in person, 2026-12-20: "Change the words now". The line with kinds keeps "Set in What I’m into.".
+  const { everydayLink, everydayLine } = await import('../../presence/everydayKinds');
+  assert.equal(everydayLink([]), 'Pick them in What I’m into.');
+  assert.equal(everydayLink(['nonsense']), 'Pick them in What I’m into.', 'an unknown id is no pick');
+  assert.equal(everydayLink(['cafes']), 'Set in What I’m into.');
+  assert.equal(`${everydayLine([], false)} ${everydayLink([])}`, 'No kinds picked yet. Pick them in What I’m into.');
+  const explore = read('app/(tabs)/explore.tsx');
+  assert.match(explore, /links=\{\{\s*everyday:\s*\{\s*label:\s*everydayLink\(everydayPicked \?\? \[\]\),\s*onOpen:\s*openExploreInto\s*\}\s*\}\}/, 'the tab\'s link takes its words from the picks');
 });
