@@ -36,7 +36,11 @@ test('tend walk-screen 8: no dwell is a number written in the walk screen, its m
   assert.doesNotMatch(recording, /^const REMINDER_MS = /m, "RecordingBar.tsx's REMINDER_MS");
   // Each timer reads its own token.
   assert.match(walk, /setTimeout\(\(\) => setToast\(null\), MOTION\.walkToast\)/);
-  assert.match(walk, /setTimeout\(\(\) => setArrived\(null\), MOTION\.arrival\)/);
+  // tend navigation T90 (its audit 7): the arrival toast carries its own token: an arrival or a find MOTION.arrival, a walk's notice MOTION.walkNotice.
+  assert.match(walk, /setTimeout\(\(\) => setArrived\(null\), arrived\.ms\)/);
+  assert.match(walk, /setArrived\(\{ text: `You’re here: \$\{dest\.label\}`, ms: MOTION\.arrival \}\)/);
+  assert.match(walk, /setArrived\(\{ text: `Found: \$\{item\.name\}`, ms: MOTION\.arrival \}\)/);
+  assert.match(walk, /onNotice: \(m\) => setArrived\(\{ text: m, ms: MOTION\.walkNotice \}\)/);
   assert.match(walk, /setTimeout\(\(\) => setNudge\(null\), MOTION\.deadZoneNudge\)/);
   assert.match(walk, /setTimeout\(\(\) => focusOn\(saveRef\), MOTION\.saveFocus\)/);
   assert.match(walk, /setTimeout\(\(\) => setNotice\(null\), MOTION\.walkNotice\)/);
