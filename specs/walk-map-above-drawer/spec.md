@@ -16,20 +16,23 @@ the middle of the screen once lowered. Nothing new is drawn or said, and nothing
 
 ```
 Idea: with the walk's drawer up, the map keeps you in the middle of the part left above it, instead of under it.
-Verb: Earn (the map you walk by stays readable while you read This walk or change a setting); Honour (This walk is read beside
-the place it describes).
+Verb: Earn (the map you walk by stays readable while you read This walk or change a setting).
 Touches: Always, "Restraint in motion, colour and copy" (the camera moves with the drawer's own spring, never on its own);
-Always, "Capture is one tap away" (unchanged: the capture stack is not moved); decision 0076 (one screen, one geometry).
+Always, "Capture is one tap away" (not moved by this slice: on today's drawer the raised drawer covers the capture stack, so
+capture is two taps away while it is up, the owner's item in docs/DEFERRED.md, "The settings drawer covers the capture stack");
+decision 0076 (one screen, one geometry).
 Verdict: aligned
-Shape: as asked: following, the walker's dot sits in the middle of the map above the raised drawer; lowered, it is in the middle
-of the screen as today; nothing new is drawn or said.
+Shape: as asked: following, the walker's dot sits in the middle of the map above the raised drawer, the "?" range ring drawn
+around it with Places on; lowered, it is in the middle of the screen as today; nothing new is drawn or said.
 Precedent: Google Maps and Apple Maps keep the focus above their sheets (from memory, unverified); maplibre's padding shifts the
 vanishing point (source read, verified).
-Criteria: DR1-DR3.
+Criteria: DR1-DR4.
 Open: none
 ```
 
-(The gate is the entry's: G9's `/vision` block, from the owner's `/investigate` and their answers; it was not run again. On today's
+(The gate is the entry's: G9's `/vision` block, from the owner's `/investigate` and their answers; it was not run again. The
+steward's plan review, Dec 20, read the verb as Earn alone (Honour is the capture's verb) and the capture line as above: both taken
+into the block, the orchestrator's rulings. On today's
 drawer the entry's "Touches" names two criteria of the walk drawer sections slice, WD11 and WD17, which never reached `main`: that
 slice's spec is not on `main`, so neither is touched; see "Read against today's drawer".)
 
@@ -43,6 +46,12 @@ The owner's calls, Nov 20 (`/investigate`, AskUserQuestion, both the recommended
 Their yes, Nov 21, to build once the walk drawer sections slice was on `main`; and in person, 2026-12-19 (AskUserQuestion),
 verbatim: "Build G9 on today's drawer": the dependency is dropped and the slice is built against the drawer `main` has now.
 
+At the plan's review, 2026-12-20, in person (AskUserQuestion), asked whether the map should keep following with the "?" range ring
+drawn (Places on, the default) or follow only with Places off, verbatim: "Follow with the ring too (Recommended)". With Places on and
+This walk raised, the map fits the ring once as the drawer rises, then keeps following the walker above the drawer, the ring drawn
+around them, in place of the one fixed fit. The ring's fit is framed in the part above the drawer, so it lands where the follow keeps
+the walker and the follow takes over without a jump.
+
 ## Read against today's drawer
 
 The entry's criteria were written for the walk drawer sections slice (`claude/serene-sagan-lz8nzp`, never on `main`). On `main`'s
@@ -52,10 +61,12 @@ drawer (`app/walk.tsx`, `components/walk/ReadyBar.tsx`, read Dec 20):
 - **No riding capture column.** The capture stack and the edge buttons stay at their places and the raised drawer (z 3) is drawn
   over them; nothing rides its edge (the sections slice's WD17). So "left of the riding capture column" has nothing to measure:
   the dot is kept in the middle of the map's width, where it is today.
-- **The ring.** With Places on and the walk's settings loaded, the raised drawer draws the "?" range ring and fits the map to it
-  in the part above the drawer, and the camera does not follow meanwhile (`walk.tsx`, `follow={... && !ring ...}`); that fit is
-  `main`'s own, the sections slice's WD11 being the Explore section's copy of it. DR1 is the follow, so it holds when the ring is
-  not drawn (Places off, or before a position); with the ring the fit stands as today (DR3).
+- **The ring.** With Places on (the default) and the walk's settings loaded, the raised drawer draws the "?" range ring and fits
+  the map to it, and on `main` the camera then follows no one (`walk.tsx`, `follow={... && !ring ...}`), so the dot walks out under
+  the drawer; the sections slice's WD11 is the Explore section's copy of that fit. The owner's answer of Dec 20 ("Follow with the
+  ring too") keeps the fit as the raise's first move and follows after it lands (DR4). That fit padded its bottom for a canvas
+  ending at the strip, while the walk's runs under it (the ring's middle about 38 px under the follow's at 390 x 844, its lowest
+  edge under the drawer); it is framed in the part above the drawer now, so the follow takes over where it lands.
 - **The ring's fit and the column (the UI review's U6, in the entry's criterion 3):** with no riding column there is nothing for
   the ring's fit to keep clear of; dropped on today's drawer, and noted for the sections slice if it is ever built.
 
@@ -92,8 +103,8 @@ The follow camera's hosts (`grep -rn "follow=" src`) and the drawer's (`grep -rn
 
 | Surface | The lift | Criterion |
 |---|---|---|
-| The walk screen, walking, following, the drawer raised (`app/walk.tsx`) | yes | DR1-DR3 |
-| The walk screen, walking, the drawer raised with the ring drawn (Places on) | no: the ring's fit, as today; no follow | DR3 |
+| The walk screen, walking, following, the drawer raised, Places off (`app/walk.tsx`) | yes | DR1-DR3 |
+| The walk screen, walking, the drawer raised with the ring drawn (Places on, the default) | yes, once the ring's fit has landed | DR1, DR4 |
 | The walk screen, ready (`components/walk/useReady.tsx`'s bar) | no: the ready map does not follow | DR3 |
 | The replay (`app/replay/[id].tsx`, `follow` and `followZoom`) | no: no drawer; the lift stays 0 | DR3 |
 | The Explore sheet raised on the walk | no: the camera does not follow while it is up (XN4) | DR3 |
@@ -102,12 +113,18 @@ The follow camera's hosts (`grep -rn "follow=" src`) and the drawer's (`grep -rn
 
 - **DR1. You, above the raised drawer.** Following on the walk, with the walk's drawer raised (This walk), the walker's dot is drawn
   in the middle of the map above the drawer's top edge, and in the middle of the map's width, within 8 px, at 390 x 844 and at
-  320 x 568, the map turned or north-up; lowered, it is in the middle of the screen as today.
+  320 x 568, the map turned or north-up, with Places on (the ring drawn) and off; lowered, it is in the middle of the screen as
+  today.
 - **DR2. With the drawer, not after it.** The camera moves with the drawer: a raise, a lowering and a drag of its grip move the dot
   in the same frames as the drawer's edge (at once with reduced motion); a pan while it is up stops following as today, so a later
   fix leaves the camera where the pan left it.
-- **DR3. Nothing left on the map.** After the drawer is lowered, the dot is in the middle of the screen again, and a later fit (the
-  ring's, raising the drawer with Places on; the route preview's) lands where it does today: the map keeps no padding.
+- **DR3. Nothing left on the map.** After the drawer is lowered, the dot is in the middle of the screen again, and a later fit
+  lands where it would have before the raise (the ring's on raising again, the same box within 2 px; the route preview's as
+  today): the map keeps no padding.
+- **DR4. The ring follows too** (the owner's answer, Dec 20). With Places on, raising This walk fits the map to the "?" range ring
+  in the part above the drawer, the walker in its middle where DR1 keeps them; once that fit lands the camera follows the walker,
+  the ring around them, so a later fix leaves the dot above the drawer, within 8 px, and the ring whole above the drawer's edge at
+  390 x 844. A new range fits again first, then follows.
 
 ## Routes and data
 
