@@ -1,0 +1,82 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inbox",
+        "note",
+        "T94"
+      ],
+      "body": "  Dec 20: the owner's answer in person: \"File T94, build later (Recommended)\". Also Otherwise (the auditor's 1 at `tend navigation T90`'s review): with no read, say \"None of your walks went down streets here\" on every ground `none`, true in case 3 and case 4 alike; its cost, \"None of your walks are near here\", the owner's plain words, is never said. Read \"your walks\" as finished walks (the auditor's 2: the open walk is near in every case, and its streets are not credited until it stops): the owner's answer in person, Dec 20, \"Keep the words (Recommended)\"; and \"Your walks aren’t read yet\" is kept (\"Keep \"aren't read yet\" (Recommended)\").\n",
+      "target": "sha256:2d897dc7ea5607c36500081cbcbd2429479ca1be4ae5e4e1b71cbfdc356cbaa3"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] The walk screen's arrival toast, which also carries Go here's notices (New to you's three, \"No scenic way nearby\", \"Scenic routes reach 5 km\"), has no live region and `onNotice` calls no `announceForAccessibility`, so a screen reader never hears why the walk went Direct; the other toast beside it has `accessibilityLiveRegion=\"polite\"` (`src/app/walk.tsx` the `arrived` toast ~l.1928 against `toast` ~l.1994; `src/lib/nav/useNavigation.ts` ~l.230). `onArrive` announces its own line by hand, so a live region on the shared toast would say \"You're here\" twice on Android: give a notice its own announcement (a live region only while a notice shows, or `announceForAccessibility` in `onNotice`), the iOS path a device check. WCAG 2.2, 4.1.3 Status Messages (`tend navigation T90`, the ux-reviewer's 2, Dec 20; medium, over the run's one review fix: decisions 0235, 0269)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] A two-line notice on the walk screen (\"None of your walks went down streets here\" wraps at 390 as well as 320) fills the toast's width and its lines stand left-aligned, where a one-line notice sits centred (`styles.flashText`, `src/app/walk.tsx`); centring the text would keep the two alike. Opinion, no cited rule (`tend navigation T90`, the ux-reviewer's 3, Dec 20; low; pictures `nty-notice-390.png`, `nty-notice-320.png` of that run)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] While a two-line notice shows on the walk screen the Explore pill moves about 19 px down for the notice's life and back after, since the toast sits in the column's flow (`src/app/walk.tsx`, the `arrived` toast in the column above the pill); out of flow it would leave the pill where it was (`tend navigation T90`, the ux-reviewer's 4, Dec 20; low)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] Words left over from before `tend navigation T90` (decision 0310): the test title \"NU5: a walk that credited only an unnamed path near the way gives its named streets as new, not \"No walks of yours near here\"\" (`src/lib/__tests__/navigation/newToYou.test.ts`) names the old notice; retitle it with the plain none's words \"None of your walks are near here\" (the rule's own words in `.claude/rules/navigation.md` are the owner's to change: \"Open before the loop\") (`tend navigation T90`, the auditor's 3, Dec 20; low)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Navigation and routes"
+      ],
+      "body": "- [loop] Nothing pins that an unsnapped stopped walk makes a walk not the first: the mutation `first: stopped.filter((w) => w.snapped_build != null).length === 0` in `readWalked` (`src/lib/nav/scenicRead/shell.ts`) passes every test, since the only not-first case seeds a snapped walk. Add a test that one unsnapped stopped walk far from the way gives ground `none` without `first` (`tend navigation T90`, the auditor's 4, Dec 20; low)\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "note",
+        "[owner] Read the walks again in the background after a rules change"
+      ],
+      "body": "  Dec 20: since `tend navigation T90` (decision 0310), with New to you the only leaning on and only Direct back, the notice for unread walks is \"Your walks aren’t read yet\", not the generic \"No scenic way nearby\".\n",
+      "target": "sha256:f1760d8328bea3b8a8de9b5d8ec81e8b534ff4a17a134d335254b9b50812d33e"
+    },
+    {
+      "argv": [
+        "open",
+        "add"
+      ],
+      "body": "- **The navigation rule's notice words after `tend navigation T90`** (Dec 20; decision 0310, the owner's answer in person to T90 of Dec 19; the auditor's 3 at the run's review). `.claude/rules/navigation.md`, under New to you's Words, still says \"\"No walks of yours near here\" only with New to you the only leaning, only Direct back and no corridor street walked (`newToYouNotice`)\". The loop never changes a line a rule file holds. Suggested wording: \"With New to you the only leaning and only Direct back (`newToYouNotice`, decision 0310): \"Your walks aren’t read yet\" when the walks are unread, \"None of your walks went down streets here\" when no stopped walk is held, else \"None of your walks are near here\" when no corridor street was walked.\"\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox T90 yes** (2026-12-20, base 6aa76c10), `--deploy main`. One build: T90.\n  - Commits: `tend navigation T90` (with only New to you on and only Direct back, the notice says why in the owner's words: \"Your walks aren’t read yet\" for unread walks, \"None of your walks went down streets here\" when no stopped walk is held, \"None of your walks are near here\" otherwise; a `first` mark on ground none from the list of walks the read already makes; decision 0310, amending 0293; the NU5 tests moved, the `scenic` journey's NU2 and NU10 checks read the new words and a T90 check pictures the other two cases); `tend navigation audit 7` (a walk's notice stays MOTION.walkNotice, 6 s, not the arrival's 4 s; the ux-reviewer's 1); the run's record in two commits.\n  - Answered: T90 (the owner's answer in person, Dec 19, \"Fix 1-3; plain: 'None of your walks are near here' (Recommended)\", built); T93 (the owner's answer in person, Dec 19, \"Keep it as built (Recommended)\", closed, nothing built). At the review, in person, Dec 20: T94 \"File T94, build later (Recommended)\", the words kept (\"Keep the words (Recommended)\", \"Keep \"aren't read yet\" (Recommended)\"), noted on T94.\n  - Filed: T94 (a stopped walk near the way that credited no street is not told from the plain none: case 3, for the owner); five `[loop]` items under Navigation and routes (the ux-reviewer's 2, medium, over the one review fix; 3 and 4, low; the auditor's 3 and 4, low); \"Open before the loop\": NU5's words and the navigation rule's notice words after `tend navigation T90`. Moved by the inbox's age: road-engine audit 25 to DEFERRED's \"From the inbox, unanswered for 30 days\". G9 and T91 wait for the next `/tend inbox`.\n  - Review: diff (the auditor and the ux-reviewer, one round): accepted 1 (ux 1), deferred 7 (ux 2 to 4, auditor 3 and 4 filed `[loop]`; auditor 1 and 2 to the owner, answered, on T94), rejected 0, high 0.\n  - Journeys: scenic (under E2E_SOFT: its one red, \"fix preview-clutter audit 1\", is main's own, filed), launch.\n  - Balance: not read (an inbox run). Lenses not run (an inbox run); lens 0: E-navigation-1 to E-navigation-5 met. Nothing here has run on a phone.\n"
+    }
+  ]
+}
