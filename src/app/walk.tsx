@@ -1499,7 +1499,10 @@ function WalkScreen(props: { onMinimize: () => void }) {
     } else if (back) ready.frameView(back);
   };
   const openExplore = () => {
-    savedCam.current = camRef.current;
+    // From the raised drawer while following, the camera's centre is the lifted one, under the drawer: the view to come back to
+    // is the walker's own, as the lowered drawer follows (walk-map-above-drawer audit 1).
+    const cam = camRef.current;
+    savedCam.current = cam && options && walk && following && live.here ? { center: live.here, zoom: cam.zoom } : cam;
     setOptions(false);
     setSpot(null);
     setMarkOpen(null);

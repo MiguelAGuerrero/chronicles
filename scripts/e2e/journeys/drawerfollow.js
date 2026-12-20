@@ -150,6 +150,24 @@ async function run(h) {
   await pg.waitForTimeout(300);
   await pg.emulateMedia({ reducedMotion: 'no-preference' });
 
+  // ---- walk-map-above-drawer audit 1: Explore opened from the raised drawer comes back to the walker, not to the lifted centre.
+  {
+    await raise(pg);
+    await pg.click(id('explore-pill'));
+    await pg.waitForSelector(id('explore-sheet'), { timeout: 10000 }).catch(() => {});
+    await pg.waitForTimeout(2000);
+    await sample(pg, 2600);
+    await pg.keyboard.press('Escape');
+    await pg.waitForTimeout(2800);
+    const ys = (await pg.evaluate(() => window.__dr)).map((d) => d.y);
+    let jump = 0;
+    for (let i = 1; i < ys.length; i++) jump = Math.max(jump, Math.abs(ys[i] - ys[i - 1]));
+    const ge = await geom(pg);
+    const midE = [ge.canvas.x + ge.canvas.w / 2, ge.canvas.y + ge.canvas.h / 2];
+    check((await pg.locator(id('explore-sheet')).count()) === 0 && near(ge.dot, midE) && jump < 60,
+      `walk-map-above-drawer audit 1: Explore opened from the raised drawer comes back with the dot in the middle (${JSON.stringify({ dot: ge.dot, midE, jump: r1(jump), frames: ys.length })})`);
+  }
+
   // ---- DR4 (Places on, the default): the ring's fit first, then the follow.
   await switchLayer(pg, 'places', true);
   await pg.waitForTimeout(1000);
