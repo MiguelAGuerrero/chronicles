@@ -1,0 +1,100 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [owner] With This walk raised, a pan stops the follow and leaves no way back to it above the drawer: Recenter is drawn in the edge column, under the raised drawer (z 3), so the walker lowers the drawer first, then taps it (`drawerfollow-panned-390.png`, specs/walk-map-above-drawer DR2; `app/walk.tsx`, the `recenter` button at `at.edgeBottom('locate')`); likely the same on `main` before G9. Nielsen H3 (user control and freedom). Shape: the existing Recenter button drawn just above the drawer's top edge, at the right, while the follow is off and the drawer is up. Precedent: Google Maps and Apple Maps keep a re-centre control above their raised sheets (from memory, unverified; not yet recorded in docs/research/adjacent-apps.md). A control's placement, the owner's (the review of tend walk-screen G9, the ux-reviewer's U2, medium).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] No check fails without the ring's hold: `drawerfollow`'s DR4 checks pass with `ringHolds` removed from `app/walk.tsx`'s `follow`, since the fit and the follow land on the same point; a check that samples the camera during the ring's fit (no follow jump before `onFitSettled`) would hold it (the review of tend walk-screen G9, the auditor's F3, low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] A range stepped away and back within the ring's fit (about 750 ms) refits with the follow unheld: `setRingLanded(0)` runs only in `raiseOptions`, so the old key reads as landed and a follow jump may cut the second fit's ease (`app/walk.tsx`; the review of tend walk-screen G9, the auditor's F4, low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] Raising This walk while the compass eases the map north: `liftFollow` waits on `followMoves`, so the drawer's lift lands as one jump after the ease instead of moving with the drawer (`components/map/WalkMap.web.tsx`; the review of tend walk-screen G9, the auditor's F5, low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] About 30 journeys cover the files G9 changed (`app/walk.tsx`, `components/map/WalkMap.web.tsx`, `components/walk/ReadyBar.tsx`); the run ran `drawerfollow`, `launch`, `exploresheet` and `freelook`; the rest wait for CI's unit tests and the weekly full pass (the review of tend walk-screen G9, the auditor's F6, low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] Panned with the ring up, the ring's centre trails the dot by about 15 px (`drawerfollow-panned-390.png`): the ring is re-centred on fixes past a threshold, not each glide frame; older than G9 (the review of tend walk-screen G9, the ux-reviewer's U3, low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] The ring's fit pads its top by `insets.top + 24`, narrower than the top row (the chevron, the Explore pill, a notice), so the ring's top passes under them at 390 x 844 (`drawerfollow-ring-390.png`); pad from the top row's bottom + 8 instead (`app/walk.tsx`, `aboveDrawer`'s `top`; the review of tend walk-screen G9, the ux-reviewer's U4, low).\n"
+    },
+    {
+      "argv": [
+        "deferred",
+        "item",
+        "add",
+        "Map, walk screen and motion polish"
+      ],
+      "body": "- [loop] In headless Chromium a mouse drag on the walk's resting grip (`walk-grip`) did not raise the drawer while a drag on the numbers did (found building G9, `drawerfollow` drags the numbers); `.claude/rules/walk-screen.md` says mouse drags on the grip always worked: a lead to check, not reproduced on a phone (tend walk-screen G9, low).\n"
+    },
+    {
+      "argv": [
+        "inbox",
+        "remove",
+        "G9",
+        "--reason",
+        "the owner's yes of Nov 21, and in person on 2026-12-19: \"Build G9 on today's drawer\"; at the plan review, 2026-12-20: \"Follow with the ring too (Recommended)\"; built as slice walk-map-above-drawer (DR1-DR4)"
+      ],
+      "target": "sha256:1a863125ee31803e2cc456a698f9a0c8d0dc6a5212fd8d60998de010074fa9ac"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G9 yes** (2026-12-20, base 0f9b1540), `--deploy main`. One build: G9, as the slice `walk-map-above-drawer` (DR1-DR4), on today's drawer.\n  - Commits: `Walk map above drawer: spec and plan`; `Walk map above drawer: tests first (DR1-DR4, failing)`; the code (following, with This walk raised the walker's dot is drawn in the middle of the map above the drawer, moving with it as it rises, falls and is dragged, at once with reduced motion; a pan stops the follow as today; with Places on the follow waits for the ring's fit, then keeps the dot above the drawer; the ring's fit pads the drawer; `lib/followLift` (core), `liftFollow` on the map's handle, `ReadyBar`'s `onHeight`); the spec's record; the journey `drawerfollow` pictures the dot after a pan; `walk-map-above-drawer audit 1` (Explore opened from the raised drawer comes back with the dot in the middle; the auditor's 1, medium, a regression of the code commit); `walk-map-above-drawer audit 2` (at 320 x 568 the ring's pixels are drawn above the drawer, and the pictures show the map; the auditor's 2 = the ux-reviewer's 1, the one review fix); the review's record; the run's record.\n  - Answered: G9 (the owner's yes of Nov 21; in person, Dec 19, \"Build G9 on today's drawer\", which drops its wait on the walk drawer sections slice; built). At the plan review, the owner in person, Dec 20: \"Follow with the ring too (Recommended)\" (DR4).\n  - Filed: one `[owner]` item under Map, walk screen and motion polish (with This walk raised, a pan leaves no way back to the follow above the drawer: the ux-reviewer's 2); seven `[loop]` lows there (the auditor's 3 to 6, the ux-reviewer's 3 and 4, and a lead on the grip's mouse drag in headless Chromium); the native item under Navigate, ready gains what to watch on the phone. The inbox's age moved nothing. The T72 mock-up waits: one build per run.\n  - Review: plan (the steward): three drifts, all taken (the ring's follow to the owner, answered; Touches cite DEFERRED's owner item on the drawer over the capture stack; the verb Earn alone). Diff (the auditor and the ux-reviewer, one round): accepted 2 (the auditor's 1, a regression, fixed as audit 1; the auditor's 2 = the ux-reviewer's 1, fixed as audit 2), deferred 7 (the ux-reviewer's 2 to the owner, filed; the rest filed `[loop]` low), rejected 0, high 0.\n  - Journeys: drawerfollow, exploresheet, freelook, launch after the last code change; the other journeys over these files wait for CI's unit tests and the weekly full pass. npm test 4711 pass, 1 todo not mine.\n  - Balance: not read (an inbox run). Lenses not run (an inbox run); lens 0: E-walk-screen-6 met this run (exploresheet), E-walk-screen-2, 3 and 4 met at their last runs (not rerun); E-walk-screen-5 not met (its check pending). The native map code has never run on a phone (NATIVE_UNVERIFIED, Navigate, ready).\n"
+    },
+    {
+      "argv": [
+        "last-tend",
+        "set"
+      ],
+      "body": "- **/tend inbox G9 yes** (2026-12-20, base 0f9b1540), `--deploy main`. One build: G9, as the slice `walk-map-above-drawer` (DR1-DR4), on today's drawer.\n  - Commits: `Walk map above drawer: the spec and the plan`; `Walk map above drawer: tests first (DR1-DR4, failing)`; the code (following, with This walk raised the walker's dot is drawn in the middle of the map above the drawer, moving with it as it rises, falls and is dragged, at once with reduced motion; a pan stops the follow as today; with Places on the follow waits for the ring's fit, then keeps the dot above the drawer; the ring's fit pads the drawer; `lib/followLift` (core), `liftFollow` on the map's handle, `ReadyBar`'s `onHeight`); the spec's record; the journey `drawerfollow` pictures the dot after a pan; `walk-map-above-drawer audit 1` (Explore opened from the raised drawer comes back with the dot in the middle; the auditor's 1, medium, a regression of the code commit); `walk-map-above-drawer audit 2` (at 320 x 568 the ring's pixels are drawn above the drawer, and the pictures show the map; the auditor's 2 = the ux-reviewer's 1, the one review fix); the review's record; the run's record.\n  - Answered: G9 (the owner's yes of Nov 21; in person, Dec 19, \"Build G9 on today's drawer\", which drops its wait on the walk drawer sections slice; built). At the plan review, the owner in person, Dec 20: \"Follow with the ring too (Recommended)\" (DR4).\n  - Filed: one `[owner]` item under Map, walk screen and motion polish (with This walk raised, a pan leaves no way back to the follow above the drawer: the ux-reviewer's 2); seven `[loop]` lows there (the auditor's 3 to 6, the ux-reviewer's 3 and 4, and a lead on the grip's mouse drag in headless Chromium); the native item under Navigate, ready gains what to watch on the phone. The inbox's age moved nothing. The T72 mock-up waits: one build per run.\n  - Review: plan (the steward): three drifts, all taken (the ring's follow to the owner, answered; Touches cite DEFERRED's owner item on the drawer over the capture stack; the verb Earn alone). Diff (the auditor and the ux-reviewer, one round): accepted 2 (the auditor's 1, a regression, fixed as audit 1; the auditor's 2 = the ux-reviewer's 1, fixed as audit 2), deferred 7 (the ux-reviewer's 2 to the owner, filed; the rest filed `[loop]` low), rejected 0, high 0.\n  - Journeys: drawerfollow, exploresheet, freelook, launch after the last code change; the other journeys over these files wait for CI's unit tests and the weekly full pass. npm test 4711 pass, 1 todo not mine.\n  - Balance: not read (an inbox run). Lenses not run (an inbox run); lens 0: E-walk-screen-6 met this run (exploresheet), E-walk-screen-2, 3 and 4 met at their last runs (not rerun); E-walk-screen-5 not met (its check pending). The native map code has never run on a phone (NATIVE_UNVERIFIED, Navigate, ready).\n"
+    }
+  ]
+}
