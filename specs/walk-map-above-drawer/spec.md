@@ -139,12 +139,20 @@ No route, no stored field, no read, no migration, no host, no dependency.
 Built Dec 20, 2026 under `/tend inbox G9 yes` (branch `tend/inbox-20261220-0315`), on the drawer `main` has now, web verified by the
 e2e; native never run on a phone (`docs/NATIVE_UNVERIFIED.md`, "Navigate, ready", one item).
 
-- **DR1-DR4:** passed: `src/lib/__tests__/map/followLift.test.ts` (7 tests) and the `drawerfollow` journey (17 checks: Places off and
+- **DR1-DR4:** passed: `src/lib/__tests__/map/followLift.test.ts` (7 tests) and the `drawerfollow` journey (19 checks with the review's two: Places off and
   on, 390 x 844 and 320 x 568, north-up and turned, the drawer rising, falling and dragged, reduced motion, a pan, the ring's box
   after a raise and a lowering); each criterion's todo came first (`check:test-first`, 4 of 4). The pin of tend map 15
   (`map/followNorth.test.ts`) now counts the follow's three jumps, the drawer's lift the third.
 - **The plan review (the steward, Dec 20):** three drifts, no breach: S1 to the owner, answered "Follow with the ring too
   (Recommended)" (DR4); S2 and S3 accepted into the Vision block (the plan's "The steward's review").
+- **The diff review (the auditor and the ux-reviewer, one round, Dec 20; rulings Dec 20):** accepted 2, fixed: `walk-map-above-drawer
+  audit 1` (Explore opened from the raised drawer saved the lifted centre, so lowering the sheet came back to a view centred under
+  the drawer; medium, the build's own regression: the view saved is the walker's own now) and `2` (the 320 x 568 pictures were blank:
+  the journey had walked the dot off the harness's street grid; the same steps draw the map at the base and on the branch; the
+  journey comes back onto the grid and checks the ring's pixels); to the owner 1 (no way back to following above the raised drawer,
+  the ux-reviewer's U2, `[owner]` in `docs/DEFERRED.md`); deferred 6 lows `[loop]` (the auditor's F3-F6, the ux-reviewer's U3, U4) and
+  the grip's mouse drag (below). Before publishing `exploresheet` (62 ok), `freelook` (24 ok) and `launch` ran after the last code
+  change too; the other journeys over the changed files wait for CI and the weekly full pass.
 - **Found at the build:** a mouse drag on the resting grip did not lift the bar in headless Chromium, a drag on the numbers did (the
   journey drags the numbers; the grip's own rule holds touches, `navigate-ready touch 1-2`).
 - **Deferred:** the native follow with the lift (above).

@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "note",
+        "on a walk, following, raise This walk"
+      ],
+      "body": "At the review (the auditor, Dec 20), also to watch on the phone: `GlideFollow`'s `jumpTo` on every drawer frame (a stutter on Android?); `onRegionDidChange` on every frame (`readSigns`, `querySourceFeatures`); whether MapLibre RN keeps the ring fit's `CameraOptions.padding` into later `jumpTo`s (a lift counted twice); `camZoom` starts at 16 while the Camera starts at 15.\n",
+      "target": "sha256:a9eab1ff98a4983e6db053c8e7435f715a82700161b1e71fe8dcd2454ff7ef97"
+    },
+    {
+      "argv": [
+        "slice",
+        "row",
+        "set",
+        "The walk's map keeps you above its raised drawer (G9"
+      ],
+      "body": "| The walk's map keeps you above its raised drawer (G9, on today's drawer: following, with This walk raised the walker's dot is drawn in the middle of the map above the drawer, moving with it as it rises, falls and is dragged, at once with reduced motion, a pan stopping the follow as today; with Places on the range ring is fitted above the drawer first, then followed; lowered, the dot is back in the middle; the follow's centre is offset, never a padding, so every fit lands as before; DR1-DR4) | aligned; no mock-up (decision 0259: a camera offset, nothing drawn); the owner's yes, 2026-11-21, and in person, 2026-12-19 (\"Build G9 on today's drawer\"); at the plan review, in person, 2026-12-20, \"Follow with the ring too (Recommended)\" | built 2026-12-20 under `/tend inbox G9 yes`, test-first by history (4 of 4): unit tests (`map/followLift.test.ts`, 7: the lift, the lifted centre at any bearing, the ring's padding and hold, the wiring), the `drawerfollow` journey (19 ok: Places off and on, 390 x 844 and 320 x 568, turned, rising, falling, dragged, reduced motion, a pan, the ring's box, Explore from the raised drawer, the ring's pixels at 320 x 568), `exploresheet`, `freelook` and `launch` green, `npm test` green; six source files and `scripts/features.js`, no data change; native unverified: `GlideFollow` with the lift (`docs/NATIVE_UNVERIFIED.md`, one item) | `specs/walk-map-above-drawer/spec.md` | reviewed at the diff (the auditor and the ux-reviewer, one round): `walk-map-above-drawer audit 1` (Explore opened from the raised drawer came back to a view centred under the drawer; medium, the build's own regression) and `2` (the 320 x 568 pictures blank: the journey's dot had left the harness's grid; medium) accepted and fixed; the way back to following above the raised drawer to the owner (`[owner]`, the ux-reviewer's U2); six lows filed `[loop]` |\n",
+      "target": "sha256:c3d9e75e3848c15bc814713f88a0186910da98fc521594c1da58abc0047e816a"
+    }
+  ]
+}
