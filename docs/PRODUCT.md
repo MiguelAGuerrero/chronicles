@@ -274,7 +274,11 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   glyph in the muted ink on a small white disc, under the "?" and the waiting dots, from zoom 14. Chains
   are signs like any other; where two would overlap, the one drawn is chosen by place alone. A sign is
   never a find, a mark, an alert or a count, and opens nothing yet (the tap's card is the next slice). The
-  Layers panel's last layer, "Everyday places", on at first, names the picked kinds in words; on the web the
+  Layers panel's last layer, "Everyday places", on at first, names the picked kinds in words; on the Explore
+  tab the line ends with a link, "Set in What I’m into." ("No kinds picked yet. Pick them in What I’m into."
+  with none picked), that opens What I'm into over the tab at its Everyday places heading, Back returning to
+  the map (T91, the proxy's yes under decision 0157; the landing and the empty words the owner's, 2026-12-20);
+  Navigate's line says "Set in What I’m into." plainly, its way there Walk settings' row. On the web the
   base map's own name of a picked kind's place is hidden while the layer is on. Read from the tiles the map
   already loaded; nothing stored but the picks. Built on web, native unverified.
   Where Ionicons, the app's icon set, has no fair glyph for a kind, the sign wears a drawing of our own in

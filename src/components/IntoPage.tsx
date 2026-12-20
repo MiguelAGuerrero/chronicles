@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import type { Kind } from '../lib/discovery/types';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COMPLEX_NOTE, switchLabel } from '../lib/complexes/kinds';
 import { COMPLEX_KINDS } from '../lib/complexes/types';
 import { useHiddenKinds } from '../lib/complexes/useComplexes';
 import { KINDS } from '../lib/explore/explore';
-import { COMPLEX_ICON, INTO_KIND_GAP, INTO_TITLE, INTO_UNREAD, intoBody, intoChildren, intoHeadingH, intoMeasures, intoPin, intoScrollY, intoSections, type IntoChild, type IntoMeasures, type IntoPin } from '../lib/explore/intoPage';
+import { COMPLEX_ICON, INTO_KIND_GAP, INTO_TITLE, INTO_UNREAD, intoBody, intoChildren, intoHeadingH, intoMeasures, intoPin, intoScrollY, intoSections, type IntoAim, type IntoChild, type IntoMeasures, type IntoPin } from '../lib/explore/intoPage';
 import { saveSettings } from '../lib/explore/settings';
 import { useExploreSettings } from '../lib/explore/useExploreSettings';
 import { layers } from '../lib/layers';
@@ -48,8 +47,11 @@ export function IntoTitle() {
  * does by itself. The scroll position reaches only the headings (a small store), never the rows.
  */
 /** `onWidth`: the page's own width, so the route can fit its header to it (WI21). */
-/** `at`: the kind's row the page opens at, from a place's card (specs/poi-hide-from-card HK6): once, after layout. */
-export function IntoPage(props: { onWidth?: (width: number) => void; at?: Kind | null }) {
+/**
+ * `at`: the kind's row the page opens at, from a place's card (specs/poi-hide-from-card HK6), or Everyday places' heading, from
+ * the Explore tab's Layers line (tend explore audit 61): once, after layout.
+ */
+export function IntoPage(props: { onWidth?: (width: number) => void; at?: IntoAim | null }) {
   const { settings, failed, setKind } = useExploreSettings();
   const complexes = useHiddenKinds();
   const insets = useSafeAreaInsets();

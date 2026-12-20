@@ -164,6 +164,17 @@ async function run(h) {
   await openPanel(pg);
   const tabLine = await panelLine(pg);
   check(tabLine === 'Cafés and Antiques.', `EP1: the Explore tab's line names the kinds (${tabLine})`);
+  // tend explore audit 61: the Everyday places heading stands at the top of the page's view, its line under it (the owner, 2026-12-20).
+  const headingInView = () => pg.evaluate(() => {
+    const page = document.querySelector('[data-testid=into-page]');
+    const head = page && page.querySelector('[data-testid=kind-heading-everyday]');
+    if (!page || !head) return null;
+    const p = page.getBoundingClientRect();
+    const r = head.getBoundingClientRect();
+    const line = [...page.querySelectorAll('*')].find((e) => e.childElementCount === 0 && (e.textContent || '').startsWith('On the map as a small sign'));
+    const l = line && line.getBoundingClientRect();
+    return { top: Math.round(r.top - p.top), inView: r.top >= p.top - 1 && r.top <= p.top + 24 && !!l && l.top >= r.top && l.bottom <= p.bottom, line: !!l };
+  }).catch(() => null);
   const linkOf = () => pg.locator(`${id('layers-panel')} ${id('layer-link-everyday')}:visible`).first();
   const linkSaid = () => linkOf().evaluate((e) => {
     const r = e.getBoundingClientRect();
@@ -178,6 +189,9 @@ async function run(h) {
   const opened = await pg.waitForSelector(id('into-page'), { state: 'visible', timeout: 8000 }).then(() => true, () => false);
   const overTab = opened && (await pg.evaluate(() => location.pathname.endsWith('/into')));
   check(opened && overTab, `tend explore T91: the link opens What I'm into over the Explore tab (${opened}, ${await pg.evaluate(() => location.pathname)})`);
+  await intoSettled(pg);
+  const atHeading = await headingInView();
+  check(atHeading && atHeading.inView, `tend explore audit 61: the line's link opens What I'm into with the Everyday places heading in view, at the page's top (${JSON.stringify(atHeading)})`);
   await shot(pg, 'everyday-explore-into');
   const back = await closeInto(pg);
   const home = back && (await pg.evaluate(() => location.pathname.endsWith('/explore'))) && (await pg.locator(`${id('layers')}:visible`).count()) > 0;
@@ -327,6 +341,16 @@ async function run(h) {
       await pg.locator(`${id('layer-link-everyday')}:visible`).first().scrollIntoViewIfNeeded().catch(() => {});
       await pg.waitForTimeout(300);
       await shot(pg, `everyday-explore-${name}-${w}`);
+      if (w === 320 && name === 'none') {
+        await pg.locator(`${id('layer-link-everyday')}:visible`).first().click().catch(() => {});
+        const up = await pg.waitForSelector(id('into-page'), { state: 'visible', timeout: 8000 }).then(() => true, () => false);
+        if (up) await intoSettled(pg);
+        const seen = up && (await headingInView());
+        check(seen && seen.inView, `tend explore audit 61: at 320 px the link opens the page at its Everyday places heading (${JSON.stringify(seen)})`);
+        await shot(pg, 'everyday-explore-into-320');
+        await closeInto(pg);
+        continue;
+      }
       await pg.keyboard.press('Escape');
     }
   };

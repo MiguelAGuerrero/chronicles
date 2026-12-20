@@ -493,7 +493,8 @@ export default function Explore() {
   // Everyday places (EP1, EP8): the kinds picked in What I'm into, heard at once when they change there.
   const everydayPicked = useExploreSettings().settings?.everyday;
   // tend explore T91: the Everyday places line's link opens What I'm into over the tab, as Walk settings' row does; Back returns here.
-  const openExploreInto = useCallback(() => openInto(), []);
+  // tend explore audit 61 (the owner, 2026-12-20): at its Everyday places heading.
+  const openExploreInto = useCallback(() => openInto('ready', 'everyday'), []);
   const found = useMemo(() => new Set(fresh.finds.map((f) => f.key)), [fresh.finds]);
   const ringOf = useMemo(() => {
     const m = new Map<string, { waiting: ReturnType<typeof waitingMarks>; finds: Find[] }>();

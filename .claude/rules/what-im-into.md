@@ -115,4 +115,7 @@ plan's questions and the review's four calls, Nov 18, are in its Decisions. Subt
 - **Everyday places** (EP2): the page's last section, after Complexes: a pinned heading, its muted line, then `subhead` children ("Food and drink", "Shops") over `everyday` children, one per `EVERYDAY_KINDS` kind (`intoChildren`'s third argument). A switch saves `{ ...settings, everyday }` through `saveSettings` at once and keeps its own copy (`picked`) so a second tap builds on the first before the save's echo. Test ids `everyday-kind-<id>`, `everyday-subhead-<id>`, `kind-heading-everyday`, `into-line-everyday`. Places and Sights off with Everyday places on still shows the row (`intoRowShown`'s `everyday`).
 - **A way in from the Explore tab** (tend explore T91): the Layers panel's Everyday places line ends with the link "Set in
   What I’m into.", which calls `openInto()` (no `from`, so Back is "Go back") and opens the page over the tabs; Back returns
-  to the Explore map. The page opens at its top, as the ready bar's row opens it.
+  to the Explore map. It opens at Everyday places' heading (`openInto('ready', 'everyday')`: `?at=everyday`, which `intoAt`
+  reads beside HK6's kinds as an `IntoAim`, and `intoScrollY` stands the heading at the page's top; tend explore audit 61,
+  the owner's "Open at Everyday places (Recommended)", 2026-12-20). With no kind picked the link reads "Pick them in What
+  I’m into." (`everydayLink`).

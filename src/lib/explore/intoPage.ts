@@ -292,9 +292,16 @@ export function intoHeadingH(label: string, width: number, fontScale: number): n
 /** WI23: Complexes' rows wear an icon each (`complexes/kinds`, where a complex's kinds are named). */
 export { COMPLEX_ICON } from '../complexes/kinds';
 
-/** HK6 (specs/poi-hide-from-card): `?at=` read as a kind of the page's rows, else none. */
-export function intoAt(raw: string | string[] | undefined): Kind | null {
+/**
+ * Where the page opens: a kind's row (HK6, from a place's card) or Everyday places' heading (tend explore audit 61, from the
+ * Explore tab's Layers line; the owner, 2026-12-20: "Open at Everyday places (Recommended)").
+ */
+export type IntoAim = Kind | 'everyday';
+
+/** HK6 (specs/poi-hide-from-card): `?at=` read as a kind of the page's rows, or `everyday` (tend explore audit 61), else none. */
+export function intoAt(raw: string | string[] | undefined): IntoAim | null {
   const v = Array.isArray(raw) ? raw[0] : raw;
+  if (v === 'everyday') return 'everyday';
   return v && KINDS.some((k) => k.id === v) ? (v as Kind) : null;
 }
 
@@ -302,7 +309,19 @@ export function intoAt(raw: string | string[] | undefined): Kind | null {
  * HK6: where the page scrolls so `at`'s row stands just under its pinned heading: the row's top less its heading's
  * height. Null until every child above the row has its height, or when the row is not drawn (its kind under one off).
  */
-export function intoScrollY(children: readonly IntoChild[], heights: readonly (number | undefined)[], at: Kind, headH: (label: string) => number): number | null {
+export function intoScrollY(children: readonly IntoChild[], heights: readonly (number | undefined)[], at: IntoAim, headH: (label: string) => number): number | null {
+  // tend explore audit 61: Everyday places opens at its heading, which stands at the page's top with its line under it.
+  if (at === 'everyday') {
+    const h = children.findIndex((c) => c.type === 'heading' && c.id === 'everyday');
+    if (h < 0) return null;
+    let y = 0;
+    for (let j = 0; j < h; j++) {
+      const hj = heights[j];
+      if (hj == null) return null;
+      y += hj;
+    }
+    return y;
+  }
   const i = children.findIndex((c) => c.type === 'row' && c.row.id === at);
   if (i < 0) return null;
   let top = 0;
