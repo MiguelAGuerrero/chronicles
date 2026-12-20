@@ -222,12 +222,23 @@ async function run(h) {
   }
 
   // ---- DR1 and DR4 at 320 x 568: Places on, then off.
+  // Back on the grid's streets, so the small screen's pictures have a map under the dot (audit 2).
+  await fix(c, here);
+  await pg.waitForTimeout(2500);
   await pg.setViewportSize({ width: 320, height: 568 });
-  await pg.waitForTimeout(1500);
+  await pg.waitForTimeout(2500);
   await raise(pg);
   await pg.waitForTimeout(1000);
   const s4 = await geom(pg);
   const sRing = await ringBox(pg);
+  {
+    // walk-map-above-drawer audit 2: the ring is drawn, not only reckoned: its pixels over its box, above the drawer.
+    const drawn = sRing ? await pg.evaluate((r) => {
+      const c = [...document.querySelectorAll('canvas.maplibregl-canvas')].filter((e) => e.getBoundingClientRect().width > 0).pop().getBoundingClientRect();
+      return window.__renderedIn?.([[r.left - c.x, r.top - c.y], [r.right - c.x, r.bottom - c.y]]) ?? [];
+    }, sRing) : [];
+    check(drawn.some((l) => l.startsWith('ring')) && !!sRing && sRing.bottom <= s4.barTop, `walk-map-above-drawer audit 2: at 320 x 568 the ring's pixels are drawn above the drawer (${JSON.stringify({ drawn: drawn.filter((l) => l.startsWith('ring')), sRing, barTop: s4.barTop })})`);
+  }
   check(near(s4.dot, aboveMiddle(s4)) && !!sRing && sRing.top >= s4.canvas.y && sRing.bottom <= s4.barTop,
     `DR1: following with This walk raised, the dot is in the middle of the map above the drawer and of its width, within 8 px: Places on, 320 x 568 (${JSON.stringify({ dot: s4.dot, want: aboveMiddle(s4), sRing, barTop: s4.barTop })})`);
   await shot(pg, 'drawerfollow-ring-320x568');
