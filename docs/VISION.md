@@ -17,7 +17,7 @@ working through a list.
 
 ## What it is
 
-**A field journal for explorers** (the owner, Jan 1; 0311, rewording "Chronicle first", Nov 5; 0209): it points you
+**A field journal for explorers** (the owner, Jan 1; 0311; was "Chronicle first", 0209): it points you
 somewhere you haven't been, stays quiet while you look, and keeps what you noticed.
 Exploring leads and moments are what it brings home: **every moment captured is worth remembering**, and each
 can lead back out. Walks are one way in; the map is one view. Adjacent apps do one verb for everyone; this
@@ -142,4 +142,4 @@ argued twice.
 | 0155 | Chronicle is a journal: writing in it captures |
 | 0176 | Reactions on moments: one per family, the owner's own; gathered in lenses; never counted or said of a place (reshaped at the gate, Nov 14) |
 | 0183 | Small places from OSM: a pinned table, repetitive types off by default, never counted, weighed only when on |
-| 0311 | A field journal for explorers: the journal opens first, exploring leads |
+| 0311 | A field journal for explorers: the journal opens, exploring leads |
