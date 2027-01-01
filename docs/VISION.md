@@ -17,11 +17,11 @@ working through a list.
 
 ## What it is
 
-An instrument for making memories while out, **Chronicle first** (the owner, Nov 5; 0209). It brings together
-what other apps do apart (a way, a camera and notes, a replay, a journal) under one philosophy: **every
-moment captured is worth remembering**. Exploration and navigation exist to feed the corpus of moments;
-the walks are one way into it; the map is one view of it, not its home. The overlap with adjacent apps is
-incidental: each does one verb for everyone; Chronicles does all three for a few.
+**A field journal for explorers** (the owner, Jan 1; 0311, rewording "Chronicle first", Nov 5; 0209): it points you
+somewhere you haven't been, stays quiet while you look, and keeps what you noticed.
+Exploring leads and moments are what it brings home: **every moment captured is worth remembering**, and each
+can lead back out. Walks are one way in; the map is one view. Adjacent apps do one verb for everyone; this
+does all three for a few.
 
 ## The three verbs
 
@@ -92,7 +92,7 @@ Verdicts: **aligned**, **aligned if reshaped**, **not now** (out of scope by dec
 
 ## The Chronicle (the owner, Nov 5)
 
-- Chronicle comes first; moments are its spine. Walks are one part of a larger presentation, and the map
+- Chronicle opens first (0311); moments are its spine. Walks are one part of a larger presentation, and the map
   is secondary, a way to recall walks.
 - Moments come together by likeness: for example, every text moment as one thread over time, read like a
   conversation with yourself.
@@ -142,3 +142,4 @@ argued twice.
 | 0155 | Chronicle is a journal: writing in it captures |
 | 0176 | Reactions on moments: one per family, the owner's own; gathered in lenses; never counted or said of a place (reshaped at the gate, Nov 14) |
 | 0183 | Small places from OSM: a pinned table, repetitive types off by default, never counted, weighed only when on |
+| 0311 | A field journal for explorers: the journal opens first, exploring leads |
