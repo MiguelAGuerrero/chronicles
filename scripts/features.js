@@ -364,8 +364,8 @@ const FEATURES = [
     about: "Chronicle's Memories as a journal: one sheet in book order, ending in an open line where writing is the capture (decision 0155)",
     rule: 'journal',
     source: ['src/lib/journal/**', 'src/components/journal/**'],
-    journeys: ['journal', 'placemap'],
-    specs: ['chronicle-journal', 'brought-back-date', 'contents-pill', 'moment-place-on-map'],
+    journeys: ['journal', 'placemap', 'opening'],
+    specs: ['chronicle-journal', 'brought-back-date', 'contents-pill', 'moment-place-on-map', 'opening-page'],
   },
   {
     name: 'gallery',
@@ -646,6 +646,7 @@ const RENAMED = {
 };
 
 const IN_PROGRESS = {
+  'opening-page': { branch: 'claude/project-thread-d6ggah', since: '2027-01-01' },
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-19' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-19' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-19' },
