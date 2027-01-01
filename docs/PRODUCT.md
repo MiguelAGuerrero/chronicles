@@ -524,7 +524,7 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   - **When it opens** the page is aligned to the top: today's date, the last entry under it, and the empty page below,
     down to the toolbar. Pull down to read back; each day's date holds at the top while its entries pass.
   - **A toolbar at the foot** (decisions 0178, 0179): above the tab bar, wherever the page is scrolled, a soft grey
-    field "What’s on your mind?", then the camera and the mic; while an entry is open, Done after the field.
+    field "What did you notice?" (decision 0312), then the camera and the mic; while an entry is open, Done after the field.
   - **The composer** (decision 0179): tap the field or the empty page and a sheet rises over the journal, from a dimmed
     edge to the keyboard: "New entry" and Done at its top, room to type in your serif, the camera, the mic and Open as
     a page at its foot. What you type is kept as you type; Done, a tap on the dimmed edge or Back closes it, and the entry
@@ -536,7 +536,8 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
     mic's place. Any entry can carry **reactions** by choice (decision 0176): the face with a small plus by the composer's title (or at the end of the entry being written) opens Feeling (Happy, Neutral, Sad), Taste (Like, Dislike) and Thought (Question, Emphasis, Idea), named, just above the composer's tools, at most one of each; an entry kept today offers the same sign, and every entry's More has Reaction. They show under the entry's dateline, and the sign stays the face with a plus. In Memories each one there, and under the viewer's line, is a link to its lens ("Idea" opens Ideas; Back returns to the journal; decision 0177); elsewhere they are words. A reaction that could not be kept says "Not kept yet" in its panel. They are never asked for. Typing **@** references another moment, drawn on
     the page as that moment's card. Writing here starts no walk and no trace; with a walk minimized the entry is the
     walk's, shows on the page at once, and the recording bar shows no camera, mic or pencil on Memories. With nothing kept, Memories
-    is today's date and the empty page.
+    is today's date, one link, "See what’s around you", which shows Explore, and the empty page; the link is gone while
+    anything is kept, with a walk open, and while the page loads or could not be read (decision 0312).
   - **The line and the page**: while you write, the line offers **Open as a page**, which opens the note's page (below) on
     the same entry with what you typed already there; from an empty line it opens a new page. An entry a page wrote is
     drawn on the sheet in its shape (a heading, bullets, numbered lines, checkboxes, quotes) as plain text in your

@@ -75,3 +75,11 @@ the page and the bar's in a thread, the threads, a reaction's list, Reminders an
 - **Naming where you are** ("You're in Fox Point. New to you."): it needs a location read at launch, which the owner ruled out.
 - **Changing the question by time or place**, and **any line once the journal has entries**.
 - **The Explore tab's end** (0258): when Explore folds into the outdoor screen, the link opens that screen with Explore raised.
+
+## Record
+
+- **Tests first** at the commit "Opening page: the spec, decision 0312 and tests first", every check failing but for the code.
+- **UI review** (2027-01-01, from pictures at 390 and 320 px): both tasks found cold; no high or medium finding. U1 (the link at large
+  text not pictured): accepted, `opening-2b-large-text-320`. U2 (the rules named the old hint): accepted, the rules reworded.
+- **The field's spoken name** in the composer and a thread stays "Write an entry" (JN10) with the hint beside it; the toolbar's button speaks the hint itself.
+- **Native:** never run on a phone (`docs/NATIVE_UNVERIFIED.md`).

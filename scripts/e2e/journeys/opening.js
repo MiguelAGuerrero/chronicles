@@ -70,22 +70,22 @@ async function run(h) {
   await launch();
   const at390 = await look();
   await shot(pg, 'opening-1-empty-390');
-  check.todo(at390.text === 'See what’s around you' && !!at390.link && at390.link.y >= at390.date.y + at390.date.h, `FJ4: an empty journal has one line under today's date (${JSON.stringify(at390)})`);
-  check.todo(at390.hint === 'What did you notice?' && at390.hintName === 'What did you notice?', `FJ1: the toolbar asks what you noticed, aloud too (${at390.hint})`);
-  check.todo(at390.hint === 'What did you notice?' && !at390.typing && at390.bar.h >= 44 && [at390.photo, at390.voice].every((b) => b.w >= 44 && b.h >= 44) && at390.bar.x < at390.photo.x && at390.photo.x < at390.voice.x,
+  check(at390.text === 'See what’s around you' && !!at390.link && at390.link.y >= at390.date.y + at390.date.h, `FJ4: an empty journal has one line under today's date (${JSON.stringify(at390)})`);
+  check(at390.hint === 'What did you notice?' && at390.hintName === 'What did you notice?', `FJ1: the toolbar asks what you noticed, aloud too (${at390.hint})`);
+  check(at390.hint === 'What did you notice?' && !at390.typing && at390.bar.h >= 44 && [at390.photo, at390.voice].every((b) => b.w >= 44 && b.h >= 44) && at390.bar.x < at390.photo.x && at390.photo.x < at390.voice.x,
     'FJ3: the field, the camera and the mic are where they were, and no keyboard rises at launch');
-  check.todo(at390.color === 'rgb(29, 36, 48)' && /underline/.test(at390.line ?? '') && !/serif/.test((at390.font ?? 'serif').replace(/sans-serif/g, '')) && at390.icons === 0 && at390.ground === 'rgba(0, 0, 0, 0)',
+  check(at390.color === 'rgb(29, 36, 48)' && /underline/.test(at390.line ?? '') && !/serif/.test((at390.font ?? 'serif').replace(/sans-serif/g, '')) && at390.icons === 0 && at390.ground === 'rgba(0, 0, 0, 0)',
     `FJ11: plain underlined ink in the sans, no icon and no card (${JSON.stringify(at390)})`);
-  check.todo(!!at390.link && at390.link.h >= 44 && at390.link.w <= at390.inkW + 2, `FJ12: a thumb's height and only as wide as its words (${JSON.stringify({ link: at390.link, ink: at390.inkW })})`);
-  check.todo(at390.role === 'link' && at390.name === 'See what’s around you' && at390.afterDate, `FJ13: a link by its own words, after the date (${at390.role})`);
+  check(!!at390.link && at390.link.h >= 44 && at390.link.w <= at390.inkW + 2, `FJ12: a thumb's height and only as wide as its words (${JSON.stringify({ link: at390.link, ink: at390.inkW })})`);
+  check(at390.role === 'link' && at390.name === 'See what’s around you' && at390.afterDate, `FJ13: a link by its own words, after the date (${at390.role})`);
   const geo = await pg.evaluate(() => window.__geo.reads);
-  check.todo(!!at390.link && geo === 0, `FJ6: the line reads no location (${geo} reads)`);
+  check(!!at390.link && geo === 0, `FJ6: the line reads no location (${geo} reads)`);
 
   await pg.setViewportSize({ width: 320, height: 640 });
   await pg.waitForTimeout(800);
   const at320 = await look();
   await shot(pg, 'opening-2-empty-320');
-  check.todo(at320.hint === 'What did you notice?' && at320.hintCut === false && at320.bar.h <= 64, `FJ2: at 320 px the question is whole on one line (${JSON.stringify(at320.bar)})`);
+  check(at320.hint === 'What did you notice?' && at320.hintCut === false && at320.bar.h <= 64, `FJ2: at 320 px the question is whole on one line (${JSON.stringify(at320.bar)})`);
   // Text at three times its size, as a phone's largest setting draws it.
   const big = await pg.evaluate((sel) => {
     const e = document.querySelector(sel);
@@ -94,12 +94,11 @@ async function run(h) {
     t.style.fontSize = '48px';
     t.style.lineHeight = '66px';
     const r = e.getBoundingClientRect();
-    const out = { h: Math.round(r.height), right: Math.round(r.right), cut: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 };
-    t.style.fontSize = '';
-    t.style.lineHeight = '';
-    return out;
+    return { h: Math.round(r.height), right: Math.round(r.right), cut: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 };
   }, link);
-  check.todo(!!big && big.h >= 130 && big.right <= 320 && !big.cut, `FJ13: at large text it wraps and is never cut (${JSON.stringify(big)})`);
+  await shot(pg, 'opening-2b-large-text-320');
+  await pg.evaluate((sel) => { const t = document.querySelector(`${sel} > div, ${sel} > span`); if (t) { t.style.fontSize = ''; t.style.lineHeight = ''; } }, link);
+  check(!!big && big.h >= 130 && big.right <= 320 && !big.cut, `FJ13: at large text it wraps and is never cut (${JSON.stringify(big)})`);
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.waitForTimeout(800);
 
@@ -108,7 +107,7 @@ async function run(h) {
   const penStill = await there('[data-testid=composer]', 5000);
   await pg.click('[data-testid=line-done]').catch(() => {});
   await gone('[data-testid=composer]');
-  check.todo(!!at390.link && penStill, `FJ12: a tap elsewhere on the empty page opens the composer (${penStill})`);
+  check(!!at390.link && penStill, `FJ12: a tap elsewhere on the empty page opens the composer (${penStill})`);
 
   // FJ5: the link shows Explore, as its tab does; nothing is kept or started. Enter does the same.
   const wentTo = async (go) => {
@@ -122,7 +121,7 @@ async function run(h) {
   await tabTo(pg, 'chronicle', 'memories');
   await pg.waitForTimeout(800);
   const byEnter = await wentTo(() => pg.locator(link).press('Enter', { timeout: 3000 }));
-  check.todo([byTap, byEnter].every((w) => w.path === `${BASE}/explore` && w.tab === 1 && w.moments === 0 && w.walks === 0), `FJ5: the link shows Explore and keeps nothing (${JSON.stringify({ byTap, byEnter })})`);
+  check([byTap, byEnter].every((w) => w.path === `${BASE}/explore` && w.tab === 1 && w.moments === 0 && w.walks === 0), `FJ5: the link shows Explore and keeps nothing (${JSON.stringify({ byTap, byEnter })})`);
 
   // FJ9: with a walk open and minimized it is not there.
   await tabTo(pg, 'navigate');
@@ -135,7 +134,7 @@ async function run(h) {
   await tabTo(pg, 'chronicle', 'memories');
   await pg.waitForTimeout(1200);
   const onWalk = await shown(link);
-  check.todo(!!at390.link && !onWalk && (await shown('[data-testid=recording-bar]')), `FJ9: not with a walk open (${onWalk})`);
+  check(!!at390.link && !onWalk && (await shown('[data-testid=recording-bar]')), `FJ9: not with a walk open (${onWalk})`);
   await c.close();
 
   // FJ7: gone with the first moment and on the next launch, back once everything is deleted. Its own browser: no walk.
@@ -148,7 +147,7 @@ async function run(h) {
   await p.click('[data-testid=bar-compose]');
   await p.waitForTimeout(500);
   const composerHint = await p.locator('[data-testid=composer] [data-testid=line-input]').getAttribute('placeholder').catch(() => null);
-  check.todo(composerHint === 'What did you notice?', `FJ1: the composer asks the same (${composerHint})`);
+  check(composerHint === 'What did you notice?', `FJ1: the composer asks the same (${composerHint})`);
   await p.keyboard.type('A blue door on Wickenden Street.', { delay: 10 });
   await p.waitForTimeout(1200);
   await p.click('[data-testid=line-done]').catch(() => {});
@@ -157,22 +156,22 @@ async function run(h) {
   await up('[data-testid=journal-page] [data-testid=moment-card]', 'visible', 30000);
   await p.waitForTimeout(1000);
   const flashes = await p.evaluate(() => window.__sawLink);
-  check.todo(before && flashes === 0, `FJ8: a launch with something kept never flashes the line (${flashes})`);
-  await p.locator('[data-testid=journal-page] [data-testid=moment-card]').first().click({ position: { x: 12, y: 12 } });
+  check(before && flashes === 0, `FJ8: a launch with something kept never flashes the line (${flashes})`);
+  await p.locator('[data-testid=journal-page] [data-testid=moment-open]').first().click({ position: { x: 12, y: 12 } }).catch(() => {});
   await p.click('[data-testid=viewer-more]').catch(() => {});
   await p.click('[data-testid=viewer-delete]').catch(() => {});
   await up('[data-testid=undo-toast]');
-  await p.locator('[data-testid=undo-toast]').getByText('Close', { exact: true }).click().catch(() => {});
+  await p.click('[data-testid=undo-dismiss]').catch(() => {});
   const back = await up(link);
   await shot(p, 'opening-4-empty-again');
-  check.todo(before && left && back && (await rows(p)).moments === 0, `FJ7: the line leaves with the first moment and returns when none is kept (${JSON.stringify({ before, left, back })})`);
+  check(before && left && back && (await rows(p)).moments === 0, `FJ7: the line leaves with the first moment and returns when none is kept (${JSON.stringify({ before, left, back })})`);
 
   // FJ8: a read that failed says so, and offers nothing.
   await p.evaluate(() => sessionStorage.setItem('breakReads', 't'));
   await p.reload();
   const failed = await up('[data-testid=memories-failed]', 'visible', 30000);
   const whileFailed = await p.evaluate(() => window.__sawLink);
-  check.todo(before && failed && whileFailed === 0, `FJ8: not when the journal could not be read (${JSON.stringify({ failed, whileFailed })})`);
+  check(before && failed && whileFailed === 0, `FJ8: not when the journal could not be read (${JSON.stringify({ failed, whileFailed })})`);
   await two.c.close();
 }
 

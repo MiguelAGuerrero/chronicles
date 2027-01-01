@@ -137,7 +137,7 @@ async function run(h) {
   await pg.locator('[data-testid=quick-thread]').first().click();
   const threadOpen = await there('[data-testid=add-to-thread]', 8000);
   check(threadOpen, 'SW3: the link icon opens Add to a thread');
-  // fix picker-keyboard (the owner's iPhone, Nov 18): with the search's keyboard up, the toolbar ("What's on your mind?")
+  // fix picker-keyboard (the owner's iPhone, Nov 18): with the search's keyboard up, the toolbar ("What did you notice?")
   // rose with it over the picker, and the picker ran under the keys. A keyboard 300 px tall (the visual viewport shrinks).
   await pg.click('[data-testid=add-new-thread]').catch(() => {});
   await pg.click('[data-testid=add-search]').catch(() => {});

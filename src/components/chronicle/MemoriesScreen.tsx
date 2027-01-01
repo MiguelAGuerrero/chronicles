@@ -17,7 +17,7 @@ import type { Faced } from '../../lib/moment';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { JOURNAL_PAGE, journalMoments, journalPage } from '../../lib/journal/page';
+import { JOURNAL_PAGE, journalMoments, journalPage, offersWayOut } from '../../lib/journal/page';
 import type { MomentState } from '../../lib/useCaptures';
 import { captureEdits } from '../../lib/captureEdits';
 import { dayKey } from '../../lib/days';
@@ -41,6 +41,7 @@ import { Icon } from '../icons';
 import { Button, theme } from '../ui';
 import { Entry, type NoFix } from '../journal/Entry';
 import { FOOT_GAP, JournalPage, type JournalPageHandle } from '../journal/JournalPage';
+import { WayOut } from '../journal/WayOut';
 import { LINE_REST_H, OpenLine, type OpenLineHandle } from '../journal/OpenLine';
 import { Slip } from '../journal/Slip';
 import { HiddenScreen } from './HiddenScreen';
@@ -547,6 +548,10 @@ export function MemoriesScreen() {
       <Button label="Try again" variant="secondary" onPress={() => { setHiddenOpen(false); void resurface.load(); }} />
     </View>
   ) : null;
+  // A journal with nothing kept offers one way out, to Explore, where the failed read would speak (FJ4, decision 0312).
+  const wayOut = offersWayOut({ status: state.status, kept: moments.length, walkKnown: openInfo.known, walkOpen: !!openInfo.walk })
+    ? <WayOut onOpen={() => router.navigate('/explore')} />
+    : null;
 
   let body;
   if (own && ready) {
@@ -731,7 +736,7 @@ export function MemoriesScreen() {
       now={now}
       onMore={() => setLimit((l) => l + JOURNAL_PAGE)}
       footPad={lineH + FOOT_GAP}
-      notice={failedNotice}
+      notice={failedNotice ?? wayOut}
       // The reactions are read with the moments: marks that arrive after the sheet opens would move its entries (fix entry-jitter).
       loaded={state.status !== 'loading' && reactionsLoaded}
       entry={entry}

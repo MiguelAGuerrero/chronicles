@@ -87,7 +87,7 @@ async function run(h) {
   const line = '[data-testid=open-line]';
   const input = '[data-testid=line-input]';
   const entries = '[data-testid=journal-page] [data-testid=moment-card]';
-  // On the page an entry is written in the composer (JN47, decision 0179): "What's on your mind?" opens it with the
+  // On the page an entry is written in the composer (JN47, decision 0179): "What did you notice?" opens it with the
   // caret in its field; where no page shows (a thread, Hidden) the field is in the bar itself.
   const toLine = async () => {
     if ((await pg.locator('[data-testid=composer]').count()) === 0 && (await pg.locator('[data-testid=bar-compose]').filter({ visible: true }).count()) > 0) {
@@ -151,9 +151,9 @@ async function run(h) {
   }, { sel: '[data-testid=empty-page]', accent: ACCENT });
   const notices = await pg.evaluate(() => (window.__notified ?? []).length);
   const hint10 = await pg.locator('[data-testid=bar-compose]').getAttribute('aria-label').catch(() => null);
-  check(!!rest && rest.placeholder === '' && hint10 === 'What’s on your mind?' && !rest.focused && rest.loud.length === 0 && !/[0-9?]/.test(rest.text) && notices === 0,
-    `JN10 (amended Nov 13, and by JN43): at rest the one hint is the toolbar's "What’s on your mind?", the page carries none; no accent, no number, no question on the page, and the keyboard is not raised (${JSON.stringify(rest)})`);
-  check(!!rest && rest.labels.every((l) => l.w >= 44 && l.h >= 44) && rest.labels.map((l) => l.label).join('|') === 'What’s on your mind?|Add a photo or video|Record a voice note'
+  check(!!rest && rest.placeholder === '' && hint10 === 'What did you notice?' && !rest.focused && rest.loud.length === 0 && !/[0-9?]/.test(rest.text) && notices === 0,
+    `JN10 (amended Nov 13, and by JN43): at rest the one hint is the toolbar's "What did you notice?", the page carries none; no accent, no number, no question on the page, and the keyboard is not raised (${JSON.stringify(rest)})`);
+  check(!!rest && rest.labels.every((l) => l.w >= 44 && l.h >= 44) && rest.labels.map((l) => l.label).join('|') === 'What did you notice?|Add a photo or video|Record a voice note'
     && rest.labels[1].x < rest.labels[2].x,
     `JN10 (with JN41): the field, then the toolbar's camera and mic, each a thumb's target with its spoken name (${JSON.stringify(rest?.labels)})`);
   // JN23 (amended by contents-pill, CPB4): the contents button is the Memories pill now, in the section bar above the page: first, then the line.
@@ -651,7 +651,7 @@ async function run(h) {
   await done();
   await pg.waitForTimeout(900);
 
-  // JN41-JN46 (decision 0178): the capture is a toolbar fixed at the foot: a grey "What's on your mind?" field, the
+  // JN41-JN46 (decision 0178): the capture is a toolbar fixed at the foot: a grey "What did you notice?" field, the
   // pen, the camera and the mic; the words are written on the page.
   await scrollTo('foot');
   await pg.waitForTimeout(900);
@@ -678,7 +678,7 @@ async function run(h) {
   });
   // The room is held to the widest phone serif too, not only this browser's: Android's Noto Serif sets the hint 168 px
   // wide at 16 px (Georgia's metrics, about 156), so at 320 px the field leaves at least 170.
-  const hintHolds = (t) => !!t && t.hint === 'What’s on your mind?' && t.empty && t.size >= 16 && /serif/.test(t.font) && t.words <= t.room && t.room >= 170 && !t.over
+  const hintHolds = (t) => !!t && t.hint === 'What did you notice?' && t.empty && t.size >= 16 && /serif/.test(t.font) && t.words <= t.room && t.room >= 170 && !t.over
     && !!t.photo && !!t.voice && t.field.x + t.field.w <= t.photo.x && t.voice.x + t.voice.w <= t.vw
     && [t.photo, t.voice].every((b) => Math.abs(b.y + b.h / 2 - (t.field.y + t.field.h / 2)) <= 4);
   // At 320 and 390 px, a picture of each (the after pictures for the review).
@@ -741,11 +741,11 @@ async function run(h) {
   await pg.waitForTimeout(1200);
   await shot(pg, 'journal-41-toolbar-at-rest');
   const sans = (f) => !/serif/.test(f.replace(/sans-serif/g, ''));
-  check(!!atFoot41.field && !atFoot41.pen && !!atFoot41.photo && !!atFoot41.voice && atFoot41.text === 'What’s on your mind?' && sans(atFoot41.font)
+  check(!!atFoot41.field && !atFoot41.pen && !!atFoot41.photo && !!atFoot41.voice && atFoot41.text === 'What did you notice?' && sans(atFoot41.font)
     && atFoot41.ground !== 'rgba(0, 0, 0, 0)' && [atFoot41.photo, atFoot41.voice].every((b) => b.w >= 44 && b.h >= 44 && b.ink)
     && atFoot41.field.x < atFoot41.photo.x && atFoot41.photo.x < atFoot41.voice.x
-    && atFoot41.field.label === 'What’s on your mind?' && !!back41.bar && same({ ...atFoot41.bar, x: 0, w: 0 }, { ...back41.bar, x: 0, w: 0 }),
-    `JN41 (amended by JN47): one toolbar at the foot, the same at rest and pulled back: the grey field "What’s on your mind?" in the sans, then the camera and the mic (${JSON.stringify({ atFoot41, back41: back41.bar })})`);
+    && atFoot41.field.label === 'What did you notice?' && !!back41.bar && same({ ...atFoot41.bar, x: 0, w: 0 }, { ...back41.bar, x: 0, w: 0 }),
+    `JN41 (amended by JN47): one toolbar at the foot, the same at rest and pulled back: the grey field "What did you notice?" in the sans, then the camera and the mic (${JSON.stringify({ atFoot41, back41: back41.bar })})`);
   // JN43: the page has no placeholder, no "+" and no row of its own.
   const page43 = await pg.evaluate(() => ({ placeholder: document.querySelector('[data-testid=journal-page] [data-testid=line-input]')?.getAttribute('placeholder') ?? null, plus: document.querySelectorAll('[data-testid=line-plus]').length, row: document.querySelectorAll('[data-testid=line-row]').length }));
   check(!page43.placeholder && page43.plus === 0 && page43.row === 0, `JN43: the page carries no placeholder, "+" or row; the toolbar says it (${JSON.stringify(page43)})`);
@@ -795,7 +795,7 @@ async function run(h) {
   await pg.waitForTimeout(1200);
   const oneRow = (t) => !!t.bar && t.bar.h <= 64 && [t.field, t.photo, t.voice].every((b) => !!b && Math.abs(b.y + b.h / 2 - (t.field.y + t.field.h / 2)) <= 4);
   check(narrowRest.cut === false && oneRow(narrowRest) && !!narrowRec && narrowRec.h <= 64 && !narrowRec.over,
-    `JN46: at 320 px "What’s on your mind?" is whole and the toolbar is one row, at rest and while a note records (${JSON.stringify({ narrowRest, narrowRec })})`);
+    `JN46: at 320 px "What did you notice?" is whole and the toolbar is one row, at rest and while a note records (${JSON.stringify({ narrowRest, narrowRec })})`);
 
   // tend tabs T61 (from T48 on the walk): the band's discarded note stays, with Undo and a 44 pt Close, until one is used;
   // its words a row with them at 390 px, a line above them at 320; Close keeps nothing.
@@ -897,9 +897,9 @@ async function run(h) {
   const open47 = await sheetState();
   await shot(pg, 'journal-47-composer');
   const hint12 = await pg.locator('[data-testid=composer] [data-testid=line-input]').getAttribute('placeholder').catch(() => null);
-  check(hint12 === 'What’s on your mind?', `chronicle-journal ui 12: the empty composer's field says where to write, muted (${hint12})`);
+  check(hint12 === 'What did you notice?', `chronicle-journal ui 12: the empty composer's field says where to write, muted (${hint12})`);
   check(open47.open && !!open47.sheet && open47.sheet.h >= open47.vh * 0.75 && open47.title === 'New entry' && !!open47.done && open47.focused && !!open47.photo && !!open47.voice && !!open47.page,
-    `JN47: "What’s on your mind?" opens the composer, filling the room, with "New entry", Done, the caret in its field, the camera, the mic and Open as a page (${JSON.stringify(open47)})`);
+    `JN47: "What did you notice?" opens the composer, filling the room, with "New entry", Done, the caret in its field, the camera, the mic and Open as a page (${JSON.stringify(open47)})`);
   // JN48: kept as typed; Done closes; the entry is at the end of today.
   await pg.keyboard.type('Written in the composer.', { delay: 10 });
   await pg.waitForTimeout(1500);
@@ -1118,7 +1118,7 @@ async function run(h) {
   await pg.waitForTimeout(400);
   check(inThread && anotherInThread === 0, `chronicle-journal audit 8: a thread moment's menu has no Another or Relive it (${anotherInThread})`);
   const hintInThread = await hintAt('thread');
-  check(hintHolds(hintInThread[320]) && hintHolds(hintInThread[390]), `tend chronicle 14: in a thread the toolbar's "What’s on your mind?" holds one line beside the camera and the mic, at 320 and 390 px (${JSON.stringify(hintInThread)})`);
+  check(hintHolds(hintInThread[320]) && hintHolds(hintInThread[390]), `tend chronicle 14: in a thread the toolbar's "What did you notice?" holds one line beside the camera and the mic, at 320 and 390 px (${JSON.stringify(hintInThread)})`);
   // audit 15: writing from inside a thread goes back to the page at its foot, where the entry is seen.
   await pg.click(input).catch(() => {});
   await pg.keyboard.type('Written from inside a thread.', { delay: 10 });
@@ -1150,7 +1150,7 @@ async function run(h) {
   await pg.click('[data-testid=lens-row-idea]', { timeout: 3000 }).catch(() => {});
   const inLens = await there('[data-testid=lens-screen]', 5000);
   const hintInLens = await hintAt('lens');
-  check(inLens && hintHolds(hintInLens[320]) && hintHolds(hintInLens[390]), `tend chronicle 14: in a lens the toolbar's "What’s on your mind?" holds one line beside the camera and the mic, at 320 and 390 px (${JSON.stringify({ inLens, hintInLens })})`);
+  check(inLens && hintHolds(hintInLens[320]) && hintHolds(hintInLens[390]), `tend chronicle 14: in a lens the toolbar's "What did you notice?" holds one line beside the camera and the mic, at 320 and 390 px (${JSON.stringify({ inLens, hintInLens })})`);
   await pg.click('[data-testid=lens-back]').catch(() => {});
   await there('[data-testid=reactions-screen]', 4000);
   await pg.click('[data-testid=reactions-back]').catch(() => {});

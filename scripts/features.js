@@ -241,7 +241,7 @@ const FEATURES = [
     verbs: ['Earn'],
     about: 'map layers: the Layers button and panel, what is on, storefronts and town borders as layers',
     rule: 'layers',
-    source: ['src/lib/layers/**', 'src/lib/pastLines/**', 'src/components/LayersControl.tsx'],
+    source: ['src/lib/layers/**', 'src/lib/pastLines/**', 'src/components/{LayersControl.tsx,linkKeys.ts}'],
     journeys: ['layers', 'dense', 'switches', 'where'],
     specs: ['map-layers', 'explore-dense-city', 'smooth-switches', 'storefronts', 'where-ive-been'],
   },
@@ -646,7 +646,6 @@ const RENAMED = {
 };
 
 const IN_PROGRESS = {
-  'opening-page': { branch: 'claude/project-thread-d6ggah', since: '2027-01-01' },
   'drive-in-the-outing': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-19' },
   'shop-facets': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-19' },
   'town-fixtures': { branch: 'claude/determined-wright-yg1fq9', since: '2026-12-19' },

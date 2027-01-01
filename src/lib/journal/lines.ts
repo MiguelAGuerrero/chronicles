@@ -97,8 +97,10 @@ export function entrySpoken(kind: CaptureKind, words: string | null, line: strin
 
 /** The open line's names for a screen reader (JN10). */
 export const LINE_LABELS = { write: 'Write an entry', photo: 'Add a photo or video', voice: 'Record a voice note' };
-/** The empty line's hint, in the app's muted voice; it replaced the still mark (JN10, amended Nov 13). */
-export const LINE_PLACEHOLDER = 'What’s on your mind?';
+/** The empty line's hint, in the app's muted voice: what an explorer is asked (FJ1, decision 0312; the hint itself is 0171's). */
+export const LINE_PLACEHOLDER = 'What did you notice?';
+/** The one way out of a journal with nothing kept: a link to Explore under today's date (FJ4). Said nowhere else (FJ14). */
+export const WAY_OUT = 'See what’s around you';
 /** Said above the keyboard while an entry is being written (JN13). */
 export const KEPT_AS_YOU_WRITE = 'Kept as you write';
 /** Said in its place when a save failed (JN13). */

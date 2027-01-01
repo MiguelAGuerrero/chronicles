@@ -51,7 +51,7 @@ export const JournalPage = forwardRef<JournalPageHandle, {
   writing?: boolean;
   /** Memories is the screen in front. Coming back to it is a new sitting: the page opens on the last entry again (audit 42). */
   focused?: boolean;
-  /** Said under today's date when the page could not be read. */
+  /** Said under today's date: the page could not be read, or the way out of an empty journal (FJ4). */
   notice?: ReactNode;
   /** The read of the entries has answered, well or not: until it has, and their heights are in, the sheet is not seen or taken to its end. */
   loaded?: boolean;

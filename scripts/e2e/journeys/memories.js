@@ -378,7 +378,7 @@ async function checks(h) {
       await page.waitForSelector('[data-testid=recording-return], [data-testid=walk-minimize]', { timeout: 20000 });
       if (!(await page.locator('[data-testid=recording-return]').count())) await page.click('[data-testid=walk-minimize]');
       await page.waitForSelector('[data-testid=recording-return]', { timeout: 10000 });
-      // Memories' "What's on your mind?" opens the composer with the caret in its field (JN47): the bars fold under it.
+      // Memories' "What did you notice?" opens the composer with the caret in its field (JN47): the bars fold under it.
       if (!(await page.locator('[data-testid=bar-compose] >> visible=true').count())) {
         await page.click('[data-testid=tab-chronicle]');
         await page.click('[data-testid=section-memories][aria-selected=false]', { timeout: 3000 }).catch(() => {});

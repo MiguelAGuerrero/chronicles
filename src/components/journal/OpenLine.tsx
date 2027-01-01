@@ -918,7 +918,7 @@ const styles = StyleSheet.create({
   // 16 px or more, or iOS Safari zooms the page on focus; no outline: the placeholder and the caret say where.
   field: { color: theme.ink, fontFamily: OWNER_FONT, fontSize: 19, lineHeight: 26, paddingVertical: 9, paddingHorizontal: 0, textAlignVertical: 'top', ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null) },
   // In the bar (a thread, a lens) the field shares its row with the camera, the mic and Done's room: at the web's 16 px
-  // minimum, in the same serif, "What’s on your mind?" holds one line at 320 px (tend chronicle 14). A placeholder alone
+  // minimum, in the same serif, "What did you notice?" holds one line at 320 px (tend chronicle 14). A placeholder alone
   // cannot be styled apart on the web, so the words typed there are 16 px too.
   fieldInBarText: { fontSize: 16 },
   // In the bar Done (and its kept room) is its 44 pt target, with no padding beside its word, for the same room.

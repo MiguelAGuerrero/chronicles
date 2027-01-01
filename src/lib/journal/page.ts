@@ -54,3 +54,11 @@ export function journalPage(moments: MomentView[], now: number, limit: number, o
   if (day !== today) heading(today, now);
   return { rows, more: moments.length > shown.length };
 }
+
+/**
+ * Whether the page offers its way out to Explore (FJ4, FJ7-FJ10, decision 0312): only once the read says nothing is kept and no
+ * walk is open. `kept` counts every moment on the page, a hidden one too; until either is known, nothing is offered.
+ */
+export function offersWayOut(o: { status: 'loading' | 'ready' | 'failed'; kept: number; walkKnown: boolean; walkOpen: boolean }): boolean {
+  return o.status === 'ready' && o.kept === 0 && o.walkKnown && !o.walkOpen;
+}

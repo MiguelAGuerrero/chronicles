@@ -1,0 +1,24 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| The opening page (the journal's field asks \"What did you notice?\" in the toolbar, the composer, a thread and a lens; a journal with nothing kept carries one underlined link under today's date, \"See what’s around you\", to Explore, gone while anything is kept, with a walk open, while the page loads or when its read failed; FJ1-FJ14) | aligned if reshaped; no mock-up (decision 0259: one line of text and new words); the owner's yes, 2027-01-01 (\"Build both\"; decision 0312) | built 2027-01-01 on `claude/project-thread-d6ggah`, test-first: unit tests (`journal/openingPage.test.ts`) and the `opening` journey; web only, never run on a phone | `specs/opening-page/spec.md` | no |\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "The opening page (FJ1-FJ14, decision 0312)",
+        "--new"
+      ],
+      "body": "- [ ] **Do:** on an iPhone and an Android phone, on a fresh install, open the app; read the page; set the largest text size; turn VoiceOver or TalkBack on and swipe from the date; then tap the line. **Expect:** \"See what’s around you\" stands underlined in ink under today's date, wraps whole at the largest size, is spoken as a link after the date, and opens the Explore tab; no location question comes before that tap; the toolbar reads \"What did you notice?\" whole on one line on the narrowest phone, and in a thread too. (FJ2, FJ5, FJ6, FJ12, FJ13)\n",
+      "intro": "The journal's first words and the one link of an empty journal (decision 0312), seen on the web alone.\n"
+    }
+  ]
+}

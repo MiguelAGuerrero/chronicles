@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { LINE_PLACEHOLDER } from '../../journal/lines';
 
-// The journal's toolbar where the field sits in the bar (a thread, a lens): the hint "What’s on your mind?" holds one
+// The journal's toolbar where the field sits in the bar (a thread, a lens): the hint "What did you notice?" holds one
 // line beside the camera and the mic at 320 px (ui-patterns, "Nothing wraps on a 320 px phone"; WCAG 2.2, 1.4.4). The
 // field is the typed words' too, and a placeholder alone cannot be styled apart on the web, so the field in the bar is
 // written at the web's 16 px input minimum (ui-patterns, "Inputs are 16 px or more on the web"), in the same serif.
@@ -15,7 +15,7 @@ const src = readFileSync(join(__dirname, '..', '..', '..', 'components', 'journa
 const style = (name: string) => new RegExp(`\\n  ${name}:\\s*\\{[^}]*\\}`).exec(src)?.[0] ?? '';
 
 test('tend chronicle 14: in a thread or a lens the toolbar\'s field is 16 px, in the typed words\' own serif, so its hint holds one line at 320 px', () => {
-  assert.equal(LINE_PLACEHOLDER, 'What’s on your mind?', 'the hint\'s words are the owner\'s (decision 0171)');
+  assert.equal(LINE_PLACEHOLDER, 'What did you notice?', 'the hint\'s words are the owner\'s (decisions 0171, 0312)');
   const input = /<TextInput\b[^>]*testID="line-input"[\s\S]*?\/>/.exec(src)?.[0] ?? '';
   assert.match(input, /placeholder=\{LINE_PLACEHOLDER\}/, 'the field carries the hint');
   const used = /style=\{\[styles\.field, (inBar && styles\.(\w+)), /.exec(input);
