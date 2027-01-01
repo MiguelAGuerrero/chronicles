@@ -19,7 +19,7 @@ working through a list.
 
 **A field journal for explorers** (the owner, Jan 1; 0311; was "Chronicle first", 0209): it points you
 somewhere you haven't been, stays quiet while you look, and keeps what you noticed.
-Exploring leads and moments are what it brings home: **every moment captured is worth remembering**, and each
+Exploring leads; moments are what it brings home: **every moment captured is worth remembering**, and each
 can lead back out. Walks are one way in; the map is one view. Adjacent apps do one verb for everyone; this
 does all three for a few.
 
