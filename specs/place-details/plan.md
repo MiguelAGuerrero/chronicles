@@ -2,6 +2,10 @@
 
 Two repositories, three steps. Each step can be stopped or undone without the next.
 
+**As built (2027-01-02):** steps 2 and 3 are one branch and one build, since both wait for the app: phones read each area again once, not twice.
+A found place the pack drops is drawn from its find (`withFinds`), which holds all its card needs, so `gone_at` serves the replays alone; it
+also brings back pins lost to earlier rebuilds. PD21's count of fountains is about 1,080 raw rows, not the 658 first given: see the report.
+
 | Step | Where | What | What a person sees |
 |---|---|---|---|
 | 1 | chronicles | The card (PD1-PD9, PD14), and keeping what the pack drops (PD20, PD22) | The icon row and no note, at once; no maker yet |

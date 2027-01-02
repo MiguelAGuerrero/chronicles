@@ -117,3 +117,9 @@ listed too, is deferred to a slice (`docs/DEFERRED.md`). CA1's "within 60 m", CA
 `explore/poiAnyDistance.test.ts` and the amended `captureAtPlace.test.ts` (CA1, CA9, CA11). The fix's review: the
 line drops "here" ("Camera, Voice or Note keeps the moment with Hessian Memorial.", since the place may be far off; ui 2's
 words amended); a "?" offers no row on a ride (R12); the finder is always among the card's three (audits 1-6).
+
+## Amended (2027-01-02, decision 0314, specs/place-details PD7)
+
+The owner: "Remove the 'capture' note and just have icons instead of words". The row's three buttons are icons, 48 high, each still
+spoken with its word and the place's name (CA1), and no line says what they do (CA5, CA9, ui 2); a "?" keeps "Walk within 60 m to see
+what it is." Held by the amended `captureAtPlace.test.ts`, `poiAnyDistance.test.ts` and the `walk` journey.

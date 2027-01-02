@@ -431,7 +431,10 @@ time alone, the distance in its spoken name, with a chevron back to the walk at 
   An unfound place's card names its kind under the name ("Monuments and memorials · Plaques"; a "?" says "A place to find"
   alone) and has **More** at its top right, which opens **Show on the map** (decision 0254, `specs/poi-hide-from-card`): the
   kind and its subtype as What I'm into's own switches, acting at once on the map behind, then "What I’m into ›", which opens
-  the page at that kind with Back reading "Walk"; a found place's card has no More (a find shows whatever its kind). A capture
+  the page at that kind with Back reading "Walk"; a found place's card has no More (a find shows whatever its kind). Once the card names a
+  statue, a sculpture or a mural whose maker OpenStreetMap knows, one line says so: "By Frank Boyden, 2002" (decision 0314,
+  `specs/place-details`); a "?" never says it has one. The three capture buttons are icons, each spoken in words. A place you found keeps
+  its pin and its card when the map data later drops it, and an old replay still names what it passed. A capture
   begun on a card finds the place, with nothing armed for a later one, and one taken near a place from the
   stack finds nothing by itself, so a find needs Places on. Taken within 30 m of places you haven't found, it brings one quiet line at the
   top of the map instead (decision 0251): "Was this photo about Old Bridge?" with Yes and Leave it; with several places they become choices

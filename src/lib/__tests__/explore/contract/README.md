@@ -1,7 +1,9 @@
 # The places contract, pinned
 
 A copy of chronicles-data's `contract/` (https://github.com/MiguelAGuerrero/chronicles-data, decision 0108), taken
-from its branch `claude/typed-bridges` (68c65cd) on 2026-11-18, contract version 8. Version 8 (typed bridges; the app's
+from its branch `claude/project-thread-fjhcfy` on 2027-01-02, contract version 10. Version 10 (place details; the app's
+specs/place-details, decision 0314) lets a feature carry `by` and `year`, who made the place and when, as text; most carry
+neither. Version 9 went to the fixtures pack, another layer. Version 8 (typed bridges; the app's
 specs/more-attractions MA10, the owner's call of Nov 18) added `suspension_bridge`, a suspension bridge known only by its
 Wikidata type, with no National Register listing; listed and covered bridges stay `bridge`. Version 7 (the more-attractions
 audit 18) added `natural_monument`, a national monument that is a natural place (Devils Tower, Muir Woods, Jewel Cave).

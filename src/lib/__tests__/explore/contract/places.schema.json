@@ -1,6 +1,6 @@
 {
   "$comment": "Generated from src/schema.ts by `npm run contract`; a test fails when they differ (PP5).",
-  "contractVersion": 8,
+  "contractVersion": 10,
   "candidate": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
@@ -137,6 +137,15 @@
       },
       "evidence": {
         "type": "string"
+      },
+      "by": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "year": {
+        "type": "string",
+        "pattern": "^\\d{4}$"
       },
       "fetchedAt": {
         "type": "string",
@@ -306,6 +315,15 @@
       "closed": {
         "type": "boolean"
       },
+      "by": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "year": {
+        "type": "string",
+        "pattern": "^\\d{4}$"
+      },
       "src": {
         "type": "string",
         "pattern": "^[a-z]{2,8}$"
@@ -454,6 +472,15 @@
       },
       "id": {
         "type": "string"
+      },
+      "by": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "year": {
+        "type": "string",
+        "pattern": "^\\d{4}$"
       }
     },
     "required": [

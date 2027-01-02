@@ -6,8 +6,8 @@
       "current": {
         "file": "places-example-20261109.pmtiles",
         "version": "20261109",
-        "bytes": 1121,
-        "sha256": "8ccc55421ad1c5ae755fbdd19c0a93b055ca6d1abbcb96b519682dbfbc037f5d",
+        "bytes": 1196,
+        "sha256": "1e816bd75026e6ea729f31eeb39d11f4e39b460e17e6d4ec5d401ec60da8de6d",
         "minzoom": 12,
         "maxzoom": 12,
         "bounds": [
@@ -44,7 +44,50 @@
           "license": "odbl"
         },
         "previous": []
+      },
+      "fixtures": {
+        "current": {
+          "file": "fixtures-example-20261109.pmtiles",
+          "version": "20261109",
+          "bytes": 1684,
+          "sha256": "f8d417b9e407a4e49c4950b8499bc66d54b76acd8cb26194c82c02dd6f0e4f15",
+          "minzoom": 12,
+          "maxzoom": 12,
+          "bounds": [
+            -74.019,
+            40.7,
+            -73.5001,
+            41.2001
+          ],
+          "blocks": {
+            "8/75/95": "c83233159f1d1ba2",
+            "8/75/96": "49c65c4bc4779160"
+          },
+          "license": "odbl"
+        },
+        "previous": []
       }
+    },
+    {
+      "id": "exampleodbl",
+      "current": {
+        "file": "places-exampleodbl-20261109.pmtiles",
+        "version": "20261109",
+        "bytes": 568,
+        "sha256": "b5c6cce033f7ed246d19017bf2b146a059ea9508f834db2d3a09d24b00bf7193",
+        "minzoom": 12,
+        "maxzoom": 12,
+        "bounds": [
+          -75.37,
+          40.61,
+          -75.36,
+          40.62
+        ],
+        "blocks": {
+          "8/74/96": "6eb1d5625ad73316"
+        }
+      },
+      "previous": []
     }
   ]
 }

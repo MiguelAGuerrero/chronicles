@@ -106,6 +106,10 @@ Places of interest from the tiles, marks, checklists and finds (Explore), and Re
     (derived: a build change clears it, so areas are read again and rebuilt,
     E4, as is an area holding a retired kind, on entry: below). SQLite migration 9, IndexedDB v8. Items snapshot the place; `kind` is
     set only on fresh reads (presence's class kind), never read back from `place` (SQLite has no column; IndexedDB keeps it, unread).
+  - **A place its area's list drops is kept, as gone** (place-details PD20, PD22, decision 0314): `saveChecklists` sets `gone_at` on a
+    rebuilt area's rows and writes back those it still has; `checklistItemsIn` leaves gone rows out unless asked (`{ gone: true }`:
+    the replay's `passable`, for a walk that ended before, and the backup). Never read them for pins, counts or offers. A found
+    place the list lost comes from its find (`withFinds`), not from the gone row, so an undone find leaves no pin.
   - **A retired kind is stale too** (tend explore T65, decision 0267, amending E4): an area whose items hold a kind a split
     retired (`retiredAreas`, `RETIRED`) is read again on entry beside `archiveStale` (`readCentre`'s `retired`), around its
     own stored point (audit 55: a town's z11 and z14 points differ, and a read sees a town whole only from its own), and
@@ -120,9 +124,10 @@ Places of interest from the tiles, marks, checklists and finds (Explore), and Re
     first (`routeProbes`, every 500 m).
   - **Finding** (0155, TC1, TC5; capture-at-a-place CA1-CA12, decisions 0246, 0247): a capture never finds a place by itself. A
     place's card at any distance, a "?" included except on a ride (R12) (`cardCapture`, `explore/placeCard.ts`; decision 0247,
-    fix poi-any-distance: a place is a point, and a long bridge's far end is still the bridge; its line never says "here"),
+    fix poi-any-distance: a place is a point, and a long bridge's far end is still the bridge; only a "?" has a line, and no line
+    says what the buttons do, 0314),
     carries `PlaceCaptureRow` (`mark-camera`, `mark-voice`,
-    `mark-note`), first, with Route here secondary (a "?" row speaks "this place", never its name); a tap closes the card and begins the capture with the place's key on its stamp
+    `mark-note`), first, icons only, spoken in words (0314), with Route here secondary (a "?" row speaks "this place", never its name); a tap closes the card and begins the capture with the place's key on its stamp
     (`stampFor`'s `place`; never on a piece). `useCaptures`' `onKept(id, piece, place)` hands it back, and the walk screen calls
     `explore.keptAtPlace`, which records the find only through `findOnKept` (a new moment, the place unfound; the first find stands;
     a "?" kept once a ride has begun names nothing, R12, fix poi-any-distance audit 7).

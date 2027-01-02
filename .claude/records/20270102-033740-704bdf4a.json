@@ -1,0 +1,34 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Migrations (SQLite"
+      ],
+      "body": "- [ ] **Do:** upgrade from a build before migration 32 with a walk kept in a town with Places on, then open that walk's replay and start a walk there. **Expect:** the app opens; the old walk still says what it passed without stopping; the \"?\" and named places show as before (`checklist_item.maker`, `made`, `gone_at` read back empty until the area is read again).\n"
+    },
+    {
+      "argv": [
+        "native",
+        "item",
+        "add",
+        "Place details (PD1-PD22, decision 0314)",
+        "--new"
+      ],
+      "body": "- [ ] **Do:** on a walk with Places on, go up to a statue or mural whose maker OpenStreetMap knows and open its card, then again at the largest text size and with VoiceOver or TalkBack on. **Expect:** \"By <maker>, <year>\" in ink under the kind, wrapping whole, never cut; three icon buttons in one row with no words, above Route here; the reader says the name, the kind, the maker, then \"Camera: a photo or video of <place>\" and the other two; a \"?\" says nothing of a maker.\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Place details and a cleaner",
+        "--reason",
+        "built; the pull requests are open"
+      ],
+      "body": "| Place details and a cleaner places pack (a place's card says who made it and when, never on a \"?\"; its capture row is icons with no note; the pack drops border markers and splash pads and thins crowded old machines; contract v10; PD1-PD22, decision 0314) | `claude/project-thread-fjhcfy` (both repos) | built on both branches, both pull requests open; the app merges and ships first, then the owner reads what the cleanup removes before the data merge (it publishes) |\n",
+      "target": "sha256:032bc59289f8dfec42b245de309a68ee233e4afdbb8e0027235272933ef559cd"
+    }
+  ]
+}
