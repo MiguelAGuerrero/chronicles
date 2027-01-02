@@ -1,0 +1,23 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "slice",
+        "row",
+        "add",
+        "--top"
+      ],
+      "body": "| Who made a place, and a cleaner places pack (a statue's, sculpture's or mural's card says \"By Frank Boyden, 2002\" where OpenStreetMap knows, never on a \"?\"; the card's Camera, Voice and Note are icons with no note; a place its area's list drops stays for its finder and for old replays; chronicles-data drops numbered border markers, splash pads and jets with no name of their own, and the crowd around old machines; contract v10; PD1-PD22) | aligned if reshaped; the mock-up approved \"Approve as drawn\", 2027-01-01, then \"Remove the \"capture\" note and just have icons instead of words\"; the plan \"Approve, app first\"; \"Keep the real names\" and \"Publish it\", 2027-01-02 (decision 0314) | the app half on `main` 2027-01-02, test-first by history: unit tests (`explore/placeDetails.test.ts`, `dbContract.ts`) and the `hidekind` and `walk` journeys; the data half in chronicles-data, published as v20270102.50 and compared with the pack before it: 8,143 of 174,959 places gone, none added, 10,225 with a maker; never run on a phone | `specs/place-details/spec.md` | no |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "remove",
+        "Place details and a cleaner",
+        "--reason",
+        "shipped: both halves merged and the data published 2027-01-02"
+      ],
+      "target": "sha256:dc006282d573382d41cc408af2bc181ef5f1ca309950c1ff64158f869c5b3da2"
+    }
+  ]
+}
