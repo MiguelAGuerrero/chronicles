@@ -105,14 +105,15 @@ test('check fix P7: an entry in IN_PROGRESS is silent to 7 days, warns on days 8
   assert.match(read('scripts/check-docs.js'), /require\('\.\/criteria'\)\.warnings\(/, 'the docs check prints the warnings');
 });
 
-test('check fix P7: the three entries the owner renewed on Dec 19 run from Dec 19, and nothing else changed', () => {
-  const { IN_PROGRESS } = load(join(ROOT, 'scripts', 'features.js')) as { IN_PROGRESS: Record<string, { branch: string; since: string }> };
+test('check fix P7: the three entries the owner set waiting on Jan 2 are out of IN_PROGRESS, each untested criterion with its reason (decision 0313)', () => {
+  const { IN_PROGRESS, UNTESTED } = load(join(ROOT, 'scripts', 'features.js')) as { IN_PROGRESS: Record<string, unknown>; UNTESTED: Record<string, Record<string, string>> };
   for (const slug of ['drive-in-the-outing', 'shop-facets', 'town-fixtures']) {
-    assert.equal(IN_PROGRESS[slug]?.since, '2026-12-19', slug);
-    assert.equal(IN_PROGRESS[slug].branch, 'claude/determined-wright-yg1fq9', `${slug} keeps its branch`);
+    // A slice that begins puts its spec back in IN_PROGRESS and takes its rows out of UNTESTED: never both.
+    assert.ok((slug in IN_PROGRESS) !== (slug in UNTESTED), slug);
+    for (const [id, why] of Object.entries(UNTESTED[slug] ?? {})) assert.match(why, /^deferred: .*decision 0313|^deferred: held by/, `${slug}:${id}`);
   }
-  assert.deepEqual(criteria.check(ROOT, '2026-12-01').map((p) => `${p.slug}:${p.id}`), [], 'none fails today');
-  assert.deepEqual(criteria.warnings(ROOT, '2026-12-01'), [], 'none warns today');
+  assert.deepEqual(criteria.check(ROOT, '2026-12-01').map((p) => `${p.slug}:${p.id}`), [], 'none fails');
+  assert.deepEqual(criteria.warnings(ROOT, '2026-12-01'), [], 'none warns');
 });
 
 test('TG23 a todo is not a test: an id named only by a todo unit test or check.todo counts as untested', () => {

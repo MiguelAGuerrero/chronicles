@@ -1,0 +1,26 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Town fixtures (the staples",
+        "--reason",
+        "the owner, 2027-01-02: Mark them as waiting, then deploy"
+      ],
+      "body": "| Town fixtures (the staples of a settlement, a visitor centre, a plaza, a town hall, a library, a market, a station, told apart from the things to discover: said in words on a town's card and marked on the map as a layer of their own, from a third pack; a stop, never a find; TF1-TF27, decisions 0225, 0255, 0268) | `tend/inbox-20261126-0340` (on main) | G13, the data set, built 2026-11-26: chronicles-data's fixtures pack (FX1-FX14, on its main at `89767cd`) and the app's adapter (`src/lib/fixtures/`), no screen; TF27 waits on the first published fixtures pack (the owner's manual build), then its recording in a short follow-up run. The screens (TF6-TF13) after, with a mock-up. Nothing has run on a phone. The screens wait, out of `IN_PROGRESS` (the owner, 2027-01-02, decision 0313) |\n",
+      "target": "sha256:f210c6b059214f5759a568ab3d624a41e24cbb0c2954f20ef77e480f87d3578b"
+    },
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Pick your own journey (with",
+        "--reason",
+        "the owner, 2027-01-02: Mark them as waiting, then deploy"
+      ],
+      "body": "| Pick your own journey (with a destination named, a \"Towns on the way\" row opens a view of every town on the way as plain lines; an opened line says what the town holds and takes it along into \"Your way\", the view's footer, planned by the same machine as the proposals; a band-width step; one plain dot per town and a faint band on the map while the view is open; nothing stored, no theme or preset coded; JP1-JP41) | `worktree-agent-a9353ee2f06b7fda6` | the screen built 2026-12-01 to the owner's approved drawing (candidate B, choice C1, the words as drawn), test-first by history (40 of 40; JP16 retired): unit tests, the `journey` journey (Towns checks, 545 rows at the widest band, the longest name at 320 px) and the pictures at 390 and 320 px; typecheck clean; reviewed the same day by the steward, the ux-reviewer and the auditor (the spec's Record); on `main`, out of `IN_PROGRESS` as built (decision 0313); waits on the owner's look; native never run on a device (4 items); the far-start question stays the page's own until G18 (decision 0274) |\n",
+      "target": "sha256:e015a30f1d510ab5ff260af3ca91b139e06b4425403e2ea29512fbb6db89a16b"
+    }
+  ]
+}
