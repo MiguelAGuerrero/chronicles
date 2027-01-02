@@ -7,7 +7,7 @@ import { db } from '../db';
 import { findOnKept, hereBounds, momentsHere } from './placeCard';
 import { deletions } from '../deletion';
 import { categoryOf } from '../discovery/categories';
-import { boundsOf, distanceM } from '../geo';
+import { boundsOf, distanceM, type Bounds } from '../geo';
 import { feedback } from '../motion';
 import { sweepCovered } from '../landing/view';
 import type { LngLat } from '../types';
@@ -28,7 +28,9 @@ import {
   type ChecklistArea,
   type ChecklistItem,
   type ExploreRead,
+  type Find,
   rememberStorefronts,
+  withFinds,
 } from './explore';
 import { placesArchive } from '../discovery/archive';
 import { exploreBuild, exploreBusy, exploreHold, exploreRead, itemBounds } from './exploreRun';
@@ -39,6 +41,7 @@ import { offerFor, offerStill, offerTake, type Offer } from './placeOffer';
 
 /** Items are read again around you after this much walking. */
 const RELOAD_M = 500;
+const NONE: ChecklistItem[] = [];
 /** Whether to read is checked again after this much walking, not every fix. */
 const CHECK_M = 25;
 
@@ -77,11 +80,13 @@ export function useExplore(opts: {
   onAreas: () => void;
 }) {
   const [settings, setSettings] = useState<ExploreSettings>(DEFAULT_SETTINGS);
-  const [items, setItems] = useState<ChecklistItem[]>([]);
+  const [listed, setListed] = useState<{ rows: ChecklistItem[]; box: Bounds } | null>(null);
   const [routeItems, setRouteItems] = useState<ChecklistItem[]>([]);
   const [found, setFound] = useState<Set<string> | null>(null);
   // Which moment found each place, so its pin wears that moment's glyph (decision 0172, O26).
-  const [finds, setFinds] = useState<{ key: string; capture_id: string }[]>([]);
+  const [finds, setFinds] = useState<Find[]>([]);
+  // PD20: the places around you, and the ones you found here that their list no longer holds.
+  const items = useMemo(() => (listed ? withFinds(listed.rows, finds, listed.box) : NONE), [listed, finds]);
   // Moments of other walks (or loose) that found a place on the map: read once each.
   const [elsewhere, setElsewhere] = useState<Faced[]>([]);
   const asked = useRef(new Set<string>());
@@ -103,10 +108,12 @@ export function useExplore(opts: {
   const record = useCallback(async (item: ChecklistItem, captureId: string, via: 'card' | 'offer' = 'card') => {
     const walkId = latest.current.walkId;
     if (!walkId) return;
-    await db.addFind({ ...item, walk_id: walkId, capture_id: captureId, found_at: Date.now() }).catch(() => {});
+    const { key, area_key, name, category, kind, at, generic } = item;
+    const find: Find = { key, area_key, name, category, kind, at, generic, walk_id: walkId, capture_id: captureId, found_at: Date.now() };
+    await db.addFind(find).catch(() => {});
     if (!mounted.current) return;
     setFound((f) => new Set([...(f ?? []), item.key]));
-    setFinds((fs) => [...fs.filter((x) => x.key !== item.key), { key: item.key, capture_id: captureId }]);
+    setFinds((fs) => [...fs.filter((x) => x.key !== item.key), find]);
     latest.current.onFound(item, { via, captureId });
   }, []);
 
@@ -118,7 +125,7 @@ export function useExplore(opts: {
       db.listFinds().then((f) => {
         if (!alive) return;
         setFound(new Set(f.map((x) => x.key)));
-        setFinds(f.map((x) => ({ key: x.key, capture_id: x.capture_id })));
+        setFinds(f);
       }, () => alive && setFound((was) => was ?? new Set()));
     readFinds();
     // A deleted moment takes its find: the place can be found again on this walk (deletion audit 6).
@@ -142,9 +149,10 @@ export function useExplore(opts: {
   const held = useRef<ChecklistItem[]>([]);
   const loadItems = useCallback(async (at: LngLat) => {
     itemsAt.current = at;
-    const got = await db.checklistItemsIn(itemBounds(at)).catch(() => null);
+    const box = itemBounds(at);
+    const got = await db.checklistItemsIn(box).catch(() => null);
     if (got) held.current = got;
-    if (got && mounted.current) setItems(got);
+    if (got && mounted.current) setListed({ rows: got, box });
   }, []);
 
   // One read at a time, a failed one waiting 2 min and 100 m (E5); every walk, quiet or not (E2).

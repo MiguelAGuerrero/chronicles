@@ -32,10 +32,10 @@ const momentsAtBody = () => {
   return ex.slice(ex.indexOf('const momentsAt'), ex.indexOf('const rangeM'));
 };
 
-test('fix poi-any-distance: a named place\'s card offers the row however far the walker stands, with its line', async () => {
+test('fix poi-any-distance: a named place\'s card offers the row however far the walker stands', async () => {
   const { cardCapture } = await card();
   // The card takes no position: whatever the distance, the same answer (the old 60 m gate is gone).
-  assert.deepEqual(cardCapture({ name: 'Old Bridge', found: false }), { row: true, line: 'Camera, Voice or Note keeps the moment with Old Bridge.' });
+  assert.deepEqual(cardCapture({ name: 'Old Bridge', found: false }), { row: true, line: null });
   const body = src('src/lib/explore/placeCard.ts').match(/export function cardCapture[\s\S]*?\n}/)![0];
   assert.ok(!/distanceM|PLACE_REACH_M|here:|kept with it from within/.test(body), 'the row reads no distance, and no line says it waits on 60 m');
 });
@@ -44,7 +44,7 @@ test('fix poi-any-distance: an unnamed "?" card offers the row too, and its line
   const { cardCapture } = await card();
   const got = cardCapture({ name: null, found: false });
   assert.equal(got.row, true);
-  assert.equal(got.line, 'Walk within 60 m to see what it is. Camera, Voice or Note keeps the moment with it.');
+  assert.equal(got.line, 'Walk within 60 m to see what it is.');
   assert.ok(!/\b(find|found|collect|unlock)\b/i.test(got.line ?? ''), 'describes, never urges (steward S5)');
 });
 
@@ -100,8 +100,8 @@ test('fix poi-any-distance audit 4: the finder stays listed beside three newer n
 
 test('fix poi-any-distance audit 5: the card\'s line never says "here" of a place far off, and its 60 m follows the units', async () => {
   const { cardCapture } = await card();
-  assert.equal(cardCapture({ name: 'Old Bridge', found: false }).line, 'Camera, Voice or Note keeps the moment with Old Bridge.');
-  assert.equal(cardCapture({ name: null, found: false, reach: '200 ft' }).line, 'Walk within 200 ft to see what it is. Camera, Voice or Note keeps the moment with it.');
+  assert.equal(cardCapture({ name: 'Old Bridge', found: false }).line, null);
+  assert.equal(cardCapture({ name: null, found: false, reach: '200 ft' }).line, 'Walk within 200 ft to see what it is.');
   assert.match(src('src/app/walk.tsx'), /cardCapture\(\{[^}]*reach: formatDistance\(PLACE_REACH_M\)/, 'the walk screen says the reach in the reader\'s units');
 });
 
@@ -131,7 +131,7 @@ test('fix poi-any-distance audit 10: the "?" line in miles reads the reach as th
   const { PLACE_REACH_M } = (await import('../../explore/placeCard')) as unknown as { PLACE_REACH_M: number };
   const ft = formatDistance(PLACE_REACH_M, 'mi');
   assert.match(ft, /ft$/);
-  assert.equal(cardCapture({ name: null, found: false, reach: ft }).line, `Walk within ${ft} to see what it is. Camera, Voice or Note keeps the moment with it.`);
+  assert.equal(cardCapture({ name: null, found: false, reach: ft }).line, `Walk within ${ft} to see what it is.`);
 });
 
 test('fix poi-any-distance audit 11: the finder\'s read failing is caught to nothing, never rethrown', () => {

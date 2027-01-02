@@ -301,4 +301,12 @@ export const MIGRATIONS: readonly string[] = [
   ALTER TABLE atlas_area ADD COLUMN outline_id TEXT;
   ALTER TABLE atlas_area ADD COLUMN point_from TEXT;
   `,
+  // Place details (PD14, PD22, decision 0314): who made a place and its year, a cache of the places archive's, and when a read
+  // of its area no longer had it, so a walk that ended before still names it. A row from before reads back with none.
+  // IndexedDB keeps rows whole.
+  `
+  ALTER TABLE checklist_item ADD COLUMN maker TEXT;
+  ALTER TABLE checklist_item ADD COLUMN made TEXT;
+  ALTER TABLE checklist_item ADD COLUMN gone_at INTEGER;
+  `,
 ];

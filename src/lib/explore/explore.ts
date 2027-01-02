@@ -4,7 +4,7 @@ import { townAt, withOutlines, type OutlineSet } from '../areas/outlines';
 import type { AreaLevel, PlaceCandidate } from '../areas/types';
 import { categoryOf } from '../discovery/categories';
 import { isMarkable } from '../discovery/noise';
-import { keepFindKeys } from '../discovery/archiveMerge';
+import { keepFindKeys, sameKept } from '../discovery/archiveMerge';
 import { isOffered } from '../discovery/places';
 import { isKindHidden, kindParent } from '../discovery/refinements';
 import { DEFAULT_OFF, foundRows, keepTheLows, passedNames, RETIRED, SUBTYPES } from '../discovery/subtypes';
@@ -159,6 +159,14 @@ export interface ChecklistItem {
   kind: Kind;
   at: LngLat;
   generic: boolean;
+  /** Who made it and when (specs/place-details), a cache of the places archive's; absent when it has none. */
+  maker?: string;
+  made?: string;
+  /**
+   * When a read of its area no longer had it (PD22): kept for the walks that ended before, read only when asked
+   * (`checklistItemsIn`'s `gone`). Absent while it is there.
+   */
+  gone_at?: number;
 }
 
 /** A capture that found a place (E8): kept. */
@@ -274,7 +282,7 @@ export function buildChecklists(o: {
   /** The places archive version this read used, or null (PW12); per point with blocks (PP13). */
   archive?: ArchiveAt;
   /** Finds so far: a place matching one keeps its key (places-worth-the-stop audit 1-2). */
-  finds?: Pick<Find, 'key' | 'name' | 'at'>[];
+  finds?: (Pick<Find, 'key' | 'name' | 'at'> & Partial<Pick<Find, 'kind' | 'generic'>>)[];
 }): { areas: ChecklistArea[]; items: ChecklistItem[] } {
   const built = o.built ?? [];
   const outlines = o.outlines ?? null;
@@ -300,7 +308,7 @@ export function buildChecklists(o: {
       if (!mine) continue;
       key = mine.key;
     } else if (distanceM(p.at, o.centre) > EXPLORE_RULES.readM) continue;
-    items.push({ key: p.key, area_key: key, name: p.name, category: p.category, kind: p.kind, at: p.at, generic: p.generic });
+    items.push({ key: p.key, area_key: key, name: p.name, category: p.category, kind: p.kind, at: p.at, generic: p.generic, ...(p.maker ? { maker: p.maker } : {}), ...(p.maker && p.made ? { made: p.made } : {}) });
     if (key) areas.get(key)!.count++;
   }
   return { areas: [...areas.values()], items };
@@ -675,6 +683,47 @@ function firstPass(fixes: { at: LngLat; t: number }[], at: LngLat, passM: number
     if (Math.hypot(a[0] + u * dx, a[1] + u * dy) <= passM) return fixes[i].t;
   }
   return null;
+}
+
+/**
+ * PD20: the places around you, with every one you found in `box` that the list no longer holds (a pack dropped it): its
+ * find is a snapshot, so its pin and card stay. A find taken back leaves nothing here.
+ */
+export function withFinds(items: ChecklistItem[], finds: Find[], [w, s, e, n]: Bounds): ChecklistItem[] {
+  const have = new Set(items.map((i) => i.key));
+  const lost = finds.filter((f) => !have.has(f.key) && f.at[0] >= w && f.at[0] <= e && f.at[1] >= s && f.at[1] <= n);
+  return lost.length
+    ? [...items, ...lost.map(({ key, area_key, name, category, kind, at, generic }) => ({ key, area_key, name, category, kind, at, generic }))]
+    : items;
+}
+
+/**
+ * PD22: the places a walk could have passed: those there now, and those gone since it ended, each once (one that only moved
+ * or changed its name is there already). A walk still open has only what is there.
+ */
+export function passable(items: ChecklistItem[], endedAt: number | null): ChecklistItem[] {
+  const out = items.filter((i) => i.gone_at == null);
+  const gone = endedAt == null ? [] : items.filter((i) => i.gone_at != null && i.gone_at >= endedAt);
+  if (!gone.length) return out;
+  // Indexed by a ~110 m cell, never one list inside the other (performance.md).
+  const cell = (x: number, y: number) => `${x},${y}`;
+  const at = (i: ChecklistItem): [number, number] => [Math.floor(i.at[0] / 0.001), Math.floor(i.at[1] / 0.001)];
+  const grid = new Map<string, ChecklistItem[]>();
+  const put = (i: ChecklistItem) => {
+    const k = cell(...at(i));
+    grid.set(k, [...(grid.get(k) ?? []), i]);
+  };
+  out.forEach(put);
+  for (const g of gone.sort((a, b) => b.gone_at! - a.gone_at!)) {
+    const [x, y] = at(g);
+    let twin = false;
+    // Two cells across: 0.001 of a degree of longitude is under 50 m past 63 degrees north.
+    for (let dx = -2; dx <= 2 && !twin; dx++) for (let dy = -1; dy <= 1 && !twin; dy++) twin = (grid.get(cell(x + dx, y + dy)) ?? []).some((o) => sameKept(o, g));
+    if (twin) continue;
+    out.push(g);
+    put(g);
+  }
+  return out;
 }
 
 export interface PassedInput {

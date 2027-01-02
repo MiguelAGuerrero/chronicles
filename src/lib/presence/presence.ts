@@ -443,6 +443,9 @@ export const archiveClassOf = (cls: string, src: string): string => (cls === 'ma
 const ARTWORK_CLASSES: ReadonlySet<PresenceClass> = new Set<PresenceClass>(['artwork', 'statue', 'mural']);
 export const isArtworkClass = (classes: readonly PresenceClass[]): boolean => classes.some((c) => ARTWORK_CLASSES.has(c));
 
+/** The words in an artwork's name that only say what it is (specs/place-details PD19; chronicles-data's conflate has the same). */
+export const ARTWORK_WORDS = /\b(statue of|bust of|the|statue|sculpture|mural)\b/g;
+
 /** PS1: what a places-archive feature is, from its class. */
 export function classesOfArchive(cls: string): PresenceClass[] {
   const c = own(ARCHIVE, cls);

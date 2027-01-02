@@ -2,7 +2,7 @@
 import { type Faced, facedAll } from './moment';
 import type { CategoryId, Mark } from './discovery/types';
 import { db } from './db';
-import { exploredKey, passedAlong, passFor, walkPassKey, type Kind } from './explore/explore';
+import { exploredKey, passable, passedAlong, passFor, walkPassKey, type Kind } from './explore/explore';
 import { decodeSpans, placesSpansKey } from './explore/placesSpans';
 import { isNamedStreet } from './deletion/core';
 import { loadSettings } from './explore/settings';
@@ -108,7 +108,8 @@ export async function loadReplay(walkId: string, opts: { readGaps?: boolean } = 
     // '1' from before the audit: count from the start.
     const since = Number(explored) > 1 ? Number(explored) : 0;
     const hidden = (await loadSettings().catch(() => null))?.hidden ?? new Set<Kind>();
-    const items = await db.checklistItemsIn(streetBounds).catch(() => []);
+    // PD22: a place its area's list has dropped since this walk ended is still one it passed.
+    const items = passable(await db.checklistItemsIn(streetBounds, { gone: true }).catch(() => []), walk.ended_at);
     const passM = passFor(await db.getMeta(walkPassKey(walkId)).catch(() => null));
     passed = passedAlong({
       items, since, spans, hidden, passM,

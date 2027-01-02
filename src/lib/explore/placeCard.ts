@@ -26,17 +26,29 @@ export const MOMENTS_SHOWN = 3;
 /**
  * Whether the card shows the capture row, and its line in words (CA1, CA5, CA9 and CA11, as amended by decision 0247).
  * The row is offered at any distance, a "?" included, whose line never names it; the moment kept names it as any find
- * does. On a ride a "?" offers no row: Explore names no place on a ride (R12; fix poi-any-distance audit 1). The line
- * names the card's buttons, never "here" of a place that may be far off, and `reach` is 60 m in the reader's units
- * (audit 5). It describes, never urges: no find, collect or unlock (steward S5).
+ * does. On a ride a "?" offers no row: Explore names no place on a ride (R12; fix poi-any-distance audit 1). Only a "?"
+ * has a line, how to learn what it is, `reach` being 60 m in the reader's units (audit 5); what the buttons do is theirs
+ * to say, in icons and aloud (the owner, Jan 1, place-details PD7). It never urges: no find, collect or unlock (steward S5).
  */
 export function cardCapture(o: { name: string | null; found: boolean; riding?: boolean; reach?: string }): { row: boolean; line: string | null } {
-  if (o.found) return { row: true, line: null };
-  if (!o.name) {
+  if (!o.found && !o.name) {
     const learn = `Walk within ${o.reach ?? '60 m'} to see what it is.`;
-    return o.riding ? { row: false, line: learn } : { row: true, line: `${learn} Camera, Voice or Note keeps the moment with it.` };
+    return o.riding ? { row: false, line: learn } : { row: true, line: learn };
   }
-  return { row: true, line: `Camera, Voice or Note keeps the moment with ${o.name}.` };
+  return { row: true, line: null };
+}
+
+const words = (s: string): string => ` ${s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+
+/**
+ * PD1-PD4, PD8 (specs/place-details, decision 0314): who made a place and when, for its card once the card names it, found
+ * or not: "By Frank Boyden, 2002". Null for a "?", with no maker known (never "unknown", and a year alone says nothing),
+ * and when the place's own name already says the maker whole.
+ */
+export function makerLine(o: { name: string; named: boolean; found: boolean; maker?: string | null; made?: string | null }): string | null {
+  const maker = o.maker?.trim();
+  if (!maker || !(o.named || o.found) || words(o.name).includes(words(maker))) return null;
+  return o.made ? `By ${maker}, ${o.made}` : `By ${maker}`;
 }
 
 /**

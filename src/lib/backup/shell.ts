@@ -122,7 +122,7 @@ export function createBackupWriter(p: Pick<Ports, 'db' | 'clock'>) {
     rows.recalls = await db.listRecalls();
     rows.finds = await db.listFinds();
     rows.checklist_areas = await db.listChecklistAreas();
-    rows.checklist_items = await db.checklistItemsIn([-180, -90, 180, 90]);
+    rows.checklist_items = await db.checklistItemsIn([-180, -90, 180, 90], { gone: true });
     rows.offered = await db.listOffered();
     rows.transcripts = await db.listTranscripts();
     for (const k of BACKED_KEYS) {

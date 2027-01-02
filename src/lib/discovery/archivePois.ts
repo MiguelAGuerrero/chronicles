@@ -8,8 +8,8 @@ import type { CategoryId, Kind, Place } from './types';
 
 /*
  * The places archive's schema (decision 0103): the only file that knows it, as `tilePois.ts` knows the map
- * tiles'. Each feature is a point with `name`, `class` (the build script's own vocabulary, PW6), `src` and an
- * `id` for deduping (PW7). What each class is lives in presence (`classesOfArchive`, specs/presence-readers PS1).
+ * tiles'. Each feature is a point with `name`, `class` (the build script's own vocabulary, PW6), `src`, an
+ * `id` for deduping (PW7), and since contract v10 perhaps `by` and `year` (specs/place-details). What each class is lives in presence (`classesOfArchive`, specs/presence-readers PS1).
  */
 
 /**
@@ -41,6 +41,13 @@ export function archivePlace(name: string, cls: string, at: LngLat, version: str
   return { key: placeKey(category, n, at), name: n, category, at: [at[0], at[1]], generic: !raw, build: version, markable: isMarkFor(classes), classes, ...(kind ? { kind } : {}) };
 }
 
+/** PD14 (specs/place-details, contract v10): a feature's maker and year, each only as the contract writes it; a year needs a maker. */
+function makerOf(p: Record<string, unknown>): Pick<Place, 'maker' | 'made'> {
+  const maker = typeof p.by === 'string' ? p.by.trim() : '';
+  if (!maker) return {};
+  return { maker, ...(typeof p.year === 'string' && /^\d{4}$/.test(p.year) ? { made: p.year } : {}) };
+}
+
 /** PW5, PW9: an archive tile's points as places; an unnamed place or an unknown class is left out. */
 export function placesFromArchive(features: TileFeature[], version: string): Place[] {
   const out = new Map<string, Place>();
@@ -51,7 +58,7 @@ export function placesFromArchive(features: TileFeature[], version: string): Pla
     // explore-subtypes audit 1: a class as its source meant it (a v3 pack's OSM plaques), presence's call.
     const cls = archiveClassOf(String(p.class ?? ''), String(p.src ?? ''));
     const place = archivePlace(name, cls, f.geometry.coordinates as LngLat, version);
-    if (place && !out.has(place.key)) out.set(place.key, place);
+    if (place && !out.has(place.key)) out.set(place.key, { ...place, ...makerOf(p) });
   }
   return [...out.values()];
 }

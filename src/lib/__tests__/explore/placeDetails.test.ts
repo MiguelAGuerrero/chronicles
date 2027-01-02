@@ -37,28 +37,28 @@ const place = (name: string, at: LngLat = O, kind: Kind = 'statues', classes: Pr
   key: `p:${name}`, name, category: 'art', at, generic: false, build: 'v', kind, classes, markable: true,
 });
 
-test('PD1: a named place with a maker says By and the year, or By alone', { todo: 'test first' }, async () => {
+test('PD1: a named place with a maker says By and the year, or By alone', async () => {
   const { makerLine } = await card();
   assert.equal(makerLine({ name: 'Phoenix Rising', named: true, found: false, maker: 'Frank Boyden', made: '2002' }), 'By Frank Boyden, 2002');
   assert.equal(makerLine({ name: 'Sunlit Straw', named: true, found: false, maker: 'Harry Bertoia' }), 'By Harry Bertoia');
 });
 
-test('PD2: no maker, no line, whatever else is known; a year alone says nothing', { todo: 'test first' }, async () => {
+test('PD2: no maker, no line, whatever else is known; a year alone says nothing', async () => {
   const { makerLine } = await card();
   for (const maker of [undefined, null, '', '  ']) assert.equal(makerLine({ name: 'X', named: true, found: false, maker, made: '1913' }), null);
 });
 
-test('PD3: a "?" has no line, whatever the place holds', { todo: 'test first' }, async () => {
+test('PD3: a "?" has no line, whatever the place holds', async () => {
   const { makerLine } = await card();
   assert.equal(makerLine({ name: 'Phoenix Rising', named: false, found: false, maker: 'Frank Boyden', made: '2002' }), null);
 });
 
-test('PD4: a found place keeps the line', { todo: 'test first' }, async () => {
+test('PD4: a found place keeps the line', async () => {
   const { makerLine } = await card();
   assert.equal(makerLine({ name: 'Phoenix Rising', named: true, found: true, maker: 'Frank Boyden', made: '2002' }), 'By Frank Boyden, 2002');
 });
 
-test('PD7: no card\'s line names the buttons; the "?" still says how to learn what it is', { todo: 'test first' }, async () => {
+test('PD7: no card\'s line names the buttons; the "?" still says how to learn what it is', async () => {
   const { cardCapture } = await card();
   assert.deepEqual(cardCapture({ name: 'Old Bridge', found: false }), { row: true, line: null });
   assert.deepEqual(cardCapture({ name: null, found: false }), { row: true, line: 'Walk within 60 m to see what it is.' });
@@ -68,7 +68,7 @@ test('PD7: no card\'s line names the buttons; the "?" still says how to learn wh
   for (const spoken of ['Camera: a photo or video of', 'Voice: a voice memo about', 'Note: a note about']) assert.ok(row.includes(spoken), `${spoken} is still spoken`);
 });
 
-test('PD8: a maker already whole in the name is not said twice, whatever the case or accents', { todo: 'test first' }, async () => {
+test('PD8: a maker already whole in the name is not said twice, whatever the case or accents', async () => {
   const { makerLine } = await card();
   const line = (name: string, maker: string) => makerLine({ name, named: true, found: false, maker, made: '1980' });
   assert.equal(line('La Grande Vitesse by Alexander Calder', 'Alexander Calder'), null);
@@ -78,7 +78,7 @@ test('PD8: a maker already whole in the name is not said twice, whatever the cas
   assert.equal(line('Annex', 'Ann'), 'By Ann, 1980', 'a part of a word is not the name');
 });
 
-test('PD9: of the screens and components, only the walk reads a maker, and no core sorts or filters by one', { todo: 'test first' }, () => {
+test('PD9: of the screens and components, only the walk reads a maker, and no core sorts or filters by one', () => {
   const reads: string[] = [];
   const walk = (d: string) => {
     for (const e of readdirSync(join(ROOT, d), { withFileTypes: true })) {
@@ -90,7 +90,7 @@ test('PD9: of the screens and components, only the walk reads a maker, and no co
   assert.ok(!reads.some((f) => /sort|filter|search|landing|route/i.test(f)), reads.join(', '));
 });
 
-test('PD14: a pack with the two fields reads as before, with its maker beside; a malformed one is none', { todo: 'test first' }, async () => {
+test('PD14: a pack with the two fields reads as before, with its maker beside; a malformed one is none', async () => {
   const { placesFromArchive } = await import('../../discovery/archivePois');
   const feature = (props: Record<string, unknown>) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: O }, properties: { name: 'Phoenix Rising', class: 'statue', src: 'osm', id: 'p_1', ...props } });
   const read = (props: Record<string, unknown>) => placesFromArchive([feature(props)] as never, 'v')[0] as unknown as Place & { maker?: string; made?: string };
@@ -102,7 +102,7 @@ test('PD14: a pack with the two fields reads as before, with its maker beside; a
   assert.equal(read({ by: 'Frank Boyden', year: 'c. 2002' }).made, undefined, 'a year that is not four digits is none');
 });
 
-test('PD14: a place\'s maker reaches its checklist row, and the row SQLite keeps', { todo: 'test first' }, async () => {
+test('PD14: a place\'s maker reaches its checklist row, and the row SQLite keeps', async () => {
   const { buildChecklists } = await import('../../explore/explore');
   const { itemFromRow, itemToRow } = await import('../../db/exploreRow');
   const made = buildChecklists({ places: [{ ...place('Phoenix Rising'), maker: 'Frank Boyden', made: '2002' } as Place, place('Plain', m(200, 0))], candidates: [], centre: O, build: 'b', now: 1 }).items as (ChecklistItem & { maker?: string })[];
@@ -111,7 +111,7 @@ test('PD14: a place\'s maker reaches its checklist row, and the row SQLite keeps
   for (const i of made) assert.deepEqual(itemFromRow(itemToRow(i)), i);
 });
 
-test('PD20: a found place the list no longer holds is still there, under its name; one never found is not', { todo: 'test first' }, async () => {
+test('PD20: a found place the list no longer holds is still there, under its name; one never found is not', async () => {
   const { withFinds } = await explore();
   const box: [number, number, number, number] = [...m(-1000, -1000), ...m(1000, 1000)] as never;
   const got = withFinds([item('Kept')], [find('Kept'), find('F-86 Sabre', m(50, 0), { kind: 'old_machines', category: 'history' }), find('Far', m(5000, 0))], box);
@@ -120,7 +120,7 @@ test('PD20: a found place the list no longer holds is still there, under its nam
   assert.match(src('src/lib/explore/useExplore.ts'), /withFinds\(/, 'the walk\'s marks are read through it');
 });
 
-test('PD20: a statue found under one of two joined names stays found under the other; nothing else matches loosely', { todo: 'test first' }, async () => {
+test('PD20: a statue found under one of two joined names stays found under the other; nothing else matches loosely', async () => {
   const { keepFindKeys } = await import('../../discovery/archiveMerge');
   const keys = (ps: Place[], fs: Find[]) => keepFindKeys(ps, fs).map((p) => p.key);
   assert.deepEqual(keys([place('Abraham Lincoln')], [find('Statue of Abraham Lincoln', m(20, 0))]), ['k:Statue of Abraham Lincoln']);
@@ -132,7 +132,7 @@ test('PD20: a statue found under one of two joined names stays found under the o
   assert.deepEqual(keys([place('Lincoln'), place('Lincoln Statue', m(5, 0))], [find('Lincoln Statue', m(5, 0))]), ['p:Lincoln', 'k:Lincoln Statue'], 'the exact name wins, and one find is one place');
 });
 
-test('PD22: a walk finished before a place left the pack still passes it; a later walk does not', { todo: 'test first' }, async () => {
+test('PD22: a walk finished before a place left the pack still passes it; a later walk does not', async () => {
   const { passable } = await explore();
   const items = [item('Here'), item('F-86 Sabre', m(50, 0), { kind: 'old_machines', gone_at: 1000 })];
   assert.deepEqual(passable(items, 900).map((i) => i.name), ['Here', 'F-86 Sabre']);
@@ -141,7 +141,7 @@ test('PD22: a walk finished before a place left the pack still passes it; a late
   assert.match(src('src/lib/summary.ts'), /passable\(/, 'the replay reads through it');
 });
 
-test('PD22: a place that only changed its name, its spot or its pin is not passed twice', { todo: 'test first' }, async () => {
+test('PD22: a place that only changed its name, its spot or its pin is not passed twice', async () => {
   const { passable } = await explore();
   const names = (items: ChecklistItem[]) => passable(items, 1).map((i) => i.name);
   assert.deepEqual(names([item('Old Mill', m(12, 0), { key: 'new', kind: 'mills' }), item('Old Mill', O, { key: 'old', kind: 'mills', gone_at: 9 })]), ['Old Mill']);

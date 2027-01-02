@@ -82,7 +82,7 @@ import { routeLeanings } from '../lib/routeLeanings';
 import { whileFocused } from '../lib/openers';
 import { AddToMomentPill } from '../components/walk/AddToMomentPill';
 import { PlaceCaptureRow } from '../components/walk/PlaceCaptureRow';
-import { cardCapture, cardHead, cardShown, kindsSheetShown, PLACE_REACH_M, walkHearsEscape } from '../lib/explore/placeCard';
+import { cardCapture, cardHead, cardShown, kindsSheetShown, makerLine, PLACE_REACH_M, walkHearsEscape } from '../lib/explore/placeCard';
 import { PlaceKinds } from '../components/walk/PlaceKinds';
 import { walkScreenShown } from '../lib/walkNav';
 import { askMotion, useMotionAccess } from '../lib/walkMotion';
@@ -950,6 +950,8 @@ function WalkScreen(props: { onMinimize: () => void }) {
   const openMarkFound = !!openMark && explore.found.has(openMark.key);
   // The card's head (specs/poi-hide-from-card HK1, HK4, HK5): the name and its kind line, More on an unfound place.
   const openMarkHead = openMark ? cardHead({ name: openMark.name, kind: openMark.kind, named: openMarkNamed, found: openMarkFound }) : null;
+  // Who made it and when, once the card names it (specs/place-details PD1-PD4).
+  const openMarkMaker = openMark ? makerLine({ name: openMark.name, named: openMarkNamed, found: openMarkFound, maker: openMark.maker, made: openMark.made }) : null;
   // The card's kinds sheet closes; with the card's kind now off, the card goes with it (audit 8, above).
   const closeKinds = () => setKindsFor(null);
   const openMarkCapture = openMark ? cardCapture({ name: openMarkNamed ? openMark.name : null, found: openMarkFound, riding: live.riding, reach: formatDistance(PLACE_REACH_M) }) : null;
@@ -2339,6 +2341,12 @@ function WalkScreen(props: { onMinimize: () => void }) {
                     {openMarkHead.drawn}
                   </Text>
                 ) : null}
+                {openMarkMaker ? (
+                  // PD5, PD6: plain ink, whole at any size, read after the name and kind.
+                  <Text testID="mark-maker" style={styles.markMaker}>
+                    {openMarkMaker}
+                  </Text>
+                ) : null}
               </View>
               {openMarkHead?.more ? (
                 // HK1: More, in ink, 48 (audit 16), at the card's top right; a found card has none (HK5).
@@ -2353,11 +2361,13 @@ function WalkScreen(props: { onMinimize: () => void }) {
                 </Pressable>
               ) : null}
             </View>
-            <Text style={styles.markSub}>
-              {live.here ? `${formatDistance(distanceM(live.here, openMark.at))} away.` : ''}
-              {live.here && openMarkCapture?.line ? ' ' : ''}
-              {openMarkCapture?.line ?? ''}
-            </Text>
+            {(live.here || openMarkCapture?.line) && (
+              <Text style={styles.markSub}>
+                {live.here ? `${formatDistance(distanceM(live.here, openMark.at))} away.` : ''}
+                {live.here && openMarkCapture?.line ? ' ' : ''}
+                {openMarkCapture?.line ?? ''}
+              </Text>
+            )}
             {openMarkReach && (
               <Text testID="mark-reach" style={styles.markSub}>
                 {openMarkReach}
@@ -2676,6 +2686,7 @@ const styles = StyleSheet.create({
   spotTitle: { fontSize: 16, fontWeight: '700', color: theme.ink },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: theme.edge, marginTop: 8 },
   markSub: { fontSize: 14, color: theme.muted },
+  markMaker: { fontSize: 14, color: theme.ink },
   markHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   markHeadText: { flex: 1, minWidth: 0, gap: 4 },
   // HK1: ink on the page's own ground, its corner at the card's padding (as drawn).

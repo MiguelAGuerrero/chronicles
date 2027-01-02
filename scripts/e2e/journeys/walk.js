@@ -311,9 +311,7 @@ async function checks(h) {
           await page.waitForTimeout(300);
           const narrow = await page.evaluate(() => ['mark-camera', 'mark-voice', 'mark-note'].map((id) => {
             const b = document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect();
-            const w = [...(document.querySelector(`[data-testid=${id}]`)?.querySelectorAll('div[dir=auto]') ?? [])].pop();
-            const r = w?.getBoundingClientRect();
-            return !!b && !!r && w.scrollWidth <= w.clientWidth + 1 && r.left >= b.left && r.right <= b.right;
+            return !!b && b.width >= 44 && b.height >= 44 && b.left >= 0 && b.right <= innerWidth;
           }));
           // The whole card stays on screen at 320 x 700, its longest line included (fix poi-any-distance audit 9).
           const onScreen = await page.evaluate(() => {
@@ -324,9 +322,9 @@ async function checks(h) {
           await shot(page, '05b-far-place-card-320');
           if (sizeWas) await page.setViewportSize(sizeWas);
           await page.waitForTimeout(300);
-          check(narrow.every(Boolean), `fix poi-any-distance audit 6: at 320 the far "?" card's Camera, Voice and Note are whole on one line each (${JSON.stringify(narrow)})`);
+          check(narrow.every(Boolean), `fix poi-any-distance audit 6: at 320 the far "?" card's Camera, Voice and Note are each 44 or more and on screen (${JSON.stringify(narrow)})`);
           check(onScreen, 'fix poi-any-distance audit 9: at 320 x 700 the far "?" card, Route here and Close stay on screen');
-          check(rowShown && rowY < goY && /Walk within 60[ \u00a0]m to see what it is\. Camera, Voice or Note keeps the moment with it\./.test(said)
+          check(rowShown && rowY < goY && /Walk within 60[ \u00a0]m to see what it is\./.test(said) && !/keeps the moment/.test(said)
             && /this place/.test(spoken ?? '') && !/Hessian/.test(`${said} ${spoken}`),
             `fix poi-any-distance: a "?" 75 m off offers Camera, Voice and Note above Route here, never naming it (${JSON.stringify({ rowShown, said: said.slice(0, 160), spoken })})`);
           await page.click('[data-testid=mark-close]').catch(() => {});
@@ -397,11 +395,14 @@ async function checks(h) {
         const boxes = {};
         for (const id of ['mark-camera', 'mark-voice', 'mark-note', 'mark-go']) boxes[id] = await page.locator(`[data-testid=${id}]`).first().boundingBox().catch(() => null);
         const words = {};
-        for (const id of ['mark-camera', 'mark-voice', 'mark-note']) words[id] = (await page.locator(`[data-testid=${id}]`).first().innerText().catch(() => '')).trim().split('\n').pop().trim();
+        for (const id of ['mark-camera', 'mark-voice', 'mark-note']) words[id] = (await page.locator(`[data-testid=${id}]`).first().innerText().catch(() => '')).replace(/[\ue000-\uf8ff\s]/g, '');
+        const spoken = {};
+        for (const id of ['mark-camera', 'mark-voice', 'mark-note']) spoken[id] = await page.locator(`[data-testid=${id}]`).first().getAttribute('aria-label').catch(() => '');
         const row = ['mark-camera', 'mark-voice', 'mark-note'].map((id) => boxes[id]);
         const oneRow = row.every((b) => b && Math.abs(b.y - row[0].y) < 2 && b.height >= 44 && b.width >= 44);
-        check(rowShown && oneRow && words['mark-camera'] === 'Camera' && words['mark-voice'] === 'Voice' && words['mark-note'] === 'Note',
-          `CA1: the place's card shows Camera, Voice and Note in one row, each a word and at least 44 px (${JSON.stringify({ words, row })})`);
+        check(rowShown && oneRow && Object.values(words).every((w) => w === '')
+          && /^Camera: .*Hessian Memorial/.test(spoken['mark-camera']) && /^Voice: .*Hessian Memorial/.test(spoken['mark-voice']) && /^Note: .*Hessian Memorial/.test(spoken['mark-note']),
+          `CA1: the place's card shows Camera, Voice and Note in one row, each an icon spoken with the place's name and at least 44 px (place-details PD7) (${JSON.stringify({ words, spoken, row })})`);
         const ink = await page.evaluate(() => {
           const bg = (id) => getComputedStyle(document.querySelector(`[data-testid=${id}]`) ?? document.body).backgroundColor;
           return { go: bg('mark-go'), camera: bg('mark-camera') };
@@ -409,14 +410,13 @@ async function checks(h) {
         check(!!boxes['mark-go'] && row.every((b) => b && b.y + b.height <= boxes['mark-go'].y + 1) && ink.go === ink.camera,
           `CA1b: within 60 m the capture row comes first and Route here is secondary, alike in fill (${JSON.stringify({ go: boxes['mark-go'], ink })})`);
         const cardSaid = (await page.locator('[data-testid=mark-card]').innerText().catch(() => '')).replace(/\n/g, ' ');
-        check(/Camera, Voice or Note keeps the moment with Hessian Memorial\./.test(cardSaid) && !/next moment|Capture here|\b(collect|unlock)\b/i.test(cardSaid),
-          `CA5: the card describes what the row does and never says "the next moment" (${cardSaid})`);
+        check(/Hessian Memorial/.test(cardSaid) && !/keeps the moment|next moment|Capture here|\b(collect|unlock)\b/i.test(cardSaid),
+          `CA5, PD7: the card never says what the row does, nor "the next moment" (${cardSaid})`);
         // capture-at-a-place ui: no word on the row is cut, at 390 and at 320 (the card sits left of the capture column).
         const cut = async () => page.evaluate(() => ['mark-camera', 'mark-voice', 'mark-note'].map((id) => {
           const b = document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect();
-          const w = [...(document.querySelector(`[data-testid=${id}]`)?.querySelectorAll('div[dir=auto]') ?? [])].pop();
-          const r = w?.getBoundingClientRect();
-          return !b || !r || w.scrollWidth > w.clientWidth + 1 || r.left < b.left || r.right > b.right;
+          const r = [...(document.querySelector(`[data-testid=${id}]`)?.querySelectorAll('div[dir=auto]') ?? [])].pop()?.getBoundingClientRect();
+          return !b || !r || r.left < b.left || r.right > b.right || b.right > innerWidth;
         }));
         const cut390 = await cut();
         // This block runs inside chronicle, deletion, memories and notifications too (tend presence audit 8): the page is

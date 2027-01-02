@@ -705,16 +705,16 @@ export const db: Db = {
     const tx = (await conn()).transaction(['checklist_area', 'checklist_item', 'explore_read'], 'readwrite');
     const itemStore = tx.objectStore('checklist_item');
     const finished = committed(tx);
-    // A rebuilt area's old items go first (E4); keys gone from the new list don't linger.
+    // A rebuilt area's old items are gone from now (E4, PD22); those it still has are written back over.
     await Promise.all(
       areas.map(
         (a) =>
           new Promise<void>((resolve, reject) => {
-            const req = itemStore.index('area_key').openKeyCursor(IDBKeyRange.only(a.key));
+            const req = itemStore.index('area_key').openCursor(IDBKeyRange.only(a.key));
             req.onsuccess = () => {
               const c = req.result;
               if (!c) return resolve();
-              itemStore.delete(c.primaryKey);
+              if (c.value.gone_at == null) c.update({ ...c.value, gone_at: read.read_at });
               c.continue();
             };
             req.onerror = () => reject(req.error);
@@ -729,9 +729,9 @@ export const db: Db = {
   async listChecklistAreas() {
     return (await done((await store('checklist_area')).getAll())) as ChecklistArea[];
   },
-  async checklistItemsIn([w, s, e, n]) {
+  async checklistItemsIn([w, s, e, n], o) {
     const band = (await done((await store('checklist_item')).index('lat').getAll(IDBKeyRange.bound(s, n)))) as (ChecklistItem & { lat?: number })[];
-    return band.filter((i) => i.at[0] >= w && i.at[0] <= e).map(({ lat: _lat, ...i }) => i);
+    return band.filter((i) => i.at[0] >= w && i.at[0] <= e && (o?.gone || i.gone_at == null)).map(({ lat: _lat, ...i }) => i);
   },
   async listExploreReads() {
     return (await done((await store('explore_read')).getAll())) as ExploreRead[];
