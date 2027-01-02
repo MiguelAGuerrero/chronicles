@@ -1122,6 +1122,21 @@ export function dbContract(name: string, fresh: (legacy?: Legacy) => Promise<Db>
       assert.deepEqual(await db.checklistItemsIn(box), []);
     });
 
+    test('PD20, PD22 saveChecklists, checklistItemsIn: a place a rebuilt area no longer has is kept as gone, read only when asked, and back when it returns', { todo: 'test first' }, async () => {
+      const db = await fresh();
+      const all = db.checklistItemsIn as unknown as (b: typeof box, o?: { gone?: boolean }) => Promise<(ChecklistItem & { gone_at?: number })[]>;
+      const withMaker = { ...item('i1', 'N1'), maker: 'Frank Boyden', made: '2002' } as ChecklistItem;
+      await db.saveChecklists({ areas: [checklistArea('N1', 2)], items: [withMaker, item('i2', 'N1')], read: read('r1', 10) });
+      assert.deepEqual((await db.checklistItemsIn(box)).find((i) => i.key === 'i1'), withMaker, 'its maker and year read back');
+      await db.saveChecklists({ areas: [checklistArea('N1', 1)], items: [item('i2', 'N1')], read: read('r2', 20) });
+      assert.deepEqual(await db.checklistItemsIn(box), [item('i2', 'N1')], 'gone by default');
+      assert.deepEqual((await all.call(db, box, { gone: true })).find((i) => i.key === 'i1'), { ...withMaker, gone_at: 20 });
+      await db.saveChecklists({ areas: [checklistArea('N1', 1)], items: [item('i2', 'N1')], read: read('r3', 30) });
+      assert.equal((await all.call(db, box, { gone: true })).find((i) => i.key === 'i1')?.gone_at, 20, 'when it first went');
+      await db.saveChecklists({ areas: [checklistArea('N1', 2)], items: [withMaker, item('i2', 'N1')], read: read('r4', 40) });
+      assert.deepEqual((await all.call(db, box, { gone: true })).find((i) => i.key === 'i1'), withMaker, 'back, and no longer gone');
+    });
+
     // ---- meta and the build
 
     test('FC7 getMeta, setMeta: null until set; the last write wins; an empty string is stored as it is', async () => {
