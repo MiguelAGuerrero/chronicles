@@ -1,0 +1,20 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "add"
+      ],
+      "body": "| Place details and a cleaner places pack (a place's card says who made it and when, never on a \"?\"; its capture row is icons with no note; the pack drops border markers and splash pads and thins crowded old machines; contract v10; PD1-PD21, decision 0314) | `claude/project-thread-fjhcfy` (both repos) | the spec and mock-up approved 2027-01-01; the plan waits for the owner; no code |\n"
+    },
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Place details and a cleaner"
+      ],
+      "body": "| Place details and a cleaner places pack (a place's card says who made it and when, never on a \"?\"; its capture row is icons with no note; the pack drops border markers and splash pads and thins crowded old machines; contract v10; PD1-PD22, decision 0314) | `claude/project-thread-fjhcfy` (both repos) | the spec and mock-up approved 2027-01-01; the plan waits for the owner; no code |\n",
+      "target": "sha256:2032c01d5094bebe2b25f71df5edf62d750b1dc31a24ac4ac29601e6cc85f252"
+    }
+  ]
+}
