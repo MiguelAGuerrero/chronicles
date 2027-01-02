@@ -558,15 +558,15 @@ export function makeSqliteDb(open: () => Promise<SQLiteDatabase>, openWriter?: (
 
     saveChecklists({ areas, items, read }) {
       return write(async (t) => {
-        // A rebuilt area's old items go first (E4).
-        for (const a of areas) await t.runAsync('DELETE FROM checklist_item WHERE area_key = ?', a.key);
+        // A rebuilt area's old items are gone from now (E4, PD22), and those it still has are written back over.
+        for (const a of areas) await t.runAsync('UPDATE checklist_item SET gone_at = ? WHERE area_key = ? AND gone_at IS NULL', read.read_at, a.key);
         const st = await t.prepareAsync(
-          'INSERT OR REPLACE INTO checklist_item (key, area_key, name, category, kind, lon, lat, generic) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT OR REPLACE INTO checklist_item (key, area_key, name, category, kind, lon, lat, generic, maker, made) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         );
         try {
           for (const i of items) {
             const r = itemToRow(i);
-            await st.executeAsync(r.key, r.area_key, r.name, r.category, r.kind, r.lon, r.lat, r.generic);
+            await st.executeAsync(r.key, r.area_key, r.name, r.category, r.kind, r.lon, r.lat, r.generic, r.maker ?? null, r.made ?? null);
           }
         } finally {
           await st.finalizeAsync();
@@ -588,9 +588,9 @@ export function makeSqliteDb(open: () => Promise<SQLiteDatabase>, openWriter?: (
     async listChecklistAreas() {
       return (await (await conn()).getAllAsync<AreaRow>('SELECT * FROM checklist_area')).map(areaFromRow);
     },
-    async checklistItemsIn([w, s, e, n]) {
+    async checklistItemsIn([w, s, e, n], o) {
       const rows = await (await conn()).getAllAsync<ItemRow>(
-        'SELECT * FROM checklist_item WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?', s, n, w, e,
+        `SELECT * FROM checklist_item WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?${o?.gone ? '' : ' AND gone_at IS NULL'}`, s, n, w, e,
       );
       return rows.map(itemFromRow);
     },

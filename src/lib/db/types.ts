@@ -233,8 +233,8 @@ export interface Db {
    */
   saveChecklists(r: { areas: ChecklistArea[]; items: ChecklistItem[]; read: ExploreRead }): Promise<void>;
   listChecklistAreas(): Promise<ChecklistArea[]>;
-  /** Checklist items (and orphans) inside the bounds. */
-  checklistItemsIn(bounds: [number, number, number, number]): Promise<ChecklistItem[]>;
+  /** Checklist items (and orphans) inside the bounds; with `gone`, also those a later read of their area no longer had (PD22). */
+  checklistItemsIn(bounds: [number, number, number, number], o?: { gone?: boolean }): Promise<ChecklistItem[]>;
   /** Where explore reads happened, under which build (derived). */
   listExploreReads(): Promise<ExploreRead[]>;
   /** A capture found a place (E8); the first find of a place stands. */

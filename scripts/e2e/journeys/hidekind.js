@@ -165,7 +165,7 @@ async function run(h) {
     const c = document.querySelector('[data-testid=mark-card]');
     return `${c?.innerText ?? ''} ${[...(c?.querySelectorAll('[aria-label]') ?? [])].map((e) => e.getAttribute('aria-label')).join(' ')}`;
   });
-  check.todo(/Walk within/.test(qAll) && !/Secret|1801|\bBy\b|keeps the moment/.test(qAll), `PD3, PD7: a ? card never says its maker, nor what its buttons do (${JSON.stringify(qAll)})`);
+  check(/Walk within/.test(qAll) && !/Secret|1801|\bBy\b|keeps the moment/.test(qAll), `PD3, PD7: a ? card never says its maker, nor what its buttons do (${JSON.stringify(qAll)})`);
   await openSheet();
   const qSaid = await pg.locator('[data-testid=kinds-sheet]').innerText().catch(() => '');
   await shot(pg, 'hidekind-unnamed-sheet');
@@ -408,8 +408,8 @@ async function run(h) {
   await pg.waitForTimeout(800);
   const d390 = await details();
   await shot(pg, 'details-card');
-  check.todo(d390.said === `By ${MAKER}, 1983` && d390.ink === 'rgb(29, 36, 48)' && d390.under, `PD1, PD5, PD6: the statue's card says who made it and when, in ink, after its kind (${JSON.stringify(d390)})`);
-  check.todo(rowOk(d390) && !/keeps the moment/.test(d390.text) && / away\./.test(d390.text), `PD7: three icons, 44 or more, spoken, above Route here, with no word and no note (${JSON.stringify(d390)})`);
+  check(d390.said === `By ${MAKER}, 1983` && d390.ink === 'rgb(29, 36, 48)' && d390.under, `PD1, PD5, PD6: the statue's card says who made it and when, in ink, after its kind (${JSON.stringify(d390)})`);
+  check(rowOk(d390) && !/keeps the moment/.test(d390.text) && / away\./.test(d390.text), `PD7: three icons, 44 or more, spoken, above Route here, with no word and no note (${JSON.stringify(d390)})`);
   {
     const was = pg.viewportSize();
     await pg.setViewportSize({ width: 320, height: 700 });
@@ -425,21 +425,21 @@ async function run(h) {
     await pg.evaluate(() => document.querySelector('[data-testid=mark-card]').classList.remove('big'));
     if (was) await pg.setViewportSize(was);
     await pg.waitForTimeout(600);
-    check.todo([d320, dBig].every((d) => d.whole && d.onScreen && d.under && rowOk(d)), `PD5: the longest maker wraps whole at 320 and at large text, the card on screen (${JSON.stringify({ d320, dBig })})`);
+    check([d320, dBig].every((d) => d.whole && d.onScreen && d.under && rowOk(d)), `PD5: the longest maker wraps whole at 320 and at large text, the card on screen (${JSON.stringify({ d320, dBig })})`);
   }
 
   // PD4, PD20: found by a note, it keeps the line; gone from its list (as a pack without it leaves it), its pin and card stay.
   await pg.click('[data-testid=mark-note]').catch(() => {});
   await pg.waitForSelector('[data-testid=note-page]', { timeout: 5000 }).catch(() => {});
-  await pg.keyboard.type('Rust and mirrors.');
+  await pg.fill('[data-testid=note-input]', 'Rust and mirrors.').catch(() => {});
   await pg.click('[data-testid=note-done]').catch(() => {});
   await pg.waitForSelector('[data-testid=note-page]', { state: 'detached', timeout: 5000 }).catch(() => {});
   await pg.waitForTimeout(1500);
-  const foundOpen = await openCard(`Found: ${STATUE}`);
+  const foundOpen = await openCard(`Found with a note: ${STATUE}`);
   await pg.waitForTimeout(800);
   const dFound = await details();
   await shot(pg, 'details-found');
-  check.todo(foundOpen && dFound.said === `By ${MAKER}, 1983` && dFound.under && rowOk(dFound), `PD4: a found statue's card keeps the line under its name (${JSON.stringify(dFound)})`);
+  check(foundOpen && dFound.said === `By ${MAKER}, 1983` && dFound.under && rowOk(dFound), `PD4: a found statue's card keeps the line under its name (${JSON.stringify(dFound)})`);
   await pg.evaluate((name) => new Promise((resolve) => {
     const req = indexedDB.open('chronicles');
     req.onsuccess = () => {
@@ -456,11 +456,11 @@ async function run(h) {
   await pg.reload();
   await pg.waitForSelector('.maplibregl-map', { timeout: 15000 }).catch(() => {});
   await standAt(at(0.55, -0.5));
-  await pg.waitForSelector(`[data-testid=mark-pin][aria-label^="Found: ${STATUE}"]`, { timeout: 15000 }).catch(() => {});
-  const goneOpen = await openCard(`Found: ${STATUE}`);
+  await pg.waitForSelector(`[data-testid=mark-pin][aria-label^="Found with a note: ${STATUE}"]`, { timeout: 15000 }).catch(() => {});
+  const goneOpen = await openCard(`Found with a note: ${STATUE}`);
   await pg.waitForSelector('[data-testid=mark-moment]', { timeout: 5000 }).catch(() => {});
   const goneCard = await pg.locator('[data-testid=mark-card]').innerText().catch(() => '');
-  check.todo(goneOpen && goneCard.includes(STATUE) && /Moments here[\s\S]*A note/.test(goneCard), `PD20: found and since dropped by the pack, its pin stays and its card opens with its moments (${JSON.stringify(goneCard)})`);
+  check(goneOpen && goneCard.includes(STATUE) && /Moments here[\s\S]*A note/.test(goneCard), `PD20: found and since dropped by the pack, its pin stays and its card opens with its moments (${JSON.stringify(goneCard)})`);
   await c.close();
   places.files = {};
   places.manifest = JSON.stringify({ schema: 1, regions: [] });

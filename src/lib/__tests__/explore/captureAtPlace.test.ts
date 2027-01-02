@@ -66,7 +66,7 @@ test('CA4: a note begun from the card finds the place when it is kept', async ()
 
 test('CA5: nothing says "the next moment": no arming in the explore core or the walk screen, and the card describes', async () => {
   const { cardCapture } = await card();
-  assert.equal(cardCapture({ name: 'Hessian Memorial', found: false }).line, 'Camera, Voice or Note keeps the moment with Hessian Memorial.');
+  assert.equal(cardCapture({ name: 'Hessian Memorial', found: false }).line, null, 'the owner, Jan 1: no line says what the buttons do (place-details PD7)');
   const explore = src('src/lib/explore/explore.ts');
   for (const gone of ['armedLine', 'armedFind', 'armedStill', 'interface Armed', 'next moment']) assert.ok(!explore.includes(gone), `explore.ts: ${gone} is gone`);
   const walk = src('src/app/walk.tsx');
@@ -99,10 +99,10 @@ test('CA7: a card capture that keeps nothing leaves nothing pending', async () =
 });
 
 // CA9 as amended by decision 0247 (fix poi-any-distance): a place is a point, so the row no longer waits on 60 m.
-test('CA9: farther than 60 m a place still offers the row, and its line describes', async () => {
+test('CA9: farther than 60 m a place still offers the row', async () => {
   const { cardCapture } = await card();
-  assert.deepEqual(cardCapture({ name: 'Old Bridge', found: false }), { row: true, line: 'Camera, Voice or Note keeps the moment with Old Bridge.' });
-  assert.deepEqual(cardCapture({ name: null, found: false }), { row: true, line: 'Walk within 60 m to see what it is. Camera, Voice or Note keeps the moment with it.' });
+  assert.deepEqual(cardCapture({ name: 'Old Bridge', found: false }), { row: true, line: null });
+  assert.deepEqual(cardCapture({ name: null, found: false }), { row: true, line: 'Walk within 60 m to see what it is.' });
 });
 
 test('CA10: a stamp with a place is the same stamp otherwise: its time, its fix and whether to locate', async () => {
@@ -147,10 +147,10 @@ test('CA12: a capture from a found place\'s card writes no second find', async (
 });
 
 // The UI review (Nov 20). U1: the card's line names its own buttons, so the stack's look-alike buttons beside it are not
-// read as doing the same (H4); U3: a moment of the walk in progress is said as on this walk, never "late last night".
-test('capture-at-a-place ui 2: the card\'s line names the card\'s own buttons', async () => {
+// read as doing the same (H4), until the owner took the line off (Jan 1, decision 0314), so each button says its place aloud; U3: a moment of the walk in progress is said as on this walk, never "late last night".
+test('capture-at-a-place ui 2, as amended by decision 0314: no line names the card\'s own buttons', async () => {
   const { cardCapture } = await card();
-  assert.equal(cardCapture({ name: 'Hessian Memorial', found: false }).line, 'Camera, Voice or Note keeps the moment with Hessian Memorial.');
+  assert.equal(cardCapture({ name: 'Hessian Memorial', found: false }).line, null, 'the owner, Jan 1: no line says what the buttons do (place-details PD7)');
 });
 
 test('capture-at-a-place ui 3: a moment of the walk in progress is said as on this walk', async () => {

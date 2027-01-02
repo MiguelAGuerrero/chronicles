@@ -576,8 +576,9 @@ export function memoryDb(legacy: { marks?: Mark[]; offered?: Offered[] } = {}): 
     },
 
     async saveChecklists({ areas: built, items, read }) {
-      // A rebuilt area's old items go first (E4); keys gone from the new list don't linger.
-      for (const a of built) checklistItems.dropWhere((x) => x.area_key, a.key);
+      // A rebuilt area's old items are gone from now (E4, PD22); those it still has are written back over.
+      const rebuilt = new Set(built.map((a) => a.key));
+      for (const i of checklistItems.all()) if (i.area_key && rebuilt.has(i.area_key) && i.gone_at == null) checklistItems.put({ ...i, gone_at: read.read_at });
       for (const i of items) checklistItems.put(i);
       for (const a of built) checklistAreas.put(a);
       exploreReads.put(read);
@@ -585,8 +586,8 @@ export function memoryDb(legacy: { marks?: Mark[]; offered?: Offered[] } = {}): 
     async listChecklistAreas() {
       return out(checklistAreas.all());
     },
-    async checklistItemsIn([w, s, e, n]) {
-      return out(checklistItems.index((i) => i.at[1], band(s, n)).filter((i) => i.at[0] >= w && i.at[0] <= e));
+    async checklistItemsIn([w, s, e, n], o) {
+      return out(checklistItems.index((i) => i.at[1], band(s, n)).filter((i) => i.at[0] >= w && i.at[0] <= e && (o?.gone || i.gone_at == null)));
     },
     async listExploreReads() {
       return out(exploreReads.all());

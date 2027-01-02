@@ -1122,7 +1122,7 @@ export function dbContract(name: string, fresh: (legacy?: Legacy) => Promise<Db>
       assert.deepEqual(await db.checklistItemsIn(box), []);
     });
 
-    test('PD20, PD22 saveChecklists, checklistItemsIn: a place a rebuilt area no longer has is kept as gone, read only when asked, and back when it returns', { todo: 'test first' }, async () => {
+    test('PD20, PD22 saveChecklists, checklistItemsIn: a place a rebuilt area no longer has is kept as gone, read only when asked, and back when it returns', async () => {
       const db = await fresh();
       const all = db.checklistItemsIn as unknown as (b: typeof box, o?: { gone?: boolean }) => Promise<(ChecklistItem & { gone_at?: number })[]>;
       const withMaker = { ...item('i1', 'N1'), maker: 'Frank Boyden', made: '2002' } as ChecklistItem;

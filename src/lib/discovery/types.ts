@@ -67,6 +67,9 @@ export interface Place {
    * bars are read. Set by an adapter on a fresh read and never stored (web's `putPlaces` leaves it out; native stores columns).
    */
   classes?: PresenceClass[];
+  /** Who made it and the year, from the places archive's `by` and `year` (specs/place-details, contract v10); absent when it has none. */
+  maker?: string;
+  made?: string;
 }
 
 /** Truth: a place the app has offered. Never cleared. */
