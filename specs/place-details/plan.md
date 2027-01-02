@@ -4,7 +4,9 @@ Two repositories, three steps. Each step can be stopped or undone without the ne
 
 **As built (2027-01-02):** steps 2 and 3 are one branch and one build, since both wait for the app: phones read each area again once, not twice.
 A found place the pack drops is drawn from its find (`withFinds`), which holds all its card needs, so `gone_at` serves the replays alone; it
-also brings back pins lost to earlier rebuilds. PD21's count of fountains is about 1,080 raw rows, not the 658 first given: see the report.
+also brings back pins lost to earlier rebuilds. The trial build takes
+8,184 of 174,959 places out of the pack: 5,450 border markers, 617 splash pads and jets, 2,061 crowded machines and 56 second listings of an
+artwork.
 
 | Step | Where | What | What a person sees |
 |---|---|---|---|
