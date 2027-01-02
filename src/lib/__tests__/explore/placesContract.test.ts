@@ -21,7 +21,8 @@ const read = (p: string) => JSON.parse(readFileSync(join(C, p), 'utf8'));
 // Contract v4 since Explore subtypes (XS3, decision 0191).
 // v6 since more attractions (MA7, decision 0198); v5 was the stores pack, a layer this app does not read; v7 the natural
 // national monuments (more-attractions audit 18); v8 the typed suspension bridges (MA10, the owner, Nov 18).
-const PINNED_VERSION = 8;
+// v9 the fixtures pack, its own layer; v10 a maker and its year on a feature (specs/place-details, PD14).
+const PINNED_VERSION = 10;
 
 const memory = (buf: Uint8Array): Source => ({
   getKey: () => 'memory',
@@ -36,14 +37,16 @@ test('PP17: the app keeps to the contract it pins: the class names, the example 
   // The class names: exactly the contract's, each mapped to a category and kind.
   assert.deepEqual(Object.keys(ARCHIVE_CLASSES).sort(), [...sources.classes].sort());
   assert.deepEqual([...places.feature.properties.class.enum].sort(), [...sources.classes].sort());
-  // A pack's feature: the four fields archivePois reads, and nothing else (PW7).
-  assert.deepEqual(Object.keys(places.feature.properties).sort(), ['class', 'id', 'name', 'src']);
+  // A pack's feature: the four fields archivePois reads, a maker and a year where known (PD14), and nothing else (PW7).
+  assert.deepEqual(Object.keys(places.feature.properties).sort(), ['by', 'class', 'id', 'name', 'src', 'year']);
+  assert.deepEqual([...places.feature.required].sort(), ['class', 'id', 'name', 'src']);
   assert.equal(places.feature.additionalProperties, false);
 
   // The example manifest parses, blocks included, and tags a point by its block.
   const manifest = parseManifest(readFileSync(join(C, 'example/manifest.json'), 'utf8'));
   assert.ok(manifest, 'the example manifest is a manifest');
-  const file = manifest!.regions[0].current;
+  const makers = new Map<string, unknown[]>();
+  for (const { current: file } of manifest!.regions) {
   assert.ok(file.blocks && Object.keys(file.blocks).length > 0, 'its blocks are kept');
 
   // The example pack: every feature is a place the app keeps, with a kind.
@@ -64,16 +67,21 @@ test('PP17: the app keeps to the contract it pins: the class names, the example 
     const layer = new VectorTile(new PbfReader(new Uint8Array(t.data))).layers.places;
     const fs = Array.from({ length: layer.length }, (_, i) => layer.feature(i).toGeoJSON(x, y, z));
     features += fs.length;
-    for (const f of fs) assert.deepEqual(Object.keys(f.properties ?? {}).sort(), ['class', 'id', 'name', 'src']);
+    for (const f of fs) assert.deepEqual(Object.keys(f.properties ?? {}).filter((k) => k !== 'by' && k !== 'year').sort(), ['class', 'id', 'name', 'src']);
     const got = placesFromArchive(fs as never, file.version);
     for (const p of got) {
       assert.ok(p.kind, `${p.name} has a kind`);
       assert.match(archiveTag(file, p.at), /^b:[0-9a-f]{16}$/, `${p.name}'s block is listed (${blockKey(p.at)})`);
     }
     kept.push(...got.map((p) => p.name));
+    for (const p of got) makers.set(p.name, [p.maker, p.made]);
   }
   assert.ok(features > 0, 'the example pack has places');
   assert.equal(kept.length, features, 'the app keeps every place in the pack');
+  }
+  // PD14: the example's two statues, one with its maker and year, one with neither.
+  assert.deepEqual(makers.get('Example Rising'), ['Ann Example', '2002']);
+  assert.deepEqual(makers.get('Example Resting'), [undefined, undefined]);
 });
 
 test('PP16: phones still never call a source: no host in the contract\'s sources is allowed, or named under src/', () => {

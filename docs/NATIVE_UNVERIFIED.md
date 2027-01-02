@@ -32,6 +32,7 @@ The web's IndexedDB steps (`db/index.web.ts` `migrate()`) run in the e2e; each S
 - [ ] **Do:** upgrade from a build before migration 17 with photos and videos kept, then edit one photo (a crop and a filter), tap Done and force-quit. **Expect:** the app opens; old photos and videos read back as their originals with no error (`capture.edit` null, JSON through `serializeEdit`/`parseEdit` on every capture read); the edited photo shows its edits in the viewer and the replay after the relaunch (no IndexedDB bump; Media editing). (ME21)
 - [ ] **Do:** upgrade from a build before migration 19, turn walkability on over Explore's map, then force-quit and reopen it in airplane mode over the same streets. **Expect:** the app opens; the layer draws, and after the relaunch offline it draws again from the `walk_tile` cache, ways as JSON (IndexedDB v16). (WK2)
 - [ ] **Do:** upgrade from a build before migration 31 with Explore used near a city, then open Explore inside that city more than 3 km from its centre, force-quit and reopen it. **Expect:** the app opens; the row lists the city once, first and "You're here", before and after the reopen (`atlas_area.outline_id`, `point_from`; TI5, TI10).
+- [ ] **Do:** upgrade from a build before migration 32 with a walk kept in a town with Places on, then open that walk's replay and start a walk there. **Expect:** the app opens; the old walk still says what it passed without stopping; the "?" and named places show as before (`checklist_item.maker`, `made`, `gone_at` read back empty until the area is read again).
 
 ## Map layers and markers (MapLibre RN v11)
 
@@ -1031,3 +1032,7 @@ The kinds picked in What I'm into drawn as quiet unnamed signs on Navigate's map
 The journal's first words and the one link of an empty journal (decision 0312), seen on the web alone.
 
 - [ ] **Do:** on an iPhone and an Android phone, on a fresh install, open the app; read the page; set the largest text size; turn VoiceOver or TalkBack on and swipe from the date; then tap the line. **Expect:** "See what’s around you" stands underlined in ink under today's date, wraps whole at the largest size, is spoken as a link after the date, and opens the Explore tab; no location question comes before that tap; the toolbar reads "What did you notice?" whole on one line on the narrowest phone, and in a thread too. (FJ2, FJ5, FJ6, FJ12, FJ13)
+
+## Place details (PD1-PD22, decision 0314)
+
+- [ ] **Do:** on a walk with Places on, go up to a statue or mural whose maker OpenStreetMap knows and open its card, then again at the largest text size and with VoiceOver or TalkBack on. **Expect:** "By <maker>, <year>" in ink under the kind, wrapping whole, never cut; three icon buttons in one row with no words, above Route here; the reader says the name, the kind, the maker, then "Camera: a photo or video of <place>" and the other two; a "?" says nothing of a maker.

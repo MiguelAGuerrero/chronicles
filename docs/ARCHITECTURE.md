@@ -128,7 +128,7 @@ Home / tabs
   LocateButton.tsx           Locate me, an edge button
   atlas/YouAndAreaButton.tsx "Show you and <the area>": an edge button above Locate on the Explore tab and the raised sheet (specs/you-and-the-area)
   StartSettings.tsx          the walk settings, shown in the ready bar pulled up (NR7)
-  walk/                      the walk screen's shared geometry (layout.ts), CaptureStack, AddToMomentPill (moment stacks), PlaceCaptureRow (a place card's Camera, Voice, Note), PlaceKinds (a place card's More: its kind's switches, specs/poi-hide-from-card), ReadyBar, useReady (the walk screen's ready state), ExploreSheet (the "Explore" pill and the sheet over the walk's own map, specs/explore-in-navigate)
+  walk/                      the walk screen's shared geometry (layout.ts), CaptureStack, AddToMomentPill (moment stacks), PlaceCaptureRow (a place card's Camera, Voice, Note, as icons), PlaceKinds (a place card's More: its kind's switches, specs/poi-hide-from-card), ReadyBar, useReady (the walk screen's ready state), ExploreSheet (the "Explore" pill and the sheet over the walk's own map, specs/explore-in-navigate)
   StackMark.tsx              the two-card mark of a moment holding more than one piece (MS8)
   GapCard.tsx                a filled or offered stretch: Keep, Not this way
   KeepGapsCard.tsx           the first replay's one question: keep every offered way (G15); over the map above the card's sheet, or inside the sheet where that would cover the walk (lib/replay keepAskPlace)
@@ -688,7 +688,7 @@ line simplified, its bounds and z12 tiles, `code`; a cache of the trace that no 
 
 Discovery and Explore (`discovery/types.ts`, `explore/explore.ts`): `Place`
 (cache, per build, `markable`), `Offered`, `Mark`, `Recall` (kept),
-`ChecklistArea`, `ChecklistItem`, `Find` (kept), `ExploreRead` (derived).
+`ChecklistArea`, `ChecklistItem` (with `maker`, `made`, and `gone_at` once its area's list drops it; migration 32), `Find` (kept), `ExploreRead` (derived).
 Landing (`landing/analyze.ts`, `landing/view.ts`): `AreaAnalysis` (strips,
 pockets, graded stretches, landing), stored as `LandingRow` in the `landing`
 store (kept across builds, shown stale; `overture` names the release it was
@@ -704,7 +704,7 @@ SQLite table, IndexedDB store and meta key as backed up or cache, with its reaso
 table, store or key it does not name (back-up-everything BK3). Memo transcripts are the one cache the backup carries.
 `db/stores.ts` holds the tile-build cache (`DERIVED_STORES`) and the kept discovery truth (`KEPT_STORES`).
 
-Migrations: SQLite has 31 (`db/migrations.ts`, `PRAGMA user_version`), IndexedDB is at `VERSION`
+Migrations: SQLite has 32 (`db/migrations.ts`, `PRAGMA user_version`), IndexedDB is at `VERSION`
 23. SQLite 22 (the 23rd entry) and IndexedDB 18 are the moment table (MT1): a
 `moment` table beside `capture` with `capture.moment_id` (SQLite; the capture
 table's old walk_id, lat, lon and segment_id are left unread), and on the web a
