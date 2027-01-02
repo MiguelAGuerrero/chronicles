@@ -1,0 +1,15 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Shop facets (widened",
+        "--reason",
+        "the owner, 2027-01-02: Mark them as waiting, then deploy"
+      ],
+      "body": "| Shop facets (widened to every stop of an outing by the same facets: the kind of place, whether it is entered or had from outside, and for shops what is sold and how; picks across facets narrowing; the lists drawn from a count of every OpenStreetMap kind in the US; SHF1-SHF30, decision 0221) | `claude/determined-wright-yg1fq9` | specced 2026-11-18 and deferred by the owner the same day; nothing built; the hand-off is `specs/shop-facets/handoff.md`; waits on chronicles-data's kind counts, which the owner has to start. Waiting, out of `IN_PROGRESS` (the owner, 2027-01-02, decision 0313) |\n",
+      "target": "sha256:d3e72ace5523734b70a94180b0dcf9dadaaf16937f6a007ef95d1b258edc08bd"
+    }
+  ]
+}
