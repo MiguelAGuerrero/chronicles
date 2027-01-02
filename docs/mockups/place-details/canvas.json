@@ -1,0 +1,89 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2027-01-02T02:28:14Z"
+ },
+ "title": "Place details mock-up",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today at 390 px: the card names a place and its kind"
+  },
+  "Recommended.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Approved (A): who made it, and when"
+  },
+  "Unnamed.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "An unnamed work: the line gives it something of its own"
+  },
+  "Found.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "A found place keeps the line"
+  },
+  "Long320.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 320,
+   "h": 700,
+   "title": "Long words at 320 px: the line wraps, never cut"
+  },
+  "Question.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "A \"?\" stays a \"?\": no line until you reach it"
+  },
+  "Words.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Not chosen (B): the inscription as well"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Recommended.dc.html",
+  "Unnamed.dc.html",
+  "Found.dc.html",
+  "Long320.dc.html",
+  "Question.dc.html",
+  "Words.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 0,
+   "y": -300,
+   "text": "Who made it, on a place’s card",
+   "kind": "title1",
+   "maxW": 1730
+  },
+  "legend": {
+   "x": 1410,
+   "y": 964,
+   "w": 380,
+   "size": "m",
+   "fill": "yellow",
+   "text": "What changes: one line in ink under the kind, “By [maker], [year]”. The note about Camera, Voice or Note is gone, and the three buttons are icons only. A screen reader still says their names.\n\nThe maker line shows only once the card names the place (within 60 m, or found). With no maker in the data there is no line and no gap.\n\nWhat it never does: no score, no importance, no popularity, no link, no new button. A “?” gives nothing away.\n\nA is approved. B was not chosen: it adds the inscription; it is rarer, and often names private people.\n\nThe words are real OpenStreetMap entries; distances, map and moment are drawn for the picture."
+  }
+ }
+}

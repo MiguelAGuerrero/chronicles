@@ -488,6 +488,16 @@ Seen only as search summaries from a cloud session (Nov 20; the pages could not 
   (editorial guidance, and its terms forbid reuse of its data). Source: from memory, unverified; the terms from the
   research pass of Nov 17 (research_notes, state_city_nonprofit). **Unverified**.
 
+### Say what a place is, once you are there (Earn)
+
+- **Public Art PDX** (iOS): a tapped pin shows a picture, details of the artwork and a description or artist's statement; the collection is
+  searched by title, artist or medium. Source: https://apps.apple.com/us/app/id416967691, read 2027-01-02, not the app. **Verified**.
+- **Historical Markers** (iOS): the full plaque text, photos and links. Source:
+  https://apps.apple.com/us/app/historical-markers/id355474646, read 2027-01-02, not the app. **Verified**.
+- **Street Art Cities** (iOS): artwork information and artist backgrounds; also pieces marked as seen, badges and a streak. A
+  counter-example (VISION Never: streaks, badges). Source: https://apps.apple.com/app/street-art-cities/id1161541872, read 2027-01-02, not
+  the app. **Verified**.
+
 ### Mark a town's staples: the tourist office, the hall, the library (Earn)
 
 - **Michelin town plans** (print): practical facilities, tourist information points, post offices, hospitals and police
