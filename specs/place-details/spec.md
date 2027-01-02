@@ -79,7 +79,7 @@ On 2: this removes real aircraft from the map. The Pima air museum area alone sh
 | Art listed twice under near-same names | 64 pairs | One place each |
 
 - **PD16** A boundary stone whose operator is the International Boundary Commission makes no place. Other boundary stones and milestones stay.
-- **PD17** A fountain tagged as a splash pad, nozzle or pond aerator makes no place. Jets of water stay: some are real fountains, such as Fountain of the Continents.
+- **PD17** A fountain tagged as a splash pad, nozzle or pond aerator makes no place, unless it has a name of its own ("Tanner Fountain", not "Splash Pad"; the owner, Jan 2, 2027). Jets of water stay: some are real fountains, such as Fountain of the Continents.
 - **PD18** Where an old machine has four or more others within 250 m, one is kept per 250 m: the one kept last time while it is still in the data, else a named one. Machines standing apart are untouched.
 - **PD19** Two statues, sculptures or murals within 50 m are one place when their names match after removing “the”, “statue of”, “bust of”, “statue”, “sculpture” or “mural”. No other kind is merged this way.
 - **PD20** A place you already found stays found when the pack drops it or joins it to another: its pin stays on the map and its card still opens, with its name and moments. Joined names match a find only between two statues, sculptures or murals.
