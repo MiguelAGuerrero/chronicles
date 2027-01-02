@@ -1,0 +1,15 @@
+{
+  "ops": [
+    {
+      "argv": [
+        "inflight",
+        "set",
+        "Place details and a cleaner",
+        "--reason",
+        "the app half merged"
+      ],
+      "body": "| Place details and a cleaner places pack (a place's card says who made it and when, never on a \"?\"; its capture row is icons with no note; the pack drops border markers and splash pads and thins crowded old machines; contract v10; PD1-PD22, decision 0314) | `claude/project-thread-fjhcfy` (both repos) | the app half is on `main` (pull request 6, 2027-01-02); the data half waits as chronicles-data pull request 2 until the owner has read what the cleanup removes (its merge publishes) |\n",
+      "target": "sha256:0d4e979f4b50d03e65eded73ea841c2e0a4c64852b6f37574811d72957818a8c"
+    }
+  ]
+}
